@@ -1,0 +1,1711 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-profile-performance",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Measure a representative workload before changing code for speed.",
+      "explanation": [
+        "Measure a representative workload before changing code for speed."
+      ],
+      "bridge": "Separate repeated snippet timing from profiling where an application spends its calls.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Benchmark",
+          "Repeatable measurement of a workload."
+        ],
+        [
+          "timeit",
+          "Standard-library tool for repeated timing."
+        ],
+        [
+          "Profiler",
+          "Tool attributing runtime cost to functions."
+        ],
+        [
+          "Hotspot",
+          "Work responsible for a large share of measured cost."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Measure a representative workload and profile function costs before choosing an optimization.",
+    "Guessing at performance can waste time or make code harder to maintain. A benchmark measures a defined task; a profiler helps locate where work is spent."
+  ],
+  "why": "Guessing at performance can waste time or make code harder to maintain. A benchmark measures a defined task; a profiler helps locate where work is spent.",
+  "takeaway": "Measure a representative workload and profile function costs before choosing an optimization.",
+  "objectives": [
+    "timeit",
+    "cProfile",
+    "representative workload",
+    "hotspots",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "timeit repeats a small statement for timing. cProfile records call statistics for a whole program. First confirm correctness, choose realistic inputs, then optimize a measured hotspot and compare again.",
+  "vocabulary": [
+    [
+      "Benchmark",
+      "Repeatable measurement of a workload."
+    ],
+    [
+      "timeit",
+      "Standard-library tool for repeated timing."
+    ],
+    [
+      "Profiler",
+      "Tool attributing runtime cost to functions and calls."
+    ],
+    [
+      "Hotspot",
+      "Work accounting for a notable share of measured cost."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "One timing is definitive.",
+      "correction": "Repeat measurements and keep workload/environment comparable."
+    },
+    {
+      "belief": "The slowest-looking line is always the bottleneck.",
+      "correction": "Profile the program and inspect cumulative cost."
+    },
+    {
+      "belief": "Optimization is successful if code looks clever.",
+      "correction": "Measure the relevant behavior before and after."
+    }
+  ],
+  "depth": {
+    "detailed": "Measure a representative workload and profile function costs before choosing an optimization. Guessing at performance can waste time or make code harder to maintain. A benchmark measures a defined task; a profiler helps locate where work is spent.",
+    "technical": "Use the bundled Python 3.12 runtime for the lesson examples. A local CPython command such as `python -m cProfile -s cumulative app.py` profiles a program in its own environment; timings from the browser runner are not directly comparable to desktop timings."
+  },
+  "worked": {
+    "filename": "py-profile-performance.py",
+    "code": "import cProfile\nimport timeit\ndef calculate():\n    return sum(range(100))\nprofile = cProfile.Profile()\nresult = profile.runcall(calculate)\nelapsed = timeit.timeit(\"calculate()\", globals=globals(), number=5)\nprint(result)\nprint(elapsed >= 0)",
+    "output": "4950\nTrue",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"4950\",\"True\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import profiler",
+        "syntax": "cProfile records function-call statistics.",
+        "state": "The profiler class is available.",
+        "returned": "It does not decide what to optimize.",
+        "misunderstanding": "Profiling adds overhead, so use it to locate costs, not benchmark final speed."
+      },
+      {
+        "title": "Import timer",
+        "syntax": "timeit repeats a statement and measures elapsed time.",
+        "state": "The benchmark tool is ready.",
+        "returned": "It uses the supplied number of repeats.",
+        "misunderstanding": "Keep measured work representative."
+      },
+      {
+        "title": "Define workload",
+        "syntax": "calculate is the function being inspected.",
+        "state": "It sums a small range.",
+        "returned": "No call occurs yet.",
+        "misunderstanding": "A toy workload demonstrates mechanics, not real application performance."
+      },
+      {
+        "title": "Return computed result",
+        "syntax": "sum performs the work and returns 4950.",
+        "state": "The result is deterministic.",
+        "returned": "Caller receives integer.",
+        "misunderstanding": "Correctness should be checked before performance work."
+      },
+      {
+        "title": "Create profiler",
+        "syntax": "Profile object can instrument a call.",
+        "state": "No profile is collected yet.",
+        "returned": "runcall executes target under profiling.",
+        "misunderstanding": "Profile overhead affects timing."
+      },
+      {
+        "title": "Profile one call",
+        "syntax": "runcall invokes calculate and records calls.",
+        "state": "result stores 4950.",
+        "returned": "The computed result is returned.",
+        "misunderstanding": "A real report can be examined with print_stats."
+      },
+      {
+        "title": "Repeat timing",
+        "syntax": "timeit invokes calculate five times with access to globals.",
+        "state": "elapsed is a measured duration.",
+        "returned": "The exact number depends on runtime.",
+        "misunderstanding": "Compare timings only under controlled, relevant conditions."
+      },
+      {
+        "title": "Display result",
+        "syntax": "The profile target returned its answer.",
+        "state": "result is 4950.",
+        "returned": "Displays 4950.",
+        "misunderstanding": "This does not display profile statistics."
+      },
+      {
+        "title": "Check timing existence",
+        "syntax": "Any measured duration is nonnegative.",
+        "state": "This assertion-like check avoids publishing unstable timing numbers.",
+        "returned": "Displays True.",
+        "misunderstanding": "A boolean is stable; exact milliseconds are not."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Measure a representative workload and profile function costs before choosing an optimization.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import profiler",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import cProfile"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "cProfile"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Import"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "The profiler class is available."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "Profiler ready"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import cProfile",
+            "syntax": "cProfile records function-call statistics.",
+            "state": "The profiler class is available.",
+            "returned": "It does not decide what to optimize.",
+            "misunderstanding": "Profiling adds overhead, so use it to locate costs, not benchmark final speed."
+          }
+        },
+        {
+          "description": "Import timer",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "import timeit"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "timeit"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Import"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "The benchmark tool is ready."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "Timer ready"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import timeit",
+            "syntax": "timeit repeats a statement and measures elapsed time.",
+            "state": "The benchmark tool is ready.",
+            "returned": "It uses the supplied number of repeats.",
+            "misunderstanding": "Keep measured work representative."
+          }
+        },
+        {
+          "description": "Define workload",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "def calculate():"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "range 100"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Define target"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "It sums a small range."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "Workload"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def calculate():",
+            "syntax": "calculate is the function being inspected.",
+            "state": "It sums a small range.",
+            "returned": "No call occurs yet.",
+            "misunderstanding": "A toy workload demonstrates mechanics, not real application performance."
+          }
+        },
+        {
+          "description": "Return computed result",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "return sum(range(100))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "0..99"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Sum"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "The result is deterministic."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "4950"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return sum(range(100))",
+            "syntax": "sum performs the work and returns 4950.",
+            "state": "The result is deterministic.",
+            "returned": "Caller receives integer.",
+            "misunderstanding": "Correctness should be checked before performance work."
+          }
+        },
+        {
+          "description": "Create profiler",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "profile = cProfile.Profile()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "Profiler instance"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Initialize"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "No profile is collected yet."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "Ready"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "profile = cProfile.Profile()",
+            "syntax": "Profile object can instrument a call.",
+            "state": "No profile is collected yet.",
+            "returned": "runcall executes target under profiling.",
+            "misunderstanding": "Profile overhead affects timing."
+          }
+        },
+        {
+          "description": "Profile one call",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "result = profile.runcall(calculate)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "calculate"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Profile call"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "result stores 4950."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "4950"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "result = profile.runcall(calculate)",
+            "syntax": "runcall invokes calculate and records calls.",
+            "state": "result stores 4950.",
+            "returned": "The computed result is returned.",
+            "misunderstanding": "A real report can be examined with print_stats."
+          }
+        },
+        {
+          "description": "Repeat timing",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "elapsed = timeit.timeit(\"calculate()\",",
+                "globals=globals(), number=5)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "calculate x5"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Measure"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "elapsed is a measured duration."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "Nonnegative duration"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "elapsed = timeit.timeit(\"calculate()\", globals=globals(), number=5)",
+            "syntax": "timeit invokes calculate five times with access to globals.",
+            "state": "elapsed is a measured duration.",
+            "returned": "The exact number depends on runtime.",
+            "misunderstanding": "Compare timings only under controlled, relevant conditions."
+          }
+        },
+        {
+          "description": "Display result",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(result)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "result"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Print"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "result is 4950."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "4950"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(result)",
+            "syntax": "The profile target returned its answer.",
+            "state": "result is 4950.",
+            "returned": "Displays 4950.",
+            "misunderstanding": "This does not display profile statistics."
+          }
+        },
+        {
+          "description": "Check timing existence",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(elapsed >= 0)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Representative workload",
+              "lines": [
+                "elapsed"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Repeated timing",
+              "lines": [
+                "Compare"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Call profile",
+              "lines": [
+                "This assertion-like check avoids",
+                "publishing unstable timing numbers."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Optimization decision",
+              "lines": [
+                "True"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must reflect",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "measures elapsed samples",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "attributes cost to functions",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(elapsed >= 0)",
+            "syntax": "Any measured duration is nonnegative.",
+            "state": "This assertion-like check avoids publishing unstable timing numbers.",
+            "returned": "Displays True.",
+            "misunderstanding": "A boolean is stable; exact milliseconds are not."
+          }
+        }
+      ]
+    },
+    "question": "Why can the elapsed time differ while the displayed comparison stays stable?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def work():\n    return 4 * 5\nprint(work())",
+    "output": "20",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"20\"], 'Check the output values and order.'",
+    "prompt": "Should an optimization change the answer when the program’s behavior is correct?",
+    "options": [
+      "No; preserve the contract.",
+      "Yes; faster code may return anything.",
+      "Only if timing is zero."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. Performance changes should preserve tested behavior.",
+      "A faster wrong result is not an optimization.",
+      "Zero elapsed time is not a realistic requirement."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Measure a small deterministic function repeatedly without hard-coding a machine-specific duration.",
+    "filename": "py-profile-performance.py",
+    "known": [
+      "timeit can repeat a statement.",
+      "A benchmark duration depends on environment.",
+      "Correctness and speed are separate questions."
+    ],
+    "before": [
+      "Define the function before timing.",
+      "Give timeit access to the function.",
+      "Report a stable property rather than a fixed duration."
+    ],
+    "plan": [
+      "Define a small calculation.",
+      "Use timeit with globals and a repeat count.",
+      "Check result and duration type."
+    ],
+    "starter": "import timeit\ndef calculate():\n    return sum(range(50))\n# TODO: time calculate several times\nprint(calculate())",
+    "solution": "import timeit\ndef calculate():\n    return sum(range(50))\nelapsed = timeit.timeit(\"calculate()\", globals=globals(), number=3)\nprint(calculate())\nprint(elapsed >= 0)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"1225\",\"True\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"1225\",\"True\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Target",
+        "text": "Define a repeatable function."
+      },
+      {
+        "title": "Timer",
+        "text": "Pass its call as a statement to timeit."
+      },
+      {
+        "title": "Namespace",
+        "text": "Give globals so timeit can resolve calculate."
+      },
+      {
+        "title": "Small example",
+        "code": "timeit.timeit(\"calculate()\", globals=globals(), number=3)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Print the deterministic result and a stable duration check."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define small() to sum range(10) and larger() to sum five calls to small. Collect one run of larger in a cProfile.Profile named profile. Which time column includes indirect work?",
+    "filename": "independent-py-profile-performance.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "A function spends most of its time in a helper. Which statistic includes that cost?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "import cProfile\ndef small():\n    return sum(range(10))\ndef larger():\n    return sum(small() for _ in range(5))\nprofile = cProfile.Profile()\nprint(profile.runcall(larger))\nprofile.print_stats(sort=\"cumulative\")",
+    "tests": "import cProfile\nassert isinstance(profile,cProfile.Profile)\nassert sum(s.callcount for s in profile.getstats() if s.code==small.__code__)==5\nimport cProfile\nassert isinstance(profile,cProfile.Profile)\nassert sum(s.callcount for s in profile.getstats() if s.code==larger.__code__)==1\nassert small()==45 and larger()==225",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define small() to sum range(10) and larger() to sum five calls to small. Collect one run of larger in a cProfile.Profile named profile. Which time column includes indirect work?"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Profile",
+        "text": "Use cProfile.Profile()."
+      },
+      {
+        "title": "Call",
+        "text": "Run larger with runcall."
+      },
+      {
+        "title": "Report",
+        "text": "print_stats can sort by cumulative time."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Compare how many calls the outer function makes with the profile call counts."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Inspect which called function accumulates work."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the benchmark size",
+      "question": "Increase number from 5 to 50. What changes, and why should the lesson avoid promising an exact duration?",
+      "code": "import cProfile\nimport timeit\ndef calculate():\n    return sum(range(100))\nelapsed = timeit.timeit(\"calculate()\", globals=globals(), number=50)\nprint(elapsed >= 0)",
+      "output": "True",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "import timeit\ndef calculate():return sum(range(100))\nelapsed=timeit.timeit(\"calculate()\",number=5)\nprint(elapsed)",
+    "starter": "import timeit\ndef calculate():return sum(range(100))\nelapsed=timeit.timeit(\"calculate()\",number=5)\nprint(elapsed)",
+    "observedOutput": "NameError: calculate is missing from the timer namespace.",
+    "prompt": "Make the timer run calculate five times. Keep the sum of range(100) and store the timing in elapsed.",
+    "explanation": "When a statement string references a local function, pass globals=globals() or use Timer with an explicit namespace.",
+    "tests": "import timeit,unittest.mock\nassert calculate()==4950 and isinstance(elapsed,float) and elapsed>=0\ndef _watch_timer():\n    import sys\n    seen=[]\n    ns={}\n    def spy(frame,event,arg):\n        if event=='call' and frame.f_code.co_name=='calculate':seen.append(1)\n    prev=sys.getprofile()\n    try:\n        sys.setprofile(spy)\n        exec(__learning_source__,ns)\n    finally:sys.setprofile(prev)\n    assert len(seen)==5\n_watch_timer()"
+  },
+  "reflection": "What question does timeit answer, and what does a profiler add?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A function spends most of its time in a helper. Which statistic includes that cost?",
+    "correct": 0,
+    "options": [
+      "Cumulative time",
+      "Internal time alone"
+    ],
+    "explanation": "Cumulative time counts the called functions too."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "timeit — Measure execution time",
+      "url": "https://docs.python.org/3/library/timeit.html"
+    },
+    {
+      "title": "The Python Profilers",
+      "url": "https://docs.python.org/3/library/profile.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What question does timeit answer, and what does a profiler add?",
+    "reference": "timeit repeats a small statement for timing. cProfile records call statistics for a whole program. First confirm correctness, choose realistic inputs, then optimize a measured hotspot and compare again. Measure a representative workload and profile function costs before choosing an optimization.",
+    "transfer": {
+      "goal": "Define task() to return the sum of range(20). Profile exactly two calls with cProfile using a single profile object named profile.",
+      "tests": "import cProfile\nassert isinstance(profile,cProfile.Profile)\nassert sum(s.callcount for s in profile.getstats() if s.code==task.__code__)==2\nassert task()==190"
+    }
+  }
+}

@@ -1,0 +1,2348 @@
+[
+  {
+    "id": "objects",
+    "title": "Objects, references & copying",
+    "module": "python",
+    "prerequisites": [],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 25,
+    "concepts": [
+      "objects"
+    ],
+    "reviewTags": [
+      "python",
+      "objects"
+    ],
+    "objectives": [
+      "Explain objects, references & copying using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "A variable is a label attached to an object. Two labels can point to one mutable object."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "A cleaning function unexpectedly changes the source dataset."
+      },
+      {
+        "stage": "Concept",
+        "text": "Assignment binds a name; it does not clone the value. A list slice copies the outer list, but nested objects remain shared. Equality compares values; identity compares whether references point to the same object."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "Draw names as arrows to objects. A shallow copy adds a new outer node but reuses the inner nodes."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "a = [[1], [2]]\nb = a[:]\nb[0].append(9)\nprint(a)  # [[1, 9], [2]]"
+      },
+      {
+        "stage": "Prediction",
+        "text": "After b = a[:] for a nested list, does editing b[0] change the shared inner list in a?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Replace each copied row with the original row. Why can a test that only checks equality miss the bug?"
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain assignment, a shallow copy and copying each row. State why this solution is not a general recursive deep copy."
+      },
+      {
+        "stage": "Project application",
+        "text": "Keep raw observations unchanged while making a cleaned working dataset."
+      }
+    ],
+    "prediction": {
+      "prompt": "After b = a[:] for a nested list, does editing b[0] change the shared inner list in a?",
+      "answer": "Yes. The outer lists differ, but their first elements refer to the same mutable inner list."
+    },
+    "exercise": {
+      "id": "objects-code",
+      "prompt": "Complete the function below. Run the supplied checks, then try an edge case of your own.",
+      "starter": "def independent_rows(rows):\n    # Return new outer AND inner lists (one level deep).\n    pass",
+      "solution": "def independent_rows(rows):\n    return [row[:] for row in rows]",
+      "tests": "a = [[1], [2]]\nb = independent_rows(a)\nassert b == a and b is not a\nb[0].append(3)\nassert a == [[1], [2]]\nassert independent_rows([]) == []",
+      "hints": [
+        "Revisit the concept: Assignment binds a name; it does not clone the value.",
+        "Trace the smallest input by hand and write down the expected intermediate value.",
+        "Separate the transformation from input validation. Check shape or aliasing before computing.",
+        "Compare your function signature and return value with the worked example.",
+        "def independent_rows(rows):\n    return [row[:] for row in rows]"
+      ]
+    },
+    "quiz": {
+      "id": "objects-quiz",
+      "type": "single",
+      "prompt": "After b = a[:] for a nested list, does editing b[0] change the shared inner list in a?",
+      "options": [
+        "Yes, the inner list is shared",
+        "No, every object is copied",
+        "Only with immutable values"
+      ],
+      "correct": 0,
+      "explanation": "Yes. The outer lists differ, but their first elements refer to the same mutable inner list."
+    },
+    "review": {
+      "prompt": "Explain assignment, a shallow copy and copying each row. State why this solution is not a general recursive deep copy.",
+      "reference": "Yes. The outer lists differ, but their first elements refer to the same mutable inner list.",
+      "kind": "explanation"
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "functions",
+    "title": "Functions, validation & tests",
+    "module": "python",
+    "prerequisites": [
+      "objects"
+    ],
+    "version": 2,
+    "difficulty": 1,
+    "minutes": 40,
+    "concepts": [
+      "functions"
+    ],
+    "reviewTags": [
+      "python",
+      "functions"
+    ],
+    "objectives": [
+      "Explain functions, validation & tests using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "A function is a small contract: given these inputs, produce this output or a clear error."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Silent invalid values contaminate downstream calculations."
+      },
+      {
+        "stage": "Concept",
+        "text": "Keep computation separate from I/O. Validate assumptions, raise specific exceptions, and test ordinary cases, boundaries and failure cases. Type hints communicate intent but do not enforce values at runtime."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "The arithmetic mean of n observations is sum(x) / n and is undefined for an empty collection."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "def mean(values):\n    if not values:\n        raise ValueError(\"empty input\")\n    return sum(values) / len(values)\nprint(mean([2, 4]))"
+      },
+      {
+        "stage": "Prediction",
+        "text": "What should an explicitly validated mean function do for an empty list?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Remove validation. Compare ZeroDivisionError with a domain-specific ValueError. Which tells the caller more?"
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Describe the contract and one test that would catch an implementation using integer division."
+      },
+      {
+        "stage": "Project application",
+        "text": "Test a preprocessing function before embedding it in an ML pipeline."
+      }
+    ],
+    "prediction": {
+      "prompt": "What should an explicitly validated mean function do for an empty list?",
+      "answer": "Raise a documented ValueError; returning zero would silently invent an observation."
+    },
+    "exercise": {
+      "id": "functions-code",
+      "prompt": "Implement mean(values) for a list of finite numbers. Return sum divided by count without modifying the list. Raise ValueError for an empty list.",
+      "starter": "def mean(values):\n    # Raise ValueError for an empty list.\n    pass",
+      "solution": "def mean(values):\n    if not values:\n        raise ValueError(\"empty input\")\n    return sum(values) / len(values)",
+      "tests": "assert mean([2, 4]) == 3\nassert mean([-2, 2]) == 0\ntry:\n    mean([])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"empty input must raise ValueError\")\nassert mean([1, 2]) == 1.5\nassert mean([7]) == 7\nsource = [1, 3]\nmean(source)\nassert source == [1, 3]",
+      "hints": [
+        "An average needs a denominator greater than zero.",
+        "Check emptiness before division; use /, not //.",
+        "Reject an empty list with ValueError.\nFind the sum and number of values.\nDivide the sum by the count using true division.\nReturn the result.",
+        "if not values:\n    raise ValueError(\"empty input\")\n# Return sum divided by count.",
+        "The early guard gives a clear error. / keeps a fractional mean; sum and len do not mutate the list."
+      ]
+    },
+    "quiz": {
+      "id": "functions-quiz",
+      "type": "single",
+      "prompt": "What should an explicitly validated mean function do for an empty list?",
+      "options": [
+        "Return 0",
+        "Raise a documented ValueError",
+        "Return the input"
+      ],
+      "correct": 1,
+      "explanation": "Raise a documented ValueError; returning zero would silently invent an observation."
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Write the mean contract and a fractional test from memory. Why reject an empty list?",
+      "reference": "For finite numbers, return sum(values) / len(values). Reject empty input with ValueError. mean([1,2]) should be 1.5; printing alone does not return that value."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "arrays",
+    "title": "Arrays, shape & dtype",
+    "module": "numpy",
+    "prerequisites": [
+      "functions"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "arrays"
+    ],
+    "reviewTags": [
+      "numpy",
+      "arrays"
+    ],
+    "objectives": [
+      "Explain arrays, shape & dtype using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "An array is a rectangular collection with an explicit shape and a common element dtype."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Numerical data needs predictable dimensions and compact operations."
+      },
+      {
+        "stage": "Concept",
+        "text": "ndim counts axes; shape gives each axis length; size is the product of lengths. dtype affects representable values and arithmetic. NumPy integer arrays are fixed-width, unlike Python integers."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "A shape (2, 3) has two axes and 2 × 3 = 6 elements. A scalar has shape () and ndim 0."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\na = np.array([[1, 2, 3], [4, 5, 6]])\nprint(a.shape, a.ndim, a.size)\nprint(a.astype(float) / 2)"
+      },
+      {
+        "stage": "Prediction",
+        "text": "What is the shape of np.array([[1, 2, 3], [4, 5, 6]])?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Assign 1.5 into an integer array. Inspect the stored value and explain why dtype must be chosen deliberately."
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain shape versus size versus ndim using an array with shape (2, 1, 3)."
+      },
+      {
+        "stage": "Project application",
+        "text": "Represent a feature table as samples × features and document that convention."
+      }
+    ],
+    "prediction": {
+      "prompt": "What is the shape of np.array([[1, 2, 3], [4, 5, 6]])?",
+      "answer": "(2, 3): two rows, three columns, six elements and two axes."
+    },
+    "exercise": {
+      "id": "arrays-code",
+      "prompt": "Build as_float_matrix(rows). Convert regular numeric rows to a floating NumPy array and reject anything that is not 2D. Independent storage is not promised.",
+      "starter": "import numpy as np\ndef as_float_matrix(rows):\n    # Convert to floating dtype; reject arrays that are not 2D.\n    pass",
+      "solution": "import numpy as np\ndef as_float_matrix(rows):\n    a = np.asarray(rows, dtype=float)\n    if a.ndim != 2:\n        raise ValueError(\"expected 2D\")\n    return a",
+      "tests": "a = as_float_matrix([[1, 2], [3, 4]])\nassert a.shape == (2, 2) and a.dtype.kind == \"f\"\ntry:\n    as_float_matrix([1, 2])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"must reject 1D\")\nfor invalid in [3, [[[1]]]]:\n    try:\n        as_float_matrix(invalid)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"reject non-2D\")\nassert as_float_matrix(np.empty((0, 3))).shape == (0, 3)",
+      "hints": [
+        "Validate the arrangement after conversion, not the number of values.",
+        "Use np.asarray(rows, dtype=float), then check a.ndim.",
+        "Convert input with dtype=float.\nInspect the resulting ndim.\nRaise ValueError unless it equals two.\nReturn the converted array.",
+        "a = np.asarray(rows, dtype=float)\nif ...:\n    raise ValueError(\"expected 2D\")",
+        "Conversion determines representation; the guard determines dimensionality. Return the array without reshaping invalid data to conceal its layout."
+      ]
+    },
+    "quiz": {
+      "id": "arrays-quiz",
+      "type": "single",
+      "prompt": "What is the shape of np.array([[1, 2, 3], [4, 5, 6]])?",
+      "options": [
+        "(3, 2)",
+        "(2, 3)",
+        "(6,)"
+      ],
+      "correct": 1,
+      "explanation": "(2, 3): two rows, three columns, six elements and two axes."
+    },
+    "review": {
+      "kind": "prediction",
+      "prompt": "For shape (2, 1, 3), recall ndim and size. How does (3,) differ from (1, 3)?",
+      "reference": "ndim is 3 and size is 6. (3,) is a vector; (1, 3) is a one-row matrix with two axes."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "indexing",
+    "title": "Indexing, views & copies",
+    "module": "numpy",
+    "prerequisites": [
+      "arrays",
+      "objects"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "indexing"
+    ],
+    "reviewTags": [
+      "numpy",
+      "indexing"
+    ],
+    "objectives": [
+      "Explain indexing, views & copies using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "A slice can be a window into existing data rather than a new sheet of paper."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Editing a training subset unexpectedly modifies the original array."
+      },
+      {
+        "stage": "Concept",
+        "text": "Basic slicing generally returns a view. Advanced integer and Boolean indexing return copies. Use copy() when independence is required; inspect np.shares_memory instead of assuming."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "For a 1D array, start:stop:step selects indices before the exclusive stop. Negative indices count backward."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\na = np.arange(5)\nb = a[1:3]\nb[0] = 99\nprint(a)  # [0 99 2 3 4]\nprint(np.shares_memory(a, b))"
+      },
+      {
+        "stage": "Prediction",
+        "text": "If b = a[1:3] and b[0] = 99, what happens to a[1]?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Remove copy(). Equality still passes; add a mutation check to expose aliasing."
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Compare a list slice with a NumPy basic slice and explain the ownership difference."
+      },
+      {
+        "stage": "Project application",
+        "text": "Preserve raw measurements while cleaning a subset."
+      }
+    ],
+    "prediction": {
+      "prompt": "If b = a[1:3] and b[0] = 99, what happens to a[1]?",
+      "answer": "a[1] becomes 99 because this basic slice is a view into a."
+    },
+    "exercise": {
+      "id": "indexing-code",
+      "prompt": "Implement independent_middle(a) for a 1D numeric array. Return a copy of all but the first and last elements. Short arrays should produce an empty array.",
+      "starter": "import numpy as np\ndef independent_middle(a):\n    # Copy everything except the first and last elements.\n    pass",
+      "solution": "import numpy as np\ndef independent_middle(a):\n    return a[1:-1].copy()",
+      "tests": "a = np.arange(5)\nb = independent_middle(a)\nnp.testing.assert_array_equal(b, [1, 2, 3])\nassert not np.shares_memory(a, b)\nb[0] = 99\nassert a[1] == 1\nassert independent_middle(np.array([1])).size == 0\nfor n in [0, 1, 2]:\n    assert independent_middle(np.arange(n)).size == 0",
+      "hints": [
+        "You need a range selection and an ownership decision.",
+        "Use a[1:-1], but do not return that view directly.",
+        "Select from index 1 up to but not including -1.\nCopy that selection.\nReturn the detached array.",
+        "middle = a[1:-1]\n# Return an independent version.",
+        "The slice finds the middle; copy gives it independent storage. Empty slices already handle short arrays."
+      ]
+    },
+    "quiz": {
+      "id": "indexing-quiz",
+      "type": "single",
+      "prompt": "If b = a[1:3] and b[0] = 99, what happens to a[1]?",
+      "options": [
+        "It stays unchanged",
+        "It becomes 99",
+        "The array grows"
+      ],
+      "correct": 1,
+      "explanation": "a[1] becomes 99 because this basic slice is a view into a."
+    },
+    "review": {
+      "kind": "debug",
+      "prompt": "Repair return a[1:-1] when the contract promises independence. Which test catches the bug?",
+      "reference": "Return a[1:-1].copy(). Check np.shares_memory and edit the result to verify that a is unchanged."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "masks",
+    "title": "Boolean masks & selection",
+    "module": "numpy",
+    "prerequisites": [
+      "indexing"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "masks"
+    ],
+    "reviewTags": [
+      "numpy",
+      "masks"
+    ],
+    "objectives": [
+      "Explain boolean masks & selection using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "A Boolean mask asks a yes/no question at every position."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Keep only valid measurements without manually tracking indices."
+      },
+      {
+        "stage": "Concept",
+        "text": "Elementwise comparisons form Boolean arrays. Combine array conditions with & and |, enclosing comparisons in parentheses. Python and/or ask for one truth value and fail for multi-element arrays. Advanced selection makes a copy."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "The mask has one truth value per selected position. A flat filter returns as many elements as there are True values."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\na = np.array([-2., 0., 3., np.nan])\nmask = np.isfinite(a) & (a > 0)\nprint(a[mask])  # [3.]"
+      },
+      {
+        "stage": "Prediction",
+        "text": "Which operator combines two elementwise Boolean masks?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Replace & with and and interpret the ambiguous truth-value exception."
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain why NaN filtering and positive filtering are distinct checks."
+      },
+      {
+        "stage": "Project application",
+        "text": "Clean sensor measurements and record how many were removed."
+      }
+    ],
+    "prediction": {
+      "prompt": "Which operator combines two elementwise Boolean masks?",
+      "answer": "& combines masks element by element; parenthesize each comparison."
+    },
+    "exercise": {
+      "id": "masks-code",
+      "prompt": "Implement valid_positive(a) for a 1D numeric array. Return only finite values strictly greater than zero, in their original order. Do not alter a.",
+      "starter": "import numpy as np\ndef valid_positive(a):\n    # Return finite values strictly greater than zero.\n    pass",
+      "solution": "import numpy as np\ndef valid_positive(a):\n    return a[np.isfinite(a) & (a > 0)]",
+      "tests": "np.testing.assert_array_equal(valid_positive(np.array([-1., 0., 2., np.nan, np.inf])), [2.])\nassert valid_positive(np.array([-1.])).size == 0\nassert valid_positive(np.array([])).size == 0\na = np.array([3., 1., 2.])\nnp.testing.assert_array_equal(valid_positive(a), [3, 1, 2])\nnp.testing.assert_array_equal(a, [3, 1, 2])",
+      "hints": [
+        "A value must pass two independent checks.",
+        "np.isfinite(a) and (a > 0) each return Boolean arrays.",
+        "Compute the finite-value mask.\nCompute the greater-than-zero mask.\nCombine the masks with elementwise AND.\nUse the combined mask to index a.",
+        "finite = np.isfinite(a)\npositive = a > 0\n# Select using their elementwise intersection.",
+        "& intersects the two masks. Parenthesize the comparison when writing the combined expression in one line."
+      ]
+    },
+    "quiz": {
+      "id": "masks-quiz",
+      "type": "single",
+      "prompt": "Which operator combines two elementwise Boolean masks?",
+      "options": [
+        "and",
+        "&",
+        "is"
+      ],
+      "correct": 1,
+      "explanation": "& combines masks element by element; parenthesize each comparison."
+    },
+    "review": {
+      "kind": "prediction",
+      "prompt": "Without running code, filter [-1, 0, 2, NaN, infinity] for finite positive values. Explain each rejection.",
+      "reference": "Only 2 survives. -1 and 0 fail strict positivity; NaN and infinity fail finiteness. Use np.isfinite(a) & (a > 0)."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "broadcasting",
+    "title": "Broadcasting & vectorization",
+    "module": "numpy",
+    "prerequisites": [
+      "arrays",
+      "masks"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "broadcasting"
+    ],
+    "reviewTags": [
+      "numpy",
+      "broadcasting"
+    ],
+    "objectives": [
+      "Explain broadcasting & vectorization using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "Broadcasting lets one value or pattern participate across many positions without writing a Python loop."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Subtract one mean per feature from a samples-by-features matrix."
+      },
+      {
+        "stage": "Concept",
+        "text": "Compare shapes from the right. Each pair of dimensions must be equal or one must be 1. Missing leading dimensions behave as 1. Broadcasting is a conceptual expansion, not a promise that intermediate results use no memory."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "(4, 3) − (3,) produces (4, 3). (4, 3) − (4,) fails because the trailing dimensions 3 and 4 disagree."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\na = np.array([[1., 10., 100.], [3., 30., 300.]])\nprint(a - np.array([2., 20., 200.]))"
+      },
+      {
+        "stage": "Prediction",
+        "text": "What shape results from adding arrays of shape (4, 1) and (3,)?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Use a square matrix and subtract row offsets without reshaping. Why can a shape-valid expression still have the wrong meaning?"
+      },
+      {
+        "stage": "Teach it back",
+        "text": "State the right-alignment rule and explain why (4, 3) plus (4,) fails."
+      },
+      {
+        "stage": "Project application",
+        "text": "Center features using training-set statistics only; reusing test-set statistics leaks information."
+      }
+    ],
+    "prediction": {
+      "prompt": "What shape results from adding arrays of shape (4, 1) and (3,)?",
+      "answer": "(4, 3): the trailing 1 expands to 3 and the missing leading dimension expands to 4."
+    },
+    "exercise": {
+      "id": "broadcasting-code",
+      "prompt": "Implement subtract_features(x, offsets): x must be 2D and offsets must be 1D with one entry per column. Return x - offsets. Reject other shapes even if NumPy could broadcast them.",
+      "starter": "import numpy as np\ndef subtract_features(x, offsets):\n    # x is 2D; offsets is 1D with one value per column. Reject mismatches.\n    pass",
+      "solution": "import numpy as np\ndef subtract_features(x, offsets):\n    if x.ndim != 2 or offsets.ndim != 1 or x.shape[1] != offsets.size:\n        raise ValueError(\"feature mismatch\")\n    return x - offsets",
+      "tests": "np.testing.assert_array_equal(subtract_features(np.array([[2, 5], [3, 6]]), np.array([1, 2])), [[1, 3], [2, 4]])\ntry:\n    subtract_features(np.zeros((3, 2)), np.ones(3))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"mismatch must fail\")\nfor x, o in [(np.ones(2), np.ones(2)), (np.ones((2, 2)), np.ones((2, 1))), (np.ones((2, 2)), np.array(1))]:\n    try:\n        subtract_features(x, o)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"enforce dimensions\")",
+      "hints": [
+        "Array compatibility can be weaker than your function contract.",
+        "Check dimensions before accessing x.shape[1].",
+        "Check x is 2D and offsets is 1D.\nCheck offsets.size equals the column count.\nRaise ValueError on a contract mismatch.\nSubtract and return the result.",
+        "if x.ndim != 2 or offsets.ndim != 1:\n    raise ValueError(\"shape contract\")\n# Check the number of feature offsets.",
+        "The guard prevents accidental row adjustments or scalar broadcasting. Subtraction then uses one offset per column."
+      ]
+    },
+    "quiz": {
+      "id": "broadcasting-quiz",
+      "type": "single",
+      "prompt": "What shape results from adding arrays of shape (4, 1) and (3,)?",
+      "options": [
+        "(4, 3)",
+        "(4, 1)",
+        "Incompatible"
+      ],
+      "correct": 0,
+      "explanation": "(4, 3): the trailing 1 expands to 3 and the missing leading dimension expands to 4."
+    },
+    "review": {
+      "kind": "prediction",
+      "prompt": "Compare (4, 3)+(3,), (4, 3)+(4,), and (4, 3)+(4, 1). Which work and why?",
+      "reference": "The first and third work. (4,) conflicts with the trailing 3; (4,1) supplies one value per row. Missing leading axes behave as length one."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "axes",
+    "title": "Axes, reductions & normalization",
+    "module": "numpy",
+    "prerequisites": [
+      "broadcasting"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "axes"
+    ],
+    "reviewTags": [
+      "numpy",
+      "axes"
+    ],
+    "objectives": [
+      "Explain axes, reductions & normalization using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "Reducing an axis collapses that direction while preserving the others."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Compute one statistic per feature, not one statistic per sample."
+      },
+      {
+        "stage": "Concept",
+        "text": "For samples × features, mean(axis=0) reduces samples, leaving a feature vector. keepdims=True retains the reduced axis at length 1. Handle constant features explicitly when dividing by standard deviations."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "Feature mean μⱼ = Σᵢ xᵢⱼ / n. Standardization zᵢⱼ = (xᵢⱼ − μⱼ) / σⱼ; here use population standard deviation (ddof=0) and divisor 1 for constant columns."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\nx = np.array([[1., 10.], [3., 30.]])\nprint(x.mean(axis=0))  # [2. 20.]\nprint(x.mean(axis=1))  # [5.5 16.5]"
+      },
+      {
+        "stage": "Prediction",
+        "text": "For shape (5, 3), what shape does mean(axis=0) return?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Remove the constant-column guard. Diagnose the NaN result rather than hiding the warning."
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain axis=0 in words without saying only “columns.” Which dimension disappears?"
+      },
+      {
+        "stage": "Project application",
+        "text": "Build preprocessing that records the training means and scales for later inference."
+      }
+    ],
+    "prediction": {
+      "prompt": "For shape (5, 3), what shape does mean(axis=0) return?",
+      "answer": "(3,): axis 0 is reduced, leaving one mean per feature."
+    },
+    "exercise": {
+      "id": "axes-code",
+      "prompt": "Implement standardize(x) for nonempty finite 2D numeric data. Standardize columns with ddof=0, make constant columns zero, and leave x unchanged.",
+      "starter": "import numpy as np\ndef standardize(x):\n    # Nonempty 2D finite input assumed. Constant columns should become zero.\n    pass",
+      "solution": "import numpy as np\ndef standardize(x):\n    mean = x.mean(axis=0)\n    std = x.std(axis=0)\n    return (x - mean) / np.where(std == 0, 1, std)",
+      "tests": "x = np.array([[1., 4.], [3., 4.]])\nz = standardize(x)\nnp.testing.assert_allclose(z, [[-1, 0], [1, 0]])\nassert np.isfinite(z).all()\nnp.testing.assert_allclose(x, [[1, 4], [3, 4]])\nnp.testing.assert_allclose(standardize(np.array([[1., 2., 8.], [3., 6., 8.]])), [[-1, -1, 0], [1, 1, 0]])",
+      "hints": [
+        "Center first; a constant column then consists of zeros.",
+        "np.where(std == 0, 1, std) avoids dividing by zero.",
+        "Compute column means.\nCompute column standard deviations with the default ddof=0.\nReplace zero scales with one.\nSubtract means, divide by safe scales, return.",
+        "means = x.mean(axis=0)\nscales = x.std(axis=0)\n# Make scales safe before dividing.",
+        "Replacing a zero scale with one keeps the centered constant column at zero while avoiding NaN."
+      ]
+    },
+    "quiz": {
+      "id": "axes-quiz",
+      "type": "single",
+      "prompt": "For shape (5, 3), what shape does mean(axis=0) return?",
+      "options": [
+        "(5,)",
+        "(3,)",
+        "()"
+      ],
+      "correct": 1,
+      "explanation": "(3,): axis 0 is reduced, leaving one mean per feature."
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "For shape (5, 3), predict mean(axis=0) and mean(axis=1, keepdims=True) shapes. How do you handle a constant feature?",
+      "reference": "The shapes are (3,) and (5,1). Center using feature means, and replace zero feature scales with one. Fit preprocessing on training data only."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "reshape",
+    "title": "Reshape, transpose & assembly",
+    "module": "numpy",
+    "prerequisites": [
+      "axes"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "reshape"
+    ],
+    "reviewTags": [
+      "numpy",
+      "reshape"
+    ],
+    "objectives": [
+      "Explain reshape, transpose & assembly using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "Reshape regroups a fixed sequence; transpose reorders axes."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Prepare batches and assemble feature tables without mixing observations."
+      },
+      {
+        "stage": "Concept",
+        "text": "reshape preserves element count and uses an ordering convention (default C order). One dimension may be inferred using -1. Transpose swaps axes; it is not generally the same as reshaping to reversed dimensions. Reshape may return a view or copy."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "For 12 elements, shapes (3, 4) and (2, 6) are valid. Concatenation joins along an existing axis; stacking adds a new axis."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\na = np.arange(6).reshape(2, 3)\nprint(a.T)\nprint(a.reshape(3, 2))\nprint(np.concatenate([a, a], axis=0).shape)"
+      },
+      {
+        "stage": "Prediction",
+        "text": "Can six elements be reshaped into (4, 2)?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Replace transpose with reshape in the example. Track the location of value 1."
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain why a valid shape is insufficient evidence that samples remain correctly aligned."
+      },
+      {
+        "stage": "Project application",
+        "text": "Assemble batches, split with np.split when divisions are equal, and preserve row identifiers."
+      }
+    ],
+    "prediction": {
+      "prompt": "Can six elements be reshaped into (4, 2)?",
+      "answer": "No. Reshaping requires equal element counts; 4 × 2 is eight, not six."
+    },
+    "exercise": {
+      "id": "reshape-code",
+      "prompt": "Implement batches(a, width) for a 1D numeric array and an integer width. Width must be positive and divide a.size. Return consecutive rows of that width; independence is not promised.",
+      "starter": "import numpy as np\ndef batches(a, width):\n    # 1D input assumed. Positive width must divide size.\n    pass",
+      "solution": "import numpy as np\ndef batches(a, width):\n    if width <= 0 or a.size % width:\n        raise ValueError(\"invalid width\")\n    return a.reshape(-1, width)",
+      "tests": "np.testing.assert_array_equal(batches(np.arange(6), 3), [[0, 1, 2], [3, 4, 5]])\nfor w in [0, 4]:\n    try:\n        batches(np.arange(6), w)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"invalid width\")\nassert batches(np.array([]), 3).shape == (0, 3)\ntry:\n    batches(np.arange(6), -2)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"reject negative width\")",
+      "hints": [
+        "Batch boundaries must cover every value exactly once.",
+        "Use a.size % width after rejecting nonpositive widths.",
+        "Check width is positive.\nCheck size is divisible by width.\nReshape with the row count inferred.\nReturn the resulting layout.",
+        "if width <= 0:\n    raise ValueError(\"invalid width\")\n# Check divisibility before reshape.",
+        "The guard rejects impossible batch sizes. reshape(-1, width) infers the number of complete rows without padding."
+      ]
+    },
+    "quiz": {
+      "id": "reshape-quiz",
+      "type": "single",
+      "prompt": "Can six elements be reshaped into (4, 2)?",
+      "options": [
+        "Yes, NumPy pads zeros",
+        "No, element counts differ",
+        "Only for floats"
+      ],
+      "correct": 1,
+      "explanation": "No. Reshaping requires equal element counts; 4 × 2 is eight, not six."
+    },
+    "review": {
+      "kind": "prediction",
+      "prompt": "Contrast arange(6).reshape(2,3).T with arange(6).reshape(3,2). Derive their first rows.",
+      "reference": "Transpose first row is [0,3]; reshape first row is [0,1]. Transpose swaps axes; reshape follows C-order traversal. Both shapes are (3,2)."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "linear",
+    "title": "Dot products & matrix multiplication",
+    "module": "numpy",
+    "prerequisites": [
+      "reshape"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "linear"
+    ],
+    "reviewTags": [
+      "numpy",
+      "linear"
+    ],
+    "objectives": [
+      "Explain dot products & matrix multiplication using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "A dot product measures a weighted combination; a matrix product computes many such combinations."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Compute one model prediction per observation using the same feature weights."
+      },
+      {
+        "stage": "Concept",
+        "text": "For 2D matrices use @: (n, d) @ (d, k) gives (n, k). The contracted inner dimensions must agree. * is elementwise multiplication, not matrix multiplication."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "ŷᵢ = Σⱼ xᵢⱼ wⱼ + b. For x shape (n, d) and w shape (d,), x @ w has shape (n,)."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\nx = np.array([[1., 2.], [3., 4.]])\nw = np.array([2., -1.])\nprint(x @ w + 1)  # [1. 3.]"
+      },
+      {
+        "stage": "Prediction",
+        "text": "What shape results from (8, 3) @ (3, 2)?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Replace @ with *. Compare both the shape and meaning of the result."
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain the contracted dimension and derive one output value by hand."
+      },
+      {
+        "stage": "Project application",
+        "text": "Build the prediction part of linear regression before learning how weights are estimated."
+      }
+    ],
+    "prediction": {
+      "prompt": "What shape results from (8, 3) @ (3, 2)?",
+      "answer": "(8, 2): contract the shared feature dimension 3."
+    },
+    "exercise": {
+      "id": "linear-code",
+      "prompt": "Implement predict(x, w, bias) for a (samples, features) matrix, a matching 1D weight vector and a scalar bias. Return one score per sample.",
+      "starter": "import numpy as np\ndef predict(x, w, bias):\n    # x is (samples, features); w is (features,).\n    pass",
+      "solution": "import numpy as np\ndef predict(x, w, bias):\n    return x @ w + bias",
+      "tests": "np.testing.assert_allclose(predict(np.array([[1., 2.], [3., 4.]]), np.array([2., -1.]), 1), [1, 3])\nassert predict(np.ones((5, 2)), np.ones(2), 0).shape == (5,)\nassert predict(np.empty((0, 2)), np.ones(2), 0).shape == (0,)\nx = np.array([[1., 2.]])\npredict(x, np.array([1., 1.]), 0)\nnp.testing.assert_array_equal(x, [[1, 2]])",
+      "hints": [
+        "You want one scalar per row, not one product per cell.",
+        "Use @ rather than * to sum along the feature dimension.",
+        "Multiply the feature matrix by the weight vector with @.\nAdd bias to every resulting score.\nReturn the score vector.",
+        "scores = x @ w\n# Add the offset to every score.",
+        "Matrix-vector multiplication contracts features. Broadcasting the scalar bias keeps the output shape (samples,)."
+      ]
+    },
+    "quiz": {
+      "id": "linear-quiz",
+      "type": "single",
+      "prompt": "What shape results from (8, 3) @ (3, 2)?",
+      "options": [
+        "(8, 2)",
+        "(3, 3)",
+        "(8, 3, 2)"
+      ],
+      "correct": 0,
+      "explanation": "(8, 2): contract the shared feature dimension 3."
+    },
+    "review": {
+      "kind": "calculation",
+      "prompt": "Compute [2,3]·[4,-1] by hand. Predict the shape of (8,3) @ (3,2).",
+      "reference": "2×4+3×(-1)=5. The result shape is (8,2): the feature dimension 3 is summed out."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "random",
+    "title": "Randomness, sorting & reproducibility",
+    "module": "numpy",
+    "prerequisites": [
+      "linear"
+    ],
+    "version": 2,
+    "difficulty": 2,
+    "minutes": 40,
+    "concepts": [
+      "random"
+    ],
+    "reviewTags": [
+      "numpy",
+      "random"
+    ],
+    "objectives": [
+      "Explain randomness, sorting & reproducibility using a concrete counterexample.",
+      "Implement and test the idea without a revealed solution."
+    ],
+    "sections": [
+      {
+        "stage": "Intuition",
+        "text": "A seeded pseudorandom generator makes an experiment repeatable without making its sample representative."
+      },
+      {
+        "stage": "Problem being solved",
+        "text": "Compare two implementations using identical synthetic inputs."
+      },
+      {
+        "stage": "Concept",
+        "text": "Create a local np.random.default_rng(seed), avoiding shared global state. A seed supports repeatability within a compatible environment, not universal cross-version guarantees. argsort gives ordering indices so paired arrays can stay aligned."
+      },
+      {
+        "stage": "Necessary mathematics",
+        "text": "A permutation rearranges each index exactly once. Sorting features and labels independently destroys their pairing."
+      },
+      {
+        "stage": "Concrete / worked example",
+        "text": "Trace this example by hand before running it.",
+        "code": "import numpy as np\nrng = np.random.default_rng(7)\nprint(rng.normal(size=3))\nx = np.array([30, 10, 20])\norder = np.argsort(x)\nprint(x[order])"
+      },
+      {
+        "stage": "Prediction",
+        "text": "How should features and labels be shuffled together?"
+      },
+      {
+        "stage": "Experiment",
+        "text": "Change one input dimension or value. Predict the new result, then execute. Identify which assumption your change tests."
+      },
+      {
+        "stage": "Break and debug",
+        "text": "Shuffle x and y separately. Why can shapes and dtypes still look correct?"
+      },
+      {
+        "stage": "Teach it back",
+        "text": "Explain the difference between reproducibility and validity of an experiment."
+      },
+      {
+        "stage": "Project application",
+        "text": "Record seeds, dependency versions and dataset provenance in every project."
+      }
+    ],
+    "prediction": {
+      "prompt": "How should features and labels be shuffled together?",
+      "answer": "Generate one index permutation and apply it to both arrays, preserving correspondence."
+    },
+    "exercise": {
+      "id": "random-code",
+      "prompt": "Implement shuffle_pair(x, y, seed) for arrays with matching first-axis lengths. Use a local generator and one shared permutation. Return aligned shuffled copies and reject unequal lengths.",
+      "starter": "import numpy as np\ndef shuffle_pair(x, y, seed):\n    # Reject unequal lengths. Return shuffled copies aligned by row.\n    pass",
+      "solution": "import numpy as np\ndef shuffle_pair(x, y, seed):\n    if len(x) != len(y):\n        raise ValueError(\"length mismatch\")\n    order = np.random.default_rng(seed).permutation(len(x))\n    return x[order], y[order]",
+      "tests": "x = np.arange(20)\na, b = shuffle_pair(x, x * 10, 42)\nnp.testing.assert_array_equal(b, a * 10)\nc, d = shuffle_pair(x, x * 10, 42)\nnp.testing.assert_array_equal(a, c)\nnp.testing.assert_array_equal(np.sort(a), x)\nassert shuffle_pair(np.array([]), np.array([]), 1)[0].size == 0\ntry:\n    shuffle_pair(np.ones(2), np.ones(3), 1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"reject unequal lengths\")\nx = np.arange(5)\na, b = shuffle_pair(x, x*10, 9)\nassert not np.shares_memory(x, a)",
+      "hints": [
+        "Think of features and labels as one record split across arrays.",
+        "Generate the permutation once, then reuse it.",
+        "Reject different row counts.\nCreate a local seeded generator.\nGenerate one permutation of the row count.\nIndex both arrays with the same permutation and return them.",
+        "rng = np.random.default_rng(seed)\norder = rng.permutation(len(x))\n# Use order for both results.",
+        "The seed initializes a local sequence. A single order preserves pairing, and advanced indexing creates shuffled copies."
+      ]
+    },
+    "quiz": {
+      "id": "random-quiz",
+      "type": "single",
+      "prompt": "How should features and labels be shuffled together?",
+      "options": [
+        "Use independent permutations",
+        "Use one shared permutation",
+        "Sort each independently"
+      ],
+      "correct": 1,
+      "explanation": "Generate one index permutation and apply it to both arrays, preserving correspondence."
+    },
+    "review": {
+      "kind": "debug",
+      "prompt": "Diagnose shuffling features while leaving labels unchanged. What must be recorded to reproduce the experiment?",
+      "reference": "Create one permutation and index both arrays with it. Record the seed, generator/runtime versions and procedure including draw order. Repeatability does not rule out leakage or biased sampling."
+    },
+    "attribution": "Original educational content; examples authored for this project."
+  },
+  {
+    "id": "pd-tables",
+    "title": "Series, DataFrames & labeled data",
+    "module": "pandas-1",
+    "prerequisites": [
+      "random"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Distinguish a labeled column from a table and a scalar."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-tables"
+    ],
+    "objectives": [
+      "Distinguish a labeled column from a table and a scalar.",
+      "Return the score Series from a supplied student DataFrame. Preserve labels and leave the table unchanged."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A DataFrame is a table: each column describes something, and each row is one record. A student table can keep names beside scores without forcing every column to have the same data type. A Series is one labeled sequence of values. The index supplies row labels. Labels help you find records, but a label is not always a row’s position."
+      }
+    ],
+    "exercise": {
+      "id": "pd-tables-code",
+      "prompt": "Return the score Series from a supplied student DataFrame. Preserve labels and leave the table unchanged.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df[\"score\"].copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"A\", \"B\"], \"score\": [7, 9]}, index=[4, 8])\nbefore = df.copy(deep=True)\nresult = solve(df)\nassert isinstance(result, pd.Series)\npd.testing.assert_series_equal(result, df[\"score\"])\nassert df.equals(before)\nassert solve(df.iloc[:0]).empty",
+      "hints": [
+        "Think of a DataFrame as labeled columns sharing the same row index.",
+        "Find the named score column.",
+        "Find the named score column.\nSelect that column as a Series.\nReturn a copy with its labels.",
+        "def solve(df):\n    return df[\"score\"].copy()\n    # Finish the remaining steps.",
+        "NumPy handles uniform numerical arrays well. Pandas adds named columns and labeled rows so you can reason about records, not just coordinates. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Which statement about a DataFrame index is accurate?",
+      "options": [
+        "It must count 0, 1, 2 in order.",
+        "It supplies labels and may contain duplicates.",
+        "It stores column dtypes."
+      ],
+      "correct": 1,
+      "explanation": "It supplies labels and may contain duplicates.",
+      "id": "pd-tables-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "How could two objects show the same values but have different shapes?",
+      "reference": "A score Series has shape (n,); df[[\"score\"]] has shape (n, 1). Labels and dimensionality are part of the result, not just printed values."
+    }
+  },
+  {
+    "id": "pd-inspect",
+    "title": "Inspect before you change anything",
+    "module": "pandas-1",
+    "prerequisites": [
+      "pd-tables"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Choose inspection tools based on a concrete question."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-inspect"
+    ],
+    "objectives": [
+      "Choose inspection tools based on a concrete question.",
+      "Return a dictionary with rows, columns and missing_scores for the supplied table. Do not print instead of returning."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Before cleaning data, find out what arrived. head shows the first few records; tail shows the last ones. Neither is a random sample. shape answers how many rows and columns exist. dtypes answers how values are stored in each column. A number-looking string is still text until you convert it."
+      }
+    ],
+    "exercise": {
+      "id": "pd-inspect-code",
+      "prompt": "Return a dictionary with rows, columns and missing_scores for the supplied table. Do not print instead of returning.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return {\"rows\": len(df), \"columns\": len(df.columns), \"missing_scores\": int(df[\"score\"].isna().sum())}",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [10, None, 20]})\nbefore = df.copy()\nassert solve(df) == {\"rows\": 3, \"columns\": 1, \"missing_scores\": 1}\nassert solve(df.iloc[:0]) == {\"rows\": 0, \"columns\": 1, \"missing_scores\": 0}\nassert df.equals(before)",
+      "hints": [
+        "Ask a question first, then choose the inspection that answers it.",
+        "Read the two dimensions of the table.",
+        "Read the two dimensions of the table.\nisna marks missing scores; sum counts True values.\nReturn the three counts in a dictionary.",
+        "def solve(df):\n    return {\"rows\": len(df), \"columns\": len(df.columns), \"missing_scores\": int(df[\"score\"].isna().sum())}\n    # Finish the remaining steps.",
+        "A summary of the wrong type or wrong records can look convincing. Inspection catches structural mistakes before they turn into analysis. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What does df.info() return?",
+      "options": [
+        "A cleaned DataFrame.",
+        "None; its report is printed.",
+        "The number of missing cells."
+      ],
+      "correct": 1,
+      "explanation": "None; its report is printed.",
+      "id": "pd-inspect-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why is head plus describe not a complete data audit?",
+      "reference": "head sees only the beginning; numeric summaries can miss string errors, duplicate keys and missingness. Inspect structure, types, missing cells and unusual records for the actual question."
+    }
+  },
+  {
+    "id": "pd-columns",
+    "title": "Select columns without losing the table",
+    "module": "pandas-2",
+    "prerequisites": [
+      "pd-inspect"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Control whether a selection returns a Series or DataFrame."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-columns"
+    ],
+    "objectives": [
+      "Control whether a selection returns a Series or DataFrame.",
+      "Return a DataFrame containing only the score column; preserve its row labels."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Use a column name when you want one Series. Use a list of names when you want a table, even if the list contains just one name. The order of names in your list becomes the order of the result’s columns. The source table keeps its original order."
+      }
+    ],
+    "exercise": {
+      "id": "pd-columns-code",
+      "prompt": "Return a DataFrame containing only the score column; preserve its row labels.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df[[\"score\"]].copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [4, 8], \"name\": [\"A\", \"B\"]}, index=[7, 2])\nbefore = df.copy()\nr = solve(df)\nassert isinstance(r, pd.DataFrame)\nassert r.shape == (2, 1)\nassert r.index.tolist() == [7, 2]\nassert df.equals(before)",
+      "hints": [
+        "A name selects one column; a list of names requests a table.",
+        "Build a list containing the column name.",
+        "Build a list containing the column name.\nSelect using that list.\nReturn an independent table.",
+        "def solve(df):\n    return df[[\"score\"]].copy()\n    # Finish the remaining steps.",
+        "Functions often require a table with particular columns in a particular order. Returning the right values in the wrong shape can break later steps. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Which returns a one-column DataFrame?",
+      "options": [
+        "df[\"score\"]",
+        "df[[\"score\"]]",
+        "df.loc[0, \"score\"]"
+      ],
+      "correct": 1,
+      "explanation": "df[[\"score\"]]",
+      "id": "pd-columns-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "A function expected shape (5, 1) but received (5,). Diagnose it.",
+      "reference": "A Series was selected with one column name. Select a list of column names to preserve a DataFrame."
+    }
+  },
+  {
+    "id": "pd-loc-iloc",
+    "title": "Labels with loc, positions with iloc",
+    "module": "pandas-2",
+    "prerequisites": [
+      "pd-columns"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Select records by label or position without confusing the two."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-loc-iloc"
+    ],
+    "objectives": [
+      "Select records by label or position without confusing the two.",
+      "Return the first two rows by position, regardless of their labels. Preserve the original index."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "loc asks for a label. iloc asks for a position counted from zero. A row labeled 20 can be in position 1. For a single cell, put the row selector before the comma and the column selector after it. df.loc[20, \"score\"] means row label 20 and column label score."
+      }
+    ],
+    "exercise": {
+      "id": "pd-loc-iloc-code",
+      "prompt": "Return the first two rows by position, regardless of their labels. Preserve the original index.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df.iloc[:2].copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [9, 7, 8]}, index=[20, 5, 90])\nbefore = df.copy()\nassert solve(df).index.tolist() == [20, 5]\nassert solve(df.iloc[:1]).shape == (1, 1)\nassert df.equals(before)",
+      "hints": [
+        "loc reads names; iloc counts places.",
+        "Use positional selection, not labels.",
+        "Use positional selection, not labels.\nSlice from the beginning up to but excluding position 2.",
+        "def solve(df):\n    return df.iloc[:2].copy()\n    # Finish the remaining steps.",
+        "After filtering or sorting, row labels often no longer match positions. Confusing them can select a plausible but wrong record. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "For unique sorted labels, loc[20:40]…",
+      "options": [
+        "Excludes label 40.",
+        "Includes label 40 when it exists.",
+        "Counts twenty positions."
+      ],
+      "correct": 1,
+      "explanation": "Includes label 40 when it exists.",
+      "id": "pd-loc-iloc-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "After sorting, how do you reliably take the top three rows?",
+      "reference": "Use iloc[:3] for positions. Labels may have stayed attached to their original records."
+    }
+  },
+  {
+    "id": "pd-filter",
+    "title": "Build a Boolean filter one piece at a time",
+    "module": "pandas-3",
+    "prerequisites": [
+      "pd-loc-iloc"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Build and inspect a Boolean Series before selecting rows."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-filter"
+    ],
+    "objectives": [
+      "Build and inspect a Boolean Series before selecting rows.",
+      "Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Start with a column. Compare its values with a threshold. The result is a Boolean Series: one True or False decision per row. Pass that mask to the table to keep the True rows. The original rows are not deleted. This is the NumPy mask idea with row labels attached."
+      }
+    ],
+    "exercise": {
+      "id": "pd-filter-code",
+      "prompt": "Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    scores = df[\"score\"]\n    mask = scores >= 80\n    return df[mask].copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [80, 79, 95, None]}, index=[4, 1, 8, 6])\nbefore = df.copy()\nassert solve(df).index.tolist() == [4, 8]\nassert solve(df.iloc[:0]).empty\nassert df.equals(before)",
+      "hints": [
+        "Column → comparison → decisions → selected records.",
+        "Select the score Series.",
+        "Select the score Series.\nCompare each value with the inclusive threshold.\nUse the mask to select a new table.",
+        "def solve(df):\n    scores = df[\"score\"]\n    # Finish the remaining steps.",
+        "Filtering answers questions such as “Which students scored at least 80?” Separating the mask lets you inspect why a row was included. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "How do you combine two Boolean Series element by element?",
+      "options": [
+        "With Python and.",
+        "With &, using parentheses for full comparisons.",
+        "With a comma."
+      ],
+      "correct": 1,
+      "explanation": "With &, using parentheses for full comparisons.",
+      "id": "pd-filter-quiz"
+    },
+    "review": {
+      "kind": "code",
+      "prompt": "Closed book: Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input. Write a complete solve(df) function, including the Pandas import.",
+      "reference": "import pandas as pd\ndef solve(df):\n    scores = df[\"score\"]\n    mask = scores >= 80\n    return df[mask].copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [80, 79, 95, None]}, index=[4, 1, 8, 6])\nbefore = df.copy()\nassert solve(df).index.tolist() == [4, 8]\nassert solve(df.iloc[:0]).empty\nassert df.equals(before)"
+    }
+  },
+  {
+    "id": "pd-modify",
+    "title": "Create, rename & remove columns deliberately",
+    "module": "pandas-4",
+    "prerequisites": [
+      "pd-filter"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Distinguish a returned transformation from assignment to a table."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-modify"
+    ],
+    "objectives": [
+      "Distinguish a returned transformation from assignment to a table.",
+      "Return a copy with a bonus column equal to score + 5, leaving the caller’s input unchanged."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A column expression can compute values without changing the table. Assigning those values to df[\"new_name\"] adds or replaces a column. For independent editing, start with a copy. Methods such as rename and drop normally return a result; keep it by assigning it to a name."
+      }
+    ],
+    "exercise": {
+      "id": "pd-modify-code",
+      "prompt": "Return a copy with a bonus column equal to score + 5, leaving the caller’s input unchanged.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    result = df.copy()\n    result[\"bonus\"] = result[\"score\"] + 5\n    return result",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [70, 90]})\nbefore = df.copy()\nr = solve(df)\nassert r[\"bonus\"].tolist() == [75, 95]\nassert df.equals(before)\nassert \"bonus\" not in df.columns",
+      "hints": [
+        "Compute a result, then decide which name should refer to it.",
+        "Copy before editing.",
+        "Copy before editing.\nCompute score plus five as a Series.\nAssign bonus on the copy and return it.",
+        "def solve(df):\n    result = df.copy()\n    # Finish the remaining steps.",
+        "A cleaning helper should not quietly rewrite a caller’s original data. Clear assignments make the changes visible and testable. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "How do you safely keep rename output?",
+      "options": [
+        "Call df.rename(...) and ignore its return.",
+        "Assign the returned table to a name.",
+        "Use a chained assignment."
+      ],
+      "correct": 1,
+      "explanation": "Assign the returned table to a name.",
+      "id": "pd-modify-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "What two things should you test in a non-mutating cleaning helper?",
+      "reference": "Test the returned values/labels and compare the original input with a pre-call copy."
+    }
+  },
+  {
+    "id": "pd-missing",
+    "title": "Missing values are a question, not a nuisance",
+    "module": "pandas-5",
+    "prerequisites": [
+      "pd-modify"
+    ],
+    "version": 1,
+    "difficulty": 1,
+    "minutes": 35,
+    "concepts": [
+      "Inspect missing cells and choose a defensible handling strategy."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-missing"
+    ],
+    "objectives": [
+      "Inspect missing cells and choose a defensible handling strategy.",
+      "Return rows with observed scores, leaving missing values in the source unchanged."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A missing value says that a measurement is unavailable. It does not automatically mean zero. A missing exam score might mean absence, a pending result, or a data-entry failure. isna marks missing cells. notna marks available cells. Count and inspect those records before deciding to drop or fill them."
+      }
+    ],
+    "exercise": {
+      "id": "pd-missing-code",
+      "prompt": "Return rows with observed scores, leaving missing values in the source unchanged.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df.dropna(subset=[\"score\"]).copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [0, None, 80], \"note\": [None, \"pending\", \"ok\"]})\nbefore = df.copy()\nassert solve(df)[\"score\"].tolist() == [0.0, 80.0]\nassert df.equals(before)\nassert solve(df.iloc[:0]).empty",
+      "hints": [
+        "Detect → investigate meaning → choose a policy → record its effect.",
+        "Limit missingness handling to the required score column.",
+        "Limit missingness handling to the required score column.\nKeep legitimate zero scores and missing optional notes.\nReturn the selected records.",
+        "def solve(df):\n    return df.dropna(subset=[\"score\"]).copy()\n    # Finish the remaining steps.",
+        "Filling an unknown score with zero changes the meaning of an average. Dropping rows can also remove an important group from an analysis. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Before filling missing values, what matters most?",
+      "options": [
+        "Removing every warning.",
+        "Understanding what the missingness represents.",
+        "Choosing the shortest method chain."
+      ],
+      "correct": 1,
+      "explanation": "Understanding what the missingness represents.",
+      "id": "pd-missing-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why might dropping missing rows bias a report?",
+      "reference": "Missingness may be more common in particular groups. Dropping them changes who the report represents; report coverage and investigate the cause."
+    }
+  },
+  {
+    "id": "pd-duplicates",
+    "title": "Duplicate rows versus repeated events",
+    "module": "pandas-6",
+    "prerequisites": [
+      "pd-missing"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Choose the right record identity before deduplicating."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-duplicates"
+    ],
+    "objectives": [
+      "Choose the right record identity before deduplicating.",
+      "Remove exact duplicate rows while preserving the first occurrence and all distinct orders."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Two identical rows might be a repeated file import. Two orders from the same customer might be perfectly legitimate. Decide what one row represents before removing anything. duplicated marks repeated records. drop_duplicates returns a table with selected repetitions removed. The subset argument defines which columns determine identity."
+      }
+    ],
+    "exercise": {
+      "id": "pd-duplicates-code",
+      "prompt": "Remove exact duplicate rows while preserving the first occurrence and all distinct orders.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df.drop_duplicates().copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"order_id\": [1, 1, 2], \"customer\": [7, 7, 7]})\nbefore = df.copy()\nassert solve(df)[\"order_id\"].tolist() == [1, 2]\nassert df.equals(before)\nassert solve(df.iloc[:0]).empty",
+      "hints": [
+        "Define the unit of observation before deciding what counts as the same record.",
+        "Compare entire records, not just customers.",
+        "Compare entire records, not just customers.\nKeep the first occurrence of each distinct row.",
+        "def solve(df):\n    return df.drop_duplicates().copy()\n    # Finish the remaining steps.",
+        "Blindly keeping one row per customer can erase valid orders and understate revenue. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What must be decided before deduplication?",
+      "options": [
+        "Which method is fastest.",
+        "What one row represents and which fields identify it.",
+        "Whether the index starts at zero."
+      ],
+      "correct": 1,
+      "explanation": "What one row represents and which fields identify it.",
+      "id": "pd-duplicates-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why inspect keep=False duplicate keys?",
+      "reference": "It reveals all candidate records, including the first, so you can compare conflicts instead of silently discarding evidence."
+    }
+  },
+  {
+    "id": "pd-sort",
+    "title": "Sort whole records, then rank them",
+    "module": "pandas-7",
+    "prerequisites": [
+      "pd-duplicates"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Order records without breaking the relationship between columns."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-sort"
+    ],
+    "objectives": [
+      "Order records without breaking the relationship between columns.",
+      "Return the two highest-scoring rows; break tied scores by name in alphabetical order."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Sorting a table moves entire rows. A name stays beside its score. sort_values orders by values in a named column; sort_index orders by row labels. Descending order puts large values first. It does not reset the labels attached to those rows."
+      }
+    ],
+    "exercise": {
+      "id": "pd-sort-code",
+      "prompt": "Return the two highest-scoring rows; break tied scores by name in alphabetical order.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    ranked = df.sort_values([\"score\", \"name\"], ascending=[False, True])\n    return ranked.head(2).copy()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Z\", \"A\", \"B\"], \"score\": [90, 90, 80]})\nbefore = df.copy()\nassert solve(df)[\"name\"].tolist() == [\"A\", \"Z\"]\nassert solve(df.iloc[:1]).shape == (1, 2)\nassert df.equals(before)",
+      "hints": [
+        "Rows travel together; their index labels travel with them.",
+        "Sort score descending and name ascending.",
+        "Sort score descending and name ascending.\nTake the first two ranked rows.",
+        "def solve(df):\n    ranked = df.sort_values([\"score\", \"name\"], ascending=[False, True])\n    # Finish the remaining steps.",
+        "Ranking performance or recent events requires the right ordering. Sorting one column independently would detach values from their records. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "After sort_values, the index…",
+      "options": [
+        "Always becomes consecutive.",
+        "Remains attached to its original records.",
+        "Disappears."
+      ],
+      "correct": 1,
+      "explanation": "Remains attached to its original records.",
+      "id": "pd-sort-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "How do you select the first row after ranking by score?",
+      "reference": "Sort whole records then use iloc[0] or head(1). Do not assume row label 0 is now the best score."
+    }
+  },
+  {
+    "id": "pd-text",
+    "title": "Clean text without erasing meaning",
+    "module": "pandas-8",
+    "prerequisites": [
+      "pd-sort"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Normalize inconsistent category text with explicit string operations."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-text"
+    ],
+    "objectives": [
+      "Normalize inconsistent category text with explicit string operations.",
+      "Return a city Series with surrounding whitespace removed and letters lowercased; preserve missing entries."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Computers treat \" Lahore \", \"lahore\" and \"LAHORE\" as different strings. A small normalization policy can make them comparable. The .str accessor applies string methods to each value in a Series. strip removes surrounding whitespace; lower changes letters to lower case."
+      }
+    ],
+    "exercise": {
+      "id": "pd-text-code",
+      "prompt": "Return a city Series with surrounding whitespace removed and letters lowercased; preserve missing entries.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    trimmed = df[\"city\"].str.strip()\n    return trimmed.str.lower()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\" Lahore \", None, \"KARACHI\"]})\nbefore = df.copy()\nr = solve(df)\nassert r.iloc[0] == \"lahore\"\nassert pd.isna(r.iloc[1])\nassert r.iloc[2] == \"karachi\"\nassert df.equals(before)",
+      "hints": [
+        "Normalize representation, not the meaning of the record.",
+        "Strip surrounding whitespace.",
+        "Strip surrounding whitespace.\nLowercase letters without stringifying missing cells.",
+        "def solve(df):\n    trimmed = df[\"city\"].str.strip()\n    # Finish the remaining steps.",
+        "Unclean categories split one real group into several apparent groups and distort counts. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Which operation removes surrounding spaces?",
+      "options": [
+        ".str.lower()",
+        ".str.strip()",
+        ".str.split()"
+      ],
+      "correct": 1,
+      "explanation": ".str.strip()",
+      "id": "pd-text-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why avoid converting a missing string to ordinary text?",
+      "reference": "The literal word \"nan\" is no longer recognized as missing and can become a false category."
+    }
+  },
+  {
+    "id": "pd-types",
+    "title": "Convert values and expose failed conversions",
+    "module": "pandas-9",
+    "prerequisites": [
+      "pd-text"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Separate valid numbers from unparseable text without hiding failures."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-types"
+    ],
+    "objectives": [
+      "Separate valid numbers from unparseable text without hiding failures.",
+      "Return a numeric Series and a Boolean failure Series as a tuple. A failure means present input that could not be parsed."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "\"100\" is text, even though it looks numeric. Converting a column lets arithmetic operate on quantities rather than concatenate strings. to_numeric with errors=\"coerce\" marks unparseable text as missing. That is useful only if you also inspect which entries failed."
+      }
+    ],
+    "exercise": {
+      "id": "pd-types-code",
+      "prompt": "Return a numeric Series and a Boolean failure Series as a tuple. A failure means present input that could not be parsed.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    raw = df[\"amount\"]\n    numeric = pd.to_numeric(raw, errors=\"coerce\")\n    failed = raw.notna() & numeric.isna()\n    return numeric, failed",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [\"0\", \"bad\", None, \"2.5\"]})\nbefore = df.copy()\nnumeric, failed = solve(df)\nassert numeric.iloc[0] == 0\nassert numeric.iloc[3] == 2.5\nassert failed.tolist() == [False, True, False, False]\nassert df.equals(before)",
+      "hints": [
+        "Parse → identify failures → decide what to do with them.",
+        "Parse the amount column without overwriting raw text.",
+        "Parse the amount column without overwriting raw text.\nCompare original availability with parsed missingness.\nReturn both values and audit mask.",
+        "def solve(df):\n    raw = df[\"amount\"]\n    # Finish the remaining steps.",
+        "A silent conversion can turn real data problems into invisible missing values. Keep a failure mask so you can explain what happened. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What does errors=\"coerce\" guarantee?",
+      "options": [
+        "Bad text is corrected.",
+        "Unparseable values become missing markers.",
+        "The output contains no missing values."
+      ],
+      "correct": 1,
+      "explanation": "Unparseable values become missing markers.",
+      "id": "pd-types-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "How would you distinguish absent values from malformed numbers?",
+      "reference": "Keep the raw column, parse separately, and use raw.notna() & parsed.isna() for new failures."
+    }
+  },
+  {
+    "id": "pd-transform",
+    "title": "Vectorize first; use map and apply deliberately",
+    "module": "pandas-10",
+    "prerequisites": [
+      "pd-types"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Choose a simple transformation rather than treating apply as universal."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-transform"
+    ],
+    "objectives": [
+      "Choose a simple transformation rather than treating apply as universal.",
+      "Return the elementwise price × quantity Series without modifying the table."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A Series can add, multiply and compare all its values directly. You do not need a Python function for ordinary arithmetic. map translates individual values using a dictionary or function. apply can call custom logic, but it is not the first choice when a built-in operation already expresses the task."
+      }
+    ],
+    "exercise": {
+      "id": "pd-transform-code",
+      "prompt": "Return the elementwise price × quantity Series without modifying the table.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df[\"price\"] * df[\"quantity\"]",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"price\": [10, 4], \"quantity\": [0, 3]}, index=[9, 2])\nbefore = df.copy()\nassert solve(df).tolist() == [0, 12]\nassert solve(df).index.tolist() == [9, 2]\nassert df.equals(before)",
+      "hints": [
+        "Use a column expression for arithmetic, a mapping for a lookup, and custom functions only for custom rules.",
+        "Select the two quantity columns.",
+        "Select the two quantity columns.\nMultiply the Series and return the result.",
+        "def solve(df):\n    return df[\"price\"] * df[\"quantity\"]\n    # Finish the remaining steps.",
+        "Simple column operations make intent visible and are easier to test than a row function that hides several decisions. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "For price times quantity, prefer…",
+      "options": [
+        "A row-wise apply by default.",
+        "Direct multiplication of the two Series.",
+        "A nested Python loop."
+      ],
+      "correct": 1,
+      "explanation": "Direct multiplication of the two Series.",
+      "id": "pd-transform-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why inspect the result of a dictionary map for missing values?",
+      "reference": "Unknown codes map to missing values. Separate unknown present codes from input that was already absent."
+    }
+  },
+  {
+    "id": "pd-groupby",
+    "title": "GroupBy: split, apply, combine",
+    "module": "pandas-11",
+    "prerequisites": [
+      "pd-transform"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Explain and implement a grouped summary as separate operations."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-groupby"
+    ],
+    "objectives": [
+      "Explain and implement a grouped summary as separate operations.",
+      "Return mean salary by department as a Series sorted by department label. Do not mutate df."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Grouping puts records with the same key into conceptual buckets. It does not immediately calculate a summary. Choose the values to summarize, then choose a calculation. The result has one entry per group rather than one entry per original row."
+      }
+    ],
+    "exercise": {
+      "id": "pd-groupby-code",
+      "prompt": "Return mean salary by department as a Series sorted by department label. Do not mutate df.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    grouped = df.groupby(\"department\", sort=True)\n    salaries = grouped[\"salary\"]\n    return salaries.mean()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"B\", \"A\", \"A\"], \"salary\": [30., 10., 20.]})\nbefore = df.copy()\nassert solve(df).to_dict() == {\"A\": 15., \"B\": 30.}\nassert solve(df).index.tolist() == [\"A\", \"B\"]\nassert df.equals(before)",
+      "hints": [
+        "Split by a key → select a quantity → reduce each group → combine results.",
+        "Define department groups.",
+        "Define department groups.\nSelect salaries inside those groups.\nReturn one mean per department.",
+        "def solve(df):\n    grouped = df.groupby(\"department\", sort=True)\n    # Finish the remaining steps.",
+        "An overall average can conceal differences between departments. Grouped summaries answer questions at the right level. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What does groupby create before aggregation?",
+      "options": [
+        "A table of averages.",
+        "A grouping object that describes which rows belong together.",
+        "A permanently reordered source."
+      ],
+      "correct": 1,
+      "explanation": "A grouping object that describes which rows belong together.",
+      "id": "pd-groupby-quiz"
+    },
+    "review": {
+      "kind": "code",
+      "prompt": "Closed book: Return mean salary by department as a Series sorted by department label. Do not mutate df. Write a complete solve(df) function, including the Pandas import.",
+      "reference": "import pandas as pd\ndef solve(df):\n    grouped = df.groupby(\"department\", sort=True)\n    salaries = grouped[\"salary\"]\n    return salaries.mean()",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"B\", \"A\", \"A\"], \"salary\": [30., 10., 20.]})\nbefore = df.copy()\nassert solve(df).to_dict() == {\"A\": 15., \"B\": 30.}\nassert solve(df).index.tolist() == [\"A\", \"B\"]\nassert df.equals(before)"
+    }
+  },
+  {
+    "id": "pd-aggregate",
+    "title": "Choose the quantity you want to summarize",
+    "module": "pandas-12",
+    "prerequisites": [
+      "pd-groupby"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Distinguish totals, typical values, coverage and distinct counts."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-aggregate"
+    ],
+    "objectives": [
+      "Distinguish totals, typical values, coverage and distinct counts.",
+      "Return rows, observed and distinct counts for the customer column as a dictionary; missing customers are not distinct observed customers."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A reduction turns many values into a smaller summary. The useful reduction depends on the question: total sales, median salary, smallest temperature or number of observed readings. Counting rows, observed values and distinct values are different tasks. State which one you need before writing code."
+      }
+    ],
+    "exercise": {
+      "id": "pd-aggregate-code",
+      "prompt": "Return rows, observed and distinct counts for the customer column as a dictionary; missing customers are not distinct observed customers.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    customers = df[\"customer\"]\n    return {\"rows\": len(df), \"observed\": int(customers.count()), \"distinct\": int(customers.nunique())}",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"customer\": [\"A\", \"A\", None, \"B\"]})\nassert solve(df) == {\"rows\": 4, \"observed\": 3, \"distinct\": 2}\nassert solve(df.iloc[:0]) == {\"rows\": 0, \"observed\": 0, \"distinct\": 0}",
+      "hints": [
+        "Name the quantity, the population and the missing-value policy.",
+        "Count all records with len.",
+        "Count all records with len.\nCount observed customer values.\nCount distinct observed customer labels.",
+        "def solve(df):\n    customers = df[\"customer\"]\n    # Finish the remaining steps.",
+        "A report can use correct syntax and still answer the wrong question—for example, reporting number of rows instead of number of customers. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Which counts distinct observed categories?",
+      "options": [
+        "count()",
+        "nunique()",
+        "len()"
+      ],
+      "correct": 1,
+      "explanation": "nunique()",
+      "id": "pd-aggregate-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why can a zero sum be ambiguous?",
+      "reference": "The default sum can return zero with no observed values. Use a minimum count when unknown total must remain missing."
+    }
+  },
+  {
+    "id": "pd-merge",
+    "title": "Merge records using keys",
+    "module": "pandas-13",
+    "prerequisites": [
+      "pd-aggregate"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Explain matching keys and validate merge cardinality."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-merge"
+    ],
+    "objectives": [
+      "Explain matching keys and validate merge cardinality.",
+      "Inner-merge customers with orders on customer_id, requiring unique customer keys. Do not alter either input."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A merge connects rows that share a key, such as customer_id. One customer can match several orders, so the customer’s information appears once per matching order. Start with an inner merge: keep matches found in both tables. Unmatched records disappear from that result; inspect them before deciding that is acceptable."
+      }
+    ],
+    "exercise": {
+      "id": "pd-merge-code",
+      "prompt": "Inner-merge customers with orders on customer_id, requiring unique customer keys. Do not alter either input.",
+      "starter": "import pandas as pd\ndef solve(customers, orders):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(customers, orders):\n    return customers.merge(orders, on=\"customer_id\", how=\"inner\", validate=\"one_to_many\")",
+      "tests": "import pandas as pd\ncustomers = pd.DataFrame({\"customer_id\": [1, 2], \"name\": [\"A\", \"B\"]})\norders = pd.DataFrame({\"customer_id\": [1, 1, 3], \"amount\": [10, 20, 30]})\nbefore = customers.copy()\nr = solve(customers, orders)\nassert r[\"amount\"].tolist() == [10, 20]\nassert r[\"name\"].tolist() == [\"A\", \"A\"]\nassert customers.equals(before)\ntry:\n    solve(pd.concat([customers, customers]), orders)\nexcept pd.errors.MergeError:\n    pass\nelse:\n    raise AssertionError(\"Duplicate lookup accepted\")",
+      "hints": [
+        "For each key, count matches on both sides before trusting the joined row count.",
+        "Identify the shared customer_id key.",
+        "Identify the shared customer_id key.\nChoose inner matching.\nValidate uniqueness on the customer side.",
+        "def solve(customers, orders):\n    return customers.merge(orders, on=\"customer_id\", how=\"inner\", validate=\"one_to_many\")\n    # Finish the remaining steps.",
+        "Joining the wrong key or joining duplicate lookup keys can multiply records and inflate totals without producing an error. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What protects a customer lookup from duplicate keys during enrichment?",
+      "options": [
+        "Sorting before merge.",
+        "validate=\"many_to_one\" when orders are on the left.",
+        "Resetting the index."
+      ],
+      "correct": 1,
+      "explanation": "validate=\"many_to_one\" when orders are on the left.",
+      "id": "pd-merge-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Revenue doubled after joining a lookup. What would you inspect first?",
+      "reference": "Check lookup key uniqueness, merge cardinality and row counts per key. Duplicate keys on both sides can multiply matches."
+    }
+  },
+  {
+    "id": "pd-concat",
+    "title": "Concat stacks tables; it does not match keys",
+    "module": "pandas-13",
+    "prerequisites": [
+      "pd-merge"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Distinguish appending compatible records from relational matching."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-concat"
+    ],
+    "objectives": [
+      "Distinguish appending compatible records from relational matching.",
+      "Stack two tables with identical ordered columns. Raise ValueError for different schemas; return a fresh consecutive index."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "concat can stack one month’s rows under another month’s rows. It does not look for matching customer IDs. Column names align during a row-wise concat. If one table lacks a column, the combined table contains missing values there."
+      }
+    ],
+    "exercise": {
+      "id": "pd-concat-code",
+      "prompt": "Stack two tables with identical ordered columns. Raise ValueError for different schemas; return a fresh consecutive index.",
+      "starter": "import pandas as pd\ndef solve(first, second):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(first, second):\n    if first.columns.tolist() != second.columns.tolist():\n        raise ValueError(\"Different columns\")\n    return pd.concat([first, second], ignore_index=True)",
+      "tests": "import pandas as pd\na = pd.DataFrame({\"amount\": [10]}, index=[7])\nb = pd.DataFrame({\"amount\": [20]}, index=[7])\nr = solve(a, b)\nassert r[\"amount\"].tolist() == [10, 20]\nassert r.index.tolist() == [0, 1]\ntry:\n    solve(a, pd.DataFrame({\"other\": [3]}))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"Schema mismatch ignored\")",
+      "hints": [
+        "Concat adds blocks along an axis; merge matches records by key.",
+        "Compare ordered column labels.",
+        "Compare ordered column labels.\nReject incompatible schemas.\nStack compatible records with a fresh index.",
+        "def solve(first, second):\n    if first.columns.tolist() != second.columns.tolist():\n    # Finish the remaining steps.",
+        "Monthly extracts should usually be appended, while lookup information should usually be merged. Mixing these operations changes the dataset’s meaning. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Does row-wise concat match customer keys?",
+      "options": [
+        "Yes, like an inner join.",
+        "No; it stacks rows and aligns column labels.",
+        "Only if the index is reset."
+      ],
+      "correct": 1,
+      "explanation": "No; it stacks rows and aligns column labels.",
+      "id": "pd-concat-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "What should you inspect before concatenating CSV extracts?",
+      "reference": "Column names, column order, dtypes, units, time coverage and duplicate-record policy. Concat itself does not validate their meaning."
+    }
+  },
+  {
+    "id": "pd-reshape",
+    "title": "Wide and long tables tell the same measurements",
+    "module": "pandas-14",
+    "prerequisites": [
+      "pd-concat"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Reshape measurements without confusing layout changes with aggregation."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-reshape"
+    ],
+    "objectives": [
+      "Reshape measurements without confusing layout changes with aggregation.",
+      "Melt Jan and Feb sales into store, month and sales columns without changing the source."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A wide table puts repeated measurement types in separate columns, such as Jan and Feb. A long table stores the measurement name in a column and one measurement per row. melt turns measurement columns into rows. pivot reverses a unique mapping; pivot_table also aggregates when several records belong to the same output cell."
+      }
+    ],
+    "exercise": {
+      "id": "pd-reshape-code",
+      "prompt": "Melt Jan and Feb sales into store, month and sales columns without changing the source.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return df.melt(id_vars=[\"store\"], value_vars=[\"Jan\", \"Feb\"], var_name=\"month\", value_name=\"sales\")",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"B\"], \"Jan\": [10, 20], \"Feb\": [15, 25]})\nbefore = df.copy()\nr = solve(df)\nassert r.columns.tolist() == [\"store\", \"month\", \"sales\"]\nassert len(r) == 4\nassert r[\"sales\"].sum() == 70\nassert df.equals(before)",
+      "hints": [
+        "Identify the record key, the measurement name and the measurement value.",
+        "Keep store as the identifier.",
+        "Keep store as the identifier.\nStack only Jan and Feb into measurement rows.\nName the measurement label month and its value sales.",
+        "def solve(df):\n    return df.melt(id_vars=[\"store\"], value_vars=[\"Jan\", \"Feb\"], var_name=\"month\", value_name=\"sales\")\n    # Finish the remaining steps.",
+        "Long form often makes grouping and plotting easier. Reshaping should preserve the measurements unless an explicit aggregation is part of the task. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Which operation deliberately aggregates duplicate pivot cells?",
+      "options": [
+        "pivot without an aggregation.",
+        "pivot_table with an explicit aggfunc.",
+        "melt with fewer columns."
+      ],
+      "correct": 1,
+      "explanation": "pivot_table with an explicit aggfunc.",
+      "id": "pd-reshape-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why compare totals before and after a reshape?",
+      "reference": "A pure layout change should retain intended measurements. Unexpected total changes reveal dropped, duplicated or aggregated values."
+    }
+  },
+  {
+    "id": "pd-dates",
+    "title": "Dates are typed values, not just strings",
+    "module": "pandas-15",
+    "prerequisites": [
+      "pd-reshape"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Parse, inspect and filter dates with an explicit format."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-dates"
+    ],
+    "objectives": [
+      "Parse, inspect and filter dates with an explicit format.",
+      "Return a datetime Series parsed as YYYY-MM-DD; malformed values become NaT and the source stays unchanged."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Date text becomes useful for calendar questions after conversion. A datetime Series supports .dt.year, .dt.month and .dt.day. Malformed dates should remain visible in an audit. Sorting text is not a substitute for parsing, especially when date formats differ."
+      }
+    ],
+    "exercise": {
+      "id": "pd-dates-code",
+      "prompt": "Return a datetime Series parsed as YYYY-MM-DD; malformed values become NaT and the source stays unchanged.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"date\": [\"2025-01-02\", \"bad\", None]})\nbefore = df.copy()\nr = solve(df)\nassert r.iloc[0] == pd.Timestamp(\"2025-01-02\")\nassert r.isna().sum() == 2\nassert df.equals(before)",
+      "hints": [
+        "Parse the calendar meaning before ordering or extracting parts.",
+        "Declare the source format.",
+        "Declare the source format.\nParse while retaining failure as NaT.",
+        "def solve(df):\n    return pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    # Finish the remaining steps.",
+        "An invalid date can move a record outside the analysis window or silently disappear from a time summary. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Which marker represents a missing datetime?",
+      "options": [
+        "A guaranteed zero timestamp.",
+        "NaT.",
+        "The word None stored as ordinary text."
+      ],
+      "correct": 1,
+      "explanation": "NaT.",
+      "id": "pd-dates-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Why use an exclusive next-period endpoint for timestamps?",
+      "reference": "It includes every time on the final day without guessing the last representable timestamp."
+    }
+  },
+  {
+    "id": "pd-categories",
+    "title": "Categories and meaningful order",
+    "module": "pandas-16",
+    "prerequisites": [
+      "pd-dates"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Use categorical labels while detecting values outside the allowed set."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-categories"
+    ],
+    "objectives": [
+      "Use categorical labels while detecting values outside the allowed set.",
+      "Return ordered categorical priorities low, medium, high; unknown labels become missing."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A categorical column represents values drawn from a known set of labels. Repeated labels can be stored using category codes and a category list. Some categories have a meaningful order, such as low, medium, high. Alphabetical order is not that order."
+      }
+    ],
+    "exercise": {
+      "id": "pd-categories-code",
+      "prompt": "Return ordered categorical priorities low, medium, high; unknown labels become missing.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    kind = pd.CategoricalDtype([\"low\", \"medium\", \"high\"], ordered=True)\n    return df[\"priority\"].astype(kind)",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"priority\": [\"high\", \"low\", \"urgent\"]})\nbefore = df.copy()\nr = solve(df)\nassert r.cat.ordered\nassert r.cat.categories.tolist() == [\"low\", \"medium\", \"high\"]\nassert pd.isna(r.iloc[2])\nassert df.equals(before)",
+      "hints": [
+        "Categories define allowed labels; ordered categories also define a comparison order.",
+        "Define the allowed labels in semantic order.",
+        "Define the allowed labels in semantic order.\nCast the Series and inspect new missing values.",
+        "def solve(df):\n    kind = pd.CategoricalDtype([\"low\", \"medium\", \"high\"], ordered=True)\n    # Finish the remaining steps.",
+        "An explicit category set catches unexpected labels and makes ordered reporting intentional. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Are category codes distances between labels?",
+      "options": [
+        "Yes, code differences are meaningful.",
+        "No; they are internal identifiers.",
+        "Only for strings."
+      ],
+      "correct": 1,
+      "explanation": "No; they are internal identifiers.",
+      "id": "pd-categories-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "What can happen when a new label is cast to a fixed category set?",
+      "reference": "It may become missing. Preserve raw values and audit unknown labels instead of silently losing them."
+    }
+  },
+  {
+    "id": "pd-files",
+    "title": "Load and export local datasets",
+    "module": "pandas-17",
+    "prerequisites": [
+      "pd-categories"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Read and write offline files with explicit format assumptions."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-files"
+    ],
+    "objectives": [
+      "Read and write offline files with explicit format assumptions.",
+      "Read a CSV path and return its DataFrame. Preserve identifier text in order_id by explicitly requesting a string dtype."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "A file is a representation of data, not a guarantee about its types or quality. read_csv parses a text file into a DataFrame. The runner mounts bundled datasets under /datasets. These are local virtual files. Files you export during a run last only for that run; they do not overwrite files on your computer."
+      }
+    ],
+    "exercise": {
+      "id": "pd-files-code",
+      "prompt": "Read a CSV path and return its DataFrame. Preserve identifier text in order_id by explicitly requesting a string dtype.",
+      "starter": "import pandas as pd\ndef solve(path):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(path):\n    return pd.read_csv(path, dtype={\"order_id\": \"string\"})",
+      "tests": "import pandas as pd\nfrom io import StringIO\nr = solve(StringIO(\"order_id,amount\\n001,10\\n002,20\\n\"))\nassert r[\"order_id\"].tolist() == [\"001\", \"002\"]\nassert r[\"amount\"].tolist() == [10, 20]",
+      "hints": [
+        "A file boundary needs a format contract: path, separator, header, encoding and index.",
+        "Read the supplied path or file-like input.",
+        "Read the supplied path or file-like input.\nDeclare order_id as text so leading zeros survive.",
+        "def solve(path):\n    return pd.read_csv(path, dtype={\"order_id\": \"string\"})\n    # Finish the remaining steps.",
+        "Accidental index columns, wrong separators or wrong encodings can alter a dataset before analysis even begins. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "Where does an exported runner CSV persist?",
+      "options": [
+        "Permanently on the E: drive.",
+        "Only in the current isolated run unless separately downloaded by an explicit feature.",
+        "Automatically in GitHub."
+      ],
+      "correct": 1,
+      "explanation": "Only in the current isolated run unless separately downloaded by an explicit feature.",
+      "id": "pd-files-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "What should be checked after a CSV round trip?",
+      "reference": "Column names, index handling, row count, dtypes, missingness and identifiers. CSV does not carry a full Pandas schema."
+    }
+  },
+  {
+    "id": "pd-eda",
+    "title": "EDA starts with a question",
+    "module": "pandas-18",
+    "prerequisites": [
+      "pd-files"
+    ],
+    "version": 1,
+    "difficulty": 2,
+    "minutes": 35,
+    "concepts": [
+      "Build an inspection-led analysis with a coverage statement."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-eda"
+    ],
+    "objectives": [
+      "Build an inspection-led analysis with a coverage statement.",
+      "Return an audit dictionary: rows, missing_amount, negative_amount and distinct_customers. Do not clean before reporting."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Exploratory data analysis is a conversation with a dataset. Start with a question, inspect what the rows represent, and then look for evidence that could answer it. A useful finding includes the population, the measured quantity and a limitation. A table of describe results is a tool, not a conclusion."
+      }
+    ],
+    "exercise": {
+      "id": "pd-eda-code",
+      "prompt": "Return an audit dictionary: rows, missing_amount, negative_amount and distinct_customers. Do not clean before reporting.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    return {\"rows\": len(df), \"missing_amount\": int(df[\"amount\"].isna().sum()), \"negative_amount\": int((df[\"amount\"] < 0).sum()), \"distinct_customers\": int(df[\"customer_id\"].nunique())}",
+      "tests": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [10., None, -5.], \"customer_id\": [1, 1, 2]})\nbefore = df.copy()\nassert solve(df) == {\"rows\": 3, \"missing_amount\": 1, \"negative_amount\": 1, \"distinct_customers\": 2}\nassert df.equals(before)",
+      "hints": [
+        "Question → audit → summarize → challenge → explain.",
+        "Measure coverage and suspicious values before filtering.",
+        "Measure coverage and suspicious values before filtering.\nCount distinct customers separately from rows.\nReturn the observations as an audit.",
+        "def solve(df):\n    return {\"rows\": len(df), \"missing_amount\": int(df[\"amount\"].isna().sum()), \"negative_amount\": int((df[\"amount\"] < 0).sum()), \"distinct_customers\": int(df[\"customer_id\"].nunique())}\n    # Finish the remaining steps.",
+        "A neat average can be misleading if records are missing, duplicated, out of range or drawn from a narrow period. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "A useful EDA finding should include…",
+      "options": [
+        "Only a describe table.",
+        "A question, evidence with coverage, and a limitation.",
+        "Every available method output."
+      ],
+      "correct": 1,
+      "explanation": "A question, evidence with coverage, and a limitation.",
+      "id": "pd-eda-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "What should happen before drawing a conclusion from group means?",
+      "reference": "Check record grain, missingness, outliers, group counts and the relevant population; then consider alternative explanations."
+    }
+  },
+  {
+    "id": "pd-messy",
+    "title": "Investigate a messy extract",
+    "module": "pandas-19",
+    "prerequisites": [
+      "pd-eda"
+    ],
+    "version": 1,
+    "difficulty": 3,
+    "minutes": 90,
+    "concepts": [
+      "Audit an unfamiliar dataset, quarantine suspect records and reconcile counts."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-messy"
+    ],
+    "objectives": [
+      "Audit an unfamiliar dataset, quarantine suspect records and reconcile counts.",
+      "Remove exact repeated rows; parse amounts; return accepted, rejected and counts. Reject nonnumeric/missing amounts only at this stage, not negative or unusually large valid numbers."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "Real extracts rarely arrive with a tidy list of problems. Begin by reading the schema and inspecting records. Treat your first hypotheses as questions to test. Keep raw data, cleaning decisions and rejected records separate. That makes the workflow reversible and lets another person review what was excluded."
+      }
+    ],
+    "exercise": {
+      "id": "pd-messy-code",
+      "prompt": "Remove exact repeated rows; parse amounts; return accepted, rejected and counts. Reject nonnumeric/missing amounts only at this stage, not negative or unusually large valid numbers.",
+      "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    amount = pd.to_numeric(unique[\"amount\"], errors=\"coerce\")\n    unique[\"amount\"] = amount\n    accepted = unique[amount.notna()].copy()\n    rejected = unique[amount.isna()].copy()\n    counts = {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(accepted), \"rejected\": len(rejected)}\n    return accepted, rejected, counts",
+      "tests": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\nbefore = df.copy()\na, r, counts = solve(df)\nassert counts == {\"input\": 122, \"duplicates\": 2, \"accepted\": 118, \"rejected\": 2}\nassert r[\"order_id\"].tolist() == [5, 9]\nassert len(a) + len(r) + counts[\"duplicates\"] == len(df)\nassert (a[\"amount\"] < 0).any()\nassert df.equals(before)",
+      "hints": [
+        "Keep evidence of what you changed and reconcile every input row.",
+        "Remove only exact repeated imports.",
+        "Remove only exact repeated imports.\nParse amount on the separate working table.\nSplit numeric and unavailable amounts.\nReturn both partitions and reconciled counts.",
+        "def solve(df):\n    unique = df.drop_duplicates().copy()\n    # Finish the remaining steps.",
+        "A cleaning pipeline can produce plausible results while quietly losing data. An audit trail makes those losses visible. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What makes a cleaning workflow auditable?",
+      "options": [
+        "Only retaining its final table.",
+        "Preserving raw data, rejected records, policies and count reconciliation.",
+        "Ignoring failed conversions."
+      ],
+      "correct": 1,
+      "explanation": "Preserving raw data, rejected records, policies and count reconciliation.",
+      "id": "pd-messy-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "How can you test that no rows disappeared silently?",
+      "reference": "Reconcile accepted plus rejected plus documented duplicates against input count, and inspect identifiers in each partition."
+    }
+  },
+  {
+    "id": "pd-capstone",
+    "title": "Pandas checkpoint: defend a complete workflow",
+    "module": "pandas-20",
+    "prerequisites": [
+      "pd-messy"
+    ],
+    "version": 1,
+    "difficulty": 3,
+    "minutes": 90,
+    "concepts": [
+      "Independently produce a validated analysis and explain its limitations."
+    ],
+    "reviewTags": [
+      "pandas",
+      "pd-capstone"
+    ],
+    "objectives": [
+      "Independently produce a validated analysis and explain its limitations.",
+      "Implement solve(orders, customers) returning clean, rejected, summary and audit under the policy above. Preserve both inputs. Full requirements and the manual interpretation rubric are in the project laboratory."
+    ],
+    "sections": [
+      {
+        "stage": "Simple explanation",
+        "text": "You now have the tools to investigate a dataset without a tutorial telling you every method to call. This checkpoint combines data handling, debugging, reasoning and interpretation. The analysis objective is to report accepted order amounts by normalized city, preserve unmatched customer records for review, and explain how exclusions affect the result. Passing code is only one part of readiness."
+      }
+    ],
+    "exercise": {
+      "id": "pd-capstone-code",
+      "prompt": "Implement solve(orders, customers) returning clean, rejected, summary and audit under the policy above. Preserve both inputs. Full requirements and the manual interpretation rubric are in the project laboratory.",
+      "starter": "import pandas as pd\ndef solve(orders, customers):\n    # Work through the contract one operation at a time.\n    pass",
+      "solution": "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}",
+      "tests": "import pandas as pd\norders = pd.read_csv(\"/datasets/messy-orders.csv\")\ncustomers = pd.read_csv(\"/datasets/customers.csv\")\nbefore = orders.copy(deep=True)\nlookup_before = customers.copy(deep=True)\nr = solve(orders, customers)\nassert r[\"audit\"] == {\"input\": 122, \"duplicates\": 2, \"rejected\": 5, \"accepted\": 115, \"unmatched\": 1}\nassert r[\"clean\"][\"order_id\"].is_unique\nassert \"unused\" not in r[\"clean\"]\nassert r[\"clean\"][\"city\"].str.strip().str.lower().equals(r[\"clean\"][\"city\"])\nassert r[\"clean\"][\"amount\"].between(0, 10000).all()\nassert r[\"clean\"][\"date\"].notna().all()\nassert r[\"summary\"].sum() == r[\"clean\"][\"amount\"].sum()\nassert r[\"clean\"][\"_merge\"].eq(\"left_only\").sum() == 1\nassert orders.equals(before)\nassert customers.equals(lookup_before)\nsmall = orders.iloc[:3].copy()\nsmall.loc[small.index[0], \"amount\"] = \"bad\"\nz = solve(small, customers)\nassert z[\"audit\"][\"accepted\"] == 2\nassert z[\"audit\"][\"rejected\"] == 1\ntry:\n    solve(orders, pd.concat([customers, customers]))\nexcept (ValueError, pd.errors.MergeError):\n    pass\nelse:\n    raise AssertionError(\"Duplicate customer lookup accepted\")",
+      "hints": [
+        "Every reported total should be traceable to included records and documented exclusions.",
+        "Inspect the raw schema and write your policy before coding.",
+        "Inspect the raw schema and write your policy before coding.\nDeduplicate exact imports, then parse amounts/dates on a copy.\nNormalize cities; partition valid and quarantined records using the stated policy.\nValidate surviving order IDs and customer lookup uniqueness.\nLeft-merge customer names while preserving unmatched orders.\nGroup accepted amounts by normalized city and reconcile every count.",
+        "def solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    # Finish the remaining steps.",
+        "Real analytical work requires a reproducible chain from raw records to a defensible answer—not a collection of isolated commands. Trace the returned object and compare its labels and shape with the contract."
+      ]
+    },
+    "quiz": {
+      "prompt": "What should happen before beginning Machine Learning?",
+      "options": [
+        "Move on as soon as the code runs.",
+        "Complete independent checks, debug the workflow, explain decisions, and retrieve the ideas later.",
+        "Memorize the Pandas API."
+      ],
+      "correct": 1,
+      "explanation": "Complete independent checks, debug the workflow, explain decisions, and retrieve the ideas later.",
+      "id": "pd-capstone-quiz"
+    },
+    "review": {
+      "kind": "explanation",
+      "prompt": "Without opening your code, outline the workflow and defend the missing-data, duplicate and join policies.",
+      "reference": "Audit raw data; copy and remove exact repeats; parse and record failures; normalize; quarantine under an explicit policy; validate keys; left-merge and report coverage; aggregate with count reconciliation. Discuss limitations and alternative policies."
+    }
+  }
+]

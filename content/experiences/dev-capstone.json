@@ -1,0 +1,1242 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-capstone",
+  "simple": [
+    "This capstone combines the earlier lessons into a small, inspectable project. First understand each deliverable and its purpose. Then follow the guided stages: validate data, separate computation, test behavior, and record how another person can reproduce and review the work.",
+    "The worked example parses a one-record JSON array and totals its amount. That demonstrates the smallest data path: raw text to structured rows to a number. The full project groups amounts by category, rejects negative or nonnumeric values, and exposes reusable computation through summarize(rows).",
+    "Booleans must be rejected explicitly even though Python treats them as a subtype of integers. Decide what is promised by the supplied exercise and what is merely assumed: this project uses prepared records with category and amount fields, not every possible external data schema or production currency representation."
+  ],
+  "why": "A project is maintainable when another person can run and verify it from recorded inputs and instructions.",
+  "takeaway": "Make the calculation reusable, its behavior testable, and the run repeatable.",
+  "objectives": [
+    "Explain capstone, project bundle, sales record, parsing versus validation before using them.",
+    "Build build_project(raw): return a project bundle with files, totals, sha256 and git_plan. Decode JSON sales, reject negative/nonnumeric amounts, sum by category. metrics.py must export summarize(rows); tests/test_metrics.py must test it; README must include setup/run/test instructions; requirements must be exact pins. git_plan stages specific files and uses revert for a shared mistake.",
+    "Independently implement reconcile(rows): reject duplicate IDs and negative amounts, return category totals and record count. No project template is supplied."
+  ],
+  "mentalModel": "The app represents project files as a dictionary so you can practice these responsibilities offline. It does not install a project or create a Git repository on your computer.",
+  "vocabulary": [
+    [
+      "Capstone",
+      "An integrated project requiring several previously learned skills. Success means the components work together under a stated contract, not simply that files exist."
+    ],
+    [
+      "Project bundle",
+      "In this exercise, a dictionary representing source files, tests, documentation and metadata. It is not an automatically installed host project or a real Git repository."
+    ],
+    [
+      "Sales record",
+      "One structured observation with a category and amount. Its meaning and accepted value types must be clear before aggregation."
+    ],
+    [
+      "Parsing versus validation",
+      "Parsing converts JSON text into values. Validation checks that those values meet the project’s rules. Valid JSON can still contain invalid sales data."
+    ],
+    [
+      "Category total",
+      "The sum of amounts for one category. Multiple records with the same category contribute to the same result."
+    ],
+    [
+      "metrics.py and summarize",
+      "The modeled source module and the function it must export. Export here means making summarize available as a module attribute to callers."
+    ],
+    [
+      "Regression suite",
+      "A collection of checks for required behavior and previously identified failures. Useful tests reject plausible broken implementations, not just run the successful example."
+    ],
+    [
+      "requirements.txt and exact pins",
+      "The dependency declaration file and its package==version entries. Exact pins document selected releases; execution still requires a compatible environment."
+    ],
+    [
+      "README and run instructions",
+      "The project’s explanation of setup, input assumptions, execution and tests. Instructions should identify the required starting directory and environment."
+    ],
+    [
+      "SHA-256 input identity",
+      "A digest recording the exact bytes used for the input. Compute it from the original representation when the promise is to identify the raw input."
+    ],
+    [
+      "Reviewable commit and revert",
+      "A commit groups an intentional change that a reviewer can understand. Revert records a new corrective change when a mistake is already in shared history."
+    ],
+    [
+      "Reconciliation and duplicate ID",
+      "Reconciliation checks records for consistency while building a result. A duplicate ID means an observation identifier appears again; repeated categories are allowed and are a different concept."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Delete shared history to hide a mistake.",
+      "correction": "A shared mistake is undone by a new inverse commit."
+    },
+    {
+      "belief": "Why are JSON parsing and sales validation separate steps?",
+      "correction": "JSON parsing can successfully return a string or negative number in amount. Domain validation must still decide whether that value is acceptable."
+    }
+  ],
+  "depth": {
+    "detailed": "src/metrics.py owns the calculation; tests/test_metrics.py demonstrates expected behavior; requirements.txt records exact dependency versions; README.md tells another reader how to set up, run and test it. The returned totals demonstrate the current result, and sha256 identifies the raw input used. A file with a convincing name is not sufficient. The metrics module must actually expose summarize, and tests must call it with meaningful expectations. The guided workshop includes checks that reject a broken totals implementation. Use failures to improve the smallest responsible component instead of bypassing the checks.",
+    "technical": "Record the command context along with setup instructions. PYTHONPATH=src in the example README is POSIX-shell notation for setting Python’s module search path; it is not a universal PowerShell command. The bundle exercise checks project content inside the worker rather than installing it on your computer. Adapt shell syntax deliberately when later building a real host project. The Git plan stages named files, records a tested change and recommends revert for a shared mistake. It is written reasoning, not a command executor. In the independent reconciliation task, use a seen set to reject duplicate record IDs and a totals dictionary to accumulate categories. Return both totals and record count so callers can inspect what was processed."
+  },
+  "worked": {
+    "filename": "dev-capstone.py",
+    "code": "import json\nraw='[{\"category\":\"a\",\"amount\":2}]'\nrows=json.loads(raw)\nprint(sum(r['amount'] for r in rows))",
+    "output": "2",
+    "tests": "assert len(rows)==1",
+    "steps": [
+      {
+        "title": "Import the decoder",
+        "syntax": "import binds json so the program can parse JSON text.",
+        "state": "No sales records have been parsed.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "IDs identify individual observations, so repeats risk double-counting the same record. Categories intentionally collect multiple different observations into one total."
+      },
+      {
+        "title": "Preserve the source representation",
+        "syntax": "Bind raw to a Python string containing a JSON array with one object.",
+        "state": "raw is text. Bytes for a later digest will require an explicit encoding step.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "IDs identify individual observations, so repeats risk double-counting the same record. Categories intentionally collect multiple different observations into one total."
+      },
+      {
+        "title": "Decode structured records",
+        "syntax": "json.loads converts the JSON array into a list and its object into a dictionary.",
+        "state": "rows contains one record with category a and integer amount 2.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "IDs identify individual observations, so repeats risk double-counting the same record. Categories intentionally collect multiple different observations into one total."
+      },
+      {
+        "title": "Preview a total",
+        "syntax": "The generator reads each amount, sum adds them, and print displays the result.",
+        "state": "The screen shows 2. This preview does not yet perform the capstone’s validation or category grouping.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 2. This preview does not yet perform the capstone’s validation or category grouping.",
+        "misunderstanding": "JSON parsing can successfully return a string or negative number in amount. Domain validation must still decide whether that value is acceptable."
+      }
+    ],
+    "notice": [
+      "Before starting the workshop, explain where parsing ends and validation begins.",
+      "The final summarize function must reject invalid amounts, preserve rows and aggregate by category.",
+      "Keep the existing staged workshop and checks; the file diagram explains why each artifact is needed."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A script becomes a reproducible project",
+      "caption": "Target project hierarchy: reusable calculation, tests, exact versions and an input fingerprint. The four preview lines do not create these files; the existing workshop builds and tests the bundle.",
+      "frames": [
+        {
+          "description": "Preview line 1: Load the decoder — locate its eventual responsibility",
+          "nodes": [
+            {
+              "id": "root",
+              "label": "sales-project/",
+              "lines": [
+                "README: setup",
+                "run / test instructions"
+              ],
+              "x": 15,
+              "y": 15,
+              "kind": "boundary",
+              "w": 260,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "src",
+              "label": "src/metrics.py",
+              "lines": [
+                "summarize(rows)",
+                "validate → aggregate"
+              ],
+              "x": 345,
+              "y": 15,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "tests",
+              "label": "tests/test_metrics.py",
+              "lines": [
+                "valid + invalid cases",
+                "protect input rows"
+              ],
+              "x": 345,
+              "y": 155,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "deps",
+              "label": "requirements.txt",
+              "lines": [
+                "exact versions"
+              ],
+              "x": 345,
+              "y": 295,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "data",
+              "label": "Input manifest",
+              "lines": [
+                "data SHA-256",
+                "record source"
+              ],
+              "x": 345,
+              "y": 435,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "root",
+              "to": "src",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  345,
+                  65
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 50
+            },
+            {
+              "from": "root",
+              "to": "tests",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  205
+                ],
+                [
+                  345,
+                  205
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 190
+            },
+            {
+              "from": "root",
+              "to": "deps",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  345
+                ],
+                [
+                  345,
+                  345
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 330
+            },
+            {
+              "from": "root",
+              "to": "data",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  485
+                ],
+                [
+                  345,
+                  485
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 470
+            }
+          ],
+          "height": 555
+        },
+        {
+          "description": "Preview line 2: Keep the original bytes as text — locate its eventual responsibility",
+          "nodes": [
+            {
+              "id": "root",
+              "label": "sales-project/",
+              "lines": [
+                "README: setup",
+                "run / test instructions"
+              ],
+              "x": 15,
+              "y": 15,
+              "kind": "boundary",
+              "w": 260,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "src",
+              "label": "src/metrics.py",
+              "lines": [
+                "summarize(rows)",
+                "validate → aggregate"
+              ],
+              "x": 345,
+              "y": 15,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "tests",
+              "label": "tests/test_metrics.py",
+              "lines": [
+                "valid + invalid cases",
+                "protect input rows"
+              ],
+              "x": 345,
+              "y": 155,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "deps",
+              "label": "requirements.txt",
+              "lines": [
+                "exact versions"
+              ],
+              "x": 345,
+              "y": 295,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "data",
+              "label": "Input manifest",
+              "lines": [
+                "data SHA-256",
+                "record source"
+              ],
+              "x": 345,
+              "y": 435,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "root",
+              "to": "src",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  345,
+                  65
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 50
+            },
+            {
+              "from": "root",
+              "to": "tests",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  205
+                ],
+                [
+                  345,
+                  205
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 190
+            },
+            {
+              "from": "root",
+              "to": "deps",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  345
+                ],
+                [
+                  345,
+                  345
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 330
+            },
+            {
+              "from": "root",
+              "to": "data",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  485
+                ],
+                [
+                  345,
+                  485
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 470
+            }
+          ],
+          "height": 555
+        },
+        {
+          "description": "Preview line 3: Decode one sales row — locate its eventual responsibility",
+          "nodes": [
+            {
+              "id": "root",
+              "label": "sales-project/",
+              "lines": [
+                "README: setup",
+                "run / test instructions"
+              ],
+              "x": 15,
+              "y": 15,
+              "kind": "boundary",
+              "w": 260,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "src",
+              "label": "src/metrics.py",
+              "lines": [
+                "summarize(rows)",
+                "validate → aggregate"
+              ],
+              "x": 345,
+              "y": 15,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "tests",
+              "label": "tests/test_metrics.py",
+              "lines": [
+                "valid + invalid cases",
+                "protect input rows"
+              ],
+              "x": 345,
+              "y": 155,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "deps",
+              "label": "requirements.txt",
+              "lines": [
+                "exact versions"
+              ],
+              "x": 345,
+              "y": 295,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "data",
+              "label": "Input manifest",
+              "lines": [
+                "data SHA-256",
+                "record source"
+              ],
+              "x": 345,
+              "y": 435,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "root",
+              "to": "src",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  345,
+                  65
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 50
+            },
+            {
+              "from": "root",
+              "to": "tests",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  205
+                ],
+                [
+                  345,
+                  205
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 190
+            },
+            {
+              "from": "root",
+              "to": "deps",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  345
+                ],
+                [
+                  345,
+                  345
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 330
+            },
+            {
+              "from": "root",
+              "to": "data",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  485
+                ],
+                [
+                  345,
+                  485
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 470
+            }
+          ],
+          "height": 555
+        },
+        {
+          "description": "Preview line 4: Sum the unvalidated preview — locate its eventual responsibility",
+          "nodes": [
+            {
+              "id": "root",
+              "label": "sales-project/",
+              "lines": [
+                "README: setup",
+                "run / test instructions"
+              ],
+              "x": 15,
+              "y": 15,
+              "kind": "boundary",
+              "w": 260,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "src",
+              "label": "src/metrics.py",
+              "lines": [
+                "summarize(rows)",
+                "validate → aggregate"
+              ],
+              "x": 345,
+              "y": 15,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "tests",
+              "label": "tests/test_metrics.py",
+              "lines": [
+                "valid + invalid cases",
+                "protect input rows"
+              ],
+              "x": 345,
+              "y": 155,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "deps",
+              "label": "requirements.txt",
+              "lines": [
+                "exact versions"
+              ],
+              "x": 345,
+              "y": 295,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "data",
+              "label": "Input manifest",
+              "lines": [
+                "data SHA-256",
+                "record source"
+              ],
+              "x": 345,
+              "y": 435,
+              "kind": "file",
+              "w": 280,
+              "h": 105,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "root",
+              "to": "src",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  345,
+                  65
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 50
+            },
+            {
+              "from": "root",
+              "to": "tests",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  205
+                ],
+                [
+                  345,
+                  205
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 190
+            },
+            {
+              "from": "root",
+              "to": "deps",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  345
+                ],
+                [
+                  345,
+                  345
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 330
+            },
+            {
+              "from": "root",
+              "to": "data",
+              "label": "file",
+              "points": [
+                [
+                  275,
+                  65
+                ],
+                [
+                  310,
+                  65
+                ],
+                [
+                  310,
+                  485
+                ],
+                [
+                  345,
+                  485
+                ]
+              ],
+              "labelX": 310,
+              "labelY": 470
+            }
+          ],
+          "height": 555
+        }
+      ]
+    },
+    "question": "What can the tiny script prove, and what is still missing?",
+    "predict": "This input has one sale worth 2. Predict the output, then name one bad row that this script would fail to reject."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print('revert' if True else 'reset')",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "revert",
+    "options": [
+      "A shared mistake is undone by a new inverse commit.",
+      "Delete shared history to hide a mistake."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A shared mistake is undone by a new inverse commit.",
+      "Revisit the state: A shared mistake is undone by a new inverse commit."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Build build_project(raw): return a project bundle with files, totals, sha256 and git_plan. Decode JSON sales, reject negative/nonnumeric amounts, sum by category. metrics.py must export summarize(rows); tests/test_metrics.py must test it; README must include setup/run/test instructions; requirements must be exact pins. git_plan stages specific files and uses revert for a shared mistake.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "json.loads(raw): Decode the JSON text into a Python list of record dictionaries before reading their fields.",
+      "r['amount'] for r in rows: Produce each amount in turn; sum consumes these values. Grouping by category requires a separate accumulator.",
+      "raw.encode(): Convert a Python string to bytes; the default encoding is UTF-8. Hashing the original encoded text preserves its exact representation.",
+      "types.ModuleType and exec: Create an in-memory module and execute trusted authored source into its namespace. This tests modular structure; it is not a security sandbox.",
+      "{'files': files, 'totals': totals, 'sha256': digest, 'git_plan': plan}: Return distinct deliverables under stable keys so the project checks and a human reviewer can inspect each responsibility."
+    ],
+    "before": [
+      "Build build_project(raw): return a project bundle with files, totals, sha256 and git_plan. Decode JSON sales, reject negative/nonnumeric amounts, sum by category. metrics.py must export summarize(rows); tests/test_metrics.py must test it; README must include setup/run/test instructions; requirements must be exact pins. git_plan stages specific files and uses revert for a shared mistake.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Parse local JSON; isolate the pure summarize module.",
+      "Validate amounts and aggregate by category.",
+      "Build test and documentation files with exact dependency pins.",
+      "Record input digest and a safe simulated Git workflow."
+    ],
+    "starter": "def build_project(raw):\n    pass",
+    "solution": "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)\n    source=\"def summarize(rows):\\n    totals={}\\n    for r in rows:\\n        v=r['amount']\\n        if isinstance(v,bool) or not isinstance(v,(int,float)) or v<0: raise ValueError('invalid amount')\\n        totals[r['category']]=totals.get(r['category'],0)+v\\n    return totals\\n\"\n    module=types.ModuleType('metrics'); exec(source,module.__dict__)\n    totals=module.summarize(rows)\n    files={'src/metrics.py':source,'tests/test_metrics.py':\"from metrics import summarize\\nassert summarize([])=={}\\nassert summarize([{'category':'a','amount':2}])=={'a':2}\", 'requirements.txt':'pytest==8.3.5', 'README.md':'Setup: python -m venv .venv; install requirements. Run: PYTHONPATH=src python -c \"from metrics import summarize; print(summarize([]))\". Test: PYTHONPATH=src python -m pytest. Input is local synthetic JSON; reject negative amounts.'}\n    return {'files':files,'totals':totals,'sha256':hashlib.sha256(raw.encode()).hexdigest(),'git_plan':['stage src/metrics.py tests/test_metrics.py requirements.txt README.md','commit tested project','revert shared mistake']}",
+    "tests": "import types,hashlib\nraw='[{\"category\":\"a\",\"amount\":2},{\"category\":\"a\",\"amount\":3},{\"category\":\"b\",\"amount\":1}]'\np=build_project(raw)\nassert p['totals']=={'a':5,'b':1}\nassert p['sha256']==hashlib.sha256(raw.encode()).hexdigest()\nassert set(['src/metrics.py','tests/test_metrics.py','README.md','requirements.txt'])<=set(p['files'])\nm=types.ModuleType('metrics'); exec(p['files']['src/metrics.py'],m.__dict__)\nassert m.summarize([])=={}\nassert m.summarize([{'category':'x','amount':4}])=={'x':4}\nassert 'assert ' in p['files']['tests/test_metrics.py']\nimport sys\nsys.modules['metrics']=m\nexec(p['files']['tests/test_metrics.py'],{})\nbroken_module=types.ModuleType('metrics'); broken_module.summarize=lambda rows: {}\nsys.modules['metrics']=broken_module\ntry: exec(p['files']['tests/test_metrics.py'],{})\nexcept AssertionError: pass\nelse: raise AssertionError('project tests must catch lost totals')\nsys.modules['metrics']=m\nassert all(word in p['files']['README.md'].lower() for word in ['setup','run','test'])\nassert all('==' in line for line in p['files']['requirements.txt'].splitlines() if line.strip())\nassert any('revert' in x for x in p['git_plan'])\ntry: build_project('[{\"category\":\"x\",\"amount\":-1}]')\nexcept ValueError: pass\nelse: raise AssertionError('invalid record accepted')",
+    "checks": [
+      {
+        "code": "assert p['totals']=={'a':5,'b':1}",
+        "meaning": "Checks the promised observable behavior: p['totals']=={'a':5,'b':1}"
+      },
+      {
+        "code": "assert p['sha256']==hashlib.sha256(raw.encode()).hexdigest()",
+        "meaning": "Checks the promised observable behavior: p['sha256']==hashlib.sha256(raw.encode()).hexdigest()"
+      },
+      {
+        "code": "assert set(['src/metrics.py','tests/test_metrics.py','README.md','requirements.txt'])<=set(p['files'])",
+        "meaning": "Checks the promised observable behavior: set(['src/metrics.py','tests/test_metrics.py','README.md','requirements.txt'])<=set(p['files'])"
+      },
+      {
+        "code": "assert m.summarize([])=={}",
+        "meaning": "Checks the promised observable behavior: m.summarize([])=={}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Build build_project(raw): return a project bundle with files, totals, sha256 and git_plan. Decode JSON sales, reject negative/nonnumeric amounts, sum by category. metrics.py must export summarize(rows); tests/test_metrics.py must test it; README must include setup/run/test instructions; requirements must be exact pins. git_plan stages specific files and uses revert for a shared mistake."
+      },
+      {
+        "title": "Direction",
+        "text": "Parse local JSON; isolate the pure summarize module. Validate amounts and aggregate by category. Build test and documentation files with exact dependency pins. Record input digest and a safe simulated Git workflow."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Parse local JSON; isolate the pure summarize module.\nValidate amounts and aggregate by category.\nBuild test and documentation files with exact dependency pins.\nRecord input digest and a safe simulated Git workflow."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)\n    source=\"def summarize(rows):\\n    totals={}\\n    for r in rows:\\n        v=r['amount']\\n        if isinstance(v,bool) or not isinstance(v,(int,float)) or v<0: raise ValueError('invalid amount')\\n        totals[r['category']]=totals.get(r['category'],0)+v\\n    return totals\\n\""
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "dev-capstone-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Build build_project(raw): return a project bundle with files, totals, sha256 and git_plan. Decode JSON sales, reject negative/nonnumeric amounts, sum by category. metrics.py must export summarize(rows); tests/test_metrics.py must test it; README must include setup/run/test instructions; requirements must be exact pins. git_plan stages specific files and uses revert for a shared mistake.",
+      "objective": "Build build_project(raw): return a project bundle with files, totals, sha256 and git_plan. Decode JSON sales, reject negative/nonnumeric amounts, sum by category. metrics.py must export summarize(rows); tests/test_metrics.py must test it; README must include setup/run/test instructions; requirements must be exact pins. git_plan stages specific files and uses revert for a shared mistake.",
+      "steps": [
+        {
+          "id": "core",
+          "title": "Extract a pure module",
+          "instruction": "Build and execute summarize independently. Input validation belongs in its contract.",
+          "concept": "Extract a pure module",
+          "why": "Build and execute summarize independently. Input validation belongs in its contract.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Extract a pure module",
+              "code": "p=build_project('[{\"category\":\"a\",\"amount\":2}]'); assert p['totals']=={'a':2}",
+              "feedback": "Build and execute summarize independently. Input validation belongs in its contract."
+            }
+          ],
+          "hints": [
+            "Build and execute summarize independently. Input validation belongs in its contract.",
+            "Parse local JSON; isolate the pure summarize module. Validate amounts and aggregate by category. Build test and documentation files with exact dependency pins. Record input digest and a safe simulated Git workflow.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)\n    source=\"def summarize(rows):\\n    totals={}\\n    for r in rows:\\n        v=r['amount']\\n        if isinstance(v,bool) or not isinstance(v,(int,float)) or v<0: raise ValueError('invalid amount')\\n        totals[r['category']]=totals.get(r['category'],0)+v\\n    return totals\\n\"\n    module=types.ModuleType('metrics'); exec(source,module.__dict__)\n    totals=module.summarize(rows)\n    files={'src/metrics.py':source,'tests/test_metrics.py':\"from metrics import summarize\\nassert summarize([])=={}\\nassert summarize([{'category':'a','amount':2}])=={'a':2}\", 'requirements.txt':'pytest==8.3.5', 'README.md':'Setup: python -m venv .venv; install requirements. Run: PYTHONPATH=src python -c \"from metrics import summarize; print(summarize([]))\". Test: PYTHONPATH=src python -m pytest. Input is local synthetic JSON; reject negative amounts.'}\n    return {'files':files,'totals':totals,'sha256':hashlib.sha256(raw.encode()).hexdigest(),'git_plan':['stage src/metrics.py tests/test_metrics.py requirements.txt README.md','commit tested project','revert shared mistake']}"
+          ]
+        },
+        {
+          "id": "tests",
+          "title": "Add regression checks",
+          "instruction": "Create tests/test_metrics.py and prove empty-input behavior.",
+          "concept": "Add regression checks",
+          "why": "Create tests/test_metrics.py and prove empty-input behavior.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Add regression checks",
+              "code": "p=build_project('[]'); assert 'assert ' in p['files']['tests/test_metrics.py']; assert p['totals']=={}",
+              "feedback": "Create tests/test_metrics.py and prove empty-input behavior."
+            }
+          ],
+          "hints": [
+            "Create tests/test_metrics.py and prove empty-input behavior.",
+            "Parse local JSON; isolate the pure summarize module. Validate amounts and aggregate by category. Build test and documentation files with exact dependency pins. Record input digest and a safe simulated Git workflow.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)\n    source=\"def summarize(rows):\\n    totals={}\\n    for r in rows:\\n        v=r['amount']\\n        if isinstance(v,bool) or not isinstance(v,(int,float)) or v<0: raise ValueError('invalid amount')\\n        totals[r['category']]=totals.get(r['category'],0)+v\\n    return totals\\n\"\n    module=types.ModuleType('metrics'); exec(source,module.__dict__)\n    totals=module.summarize(rows)\n    files={'src/metrics.py':source,'tests/test_metrics.py':\"from metrics import summarize\\nassert summarize([])=={}\\nassert summarize([{'category':'a','amount':2}])=={'a':2}\", 'requirements.txt':'pytest==8.3.5', 'README.md':'Setup: python -m venv .venv; install requirements. Run: PYTHONPATH=src python -c \"from metrics import summarize; print(summarize([]))\". Test: PYTHONPATH=src python -m pytest. Input is local synthetic JSON; reject negative amounts.'}\n    return {'files':files,'totals':totals,'sha256':hashlib.sha256(raw.encode()).hexdigest(),'git_plan':['stage src/metrics.py tests/test_metrics.py requirements.txt README.md','commit tested project','revert shared mistake']}"
+          ]
+        },
+        {
+          "id": "reproduce",
+          "title": "Document and pin the project",
+          "instruction": "Add setup/run/test instructions, exact pins and input digest.",
+          "concept": "Document and pin the project",
+          "why": "Add setup/run/test instructions, exact pins and input digest.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Document and pin the project",
+              "code": "p=build_project('[]'); assert len(p['sha256'])==64; assert '==' in p['files']['requirements.txt']; assert all(x in p['files']['README.md'].lower() for x in ['setup','run','test'])",
+              "feedback": "Add setup/run/test instructions, exact pins and input digest."
+            }
+          ],
+          "hints": [
+            "Add setup/run/test instructions, exact pins and input digest.",
+            "Parse local JSON; isolate the pure summarize module. Validate amounts and aggregate by category. Build test and documentation files with exact dependency pins. Record input digest and a safe simulated Git workflow.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)\n    source=\"def summarize(rows):\\n    totals={}\\n    for r in rows:\\n        v=r['amount']\\n        if isinstance(v,bool) or not isinstance(v,(int,float)) or v<0: raise ValueError('invalid amount')\\n        totals[r['category']]=totals.get(r['category'],0)+v\\n    return totals\\n\"\n    module=types.ModuleType('metrics'); exec(source,module.__dict__)\n    totals=module.summarize(rows)\n    files={'src/metrics.py':source,'tests/test_metrics.py':\"from metrics import summarize\\nassert summarize([])=={}\\nassert summarize([{'category':'a','amount':2}])=={'a':2}\", 'requirements.txt':'pytest==8.3.5', 'README.md':'Setup: python -m venv .venv; install requirements. Run: PYTHONPATH=src python -c \"from metrics import summarize; print(summarize([]))\". Test: PYTHONPATH=src python -m pytest. Input is local synthetic JSON; reject negative amounts.'}\n    return {'files':files,'totals':totals,'sha256':hashlib.sha256(raw.encode()).hexdigest(),'git_plan':['stage src/metrics.py tests/test_metrics.py requirements.txt README.md','commit tested project','revert shared mistake']}"
+          ]
+        },
+        {
+          "id": "history",
+          "title": "Review the complete project",
+          "instruction": "Preserve shared history and run the complete project contract.",
+          "concept": "Review the complete project",
+          "why": "Preserve shared history and run the complete project contract.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Review the complete project",
+              "code": "import types,hashlib\nraw='[{\"category\":\"a\",\"amount\":2},{\"category\":\"a\",\"amount\":3},{\"category\":\"b\",\"amount\":1}]'\np=build_project(raw)\nassert p['totals']=={'a':5,'b':1}\nassert p['sha256']==hashlib.sha256(raw.encode()).hexdigest()\nassert set(['src/metrics.py','tests/test_metrics.py','README.md','requirements.txt'])<=set(p['files'])\nm=types.ModuleType('metrics'); exec(p['files']['src/metrics.py'],m.__dict__)\nassert m.summarize([])=={}\nassert m.summarize([{'category':'x','amount':4}])=={'x':4}\nassert 'assert ' in p['files']['tests/test_metrics.py']\nimport sys\nsys.modules['metrics']=m\nexec(p['files']['tests/test_metrics.py'],{})\nbroken_module=types.ModuleType('metrics'); broken_module.summarize=lambda rows: {}\nsys.modules['metrics']=broken_module\ntry: exec(p['files']['tests/test_metrics.py'],{})\nexcept AssertionError: pass\nelse: raise AssertionError('project tests must catch lost totals')\nsys.modules['metrics']=m\nassert all(word in p['files']['README.md'].lower() for word in ['setup','run','test'])\nassert all('==' in line for line in p['files']['requirements.txt'].splitlines() if line.strip())\nassert any('revert' in x for x in p['git_plan'])\ntry: build_project('[{\"category\":\"x\",\"amount\":-1}]')\nexcept ValueError: pass\nelse: raise AssertionError('invalid record accepted')",
+              "feedback": "Preserve shared history and run the complete project contract."
+            }
+          ],
+          "hints": [
+            "Preserve shared history and run the complete project contract.",
+            "Parse local JSON; isolate the pure summarize module. Validate amounts and aggregate by category. Build test and documentation files with exact dependency pins. Record input digest and a safe simulated Git workflow.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)",
+            "import json, hashlib, types\ndef build_project(raw):\n    rows=json.loads(raw)\n    source=\"def summarize(rows):\\n    totals={}\\n    for r in rows:\\n        v=r['amount']\\n        if isinstance(v,bool) or not isinstance(v,(int,float)) or v<0: raise ValueError('invalid amount')\\n        totals[r['category']]=totals.get(r['category'],0)+v\\n    return totals\\n\"\n    module=types.ModuleType('metrics'); exec(source,module.__dict__)\n    totals=module.summarize(rows)\n    files={'src/metrics.py':source,'tests/test_metrics.py':\"from metrics import summarize\\nassert summarize([])=={}\\nassert summarize([{'category':'a','amount':2}])=={'a':2}\", 'requirements.txt':'pytest==8.3.5', 'README.md':'Setup: python -m venv .venv; install requirements. Run: PYTHONPATH=src python -c \"from metrics import summarize; print(summarize([]))\". Test: PYTHONPATH=src python -m pytest. Input is local synthetic JSON; reject negative amounts.'}\n    return {'files':files,'totals':totals,'sha256':hashlib.sha256(raw.encode()).hexdigest(),'git_plan':['stage src/metrics.py tests/test_metrics.py requirements.txt README.md','commit tested project','revert shared mistake']}"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Independently implement reconcile(rows): reject duplicate IDs and negative amounts, return category totals and record count. No project template is supplied.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Independently implement reconcile(rows): reject duplicate IDs and negative amounts, return category totals and record count. No project template is supplied.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def reconcile(rows):\n    pass",
+    "solution": "def reconcile(rows):\n    seen=set(); totals={}\n    for r in rows:\n        if r['id'] in seen or r['amount']<0: raise ValueError('invalid record')\n        seen.add(r['id']); totals[r['category']]=totals.get(r['category'],0)+r['amount']\n    return {'totals':totals,'count':len(rows)}",
+    "tests": "assert reconcile([{'id':1,'category':'a','amount':2},{'id':2,'category':'a','amount':3}])=={'totals':{'a':5},'count':2}\nassert reconcile([])=={'totals':{},'count':0}\ntry: reconcile([{'id':1,'category':'a','amount':2}]*2)\nexcept ValueError: pass\nelse: raise AssertionError('duplicate')",
+    "checks": [
+      {
+        "code": "assert reconcile([{'id':1,'category':'a','amount':2},{'id':2,'category':'a','amount':3}])=={'totals':{'a':5},'count':2}",
+        "meaning": "Checks the promised observable behavior: reconcile([{'id':1,'category':'a','amount':2},{'id':2,'category':'a','amount':3}])=={'totals':{'a':5},'count':2}"
+      },
+      {
+        "code": "assert reconcile([])=={'totals':{},'count':0}",
+        "meaning": "Checks the promised observable behavior: reconcile([])=={'totals':{},'count':0}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Independently implement reconcile(rows): reject duplicate IDs and negative amounts, return category totals and record count. No project template is supplied."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def reconcile(rows):\n    seen=set(); totals={}\n    for r in rows:"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "import json\nraw='[{\"category\":\"a\",\"amount\":2}]'\nrows=json.loads(raw)\nprint(sum(r['amount'] for r in rows))",
+      "tests": "assert len(rows)==1"
+    }
+  ],
+  "debug": {
+    "code": "def build_project(raw):\n    return {'files':{},'totals':{},'sha256':'','git_plan':['reset shared history']}",
+    "starter": "def build_project(raw):\n    return {'files':{},'totals':{},'sha256':'','git_plan':['reset shared history']}",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The messy script has no validation, testable module, reproducibility metadata or safe shared-history recovery.",
+    "explanation": "The messy script has no validation, testable module, reproducibility metadata or safe shared-history recovery.",
+    "tests": "import types,hashlib\nraw='[{\"category\":\"a\",\"amount\":2},{\"category\":\"a\",\"amount\":3},{\"category\":\"b\",\"amount\":1}]'\np=build_project(raw)\nassert p['totals']=={'a':5,'b':1}\nassert p['sha256']==hashlib.sha256(raw.encode()).hexdigest()\nassert set(['src/metrics.py','tests/test_metrics.py','README.md','requirements.txt'])<=set(p['files'])\nm=types.ModuleType('metrics'); exec(p['files']['src/metrics.py'],m.__dict__)\nassert m.summarize([])=={}\nassert m.summarize([{'category':'x','amount':4}])=={'x':4}\nassert 'assert ' in p['files']['tests/test_metrics.py']\nimport sys\nsys.modules['metrics']=m\nexec(p['files']['tests/test_metrics.py'],{})\nbroken_module=types.ModuleType('metrics'); broken_module.summarize=lambda rows: {}\nsys.modules['metrics']=broken_module\ntry: exec(p['files']['tests/test_metrics.py'],{})\nexcept AssertionError: pass\nelse: raise AssertionError('project tests must catch lost totals')\nsys.modules['metrics']=m\nassert all(word in p['files']['README.md'].lower() for word in ['setup','run','test'])\nassert all('==' in line for line in p['files']['requirements.txt'].splitlines() if line.strip())\nassert any('revert' in x for x in p['git_plan'])\ntry: build_project('[{\"category\":\"x\",\"amount\":-1}]')\nexcept ValueError: pass\nelse: raise AssertionError('invalid record accepted')"
+  },
+  "reflection": "Explain your project boundary, one import failure you prevented, a regression test, and the limitations of exact pins. Review the README as if you had never seen the project.",
+  "reflectionChecks": [
+    "Turn an ad hoc sales script into a small reproducible project with separated parsing, validation, aggregation and documentation.",
+    "Give a counterexample to: Delete shared history to hide a mistake.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "A shared mistake is undone by a new inverse commit.",
+      "Delete shared history to hide a mistake."
+    ],
+    "correct": 0,
+    "explanation": "A shared mistake is undone by a new inverse commit."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Independently implement reconcile(rows): reject duplicate IDs and negative amounts, return category totals and record count. No project template is supplied.",
+    "reference": "def reconcile(rows):\n    seen=set(); totals={}\n    for r in rows:\n        if r['id'] in seen or r['amount']<0: raise ValueError('invalid record')\n        seen.add(r['id']); totals[r['category']]=totals.get(r['category'],0)+r['amount']\n    return {'totals':totals,'count':len(rows)}"
+  },
+  "sources": [
+    "https://packaging.python.org/en/latest/tutorials/packaging-projects/",
+    "https://git-scm.com/docs/git-revert"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "assessment": [
+    {
+      "skill": "Reproducibility",
+      "prompt": "A colleague has your code and seed but different input data. Is the result reproducible?",
+      "options": [
+        "No; record the input and its provenance as well.",
+        "Yes; a seed is sufficient."
+      ],
+      "correct": 0,
+      "explanation": "Randomness and data identity are separate."
+    },
+    {
+      "skill": "Recovery",
+      "prompt": "A faulty commit is already shared. Which default respects collaborators?",
+      "options": [
+        "Add a revert commit after preserving work.",
+        "Rewrite the branch without discussion."
+      ],
+      "correct": 0,
+      "explanation": "Preserving shared history avoids silently invalidating others work."
+    }
+  ],
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "This capstone combines the earlier lessons into a small, inspectable project. First understand each deliverable and its purpose. Then follow the guided stages: validate data, separate computation, test behavior, and record how another person can reproduce and review the work.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Define the data and output contract",
+        "paragraphs": [
+          "The worked example parses a one-record JSON array and totals its amount. That demonstrates the smallest data path: raw text to structured rows to a number. The full project groups amounts by category, rejects negative or nonnumeric values, and exposes reusable computation through summarize(rows).",
+          "Booleans must be rejected explicitly even though Python treats them as a subtype of integers. Decide what is promised by the supplied exercise and what is merely assumed: this project uses prepared records with category and amount fields, not every possible external data schema or production currency representation."
+        ]
+      },
+      {
+        "title": "Give every deliverable a reason to exist",
+        "paragraphs": [
+          "src/metrics.py owns the calculation; tests/test_metrics.py demonstrates expected behavior; requirements.txt records exact dependency versions; README.md tells another reader how to set up, run and test it. The returned totals demonstrate the current result, and sha256 identifies the raw input used.",
+          "A file with a convincing name is not sufficient. The metrics module must actually expose summarize, and tests must call it with meaningful expectations. The guided workshop includes checks that reject a broken totals implementation. Use failures to improve the smallest responsible component instead of bypassing the checks."
+        ]
+      },
+      {
+        "title": "Reproduce, review and transfer the skill",
+        "paragraphs": [
+          "Record the command context along with setup instructions. PYTHONPATH=src in the example README is POSIX-shell notation for setting Python’s module search path; it is not a universal PowerShell command. The bundle exercise checks project content inside the worker rather than installing it on your computer. Adapt shell syntax deliberately when later building a real host project.",
+          "The Git plan stages named files, records a tested change and recommends revert for a shared mistake. It is written reasoning, not a command executor. In the independent reconciliation task, use a seen set to reject duplicate record IDs and a totals dictionary to accumulate categories. Return both totals and record count so callers can inspect what was processed."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "json.loads(raw)",
+        "Decode the JSON text into a Python list of record dictionaries before reading their fields."
+      ],
+      [
+        "r['amount'] for r in rows",
+        "Produce each amount in turn; sum consumes these values. Grouping by category requires a separate accumulator."
+      ],
+      [
+        "raw.encode()",
+        "Convert a Python string to bytes; the default encoding is UTF-8. Hashing the original encoded text preserves its exact representation."
+      ],
+      [
+        "types.ModuleType and exec",
+        "Create an in-memory module and execute trusted authored source into its namespace. This tests modular structure; it is not a security sandbox."
+      ],
+      [
+        "{'files': files, 'totals': totals, 'sha256': digest, 'git_plan': plan}",
+        "Return distinct deliverables under stable keys so the project checks and a human reviewer can inspect each responsibility."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why are JSON parsing and sales validation separate steps?",
+        "answer": "JSON parsing can successfully return a string or negative number in amount. Domain validation must still decide whether that value is acceptable."
+      },
+      {
+        "question": "Why does the independent task reject duplicate IDs but allow repeated categories?",
+        "answer": "IDs identify individual observations, so repeats risk double-counting the same record. Categories intentionally collect multiple different observations into one total."
+      }
+    ],
+    "focus": {
+      "problem": "Someone else must be able to understand, test and repeat your small sales-total project. What should you hand over besides the answer?",
+      "explanation": [
+        "Build the project in stages: parse and validate the records, separate the calculation, add checks, then explain how to run it.",
+        "The app represents project files as a dictionary so you can practice these responsibilities offline. It does not install a project or create a Git repository on your computer."
+      ],
+      "bridge": "Remember the earlier lessons: modules group functions, tests check promises, and a manifest records inputs. This project joins those ideas rather than introducing a new platform.",
+      "terms": [
+        [
+          "Project bundle",
+          "The source, tests, instructions and metadata handed over together."
+        ],
+        [
+          "Validation",
+          "Checking that input meets the project’s rules."
+        ],
+        [
+          "Regression test",
+          "A check that keeps a known failure from returning unnoticed."
+        ]
+      ],
+      "worked": "Preview the smallest data path: JSON text becomes one sales record, then its amount contributes to a total. json.loads parses the text. The complete workshop adds validation and groups totals by category.",
+      "practice": "Follow the guided stages one at a time. metrics.py owns the calculation, the test file checks it, requirements.txt records dependency versions, and README explains setup/run/test. Keep the input hash and a reviewable Git plan with the bundle."
+    }
+  }
+}

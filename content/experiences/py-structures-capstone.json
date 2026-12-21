@@ -1,0 +1,1703 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-structures-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A practical program often combines structures chosen for different access patterns.",
+      "explanation": [
+        "A practical program often combines structures chosen for different access patterns."
+      ],
+      "bridge": "Use a deque for arrival order and a dictionary for counts, then trace how one request updates both.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Workload",
+          "The operations a program needs to perform."
+        ],
+        [
+          "Trade-off",
+          "A choice that improves one property while affecting another."
+        ],
+        [
+          "Queue",
+          "A FIFO structure for pending work."
+        ],
+        [
+          "Dictionary",
+          "A mapping from unique keys to values."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A small work queue can combine arrival order with dictionary-based category counts.",
+    "Real programs often use several data structures together. This workflow keeps pending tickets in FIFO order and maintains a separate count keyed by topic."
+  ],
+  "why": "Real programs often use several data structures together. This workflow keeps pending tickets in FIFO order and maintains a separate count keyed by topic.",
+  "takeaway": "A small work queue can combine arrival order with dictionary-based category counts.",
+  "objectives": [
+    "deque",
+    "dictionary counts",
+    "FIFO processing",
+    "structure choice",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "deque stores waiting tickets. popleft processes the oldest. A dictionary increments the count for that topic. Each structure is chosen for a different operation.",
+  "vocabulary": [
+    [
+      "Queue",
+      "FIFO collection of pending items."
+    ],
+    [
+      "Count mapping",
+      "Dictionary from category names to numeric totals."
+    ],
+    [
+      "Workload",
+      "Operations the program must support."
+    ],
+    [
+      "Trade-off",
+      "A structure choice that supports some operations better than others."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "One collection should handle every operation.",
+      "correction": "Choose structures by required access patterns."
+    },
+    {
+      "belief": "A dictionary preserves queue processing order.",
+      "correction": "The deque owns arrival order; the dictionary owns per-topic counts."
+    },
+    {
+      "belief": "Counting requires sorting all tickets first.",
+      "correction": "Increment counts as each ticket is processed."
+    }
+  ],
+  "depth": {
+    "detailed": "A small work queue can combine arrival order with dictionary-based category counts. Real programs often use several data structures together. This workflow keeps pending tickets in FIFO order and maintains a separate count keyed by topic.",
+    "technical": "Examples use the bundled Python runtime and local values. deque stores waiting tickets. popleft processes the oldest. A dictionary increments the count for that topic. Each structure is chosen for a different operation. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-structures-capstone.py",
+    "code": "from collections import deque\ntickets = deque([\"login\", \"billing\", \"login\"])\ncounts = {}\nwhile tickets:\n    topic = tickets.popleft()\n    counts[topic] = counts.get(topic, 0) + 1\nprint(counts)\nprint(sum(counts.values()))",
+    "output": "{'login': 2, 'billing': 1}\n3",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'login': 2, 'billing': 1}\",\"3\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import queue structure",
+        "syntax": "deque supports efficient FIFO operations.",
+        "state": "The type is available.",
+        "returned": "No tickets are processed yet.",
+        "misunderstanding": "Use a queue for arrival order."
+      },
+      {
+        "title": "Load tickets",
+        "syntax": "The queue holds login, billing, login in arrival order.",
+        "state": "The first login is at the front.",
+        "returned": "The oldest ticket is processed first.",
+        "misunderstanding": "Repeated topics are separate work items."
+      },
+      {
+        "title": "Prepare counts",
+        "syntax": "The dictionary will map topic to processed total.",
+        "state": "It begins empty.",
+        "returned": "Each processed ticket updates one key.",
+        "misunderstanding": "Mapping suits lookup and increment by category."
+      },
+      {
+        "title": "Continue pending work",
+        "syntax": "The loop runs until the queue is empty.",
+        "state": "One ticket is processed per pass.",
+        "returned": "All three tickets will be consumed.",
+        "misunderstanding": "Queue emptiness is the stopping condition."
+      },
+      {
+        "title": "Take oldest ticket",
+        "syntax": "popleft removes the first arriving topic.",
+        "state": "Current topic is login, then billing, then login.",
+        "returned": "That ticket leaves the queue.",
+        "misunderstanding": "FIFO comes from append/right and popleft/left."
+      },
+      {
+        "title": "Update category total",
+        "syntax": "get supplies zero for a new topic, then the count increments.",
+        "state": "Repeated login reaches two.",
+        "returned": "The mapping records processed totals.",
+        "misunderstanding": "Counts update as work is processed."
+      },
+      {
+        "title": "Display counts",
+        "syntax": "The dictionary summarizes processed topics.",
+        "state": "Both categories are represented.",
+        "returned": "Displays mapping.",
+        "misunderstanding": "Dictionary display order is not the queue rule."
+      },
+      {
+        "title": "Display work total",
+        "syntax": "sum combines all category counts.",
+        "state": "The three queue entries were processed.",
+        "returned": "Displays 3.",
+        "misunderstanding": "Totals can cross-check the number of processed work items."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A small work queue can combine arrival order with dictionary-based category counts.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import queue structure",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "from collections import deque"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "collections"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Import deque"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "The type is available."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "Queue tool"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from collections import deque",
+            "syntax": "deque supports efficient FIFO operations.",
+            "state": "The type is available.",
+            "returned": "No tickets are processed yet.",
+            "misunderstanding": "Use a queue for arrival order."
+          }
+        },
+        {
+          "description": "Load tickets",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "tickets = deque([\"login\", \"billing\",",
+                "\"login\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "three tickets"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Initialize queue"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "The first login is at the front."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "FIFO pending"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "tickets = deque([\"login\", \"billing\", \"login\"])",
+            "syntax": "The queue holds login, billing, login in arrival order.",
+            "state": "The first login is at the front.",
+            "returned": "The oldest ticket is processed first.",
+            "misunderstanding": "Repeated topics are separate work items."
+          }
+        },
+        {
+          "description": "Prepare counts",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "counts = {}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "{}"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Initialize mapping"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "It begins empty."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "No counts"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "counts = {}",
+            "syntax": "The dictionary will map topic to processed total.",
+            "state": "It begins empty.",
+            "returned": "Each processed ticket updates one key.",
+            "misunderstanding": "Mapping suits lookup and increment by category."
+          }
+        },
+        {
+          "description": "Continue pending work",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "while tickets:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "tickets"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Check queue"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "One ticket is processed per pass."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "Continue or finish"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "while tickets:",
+            "syntax": "The loop runs until the queue is empty.",
+            "state": "One ticket is processed per pass.",
+            "returned": "All three tickets will be consumed.",
+            "misunderstanding": "Queue emptiness is the stopping condition."
+          }
+        },
+        {
+          "description": "Take oldest ticket",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "topic = tickets.popleft()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "queue front"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Process next"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "Current topic is login, then billing,",
+                "then login."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "Topic value"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    topic = tickets.popleft()",
+            "syntax": "popleft removes the first arriving topic.",
+            "state": "Current topic is login, then billing, then login.",
+            "returned": "That ticket leaves the queue.",
+            "misunderstanding": "FIFO comes from append/right and popleft/left."
+          }
+        },
+        {
+          "description": "Update category total",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "counts[topic] = counts.get(topic, 0) +",
+                "1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "topic"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Increment mapping"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "Repeated login reaches two."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "login:2 billing:1"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    counts[topic] = counts.get(topic, 0) + 1",
+            "syntax": "get supplies zero for a new topic, then the count increments.",
+            "state": "Repeated login reaches two.",
+            "returned": "The mapping records processed totals.",
+            "misunderstanding": "Counts update as work is processed."
+          }
+        },
+        {
+          "description": "Display counts",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(counts)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "counts"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Print summary"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "Both categories are represented."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "Topic totals"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(counts)",
+            "syntax": "The dictionary summarizes processed topics.",
+            "state": "Both categories are represented.",
+            "returned": "Displays mapping.",
+            "misunderstanding": "Dictionary display order is not the queue rule."
+          }
+        },
+        {
+          "description": "Display work total",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(sum(counts.values()))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming tickets",
+              "lines": [
+                "count values"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Queue of pending work",
+              "lines": [
+                "Sum totals"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Dictionary of counts",
+              "lines": [
+                "The three queue entries were",
+                "processed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Processed summary",
+              "lines": [
+                "3"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "arrive in",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is drained in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates counts by key",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "combines workflow state",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(sum(counts.values()))",
+            "syntax": "sum combines all category counts.",
+            "state": "The three queue entries were processed.",
+            "returned": "Displays 3.",
+            "misunderstanding": "Totals can cross-check the number of processed work items."
+          }
+        }
+      ]
+    },
+    "question": "What does the second login ticket do to the number of keys?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "from collections import deque\nitems = deque([\"A\", \"B\"])\nfirst = items.popleft()\nprint(first, len(items))",
+    "output": "A 1",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A 1\"], 'Check the output values and order.'",
+    "prompt": "After one FIFO removal, what item was processed and how many remain?",
+    "options": [
+      "A 1",
+      "B 1",
+      "A 2"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. A leaves and B remains.",
+      "B is second in arrival order.",
+      "One of the two items has been removed."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Process an arrival-ordered topic queue and count each topic.",
+    "filename": "py-structures-capstone.py",
+    "known": [
+      "deque models FIFO work.",
+      "Dictionaries map keys to counts.",
+      "get can supply a starting count."
+    ],
+    "before": [
+      "Keep queue order in deque.",
+      "Update a dictionary after each removal.",
+      "Cross-check the processed total."
+    ],
+    "plan": [
+      "Create the ticket deque and empty counts.",
+      "Consume with popleft.",
+      "Increment topic totals.",
+      "Print counts and total."
+    ],
+    "starter": "from collections import deque\ntickets = deque([\"build\", \"test\", \"build\"])\ncounts = {}\n# TODO: process in order and count each topic\nprint(counts)",
+    "solution": "from collections import deque\ntickets = deque([\"build\", \"test\", \"build\"])\ncounts = {}\nwhile tickets:\n    topic = tickets.popleft()\n    counts[topic] = counts.get(topic, 0) + 1\nprint(counts)\nprint(sum(counts.values()))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'build': 2, 'test': 1}\",\"3\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"{'build': 2, 'test': 1}\",\"3\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Queue",
+        "text": "Keep pending work in deque."
+      },
+      {
+        "title": "Process",
+        "text": "Remove one topic with popleft."
+      },
+      {
+        "title": "Count",
+        "text": "Increment counts.get(topic, 0)."
+      },
+      {
+        "title": "Small example",
+        "code": "counts[topic] = counts.get(topic, 0) + 1"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Drain the queue and print category counts plus total."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define process(tickets) for a deque of topic strings. Empty it from the left. Return (processed, counts) where processed is the full arrival-order list and counts maps each topic to its frequency. Reset both on each call.",
+    "filename": "independent-py-structures-capstone.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "deque",
+      "dictionary counts",
+      "FIFO processing"
+    ],
+    "plan": [
+      "deque",
+      "dictionary counts",
+      "FIFO processing",
+      "structure choice"
+    ],
+    "starter": "from collections import deque\ndef process(tickets):\n    # TODO\n    pass\nprint(process(deque(['A','B','A'])))",
+    "solution": "from collections import deque\ndef process(tickets):\n    counts = {}\n    processed = []\n    while tickets:\n        topic = tickets.popleft()\n        processed.append(topic)\n        counts[topic] = counts.get(topic, 0) + 1\n    return processed, counts\nprint(process(deque(['A','B','A'])))",
+    "tests": "assert callable(globals().get('process')), 'Define process before checking.'\nfrom collections import deque\n_q = deque(['mail','app','mail','beta','app'])\nassert process(_q)==(['mail','app','mail','beta','app'],{'mail':2,'app':2,'beta':1}) and not _q, 'Keep the full sequence and all frequencies.'\nassert process(_q)==([],{}) and process(deque(['app']))==(['app'],{'app':1})",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('process')), 'Define process before checking.'\nfrom collections import deque\n_q = deque(['mail','app','mail','beta','app'])\nassert process(_q)==(['mail','app','mail','beta','app'],{'mail':2,'app':2,'beta':1}) and not _q, 'Keep the full sequence and all frequencies.'\nassert process(_q)==([],{}) and process(deque(['app']))==(['app'],{'app':1})",
+        "meaning": "Define process(tickets) for a deque of topic strings. Empty it from the left. Return (processed, counts) where processed is the full arrival-order list and counts maps each topic to its frequency. Reset both on each call."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Two views",
+        "text": "processed keeps sequence; counts keeps grouped totals."
+      },
+      {
+        "title": "FIFO",
+        "text": "Use popleft to preserve arrival order."
+      },
+      {
+        "title": "Update",
+        "text": "Record both the topic and its count."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Process A, B, A. After the third removal, one record should have length three and the other should have two keys. Which record preserves each arrival?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Update both structures on each queue removal."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Add a new topic",
+      "question": "Append a new topic and process it. Which structure changes first, and which changes when it is processed?",
+      "code": "from collections import deque\ntickets = deque([\"login\"])\ncounts = {}\ntickets.append(\"export\")\ntopic = tickets.popleft()\ncounts[topic] = counts.get(topic, 0) + 1\nprint(topic)\nprint(counts)",
+      "output": "login\n{'login': 1}",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"login\",\"{'login': 1}\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "from collections import deque\ntickets = deque([\"A\", \"B\"])\ncounts = {}\nwhile tickets:\n    topic = tickets.pop()\n    counts[topic] = counts.get(topic, 0) + 1\nprint(list(counts))",
+    "starter": "from collections import deque\ntickets = deque([\"A\", \"B\"])\ncounts = {}\nwhile tickets:\n    topic = tickets.pop()\n    counts[topic] = counts.get(topic, 0) + 1\nprint(list(counts))",
+    "observedOutput": "pop removes from the right, so processing order is LIFO rather than FIFO.",
+    "prompt": "Process the oldest waiting ticket first. Preserve first-seen order and count repeated entries.",
+    "explanation": "Use popleft() for FIFO order, then update the category counts.",
+    "tests": "assert not tickets and counts=={'A':1,'B':1} and list(counts)==['A','B'] and __learning_stdout__.strip()==\"['A', 'B']\" \ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='tickets')\n    stmt.value=ast.parse(\"deque(['Z','X','Z'])\",mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert lines==[str(['Z','X'])] and g['counts']=={'Z':2,'X':1} and not g['tickets'], 'Keep the same behavior after changing tickets.'\n_variant()"
+  },
+  "reflection": "Why does the capstone use a deque and a dictionary instead of asking one structure to do both jobs?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Two ticket histories are A, B, A and A, A, B. Why retain a processing log alongside category totals?",
+    "options": [
+      "A dictionary cannot count duplicates.",
+      "A queue sorts repeated topics.",
+      "Totals alone lose arrival order."
+    ],
+    "correct": 2,
+    "explanation": "Both histories give two A tickets and one B ticket. Only the log records which topic came second."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "collections.deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+    },
+    {
+      "title": "Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Why does the capstone use a deque and a dictionary instead of asking one structure to do both jobs?",
+    "reference": "deque stores waiting tickets. popleft processes the oldest. A dictionary increments the count for that topic. Each structure is chosen for a different operation. A small work queue can combine arrival order with dictionary-based category counts.",
+    "transfer": {
+      "goal": "Write first_requests(queue) to empty a deque of names from the left. Return (unique, repeats), with unique a list in order of first arrival and repeats the number of later arrivals of already seen names.",
+      "tests": "assert callable(globals().get('first_requests')), 'Define first_requests before checking.'\nfrom collections import deque\n_q=deque(['z','a','z','z','c','a'])\nassert first_requests(_q)==(['z','a','c'],3) and not _q\nassert first_requests(_q)==([],0) and first_requests(deque('xx'))==(['x'],1)"
+    }
+  }
+}

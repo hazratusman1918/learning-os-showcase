@@ -1,0 +1,1600 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-pyproject-toml",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "pyproject.toml describes project metadata and settings for packaging and development tools.",
+      "explanation": [
+        "pyproject.toml describes project metadata and settings for packaging and development tools."
+      ],
+      "bridge": "Before the example, separate project dependencies from build requirements and tool-specific configuration.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "TOML",
+          "A readable text format used by pyproject.toml."
+        ],
+        [
+          "[project]",
+          "Standard project metadata and runtime dependencies."
+        ],
+        [
+          "[build-system]",
+          "The build backend and its required build tools."
+        ],
+        [
+          "Lockfile",
+          "A tool-generated record of resolved dependency versions."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "pyproject.toml gives packaging and development tools a shared place to read project configuration.",
+    "No previous programming is required for the new idea. Read the names below, then trace the worked lines before running the example in the local Python runtime."
+  ],
+  "why": "A project description helps tools agree on its name, supported Python versions and dependencies. A separate lockfile can record a resolved environment for repeatable installs.",
+  "takeaway": "pyproject.toml gives packaging and development tools a shared place to read project configuration.",
+  "objectives": [
+    "TOML",
+    "pyproject.toml",
+    "project metadata",
+    "dependencies",
+    "build-system",
+    "lockfiles",
+    "Predict and explain a changed case",
+    "Build a small reusable or repeatable workflow independently"
+  ],
+  "mentalModel": "The [project] table describes project metadata and runtime requirements. [build-system] names the build backend; [tool] holds tool-specific settings. A tool-managed lockfile records a resolution separately.",
+  "vocabulary": [
+    [
+      "TOML",
+      "A readable configuration format used by pyproject.toml."
+    ],
+    [
+      "[project]",
+      "A table for standard project metadata and declared dependencies."
+    ],
+    [
+      "[build-system]",
+      "A table naming the build backend and its build requirements."
+    ],
+    [
+      "Lockfile",
+      "A tool-generated record of resolved package versions."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "pyproject.toml belongs to only one tool.",
+      "correction": "It supports standard project/build tables and tool-specific [tool.*] settings."
+    },
+    {
+      "belief": "A dependency list and lockfile mean the same thing.",
+      "correction": "The project declares acceptable requirements; a lockfile records one resolution."
+    },
+    {
+      "belief": "Runtime requirements belong in build-system.requires.",
+      "correction": "Runtime dependencies belong in project.dependencies; build requirements support building."
+    }
+  ],
+  "depth": {
+    "detailed": "pyproject.toml gives packaging and development tools a shared place to read project configuration. A project description helps tools agree on its name, supported Python versions and dependencies. A separate lockfile can record a resolved environment for repeatable installs.",
+    "technical": "Examples use the bundled Python runtime and small isolated inputs. Terminal commands are project setup guidance; the browser lesson runner does not install packages or change the learner’s machine. Imports, metadata and environment behavior are explained separately so setup assumptions stay visible."
+  },
+  "worked": {
+    "filename": "py-pyproject-toml.py",
+    "code": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"study-notes\"\\nversion = \"0.1.0\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'\ndata = tomllib.load(BytesIO(text.encode(\"utf-8\")))\nproject = data[\"project\"]\nprint(project[\"name\"])\nprint(project[\"requires-python\"])\nprint(project[\"dependencies\"][0])",
+    "output": "study-notes\n>=3.11\nrich>=14",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"study-notes\",\">=3.11\",\"rich>=14\"], \"Check the output and its order.\"",
+    "steps": [
+      {
+        "title": "Import TOML parser",
+        "syntax": "Load the tomllib module and bind it as tomllib.",
+        "state": "tomllib is available in the current module namespace.",
+        "returned": "The module name tomllib can now qualify its public tools.",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Import byte stream support",
+        "syntax": "Select BytesIO from io; selected names enter this module directly.",
+        "state": "BytesIO is available without a module prefix.",
+        "returned": "The import binds BytesIO from io.",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Describe project metadata",
+        "syntax": "Evaluate '[project]\\nname = \"study-notes\"\\nversion = \"0.1.0\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n' first, then bind text.",
+        "state": "text now records '[project]\\nname = \"study-notes\"\\nversion = \"0.1.0\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'.",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Parse the configuration",
+        "syntax": "Evaluate tomllib.load(BytesIO(text.encode(\"utf-8\"))) first, then bind data.",
+        "state": "data now records tomllib.load(BytesIO(text.encode(\"utf-8\"))).",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Select the project table",
+        "syntax": "Evaluate data[\"project\"] first, then bind project.",
+        "state": "project now records data[\"project\"].",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Read the project name",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "Displays: study-notes",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Read Python compatibility",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "Displays: >=3.11",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      },
+      {
+        "title": "Read a dependency",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "Displays: rich>=14",
+        "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+      }
+    ],
+    "notice": [
+      "Follow each imported name or project file into the result it enables.",
+      "Distinguish lesson Python code from commands that belong in a project terminal."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Project metadata separates requirements and tools",
+      "caption": "Follow TOML text into standard project fields, apart from build and tool settings.",
+      "frames": [
+        {
+          "description": "Import TOML parser",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import tomllib"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · tomllib → module tomllib"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "Load the tomllib module and bind it as",
+                "tomllib."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "tomllib is available in the current",
+                "module namespace."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "The module name tomllib can now",
+                "qualify its public tools."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import tomllib",
+            "syntax": "Load the tomllib module and bind it as tomllib.",
+            "state": "tomllib is available in the current module namespace.",
+            "returned": "The module name tomllib can now qualify its public tools.",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Import byte stream support",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from io import BytesIO"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · tomllib → module tomllib ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "Select BytesIO from io; selected names",
+                "enter this module directly."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "BytesIO is available without a module",
+                "prefix."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "The import binds BytesIO from io."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from io import BytesIO",
+            "syntax": "Select BytesIO from io; selected names enter this module directly.",
+            "state": "BytesIO is available without a module prefix.",
+            "returned": "The import binds BytesIO from io.",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Describe project metadata",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "text = '[project]\\nname =",
+                "\"study-notes\"\\nversion ="
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · tomllib → module tomllib ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "Evaluate '[project]\\nname =",
+                "\"study-notes\"\\nversion ="
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "text now records '[project]\\nname =",
+                "\"study-notes\"\\nversion ="
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "text = '[project]\\nname = \"study-notes\"\\nversion = \"0.1.0\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'",
+            "syntax": "Evaluate '[project]\\nname = \"study-notes\"\\nversion = \"0.1.0\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n' first, then bind text.",
+            "state": "text now records '[project]\\nname = \"study-notes\"\\nversion = \"0.1.0\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'.",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Parse the configuration",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "data =",
+                "tomllib.load(BytesIO(text.encode(\"utf-"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · BytesIO → io.BytesIO · text ←"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "Evaluate",
+                "tomllib.load(BytesIO(text.encode(\"utf-"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "data now records",
+                "tomllib.load(BytesIO(text.encode(\"utf-"
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "data = tomllib.load(BytesIO(text.encode(\"utf-8\")))",
+            "syntax": "Evaluate tomllib.load(BytesIO(text.encode(\"utf-8\"))) first, then bind data.",
+            "state": "data now records tomllib.load(BytesIO(text.encode(\"utf-8\"))).",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Select the project table",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "project = data[\"project\"]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · text ← '[project]\\nname ="
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "Evaluate data[\"project\"] first, then",
+                "bind project."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "project now records data[\"project\"]."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "project = data[\"project\"]",
+            "syntax": "Evaluate data[\"project\"] first, then bind project.",
+            "state": "project now records data[\"project\"].",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Read the project name",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(project[\"name\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · text ← '[project]\\nname ="
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "Displays: study-notes"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(project[\"name\"])",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "Displays: study-notes",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Read Python compatibility",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(project[\"requires-python\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · text ← '[project]\\nname ="
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "Displays: >=3.11"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(project[\"requires-python\"])",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "Displays: >=3.11",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        },
+        {
+          "description": "Read a dependency",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(project[\"dependencies\"][0])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project / configuration",
+              "lines": [
+                "TOML project configuration · Scope:",
+                "module · text ← '[project]\\nname ="
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current metadata line",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Parsed / declared fields",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Build or tool behavior",
+              "lines": [
+                "Displays: rich>=14"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "chooses a backend with",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "declares tool settings for",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(project[\"dependencies\"][0])",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "Displays: rich>=14",
+            "misunderstanding": "It supports standard project/build tables and tool-specific [tool.*] settings."
+          }
+        }
+      ]
+    },
+    "question": "How do you find the first dependency inside the parsed project table?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "project = {\"dependencies\": [\"rich>=14\"], \"requires-python\": \">=3.11\"}\nprint(project[\"dependencies\"][0])\nprint(project[\"requires-python\"])",
+    "output": "rich>=14\n>=3.11",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"rich>=14\",\">=3.11\"], \"Check the output and its order.\"",
+    "prompt": "Which field declares package requirements, and which declares supported Python versions?",
+    "options": [
+      "dependencies; requires-python",
+      "build-system; name",
+      "requires-python; dependencies"
+    ],
+    "correct": 0,
+    "feedback": [
+      "The dependency list and Python constraint are separate standard project fields.",
+      "build-system describes build tooling; name identifies the project.",
+      "These fields are reversed."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Parse TOML project data and display the name, Python constraint and dependency.",
+    "filename": "py-pyproject-toml.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "pyproject.toml gives packaging and development tools a shared place to read project configuration."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"garden-log\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'\n# TODO: parse the TOML bytes and select project\n# TODO: print its three fields",
+    "solution": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"garden-log\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'\ndata = tomllib.load(BytesIO(text.encode(\"utf-8\")))\nproject = data[\"project\"]\nprint(project[\"name\"])\nprint(project[\"requires-python\"])\nprint(project[\"dependencies\"][0])",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"garden-log\",\">=3.11\",\"rich>=14\"], \"Check the output and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"garden-log\",\">=3.11\",\"rich>=14\"], \"Check the output and its order.\"",
+        "meaning": "The checks verify the requested behavior and exact output."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"garden-log\"\\nrequires-python = \">=3.11\"\\ndependencies = [\"rich>=14\"]\\n'\ndata = tomllib.load(BytesIO(text.encode(\"utf-8\")))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Keep runtime and build as separate lists. Print their first entries on two lines labeled Runtime: and Build: respectively, then print \"Lockfile records resolved versions separately\".",
+    "filename": "py-pyproject-toml-advanced.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "pyproject.toml gives packaging and development tools a shared place to read project configuration."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "runtime = [\"rich>=14\"]\nbuild = [\"hatchling>=1.26\"]\n# TODO: label both lists and explain lockfile role",
+    "solution": "runtime = [\"rich>=14\"]\nbuild = [\"hatchling>=1.26\"]\nprint(\"Runtime:\", runtime[0])\nprint(\"Build:\", build[0])\nprint(\"Lockfile records resolved versions separately\")",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Runtime: rich>=14', 'Build: hatchling>=1.26', 'Lockfile records resolved versions separately'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    for run,build_req in [(\"click>=8\",\"setuptools>=70\"),(\"packaging\",\"hatchling\")]:\n        env,lines=replay({\"runtime\":[run],\"build\":[build_req]})\n        assert lines==[\"Runtime: \"+run,\"Build: \"+build_req,\"Lockfile records resolved versions separately\"], \"Do not mix runtime and build dependencies.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Runtime: rich>=14', 'Build: hatchling>=1.26', 'Lockfile records resolved versions separately'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    for run,build_req in [(\"click>=8\",\"setuptools>=70\"),(\"packaging\",\"hatchling\")]:\n        env,lines=replay({\"runtime\":[run],\"build\":[build_req]})\n        assert lines==[\"Runtime: \"+run,\"Build: \"+build_req,\"Lockfile records resolved versions separately\"], \"Do not mix runtime and build dependencies.\"\n_verify_learning_task()",
+        "meaning": "The checker replaces the runtime and build requirements independently and verifies that the correct section controls each label."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "tools = [\"formatter\"]\nprint(\"Tool:\", tools[0])"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Add a tool setting",
+      "question": "Parse a tool-owned table separately from project data.",
+      "code": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"study-notes\"\\n[tool.checker]\\nstrict = true\\n'\ndata = tomllib.load(BytesIO(text.encode()))\nprint(data[\"project\"][\"name\"])\nprint(data[\"tool\"][\"checker\"][\"strict\"])",
+      "output": "study-notes\nTrue",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"study-notes\",\"True\"], \"Check the output and its order.\""
+    },
+    {
+      "title": "Separate runtime and build lists",
+      "question": "Read two dependency lists with different purposes.",
+      "code": "runtime = [\"rich>=14\"]\nbuild = [\"hatchling>=1.26\"]\nprint(runtime[0])\nprint(build[0])",
+      "output": "rich>=14\nhatchling>=1.26",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"rich>=14\",\"hatchling>=1.26\"], \"Check the output and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"garden-log\"\\nrequires-python = \">=3.11\"\\n'\ndata = tomllib.load(BytesIO(text.encode(\"utf-8\")))\nprint(data[\"project\"][\"require-python\"])",
+    "starter": "import tomllib\nfrom io import BytesIO\ntext = '[project]\\nname = \"garden-log\"\\nrequires-python = \">=3.11\"\\n'\ndata = tomllib.load(BytesIO(text.encode(\"utf-8\")))\nprint(data[\"project\"][\"require-python\"])",
+    "observedOutput": "KeyError: the key is requires-python, not require-python.",
+    "expectedError": "KeyError",
+    "prompt": "Use the documented Python version field in text. Print the supported range.",
+    "explanation": "The standard field is requires-python, with the final s. Dictionary key spelling must match exactly.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['>=3.11'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay({\"text\":'[project]\\nrequires-python=\">=3.12\"\\n'})[1]==[\">=3.12\"], \"Read the value from the project table.\"\n_verify_learning_task()"
+  },
+  "reflection": "Explain what belongs in [project], [build-system] and [tool.*], and how declared requirements differ from resolved lock state.",
+  "reflectionChecks": [
+    "Can I explain where each imported name or dependency comes from?",
+    "Did I distinguish a module from a package or environment tool?",
+    "Could another developer follow the declared setup?",
+    "Did I keep generated local files out of the source package?",
+    "Return later and rebuild the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A project declares rich>=14. What information is missing for a teammate seeking the exact same resolution?",
+    "options": [
+      "The name of the package",
+      "The exact resolved versions, including transitive dependencies",
+      "Whether the project has a runtime requirement"
+    ],
+    "correct": 1,
+    "explanation": "A version range permits multiple releases. A lockfile records the concrete resolution for a workflow."
+  },
+  "connections": [
+    "Unit 06 builds on reusable functions, files, collections and error handling from Units 01–05.",
+    "Unit 07 will use modules and packages to organize classes and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Packaging User Guide: Writing pyproject.toml",
+      "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+    },
+    {
+      "title": "uv: Working on projects",
+      "url": "https://docs.astral.sh/uv/guides/projects/"
+    },
+    {
+      "title": "Poetry: Basic usage",
+      "url": "https://python-poetry.org/docs/basic-usage/"
+    },
+    {
+      "title": "Conda: Managing environments",
+      "url": "https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "What does [project].dependencies describe, and what does a lockfile record?",
+    "reference": "The [project] table describes project metadata and runtime requirements. [build-system] names the build backend; [tool] holds tool-specific settings. A tool-managed lockfile records a resolution separately. pyproject.toml gives packaging and development tools a shared place to read project configuration.",
+    "transfer": {
+      "goal": "Write dependencies(text) for a pyproject.toml string with both [project] and [build-system] tables. Return a tuple of two lists, project dependencies first and build-system requires second. Missing list fields default to empty lists. Ignore [tool] options.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('dependencies')\n    assert callable(f), \"Define the requested dependencies function.\"\n    for text,want in [('[project]\\ndependencies=[\"a\", \"b\"]\\n[build-system]\\nrequires=[\"c\"]',([\"a\",\"b\"],[\"c\"])),('[build-system]\\nrequires=[\"wheel\"]\\n[project]\\nname=\"demo\"',([],[\"wheel\"])),('[project]\\n[build-system]\\n[tool]\\ndependencies=[\"x\"]',([],[]))]:\n        assert f(text)==want, \"Parse the correct table and handle omitted fields.\"\n_verify_learning_task()"
+    }
+  }
+}

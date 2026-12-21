@@ -1,0 +1,569 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-ask-user",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A program can ask a question and use the response to personalize what it displays.",
+      "explanation": [
+        "A program can ask a question and use the response to personalize what it displays."
+      ],
+      "bridge": "You can already store values in names. Now review how input() pauses for a response and gives that response back to the program as text.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "input(...)",
+          "Shows a prompt and returns the sample response as text."
+        ],
+        [
+          "Prompt",
+          "The question or instruction shown inside input parentheses."
+        ],
+        [
+          "Returned value",
+          "The response that input gives back to the program."
+        ],
+        [
+          "f-string",
+          "A message that can include the response using {name}."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "The input() function pauses a program to receive a line of text. The text inside input(...) is a prompt for the person. The returned response can be assigned to a variable and used later.",
+    "Read each example from top to bottom. Predict what you expect before running it, then compare your explanation with Python’s output."
+  ],
+  "why": "Input lets one program respond to different people instead of repeating the same fixed message. In this learning OS, enter a sample response in the field above the editor; each run supplies it to input().",
+  "takeaway": "The input() function pauses a program to receive a line of text. The text inside input(...) is a prompt for the person. The returned response can be assigned to a variable and used later.",
+  "objectives": [
+    "input",
+    "user input",
+    "Predict and explain a changed example",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Imagine a question followed by a reply. input(prompt) displays the question and returns the reply as a string. Assignment gives that reply a name so later statements can use it.",
+  "vocabulary": [
+    [
+      "input()",
+      "A built-in function that reads a line of text and returns it as a string."
+    ],
+    [
+      "prompt",
+      "A short message that tells the person what to enter."
+    ],
+    [
+      "return value",
+      "The value a function gives back after it runs."
+    ],
+    [
+      "interactive program",
+      "A program that receives information while it runs."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A symbol always has the same meaning wherever it appears.",
+      "correction": "Context matters: quotes make characters text, while operators outside strings act on values."
+    },
+    {
+      "belief": "If a program displays a result, the code must mean what I intended.",
+      "correction": "Compare the output with the task and trace each value. A program can run and still calculate the wrong thing."
+    }
+  ],
+  "depth": {
+    "detailed": "The input() function pauses a program to receive a line of text. The text inside input(...) is a prompt for the person. The returned response can be assigned to a variable and used later. Input lets one program respond to different people instead of repeating the same fixed message. In this learning OS, enter a sample response in the field above the editor; each run supplies it to input().",
+    "technical": "These examples use straight-line Python statements and built-in values/functions. They do not handle every invalid input or application-scale concern; later lessons add decisions and error handling."
+  },
+  "worked": {
+    "filename": "py-ask-user.py",
+    "code": "name = input(\"Your name: \")\nprint(\"Hello, \" + name)\nprint(f\"Welcome, {name}!\")",
+    "output": "Hello, Mina\nWelcome, Mina!",
+    "tests": "import ast\n_lines = __learning_stdout__.strip().splitlines()\nassert _lines == [f\"Hello, {__learning_inputs__[0]}\", f\"Welcome, {__learning_inputs__[0]}!\"], 'Check the result for the current sample input.'\n_tree = ast.parse(__learning_source__)\n_call_names = {n.func.id for n in ast.walk(_tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}\nassert 'input' in _call_names, 'Read the sample response with input().'\nassert any(isinstance(n, ast.JoinedStr) for n in ast.walk(_tree)), 'Use an f-string to include the response.'",
+    "question": "How does the same input appear in two different greetings?",
+    "predict": "input returns the text Mina. The two print calls use that value in their greetings.",
+    "steps": [
+      {
+        "title": "Ask and store",
+        "syntax": "input displays a prompt and returns the sample response as text.",
+        "state": "name now contains the string Mina.",
+        "returned": "The assignment itself does not display the response.",
+        "misunderstanding": "input returns text even if the person types digits."
+      },
+      {
+        "title": "Join a greeting",
+        "syntax": "The + operator joins the fixed text with the value of name.",
+        "state": "The output becomes Hello, Mina.",
+        "returned": "The joined greeting is displayed.",
+        "misunderstanding": "The name variable must contain text for string concatenation."
+      },
+      {
+        "title": "Format a second greeting",
+        "syntax": "The f-string inserts the current value of name inside braces.",
+        "state": "A second line says Welcome, Mina!",
+        "returned": "The formatted text is displayed.",
+        "misunderstanding": "Braces are evaluated only because the string has an f prefix."
+      }
+    ],
+    "notice": [
+      "Predict the output before running the example.",
+      "The walkthrough describes a valid program; syntax errors prevent the submitted program from starting."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A response flows into a personalized message",
+      "caption": "input() returns text. A variable keeps it available for later output.",
+      "frames": [
+        {
+          "description": "Ask and store",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "person",
+              "kind": "state",
+              "label": "User response",
+              "lines": [
+                "sample response: Mina"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "name",
+              "kind": "state",
+              "label": "Stored text",
+              "lines": [
+                "name = \"Mina\""
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "message",
+              "kind": "state",
+              "label": "Formatted greeting",
+              "lines": [
+                "not displayed yet"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "person",
+              "to": "name",
+              "label": "input returns",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "name",
+              "to": "message",
+              "label": "f-string uses",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "name = input(\"Your name: \")",
+            "syntax": "input displays a prompt and returns the sample response as text.",
+            "state": "name now contains the string Mina.",
+            "returned": "The assignment itself does not display the response.",
+            "misunderstanding": "input returns text even if the person types digits."
+          }
+        },
+        {
+          "description": "Join a greeting",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "person",
+              "kind": "state",
+              "label": "User response",
+              "lines": [
+                "sample response: Mina"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "name",
+              "kind": "state",
+              "label": "Stored text",
+              "lines": [
+                "name contains Mina"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "message",
+              "kind": "state",
+              "label": "Formatted greeting",
+              "lines": [
+                "Hello, Mina!"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "person",
+              "to": "name",
+              "label": "input returns",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "name",
+              "to": "message",
+              "label": "f-string uses",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "print(\"Hello, \" + name)",
+            "syntax": "The + operator joins the fixed text with the value of name.",
+            "state": "The output becomes Hello, Mina.",
+            "returned": "The joined greeting is displayed.",
+            "misunderstanding": "The name variable must contain text for string concatenation."
+          }
+        },
+        {
+          "description": "Format a second greeting",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "person",
+              "kind": "state",
+              "label": "User response",
+              "lines": [
+                "sample response: Mina"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "name",
+              "kind": "state",
+              "label": "Stored text",
+              "lines": [
+                "name contains Mina"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "message",
+              "kind": "state",
+              "label": "Formatted greeting",
+              "lines": [
+                "second greeting includes the same name"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "person",
+              "to": "name",
+              "label": "input returns",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "name",
+              "to": "message",
+              "label": "f-string uses",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "print(f\"Welcome, {name}!\")",
+            "syntax": "The f-string inserts the current value of name inside braces.",
+            "state": "A second line says Welcome, Mina!",
+            "returned": "The formatted text is displayed.",
+            "misunderstanding": "Braces are evaluated only because the string has an f prefix."
+          }
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "code": "color = input(\"Favorite color: \")\nprint(f\"You chose {color}.\")",
+    "output": "You chose blue.",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"You chose blue.\"], 'Check the displayed lines and their order.'",
+    "prompt": "The sample response is blue. What appears after the program asks its question?",
+    "options": [
+      "You chose {color}.",
+      "You chose blue.",
+      "blue is converted to a number."
+    ],
+    "correct": 1,
+    "feedback": [
+      "Without an f prefix, braces would remain literal text.",
+      "Correct: input returns blue, assignment stores it in color, and the f-string inserts it.",
+      "input returns text. No number conversion happens here."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Use input() to ask for a name and print a personalized greeting with an f-string. Use the sample response field to choose the name.",
+    "filename": "py-ask-user.py",
+    "known": [
+      "print displays output.",
+      "The previous lessons introduced the values used here."
+    ],
+    "before": [
+      "Read the goal and identify what the program receives and displays.",
+      "Predict the output for the sample values.",
+      "Use Run to observe and Check to verify the requirements."
+    ],
+    "plan": [
+      "Give each important value a clear name when useful.",
+      "Write the operations in the order the program needs them.",
+      "Run the code, compare the output, and explain the result."
+    ],
+    "starter": "# Ask for a name and greet the person",
+    "solution": "name = input(\"Your name: \")\nprint(f\"Hello, {name}!\")",
+    "tests": "import ast\n_lines = __learning_stdout__.strip().splitlines()\nassert _lines == [f\"Hello, {__learning_inputs__[0]}!\"], 'Check the result for the current sample input.'\n_tree = ast.parse(__learning_source__)\n_call_names = {n.func.id for n in ast.walk(_tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}\nassert 'input' in _call_names, 'Read the sample response with input().'\nassert any(isinstance(n, ast.JoinedStr) for n in ast.walk(_tree)), 'Use an f-string to include the response.'",
+    "checks": [
+      {
+        "code": "import ast\n_lines = __learning_stdout__.strip().splitlines()\nassert _lines == [f\"Hello, {__learning_inputs__[0]}!\"], 'Check the result for the current sample input.'\n_tree = ast.parse(__learning_source__)\n_call_names = {n.func.id for n in ast.walk(_tree) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name)}\nassert 'input' in _call_names, 'Read the sample response with input().'\nassert any(isinstance(n, ast.JoinedStr) for n in ast.walk(_tree)), 'Use an f-string to include the response.'",
+        "meaning": "The program uses the supplied sample response and displays the required result."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Say in plain words what information the program needs and what it should show."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate text from numbers. Use a variable when a value will be reused."
+      },
+      {
+        "title": "Plan",
+        "text": "Write the steps in order before typing the Python statements."
+      },
+      {
+        "title": "Small example",
+        "code": "name = input(\"Your name: \")\nprint(f\"Hello, {name}!\")"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guided practice. For independent evidence, return later without help."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Read one book title. Print I would like to read TITLE. with the actual title and final period. Keep all spaces.",
+    "filename": "py-ask-user-advanced.py",
+    "known": [
+      "Use the idea from the worked example, but adapt it to a changed case."
+    ],
+    "before": [
+      "Start with the changed values in the goal.",
+      "Write your own solution from the empty starter.",
+      "Use Check only after you have predicted the output."
+    ],
+    "plan": [
+      "Identify the required input or starting values.",
+      "Calculate the result with Python values.",
+      "Display a clear result and inspect your output."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "book = input(\"Favorite book: \")\nprint(f\"I would like to read {book}.\")",
+    "tests": "def _samples():\n    import contextlib, io\n    for raw in [__learning_inputs__[0],*['', '  Art  ', 'Poet’s map', '013']]:\n        feed=iter([raw])\n        with contextlib.redirect_stdout(io.StringIO()) as out:\n            exec(__learning_source__,{'input':lambda *args:next(feed)})\n        assert next(feed,None) is None, 'Read one response with input().'\n        assert out.getvalue().splitlines()==[\"I would like to read \"+raw+\".\"], 'Check the line format for input '+repr(raw)\n_samples()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Read one book title. Print I would like to read TITLE. with the actual title and final period. Keep all spaces."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Translate the request into a short sequence of actions."
+      },
+      {
+        "title": "Direction",
+        "text": "Keep values and text in the roles that match the calculation."
+      },
+      {
+        "title": "Plan",
+        "text": "Use a clear name for a value that appears more than once."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Try a book with two words. Inspect the placement of the final period."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Reveal only after trying the changed case. Independent evidence requires a later attempt without help."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Try a different reply",
+      "question": "Change the sample response and run again. Which output lines change?",
+      "code": "name = input(\"Your name: \")\nprint(f\"Hello, {name}!\")",
+      "tests": "assert True"
+    },
+    {
+      "title": "Use the reply twice",
+      "question": "Insert the same name into two different messages.",
+      "code": "name = input(\"Your name: \")\nprint(f\"Hi, {name}.\")\nprint(f\"Goodbye, {name}.\")",
+      "tests": "assert True"
+    },
+    {
+      "title": "Enter digits as text",
+      "question": "Use a sample response such as 42. What type of value does input still return?",
+      "code": "answer = input(\"Enter anything: \")\nprint(f\"You entered {answer}.\")",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "name = input(\"Your name: \")\nprint(\"Hello, {name}!\")",
+    "starter": "name = input(\"Your name: \")\nprint(\"Hello, {name}!\")",
+    "observedOutput": "Hello, {name}!",
+    "prompt": "Keep the full response in Hello, NAME! including punctuation. Why did braces appear?",
+    "explanation": "The string needs an f prefix for Python to evaluate the expression in braces: print(f\"Hello, {name}!\").",
+    "tests": "def _samples():\n    import contextlib, io\n    for raw in [__learning_inputs__[0],*['', '  Art  ', 'Poet’s map', '013']]:\n        feed=iter([raw])\n        with contextlib.redirect_stdout(io.StringIO()) as out:\n            exec(__learning_source__,{'input':lambda *args:next(feed)})\n        assert next(feed,None) is None, 'Read one response with input().'\n        assert out.getvalue().splitlines()==[\"Hello, \"+raw+\"!\"], 'Check the line format for input '+repr(raw)\n_samples()"
+  },
+  "reflection": "Trace the flow from prompt to response to variable to greeting. Explain why changing the sample response changes the output without changing the Python code.",
+  "reflectionChecks": [
+    "Did I predict before running the code?",
+    "Did I explain how the values change from one line to the next?",
+    "Did I name an assumption or a limit of this example?",
+    "Return later and use Review to retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A user types 004. Which value does input() give you?",
+    "correct": 1,
+    "options": [
+      "The number 4",
+      "The three characters 004"
+    ],
+    "explanation": "Input preserves the digits as text until a conversion is requested."
+  },
+  "connections": [
+    "This lesson builds on the first program and prepares for decisions, repetition, collections and reusable functions.",
+    "The examples use small values so that the behavior is easy to trace."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Without opening the lesson, write a program that asks for a name and inserts it into a greeting. Explain the value returned by input().",
+    "reference": "Imagine a question followed by a reply. input(prompt) displays the question and returns the reply as a string. Assignment gives that reply a name so later statements can use it. The input() function pauses a program to receive a line of text. The text inside input(...) is a prompt for the person. The returned response can be assigned to a variable and used later.",
+    "transfer": {
+      "goal": "Read one response and print it twice on one line, separated by a slash without spaces.",
+      "tests": "def _samples():\n    import contextlib, io\n    for raw in [__learning_inputs__[0],*['', '  Art  ', 'Poet’s map', '013']]:\n        feed=iter([raw])\n        with contextlib.redirect_stdout(io.StringIO()) as out:\n            exec(__learning_source__,{'input':lambda *args:next(feed)})\n        assert next(feed,None) is None, 'Read one response with input().'\n        assert out.getvalue().splitlines()==([raw+\"/\"+raw]), 'Check the line format for input '+repr(raw)\n_samples()",
+      "sample": "B2"
+    }
+  },
+  "input": {
+    "label": "Sample response for input()",
+    "value": "Mina"
+  }
+}

@@ -1,0 +1,643 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-sort",
+  "simple": [
+    "Sorting a table moves entire rows. A name stays beside its score. sort_values orders by values in a named column; sort_index orders by row labels.",
+    "Descending order puts large values first. It does not reset the labels attached to those rows."
+  ],
+  "why": "Ranking performance or recent events requires the right ordering. Sorting one column independently would detach values from their records.",
+  "takeaway": "Rows travel together; their index labels travel with them.",
+  "objectives": [
+    "Order records without breaking the relationship between columns.",
+    "Return the two highest-scoring rows; break tied scores by name in alphabetical order."
+  ],
+  "mentalModel": "Rows travel together; their index labels travel with them.",
+  "vocabulary": [
+    [
+      "Ascending",
+      "Smallest to largest."
+    ],
+    [
+      "Tie-breaker",
+      "A second key used when the first is equal."
+    ],
+    [
+      "Stable sort",
+      "Preserves original order among equal keys."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Row labels become 0,1,2 after sorting.",
+      "correction": "They stay attached unless you explicitly reset the index."
+    },
+    {
+      "belief": "sort_index ranks scores.",
+      "correction": "It sorts row labels; use sort_values for a measured column."
+    }
+  ],
+  "depth": {
+    "detailed": "sort_values(\"score\", ascending=False) ranks high scores first. sort_values([\"score\", \"name\"], ascending=[False, True]) adds an alphabetical tie-breaker. nlargest(3, \"score\") and nsmallest offer convenient value-based subsets.",
+    "technical": "Specify tie policy when selecting a top group. Equal values may be arbitrary without a tie-breaker or stable sort. Sorting missing values also requires a placement policy; na_position controls it."
+  },
+  "worked": {
+    "filename": "pd-sort.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nranked = df.sort_values(\"score\", ascending=False)\nprint(ranked[\"name\"].tolist())",
+    "output": "['Sara', 'Noor', 'Ali', 'Usman', 'Ahmed']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "They stay attached unless you explicitly reset the index."
+      },
+      {
+        "title": "Create paired student records.",
+        "syntax": "Create paired student records.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "It sorts row labels; use sort_values for a measured column."
+      },
+      {
+        "title": "Sort whole records by score from high to low.",
+        "syntax": "Sort whole records by score from high to low.",
+        "state": "ranked is Sara, Noor, Ali, Usman, Ahmed, with scores 91, 88, 82, 74, 61.",
+        "returned": "DataFrame",
+        "misunderstanding": "They stay attached unless you explicitly reset the index.",
+        "before": "Students are in input order."
+      },
+      {
+        "title": "Inspect the ranked names while scores remain attached.",
+        "syntax": "Inspect the ranked names while scores remain attached.",
+        "state": "Inspect df and ranked. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "It sorts row labels; use sort_values for a measured column."
+      }
+    ],
+    "notice": [
+      "ranked is Sara, Noor, Ali, Usman, Ahmed, with scores 91, 88, 82, 74, 61.",
+      "Rows travel together; their index labels travel with them.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Rows travel together; their index labels travel with them.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create paired student records.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create paired student records."
+        },
+        {
+          "operation": "Sort whole records by score from high to low.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "ranked",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "2",
+                "4",
+                "0",
+                "3",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "score"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Sort whole records by score from high to low."
+        },
+        {
+          "operation": "Inspect the ranked names while scores remain attached.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "ranked",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "2",
+                "4",
+                "0",
+                "3",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Inspect the ranked names while scores remain attached."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict names from lowest to highest score.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nranked = df.sort_values(\"score\", ascending=True)\nprint(ranked[\"name\"].tolist())",
+    "output": "['Ahmed', 'Usman', 'Ali', 'Noor', 'Sara']",
+    "tests": "assert True",
+    "options": [
+      "Ascending order starts with score 61 and moves to 91.",
+      "Ascending means highest first."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Ascending order starts with score 61 and moves to 91.",
+      "Ascending order starts with score 61 and moves to 91."
+    ]
+  },
+  "implementation": {
+    "goal": "Return the two highest-scoring rows; break tied scores by name in alphabetical order.",
+    "known": [
+      "NumPy argsort and paired records",
+      "iloc positions"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return the two highest-scoring rows; break tied scores by name in alphabetical order.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Sort score descending and name ascending.",
+      "Take the first two ranked rows."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    ranked = df.sort_values([\"score\", \"name\"], ascending=[False, True])\n    return ranked.head(2).copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Z\", \"A\", \"B\"], \"score\": [90, 90, 80]})\nbefore = df.copy()\nassert solve(df)[\"name\"].tolist() == [\"A\", \"Z\"]\nassert solve(df.iloc[:1]).shape == (1, 2)\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df)[\"name\"].tolist() == [\"A\", \"Z\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df.iloc[:1]).shape == (1, 2)",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Sort complete records by a column’s values. Row labels move with records; sorting changes positions, not a student’s identity."
+      },
+      {
+        "title": "Direction",
+        "text": "Sort score descending and name ascending."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Sort score descending and name ascending.\nTake the first two ranked rows."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    ranked = df.sort_values([\"score\", \"name\"], ascending=[False, True])\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Sort the DataFrame, then select columns if needed. Sorting just one column and putting it back by position could pair values with the wrong records."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return records in ascending index order without changing their scores or labels.",
+    "known": [
+      "NumPy argsort and paired records",
+      "iloc positions"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return records in ascending index order without changing their scores or labels.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Sort using index labels, not a value column."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.sort_index().copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [9, 1, 5]}, index=[30, 10, 20])\nassert solve(df).index.tolist() == [10, 20, 30]\nassert solve(df)[\"score\"].tolist() == [1, 5, 9]",
+    "checks": [
+      {
+        "code": "assert solve(df).index.tolist() == [10, 20, 30]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df)[\"score\"].tolist() == [1, 5, 9]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Rows travel together; their index labels travel with them."
+      },
+      {
+        "title": "Direction",
+        "text": "Sort using index labels, not a value column."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Sort using index labels, not a value column."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    return df.sort_index().copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Ranking performance or recent events requires the right ordering. Sorting one column independently would detach values from their records. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Top and bottom",
+      "question": "nlargest(2, \"score\") returns the two rows with largest scores; nsmallest(1, \"score\") returns the smallest one. Both preserve row labels. Compare labels before and after. Does a top-two request return a new index or keep the original labels?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nprint(df.nlargest(2, \"score\")[\"name\"].tolist())\nprint(df.nsmallest(1, \"score\")[\"name\"].tolist())",
+      "tests": "assert df.nlargest(2, \"score\").index.tolist() == [2, 4]"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df.sort_values(\"score\").head(2)\ndf = pd.DataFrame({\"name\": [\"Z\", \"A\", \"B\"], \"score\": [90, 90, 80]})\nprint(solve(df)[\"score\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df.sort_values(\"score\").head(2)",
+    "observedOutput": "[80, 90]",
+    "prompt": "The “best two” include the lowest score. Inspect sort direction before inspecting head.",
+    "explanation": "sort_values defaults to ascending. Rank descending, and specify the tie-breaker required by the contract."
+  },
+  "reflection": "Explain why sorting rows is different from sorting one column’s raw values and putting them back.",
+  "reflectionChecks": [
+    "Order records without breaking the relationship between columns.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "After sort_values, the index…",
+    "options": [
+      "Always becomes consecutive.",
+      "Remains attached to its original records.",
+      "Disappears."
+    ],
+    "correct": 1,
+    "explanation": "Remains attached to its original records."
+  },
+  "relatedLesson": "random",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/basics.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "How do you select the first row after ranking by score?",
+    "reference": "Sort whole records then use iloc[0] or head(1). Do not assume row label 0 is now the best score."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Display students from highest score to lowest without detaching scores from names.",
+      "explanation": [
+        "Sort complete records by a column’s values. Row labels move with records; sorting changes positions, not a student’s identity.",
+        "If values tie, decide how to order tied records. A second sort column can make the decision explicit."
+      ],
+      "bridge": "Remember labels versus positions. The first row after sorting may still carry its old label, such as 2.",
+      "terms": [
+        [
+          "Sort key",
+          "The column determining order."
+        ],
+        [
+          "Descending",
+          "Largest to smallest."
+        ],
+        [
+          "Tie",
+          "Two records with equal sort values."
+        ]
+      ],
+      "worked": "sort_values(\"score\", ascending=False) returns a descending table. Sara’s score of 91 moves with her name and label 2.",
+      "practice": "Sort the DataFrame, then select columns if needed. Sorting just one column and putting it back by position could pair values with the wrong records.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "Students are in input order.",
+          "operation": "ranked = df.sort_values(\"score\", ascending=False)",
+          "result": "ranked is Sara, Noor, Ali, Usman, Ahmed, with scores 91, 88, 82, 74, 61.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [
+                "score"
+              ],
+              "keys": []
+            },
+            {
+              "label": "ranked",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "2",
+                "4",
+                "0",
+                "3",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ],
+              "focus": [
+                "score"
+              ],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-capstone",
+  "simple": [
+    "What can these deliveries tell a delivery team?",
+    "The warm-up has four synthetic pairs: (2 km,18 min), (3,21), (4,24), (5,29). The later investigation uses a separate CSV of 72 deliveries."
+  ],
+  "why": "Check what each row represents and what is missing before making a recommendation.",
+  "takeaway": "Choose questions, defend the pictures, and state their limits.",
+  "objectives": [
+    "Build an initial labeled relationship view before beginning the guided investigation below.",
+    "Independently choose a distribution comparison for a new route sample, preserving within-group observations."
+  ],
+  "mentalModel": "Distance is horizontal and time is vertical; one dot is one warm-up delivery. These four rising dots suggest a question to investigate, not a finished explanation.",
+  "vocabulary": [
+    [
+      "Grain",
+      "The meaning of one record: one delivery in this dataset."
+    ],
+    [
+      "Exploration",
+      "Trying views to discover patterns and problems before committing to a claim."
+    ],
+    [
+      "Limitation",
+      "A concrete reason the evidence may not support a broader conclusion."
+    ],
+    [
+      "Uncertainty interval",
+      "A range with an explicitly stated interpretation and calculation."
+    ],
+    [
+      "Critique",
+      "Explaining how a chart helps or distorts the question being asked."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every CSV row necessarily represents a different delivery.",
+      "correction": "Duplicate identifiers reduce unique records and must be inspected before analysis."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "Real investigation requires checking grain and provenance before turning patterns into an explanatory story. Replacing measured times with zeros invents data.",
+    "technical": "Inspect rows → formulate questions → explore → critique a weak view → select encodings → quantify variation → explain with caveats. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-capstone.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [(2,18),(3,21),(4,24),(5,29)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Initial delivery exploration')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert len(ax.collections[0].get_offsets())==4",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "A rising four-point preview does not establish the full dataset’s pattern or a causal explanation."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [(2,18),(3,21),(4,24),(5,29)] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [(2,18),(3,21),(4,24),(5,29)]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "A rising four-point preview does not establish the full dataset’s pattern or a causal explanation."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "A rising four-point preview does not establish the full dataset’s pattern or a causal explanation."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.scatter([r[0] for r in data],[r[1] for r in data]) — Map values to visible marks.",
+        "state": "Four preview rows become four paired dots: (2,18), (3,21), (4,24), (5,29). This preview is separate from the 72-row dataset in the implementation workshop.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "A rising four-point preview does not establish the full dataset’s pattern or a causal explanation."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Initial delivery exploration') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "A rising four-point preview does not establish the full dataset’s pattern or a causal explanation."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "A rising four-point preview does not establish the full dataset’s pattern or a causal explanation."
+      }
+    ],
+    "notice": [
+      "A possible starting question is whether time tends to rise with distance. Another asks how widely times vary within each route. Choose your own questions for the 72-row investigation and defend the views you select.",
+      "These four pairs are not the CSV result. Neither synthetic dataset establishes real service quality or that distance alone causes the time differences.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "scatter",
+      "title": "Delivery distance and time",
+      "xLabel": "Distance (km)",
+      "yLabel": "Delivery time (min)",
+      "series": [
+        {
+          "name": "Four-row preview",
+          "points": [
+            {
+              "x": 2,
+              "y": 18
+            },
+            {
+              "x": 3,
+              "y": 21
+            },
+            {
+              "x": 4,
+              "y": 24
+            },
+            {
+              "x": 5,
+              "y": 29
+            }
+          ]
+        }
+      ],
+      "caption": "Exactly the four worked-code rows, not the complete capstone dataset. One dot represents one paired distance/time observation.",
+      "xTicks": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "yTicks": [
+        15,
+        20,
+        25,
+        30
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Which additional columns or comparisons would you need before recommending a change to the service?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(len(set([1,2,3,3])))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "3",
+    "options": [
+      "Duplicate identifiers reduce unique records and must be inspected before analysis.",
+      "Every CSV row necessarily represents a different delivery."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Duplicate identifiers reduce unique records and must be inspected before analysis.",
+      "Revisit the state: Duplicate identifiers reduce unique records and must be inspected before analysis."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Investigate /datasets/visual-investigation.csv (72 synthetic deliveries): inspect IDs/grain, formulate at least two questions, create at least three labeled figures/axes of your choosing including variation or uncertainty, critique a weak view and explain decisions/limitations. Set report with rows, unique_ids, axes, questions, critique, explanation and interval. Text checks establish presence only, never correctness.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Investigate /datasets/visual-investigation.csv (72 synthetic deliveries): inspect IDs/grain, formulate at least two questions, create at least three labeled figures/axes of your choosing including variation or uncertainty, critique a weak view and explain decisions/limitations. Set report with rows, unique_ids, axes, questions, critique, explanation and interval. Text checks establish presence only, never correctness.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Inspect the data and identify grain, missingness and duplicate IDs.",
+      "Formulate your own questions and explore more than one representation.",
+      "Redesign a weak graph; choose at least three final views.",
+      "State interval semantics, design choices and limitations."
+    ],
+    "starter": "# Define investigate(path), then assign report.\nreport = {}",
+    "solution": "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))\n    ids=[r['id'] for r in rows]\n    if len(set(ids))!=len(ids): raise ValueError('duplicate delivery id')\n    groups={}\n    for row in rows:\n        value=float(row['minutes'])\n        if value<=0: raise ValueError('invalid time')\n        groups.setdefault(row['route'],[]).append(value)\n    figures_and_axes=[plt.subplots() for _ in range(3)]\n    axs=[ax for fig,ax in figures_and_axes]\n    axs[0].scatter([float(r['distance_km']) for r in rows],[float(r['minutes']) for r in rows])\n    axs[0].set(xlabel='Distance (km)',ylabel='Delivery time (min)',title='Distance and time')\n    axs[1].boxplot(list(groups.values()),labels=list(groups))\n    axs[1].set(xlabel='Route',ylabel='Delivery time (min)',title='Within-route variation')\n    means=[statistics.mean(g) for g in groups.values()]\n    sem=[statistics.stdev(g)/math.sqrt(len(g)) for g in groups.values()]\n    axs[2].errorbar(range(len(means)),means,yerr=sem,fmt='o',capsize=4)\n    axs[2].set(xlabel='Route index',ylabel='Mean time (min)',title='Mean ± standard error')\n    axs[2].set_xticks(range(len(groups)),list(groups))\n    for fig,ax in figures_and_axes: fig.tight_layout()\n    return {'rows':len(rows),'unique_ids':len(set(ids)),'axes':list(axs),'questions':['How does distance relate to time?','How variable is each route?'],'critique':'A truncated mean bar hides spread; show distributions and label uncertainty.','explanation':'Route comparisons are descriptive; distance mix can confound them. Standard errors assume independent observations; repeated days may violate that. Synthetic deliveries do not estimate real operational performance.','interval':'standard error of mean; independence assumed'}\nreport=investigate('/datasets/visual-investigation.csv')\nprint(report['rows'])",
+    "tests": "assert report['rows']==72 and report['unique_ids']==72\nassert len(report['axes'])>=3\nassert all(ax.get_xlabel() and ax.get_ylabel() and ax.get_title() for ax in report['axes'])\nassert sum(len(ax.lines)+len(ax.collections)+len(ax.patches) for ax in report['axes'])>=3\nassert len(report['questions'])>=2\nassert isinstance(report['critique'],str) and report['critique'].strip()\nassert isinstance(report['explanation'],str) and report['explanation'].strip()\nassert isinstance(report['interval'],str) and report['interval'].strip()",
+    "checks": [
+      {
+        "code": "assert report['rows']==72 and report['unique_ids']==72",
+        "meaning": "Checks the promised observable behavior: report['rows']==72 and report['unique_ids']==72"
+      },
+      {
+        "code": "assert len(report['axes'])>=3",
+        "meaning": "Checks the promised observable behavior: len(report['axes'])>=3"
+      },
+      {
+        "code": "assert all(ax.get_xlabel() and ax.get_ylabel() and ax.get_title() for ax in report['axes'])",
+        "meaning": "Checks the promised observable behavior: all(ax.get_xlabel() and ax.get_ylabel() and ax.get_title() for ax in report['axes'])"
+      },
+      {
+        "code": "assert sum(len(ax.lines)+len(ax.collections)+len(ax.patches) for ax in report['axes'])>=3",
+        "meaning": "Checks the promised observable behavior: sum(len(ax.lines)+len(ax.collections)+len(ax.patches) for ax in report['axes'])>=3"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Investigate /datasets/visual-investigation.csv (72 synthetic deliveries): inspect IDs/grain, formulate at least two questions, create at least three labeled figures/axes of your choosing including variation or uncertainty, critique a weak view and explain decisions/limitations. Set report with rows, unique_ids, axes, questions, critique, explanation and interval. Text checks establish presence only, never correctness."
+      },
+      {
+        "title": "Direction",
+        "text": "Inspect the data and identify grain, missingness and duplicate IDs. Formulate your own questions and explore more than one representation. Redesign a weak graph; choose at least three final views. State interval semantics, design choices and limitations."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect the data and identify grain, missingness and duplicate IDs.\nFormulate your own questions and explore more than one representation.\nRedesign a weak graph; choose at least three final views.\nState interval semantics, design choices and limitations."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))\n    ids=[r['id'] for r in rows]\n    if len(set(ids))!=len(ids): raise ValueError('duplicate delivery id')\n    groups={}\n    for row in rows:\n        value=float(row['minutes'])\n        if value<=0: raise ValueError('invalid time')\n        groups.setdefault(row['route'],[]).append(value)\n    figures_and_axes=[plt.subplots() for _ in range(3)]\n    axs=[ax for fig,ax in figures_and_axes]"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "vr-capstone-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Investigate delivery times",
+      "objective": "Investigate /datasets/visual-investigation.csv (72 synthetic deliveries): inspect IDs/grain, formulate at least two questions, create at least three labeled figures/axes of your choosing including variation or uncertainty, critique a weak view and explain decisions/limitations. Set report with rows, unique_ids, axes, questions, critique, explanation and interval. Text checks establish presence only, never correctness.",
+      "steps": [
+        {
+          "id": "inspect",
+          "title": "Inspect grain and inputs",
+          "instruction": "Load the local CSV and verify row count and unique delivery identifiers.",
+          "concept": "Inspect grain and inputs",
+          "why": "Load the local CSV and verify row count and unique delivery identifiers.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Inspect grain and inputs",
+              "code": "assert report['rows']==72; assert report['unique_ids']==72",
+              "feedback": "Load the local CSV and verify row count and unique delivery identifiers."
+            }
+          ],
+          "hints": [
+            "Load the local CSV and verify row count and unique delivery identifiers.",
+            "Inspect the data and identify grain, missingness and duplicate IDs. Formulate your own questions and explore more than one representation. Redesign a weak graph; choose at least three final views. State interval semantics, design choices and limitations.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))\n    ids=[r['id'] for r in rows]\n    if len(set(ids))!=len(ids): raise ValueError('duplicate delivery id')\n    groups={}\n    for row in rows:\n        value=float(row['minutes'])\n        if value<=0: raise ValueError('invalid time')\n        groups.setdefault(row['route'],[]).append(value)\n    figures_and_axes=[plt.subplots() for _ in range(3)]\n    axs=[ax for fig,ax in figures_and_axes]\n    axs[0].scatter([float(r['distance_km']) for r in rows],[float(r['minutes']) for r in rows])\n    axs[0].set(xlabel='Distance (km)',ylabel='Delivery time (min)',title='Distance and time')\n    axs[1].boxplot(list(groups.values()),labels=list(groups))\n    axs[1].set(xlabel='Route',ylabel='Delivery time (min)',title='Within-route variation')\n    means=[statistics.mean(g) for g in groups.values()]\n    sem=[statistics.stdev(g)/math.sqrt(len(g)) for g in groups.values()]\n    axs[2].errorbar(range(len(means)),means,yerr=sem,fmt='o',capsize=4)\n    axs[2].set(xlabel='Route index',ylabel='Mean time (min)',title='Mean ± standard error')\n    axs[2].set_xticks(range(len(groups)),list(groups))\n    for fig,ax in figures_and_axes: fig.tight_layout()\n    return {'rows':len(rows),'unique_ids':len(set(ids)),'axes':list(axs),'questions':['How does distance relate to time?','How variable is each route?'],'critique':'A truncated mean bar hides spread; show distributions and label uncertainty.','explanation':'Route comparisons are descriptive; distance mix can confound them. Standard errors assume independent observations; repeated days may violate that. Synthetic deliveries do not estimate real operational performance.','interval':'standard error of mean; independence assumed'}\nreport=investigate('/datasets/visual-investigation.csv')\nprint(report['rows'])"
+          ]
+        },
+        {
+          "id": "explore",
+          "title": "Ask and explore",
+          "instruction": "Choose two questions; build real data-driven graphical evidence without prescribing every chart.",
+          "concept": "Ask and explore",
+          "why": "Choose two questions; build real data-driven graphical evidence without prescribing every chart.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Ask and explore",
+              "code": "assert len(report['questions'])>=2; assert len(report['axes'])>=3",
+              "feedback": "Choose two questions; build real data-driven graphical evidence without prescribing every chart."
+            }
+          ],
+          "hints": [
+            "Choose two questions; build real data-driven graphical evidence without prescribing every chart.",
+            "Inspect the data and identify grain, missingness and duplicate IDs. Formulate your own questions and explore more than one representation. Redesign a weak graph; choose at least three final views. State interval semantics, design choices and limitations.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))\n    ids=[r['id'] for r in rows]\n    if len(set(ids))!=len(ids): raise ValueError('duplicate delivery id')\n    groups={}\n    for row in rows:\n        value=float(row['minutes'])\n        if value<=0: raise ValueError('invalid time')\n        groups.setdefault(row['route'],[]).append(value)\n    figures_and_axes=[plt.subplots() for _ in range(3)]\n    axs=[ax for fig,ax in figures_and_axes]\n    axs[0].scatter([float(r['distance_km']) for r in rows],[float(r['minutes']) for r in rows])\n    axs[0].set(xlabel='Distance (km)',ylabel='Delivery time (min)',title='Distance and time')\n    axs[1].boxplot(list(groups.values()),labels=list(groups))\n    axs[1].set(xlabel='Route',ylabel='Delivery time (min)',title='Within-route variation')\n    means=[statistics.mean(g) for g in groups.values()]\n    sem=[statistics.stdev(g)/math.sqrt(len(g)) for g in groups.values()]\n    axs[2].errorbar(range(len(means)),means,yerr=sem,fmt='o',capsize=4)\n    axs[2].set(xlabel='Route index',ylabel='Mean time (min)',title='Mean ± standard error')\n    axs[2].set_xticks(range(len(groups)),list(groups))\n    for fig,ax in figures_and_axes: fig.tight_layout()\n    return {'rows':len(rows),'unique_ids':len(set(ids)),'axes':list(axs),'questions':['How does distance relate to time?','How variable is each route?'],'critique':'A truncated mean bar hides spread; show distributions and label uncertainty.','explanation':'Route comparisons are descriptive; distance mix can confound them. Standard errors assume independent observations; repeated days may violate that. Synthetic deliveries do not estimate real operational performance.','interval':'standard error of mean; independence assumed'}\nreport=investigate('/datasets/visual-investigation.csv')\nprint(report['rows'])"
+          ]
+        },
+        {
+          "id": "critique",
+          "title": "Select and redesign",
+          "instruction": "Explain a weak visualization and record uncertainty semantics. Writing remains self-reviewed.",
+          "concept": "Select and redesign",
+          "why": "Explain a weak visualization and record uncertainty semantics. Writing remains self-reviewed.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Select and redesign",
+              "code": "assert report['critique'].strip(); assert report['interval'].strip()",
+              "feedback": "Explain a weak visualization and record uncertainty semantics. Writing remains self-reviewed."
+            }
+          ],
+          "hints": [
+            "Explain a weak visualization and record uncertainty semantics. Writing remains self-reviewed.",
+            "Inspect the data and identify grain, missingness and duplicate IDs. Formulate your own questions and explore more than one representation. Redesign a weak graph; choose at least three final views. State interval semantics, design choices and limitations.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))\n    ids=[r['id'] for r in rows]\n    if len(set(ids))!=len(ids): raise ValueError('duplicate delivery id')\n    groups={}\n    for row in rows:\n        value=float(row['minutes'])\n        if value<=0: raise ValueError('invalid time')\n        groups.setdefault(row['route'],[]).append(value)\n    figures_and_axes=[plt.subplots() for _ in range(3)]\n    axs=[ax for fig,ax in figures_and_axes]\n    axs[0].scatter([float(r['distance_km']) for r in rows],[float(r['minutes']) for r in rows])\n    axs[0].set(xlabel='Distance (km)',ylabel='Delivery time (min)',title='Distance and time')\n    axs[1].boxplot(list(groups.values()),labels=list(groups))\n    axs[1].set(xlabel='Route',ylabel='Delivery time (min)',title='Within-route variation')\n    means=[statistics.mean(g) for g in groups.values()]\n    sem=[statistics.stdev(g)/math.sqrt(len(g)) for g in groups.values()]\n    axs[2].errorbar(range(len(means)),means,yerr=sem,fmt='o',capsize=4)\n    axs[2].set(xlabel='Route index',ylabel='Mean time (min)',title='Mean ± standard error')\n    axs[2].set_xticks(range(len(groups)),list(groups))\n    for fig,ax in figures_and_axes: fig.tight_layout()\n    return {'rows':len(rows),'unique_ids':len(set(ids)),'axes':list(axs),'questions':['How does distance relate to time?','How variable is each route?'],'critique':'A truncated mean bar hides spread; show distributions and label uncertainty.','explanation':'Route comparisons are descriptive; distance mix can confound them. Standard errors assume independent observations; repeated days may violate that. Synthetic deliveries do not estimate real operational performance.','interval':'standard error of mean; independence assumed'}\nreport=investigate('/datasets/visual-investigation.csv')\nprint(report['rows'])"
+          ]
+        },
+        {
+          "id": "explain",
+          "title": "Construct the explanation",
+          "instruction": "Label final axes and titles; explain limitations and major design decisions.",
+          "concept": "Construct the explanation",
+          "why": "Label final axes and titles; explain limitations and major design decisions.",
+          "expected": "The selected behavioral requirements pass for the accumulated program.",
+          "checks": [
+            {
+              "label": "Construct the explanation",
+              "code": "assert report['rows']==72 and report['unique_ids']==72\nassert len(report['axes'])>=3\nassert all(ax.get_xlabel() and ax.get_ylabel() and ax.get_title() for ax in report['axes'])\nassert sum(len(ax.lines)+len(ax.collections)+len(ax.patches) for ax in report['axes'])>=3\nassert len(report['questions'])>=2\nassert isinstance(report['critique'],str) and report['critique'].strip()\nassert isinstance(report['explanation'],str) and report['explanation'].strip()\nassert isinstance(report['interval'],str) and report['interval'].strip()",
+              "feedback": "Label final axes and titles; explain limitations and major design decisions."
+            }
+          ],
+          "hints": [
+            "Label final axes and titles; explain limitations and major design decisions.",
+            "Inspect the data and identify grain, missingness and duplicate IDs. Formulate your own questions and explore more than one representation. Redesign a weak graph; choose at least three final views. State interval semantics, design choices and limitations.",
+            "Keep one program; add this requirement without breaking earlier ones.",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))",
+            "import csv, math, statistics, matplotlib.pyplot as plt\ndef investigate(path):\n    with open(path, newline='') as handle: rows=list(csv.DictReader(handle))\n    ids=[r['id'] for r in rows]\n    if len(set(ids))!=len(ids): raise ValueError('duplicate delivery id')\n    groups={}\n    for row in rows:\n        value=float(row['minutes'])\n        if value<=0: raise ValueError('invalid time')\n        groups.setdefault(row['route'],[]).append(value)\n    figures_and_axes=[plt.subplots() for _ in range(3)]\n    axs=[ax for fig,ax in figures_and_axes]\n    axs[0].scatter([float(r['distance_km']) for r in rows],[float(r['minutes']) for r in rows])\n    axs[0].set(xlabel='Distance (km)',ylabel='Delivery time (min)',title='Distance and time')\n    axs[1].boxplot(list(groups.values()),labels=list(groups))\n    axs[1].set(xlabel='Route',ylabel='Delivery time (min)',title='Within-route variation')\n    means=[statistics.mean(g) for g in groups.values()]\n    sem=[statistics.stdev(g)/math.sqrt(len(g)) for g in groups.values()]\n    axs[2].errorbar(range(len(means)),means,yerr=sem,fmt='o',capsize=4)\n    axs[2].set(xlabel='Route index',ylabel='Mean time (min)',title='Mean ± standard error')\n    axs[2].set_xticks(range(len(groups)),list(groups))\n    for fig,ax in figures_and_axes: fig.tight_layout()\n    return {'rows':len(rows),'unique_ids':len(set(ids)),'axes':list(axs),'questions':['How does distance relate to time?','How variable is each route?'],'critique':'A truncated mean bar hides spread; show distributions and label uncertainty.','explanation':'Route comparisons are descriptive; distance mix can confound them. Standard errors assume independent observations; repeated days may violate that. Synthetic deliveries do not estimate real operational performance.','interval':'standard error of mean; independence assumed'}\nreport=investigate('/datasets/visual-investigation.csv')\nprint(report['rows'])"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Independently choose a distribution comparison for a new route sample, preserving within-group observations.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Independently choose a distribution comparison for a new route sample, preserving within-group observations.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    groups={}\n    for route,value in data: groups.setdefault(route,[]).append(value)\n    ax.boxplot(list(groups.values()),labels=list(groups))\n    ax.set(xlabel='Route',ylabel='Delivery time (min)',title='Independent route investigation')\n    return ax",
+    "tests": "ax=make_plot([('A',18),('B',24),('A',21),('B',29)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.lines)>=10",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.lines)>=10",
+        "meaning": "Checks the promised observable behavior: len(ax.lines)>=10"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Independently choose a distribution comparison for a new route sample, preserving within-group observations."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    groups={}"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Before editing the investigation, name one claim your final figures should support and one result that would weaken it. Try a second view of the same rows. Explain whether your interpretation survives.",
+      "code": "import matplotlib.pyplot as plt\ndata = [(2,18),(3,21),(4,24),(5,29)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Initial delivery exploration')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert len(ax.collections[0].get_offsets())==4"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter([r[0] for r in data],[0]*len(data))\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter([r[0] for r in data],[0]*len(data))\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Replacing measured times with zeros invents data.",
+    "explanation": "Replacing measured times with zeros invents data.",
+    "tests": "ax=make_plot([(2,18),(3,21),(4,24),(5,29)])\nassert list(ax.collections[0].get_offsets()[:,1])==[18,21,24,29]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Investigate a realistic delivery dataset, choose your own questions and defend several final figures with limitations.",
+    "Give a counterexample to: Every CSV row necessarily represents a different delivery.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Duplicate identifiers reduce unique records and must be inspected before analysis.",
+      "Every CSV row necessarily represents a different delivery."
+    ],
+    "correct": 0,
+    "explanation": "Duplicate identifiers reduce unique records and must be inspected before analysis."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Independently choose a distribution comparison for a new route sample, preserving within-group observations.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    groups={}\n    for route,value in data: groups.setdefault(route,[]).append(value)\n    ax.boxplot(list(groups.values()),labels=list(groups))\n    ax.set(xlabel='Route',ylabel='Delivery time (min)',title='Independent route investigation')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "assessment": [
+    {
+      "skill": "Investigation",
+      "prompt": "Route B looks slower. What must be checked before attributing this to the route?",
+      "options": [
+        "Distance mix, uncertainty, sampling and alternative explanations.",
+        "The chart alone proves a causal effect."
+      ],
+      "correct": 0,
+      "explanation": "A descriptive route association can be confounded."
+    },
+    {
+      "skill": "Uncertainty",
+      "prompt": "What should accompany an interval in the final explanation?",
+      "options": [
+        "Its definition, assumptions and quantity being estimated.",
+        "Only the color of the band."
+      ],
+      "correct": 0,
+      "explanation": "Without interval semantics the reader cannot interpret it."
+    }
+  ],
+  "title": "Visual Reasoning capstone",
+  "chartLab": {
+    "kind": "comparison",
+    "title": "Investigation critique",
+    "question": "These are separate teaching datasets, not results from the capstone CSV. Choose a view and state the question it could answer before designing your own investigation.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "scatter",
+      "title": "Delivery distance and time",
+      "xLabel": "Distance (km)",
+      "yLabel": "Delivery time (min)",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 1,
+              "y": 12
+            },
+            {
+              "x": 2,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 19
+            },
+            {
+              "x": 4,
+              "y": 18
+            },
+            {
+              "x": 5,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "Five synthetic deliveries. Position on two axes represents paired observations.",
+      "yDomain": [
+        10,
+        25
+      ],
+      "yTicks": [
+        10,
+        15,
+        20,
+        25
+      ],
+      "xTicks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "variants": [
+      {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "Delivery distance and time",
+        "xLabel": "Distance (km)",
+        "yLabel": "Delivery time (min)",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 1,
+                "y": 12
+              },
+              {
+                "x": 2,
+                "y": 14
+              },
+              {
+                "x": 3,
+                "y": 19
+              },
+              {
+                "x": 4,
+                "y": 18
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "Five synthetic deliveries. Position on two axes represents paired observations.",
+        "yDomain": [
+          10,
+          25
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25
+        ],
+        "xTicks": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "box",
+        "title": "Delivery variation by route",
+        "xLabel": "Route",
+        "yLabel": "Time (min)",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 19,
+                "q1": 15,
+                "q3": 25,
+                "low": 10,
+                "high": 35,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 21,
+                "q1": 20,
+                "q3": 23,
+                "low": 18,
+                "high": 28,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "Box = quartiles; center line = median; whiskers here show min/max explicitly, not an unspecified outlier rule."
+      },
+      {
+        "type": "data-chart",
+        "kind": "error",
+        "title": "Mean demand with uncertainty",
+        "xLabel": "Region",
+        "yLabel": "Estimated orders / hour",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 20,
+                "low": 16,
+                "high": 24,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 23,
+                "low": 18,
+                "high": 28,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "Intervals are illustrative 95% confidence intervals for mean demand, not ranges of individual orders. Overlap alone is not a significance test.",
+        "yDomain": [
+          15,
+          30
+        ],
+        "yTicks": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "line",
+        "title": "Hourly demand",
+        "xLabel": "Hour",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 12
+              },
+              {
+                "x": 1,
+                "y": 15
+              },
+              {
+                "x": 2,
+                "y": 14
+              },
+              {
+                "x": 3,
+                "y": 22
+              },
+              {
+                "x": 4,
+                "y": 18
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "Six consecutive synthetic hours. Connected positions show ordered change, not evidence of causation.",
+        "xTicks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "yDomain": [
+          10,
+          25
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25
+        ]
+      }
+    ],
+    "defaults": {
+      "view": "0"
+    },
+    "controls": [
+      {
+        "key": "view",
+        "label": "Representation",
+        "options": [
+          {
+            "value": "0",
+            "label": "Delivery distance and time"
+          },
+          {
+            "value": "1",
+            "label": "Delivery variation by route"
+          },
+          {
+            "value": "2",
+            "label": "Mean demand with uncertainty"
+          },
+          {
+            "value": "3",
+            "label": "Hourly demand"
+          }
+        ]
+      }
+    ],
+    "guidance": "For your own CSV, choose at least two questions and three final labeled views. For each, name the rows included, a supported observation and a limitation. Explain what any interval means and how it was obtained. The workshop is guided practice; text checks verify presence, not the correctness of your argument.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "Which question will your selected view answer? What information will be missing from it?"
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "What can these deliveries tell a delivery team?",
+    "data": "The warm-up has four synthetic pairs: (2 km,18 min), (3,21), (4,24), (5,29). The later investigation uses a separate CSV of 72 deliveries.",
+    "bridge": "Reuse Pandas habits: establish what one row means, check missing values and duplicate IDs, then group only when your question requires it.",
+    "meaning": "Distance is horizontal and time is vertical; one dot is one warm-up delivery. These four rising dots suggest a question to investigate, not a finished explanation.",
+    "terminology": "The meaning of one row is its grain: here, one delivery. Exploration means trying views before choosing a claim. A limitation states where the evidence stops.",
+    "observe": "A possible starting question is whether time tends to rise with distance. Another asks how widely times vary within each route. Choose your own questions for the 72-row investigation and defend the views you select.",
+    "limit": "These four pairs are not the CSV result. Neither synthetic dataset establishes real service quality or that distance alone causes the time differences.",
+    "predict": "Which additional columns or comparisons would you need before recommending a change to the service?"
+  }
+}

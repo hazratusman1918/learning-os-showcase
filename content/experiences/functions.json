@@ -1,0 +1,550 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 3,
+  "lessonId": "functions",
+  "simple": [
+    "A function gives a small job a name. Calling it passes in values and runs its body. return sends a result back to the caller.",
+    "Validation checks whether the input fits the job before calculation starts. For an average, an empty list is not a meaningful input.",
+    "A test calls the function and compares its behavior with an expectation. Test both ordinary inputs and inputs you promise to reject."
+  ],
+  "why": "A preprocessing function may run on thousands of batches. If an empty batch quietly becomes zero, later reports look plausible but are wrong. A clear contract makes failures visible near their cause.",
+  "takeaway": "Define valid inputs, returned results and failure behavior before writing the body.",
+  "objectives": [
+    "Explain functions, validation & tests using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "The first example only adds numbers. Once that handoff is clear, the practice task extends it to an average and rejects an empty list.",
+  "vocabulary": [
+    [
+      "Function definition and def",
+      "def introduces a function name, its parameter list and its body. Defining the function makes it available; its body runs when called."
+    ],
+    [
+      "Call and caller",
+      "A call requests that a function run, using parentheses after its name. The caller is the surrounding code that made that request and receives its result."
+    ],
+    [
+      "Parameter",
+      "A name declared in a function definition for an incoming argument. In def total(values), values is the parameter."
+    ],
+    [
+      "Argument",
+      "An actual value supplied in a call. In total([2, 5]), the list is one argument, even though it contains two elements."
+    ],
+    [
+      "Function body and local name",
+      "The indented statements that implement the job. A local name created during a call belongs to that call’s scope rather than automatically becoming a caller variable."
+    ],
+    [
+      "return",
+      "A Python keyword that ends the current function call and sends a value to the caller. Without an executed return carrying a value, the call returns None."
+    ],
+    [
+      "print and None",
+      "print displays a representation and returns None. None is a distinct value meaning no result was supplied in contexts such as a display-only function."
+    ],
+    [
+      "Validation and guard",
+      "Validation checks an input against the contract. A guard is an early check that rejects a bad case before a calculation relies on it."
+    ],
+    [
+      "Exception, raise and ValueError",
+      "An exception signals a failure in normal execution. raise creates the signal; ValueError commonly describes a value unacceptable for the requested operation."
+    ],
+    [
+      "Arithmetic mean",
+      "The sum of observations divided by their count. A mean requires at least one observation under this lesson’s contract."
+    ],
+    [
+      "Weighted mean",
+      "A sum of value-times-weight contributions divided by total weight. A weight describes relative contribution; it is not another observed value."
+    ],
+    [
+      "Test and boundary case",
+      "A test compares behavior with an expectation. Boundary cases include empty input, a single value, negative values and fractional answers that reveal otherwise hidden defects."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Exception",
+      "A signal that normal execution cannot continue."
+    ],
+    [
+      "Contract",
+      "The promised inputs, outputs and failure behavior."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Printing a result is the same as returning it.",
+      "correction": "print displays text; return gives a value to the caller. A function without an executed return produces None."
+    },
+    {
+      "belief": "An empty average should be zero.",
+      "correction": "Zero is a valid average of actual observations. Returning it for no data hides a missing-data problem."
+    },
+    {
+      "belief": "One passing test proves correctness.",
+      "correction": "It covers only that input. Add fractional, negative, single-value and invalid cases."
+    }
+  ],
+  "depth": {
+    "detailed": "The function body runs when called, not when defined. A raised exception stops that call unless a matching handler catches it. The caller decides whether to report, retry or stop.",
+    "technical": "This lesson accepts lists of finite Python numbers. It does not implement a general numeric protocol or validate every element. / performs true division; // floors a quotient and would discard fractional means. Floating-point arithmetic can require approximate comparisons."
+  },
+  "worked": {
+    "filename": "functions.py",
+    "code": "def total(values):\n    result = sum(values)\n    return result\nanswer = total([2, 5])\nprint(answer)",
+    "output": "7",
+    "tests": "assert answer == 7\nassert total([]) == 0",
+    "steps": [
+      {
+        "title": "Define the job",
+        "syntax": "def introduces a function; values names its input. The colon starts an indented body.",
+        "state": "definition → total(values)\nNo call yet.",
+        "returned": "A function object is bound to total.",
+        "misunderstanding": "The body has not run yet."
+      },
+      {
+        "title": "Add during the call",
+        "syntax": "sum visits the numbers when the function is called on line 4.",
+        "state": "[2, 5] → 2 + 5 → 7",
+        "returned": "sum returns 7 for this call.",
+        "misunderstanding": "This line is inside the function, not a separate top-level action."
+      },
+      {
+        "title": "Send the value back",
+        "syntax": "return result ends this call and hands 7 to its caller.",
+        "state": "total([2, 5]) → 7",
+        "returned": "The call returns 7.",
+        "misunderstanding": "Returning does not print."
+      },
+      {
+        "title": "Call and store",
+        "syntax": "The parentheses call total with one list argument. Execution enters the body, then resumes here.",
+        "state": "answer → 7",
+        "returned": "Assignment itself has no result value.",
+        "misunderstanding": "The list is one argument, not two arguments."
+      },
+      {
+        "title": "Display the answer",
+        "syntax": "print reads answer and displays its value.",
+        "state": "screen: 7\nanswer stays 7",
+        "returned": "print returns None.",
+        "misunderstanding": "Display and computation are different jobs."
+      }
+    ],
+    "notice": [
+      "Defining a function does not run its body.",
+      "The caller can use the returned number in another calculation.",
+      "The example total accepts empty input; our mean contract will reject it."
+    ],
+    "visual": {
+      "type": "function-flow",
+      "title": "Call → compute → return",
+      "data": {
+        "name": "total",
+        "input": [
+          2,
+          5
+        ]
+      },
+      "stages": [
+        {
+          "label": "Save the definition",
+          "phase": "define"
+        },
+        {
+          "label": "Preview the computation",
+          "phase": "compute-preview"
+        },
+        {
+          "label": "Preview the return",
+          "phase": "return-preview"
+        },
+        {
+          "label": "Call, compute, return, store",
+          "phase": "call"
+        },
+        {
+          "label": "Print the stored answer",
+          "phase": "print"
+        }
+      ],
+      "caption": "Dashed call preview explains the body; actual execution starts at line 4."
+    },
+    "question": "Where does result go when the function returns?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "def twice(x):\n    return x * 2\nvalue = twice(3)\nprint(value + 1)",
+    "prompt": "What prints? Explain when the multiplication and addition happen.",
+    "output": "7",
+    "options": [
+      "return sends 6 to value; the caller adds 1.",
+      "The function prints 6 and then 7.",
+      "The name value stores the function itself."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: the call returns 6, then print displays 6 + 1.",
+      "There is no print inside twice; return does not display text.",
+      "Calling twice(3) produces a number, not the function object."
+    ],
+    "tests": "assert value == 6"
+  },
+  "implementation": {
+    "goal": "Implement mean(values) for a list of finite numbers. Return sum divided by count without modifying the list. Raise ValueError for an empty list.",
+    "known": [
+      "sum adds values.",
+      "len counts entries.",
+      "if not values recognizes an empty list.",
+      "return gives the caller a value."
+    ],
+    "before": [
+      "Input: a list of finite numbers.",
+      "Output: its arithmetic mean, possibly fractional.",
+      "Preserve: the input list.",
+      "Edge cases: empty, one value, negative values."
+    ],
+    "plan": [
+      "Reject an empty list with ValueError.",
+      "Find the sum and number of values.",
+      "Divide the sum by the count using true division.",
+      "Return the result."
+    ],
+    "starter": "def mean(values):\n    # Raise ValueError for an empty list.\n    pass",
+    "solution": "def mean(values):\n    if not values:\n        raise ValueError(\"empty input\")\n    return sum(values) / len(values)",
+    "tests": "assert mean([2, 4]) == 3\nassert mean([-2, 2]) == 0\ntry:\n    mean([])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"empty input must raise ValueError\")\nassert mean([1, 2]) == 1.5\nassert mean([7]) == 7\nsource = [1, 3]\nmean(source)\nassert source == [1, 3]",
+    "checks": [
+      {
+        "code": "assert mean([1, 2]) == 1.5",
+        "meaning": "A fractional result exposes accidental integer division."
+      },
+      {
+        "code": "mean([])  # must raise ValueError",
+        "meaning": "Reject no observations rather than inventing an average."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "An average needs a denominator greater than zero."
+      },
+      {
+        "title": "Direction",
+        "text": "Check emptiness before division; use /, not //."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Reject an empty list with ValueError.\nFind the sum and number of values.\nDivide the sum by the count using true division.\nReturn the result."
+      },
+      {
+        "title": "Partial code",
+        "code": "if not values:\n    raise ValueError(\"empty input\")\n# Return sum divided by count."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The early guard gives a clear error. / keeps a fractional mean; sum and len do not mutate the list."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "functions-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Build a reliable mean function",
+      "objective": "Implement mean(values) for a list of finite numbers. Return sum divided by count without modifying the list. Raise ValueError for an empty list.",
+      "steps": [
+        {
+          "id": "average",
+          "title": "Return the numeric mean",
+          "instruction": "Implement mean for nonempty numeric lists, including fractional and negative results.",
+          "concept": "True division",
+          "why": "Integer division can silently discard information.",
+          "expected": "mean([1, 2]) returns 1.5.",
+          "checks": [
+            {
+              "label": "Mean values",
+              "code": "assert mean([1,2]) == 1.5\nassert mean([-2,2]) == 0",
+              "feedback": "Use the total and count; preserve a fractional result."
+            }
+          ],
+          "hints": [
+            "A mean divides a total across the number of observations.",
+            "Check what division operator preserves fractions.",
+            "Compute total; compute count; divide and return.",
+            "Compare / and // on 3 and 2.",
+            "def mean(values):\n    if not values:\n        raise ValueError(\"empty input\")\n    return sum(values) / len(values)"
+          ]
+        },
+        {
+          "id": "contract",
+          "title": "Handle empty input and preserve the source",
+          "instruction": "Add a deliberate ValueError for empty input and leave supplied lists unchanged.",
+          "concept": "Function boundaries",
+          "why": "The caller needs an explicit failure instead of an accidental divide-by-zero.",
+          "expected": "All existing function-contract checks pass.",
+          "checks": [
+            {
+              "label": "Boundary and non-mutation contract",
+              "code": "assert mean([2, 4]) == 3\nassert mean([-2, 2]) == 0\ntry:\n    mean([])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"empty input must raise ValueError\")\nassert mean([1, 2]) == 1.5\nassert mean([7]) == 7\nsource = [1, 3]\nmean(source)\nassert source == [1, 3]",
+              "feedback": "Guard empty input before division; do not edit values."
+            }
+          ],
+          "hints": [
+            "An empty input has no arithmetic mean under this contract.",
+            "Reject it before using the length as a denominator.",
+            "If empty: raise ValueError; otherwise compute the mean.",
+            "No list mutation is needed to sum and count.",
+            "def mean(values):\n    if not values:\n        raise ValueError(\"empty input\")\n    return sum(values) / len(values)"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Write weighted_mean(values, weights) for finite numbers and nonnegative weights. Reject empty or unequal lists, negative weights, or total weight zero. Raise ValueError for invalid input.",
+    "before": [
+      "Both lists have equal nonzero length.",
+      "Weights express contribution, not additional observations.",
+      "Do not mutate either list.",
+      "Zero individual weights are allowed; zero total weight is not."
+    ],
+    "plan": [
+      "Validate lengths and nonnegative weights.",
+      "Add weights and reject zero total.",
+      "Sum each value times its weight.",
+      "Divide by total weight."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def weighted_mean(values, weights):\n    if not values or len(values) != len(weights) or any(w < 0 for w in weights):\n        raise ValueError(\"invalid inputs\")\n    total = sum(weights)\n    if total == 0:\n        raise ValueError(\"zero weight\")\n    return sum(v * w for v, w in zip(values, weights)) / total",
+    "tests": "assert weighted_mean([2, 8], [1, 3]) == 6.5\nassert weighted_mean([2, 8], [1, 0]) == 2\nfor v, w in [([], []), ([1], [1, 2]), ([1], [-1]), ([1], [0])]:\n    try:\n        weighted_mean(v, w)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"reject invalid weight contract\")\nassert weighted_mean([-6,3],[2,1])==-3 and weighted_mean([1,9],[2,2])==5",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Write weighted_mean(values, weights) for finite numbers and nonnegative weights. Reject empty or unequal lists, negative weights, or total weight zero. Raise ValueError for invalid input."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Each value contributes in proportion to its weight."
+      },
+      {
+        "title": "Direction",
+        "text": "zip pairs values with weights; validate lengths first because zip truncates."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Validate lengths and nonnegative weights.\nAdd weights and reject zero total.\nSum each value times its weight.\nDivide by total weight."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Give one value a weight of zero. Compare the result with omitting that observation."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Validation prevents ambiguous means. The weighted sum divided by total weight preserves a constant value under any valid weights."
+      }
+    ],
+    "known": [
+      "sum adds values.",
+      "len counts entries.",
+      "if not values recognizes an empty list.",
+      "return gives the caller a value."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Return versus print",
+      "question": "What does a caller receive if the function only prints?",
+      "code": "def show(x):\n    print(x * 2)\nresult = show(3)\nprint(result)",
+      "tests": "assert result is None"
+    },
+    {
+      "title": "Fractional average",
+      "question": "Why do / and // differ here?",
+      "code": "print(sum([1, 2]) / 2)\nprint(sum([1, 2]) // 2)",
+      "tests": "assert sum([1, 2]) / 2 == 1.5"
+    }
+  ],
+  "debug": {
+    "code": "def mean(values):\n    return sum(values) // len(values)\nprint(mean([1, 2]))",
+    "starter": "def mean(values):\n    return sum(values) // len(values)",
+    "observedOutput": "1",
+    "prompt": "The result for [2, 4] looks right, but [1, 2] fails. Explain the operator bug and missing input guard, then repair mean. Raise ValueError on empty input.",
+    "explanation": "// floors 3 / 2 to 1. Use / to retain 1.5. Before dividing, reject an empty list with ValueError.",
+    "tests": "assert mean([1,2])==1.5 and mean([-1,2,5])==2\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(mean,[]), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+  },
+  "reflection": "Explain the difference between return and print. State mean’s contract and give a test that catches a bug an integer-valued average would miss.",
+  "reflectionChecks": [
+    "Did I distinguish returning from displaying?",
+    "Did I justify rejecting no observations?",
+    "Did I include a fractional test?"
+  ],
+  "connections": [
+    "Data cleaning functions should return reusable results.",
+    "Model input validation catches malformed batches before inference."
+  ],
+  "checkpoint": {
+    "id": "functions-quiz",
+    "type": "single",
+    "prompt": "What should an explicitly validated mean function do for an empty list?",
+    "options": [
+      "Return 0",
+      "Raise a documented ValueError",
+      "Return the input"
+    ],
+    "correct": 1,
+    "explanation": "Raise a documented ValueError; returning zero would silently invent an observation."
+  },
+  "sources": [
+    "https://docs.python.org/3/tutorial/controlflow.html#defining-functions",
+    "https://docs.python.org/3/tutorial/errors.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Write the mean contract and a fractional test from memory. Why reject an empty list?",
+    "reference": "For finite numbers, return sum(values) / len(values). Reject empty input with ValueError. mean([1,2]) should be 1.5; printing alone does not return that value.",
+    "transfer": {
+      "goal": "Define mean_above(values, cutoff) to return the arithmetic mean of values strictly above cutoff. Raise ValueError when none qualify.",
+      "tests": "assert mean_above([2,4,5],2)==4.5 and mean_above([-3,0,1],-1)==0.5\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(mean_above,[],0) and rejects(mean_above,[1,2],2), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+    }
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "A function lets you describe a job once and invoke it with different inputs. Learn definition, call, parameter, argument and return as distinct ideas before reading a function body or implementing an average.",
+    "prerequisites": [
+      "Lists contain ordered values; a variable name refers to a value. Assignment binds a name and does not display it.",
+      "Arithmetic operators combine numbers. / performs true division; // rounds a quotient downward.",
+      "The indentation at the start of a Python line groups statements into a block."
+    ],
+    "sections": [
+      {
+        "title": "Trace the handoff between caller and function",
+        "paragraphs": [
+          "The worked example first defines total. The body waits while execution continues to the call total([2, 5]). During that call, values refers to the supplied list, sum calculates 7, and return sends 7 back. The caller then binds answer to that result and prints it.",
+          "Read “return result” as a handoff, not a display command. A caller can add to the returned number, store it or pass it to another function. If the function merely prints 7, the visible output may look right while the caller still receives None."
+        ]
+      },
+      {
+        "title": "Describe the contract before doing the arithmetic",
+        "paragraphs": [
+          "For mean, the accepted input is a list of finite numbers. The promised output is sum divided by count, and the input list must remain unchanged. Empty input must raise ValueError. Finiteness is an input assumption of this exercise; the short solution does not inspect every element for NaN or infinity.",
+          "Check emptiness before division. An empty list supplies no meaningful denominator, and returning zero would invent a result. A nonempty list containing zero has a legitimate mean of zero; empty and zero-valued data are different cases. Use / so a mean such as 1.5 is not floored to 1."
+        ]
+      },
+      {
+        "title": "Extend the contract carefully for weights",
+        "paragraphs": [
+          "For the weighted task, require equal nonzero lengths, nonnegative weights and positive total weight. A zero individual weight is allowed because it contributes nothing; all-zero weights leave no defined weighted average. The denominator is total weight, not the number of observations.",
+          "zip pairs corresponding values and weights. By default it stops at the shorter input, so equal-length validation must happen first. any can detect a negative weight; sum can consume each paired product. This builds on the same define, validate, compute and return sequence as the beginner task."
+        ]
+      },
+      {
+        "title": "Choose evidence that can distinguish a bug",
+        "paragraphs": [
+          "Test [1, 2] because its mean is fractional. Test a single item because it should be returned as the same numeric value. Check that an input list still contains its original values after the call. For empty input, test the required exception rather than accepting any failure at all.",
+          "Floating-point calculations can require a tolerance rather than exact equality. A test does not establish behavior for every possible input, so choose examples connected to the promises you made. A successful printed demonstration alone does not prove a function returned the right value."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "def total(values):",
+        "Define a function named total with one parameter. The colon introduces its body; indentation identifies the statements inside it."
+      ],
+      [
+        "sum(values) and len(values)",
+        "sum adds items; len counts them. These functions return values without modifying the list."
+      ],
+      [
+        "result = sum(values)",
+        "Calculate the sum first, then bind the local name result to it."
+      ],
+      [
+        "if not values:",
+        "For this list contract, an empty list is false in a condition; not reverses it so the guard runs for empty input."
+      ],
+      [
+        "raise ValueError(\"empty input\")",
+        "Stop normal execution of this call with the specified error and message."
+      ],
+      [
+        "zip(values, weights)",
+        "Supply corresponding pairs for iteration. It does not by itself enforce equal lengths."
+      ],
+      [
+        "sum(v * w for v, w in zip(values, weights))",
+        "For each pair, produce its product; sum adds the products. v and w receive the two members of each pair."
+      ],
+      [
+        "any(w < 0 for w in weights)",
+        "Ask whether at least one weight is negative. The result is a single Boolean."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "How many arguments are supplied by total([2, 5])?",
+        "answer": "One: the entire list. The function then chooses how to process the list’s two elements."
+      },
+      {
+        "question": "Why is returning zero for an empty mean misleading?",
+        "answer": "Zero is a possible result for actual observations. Empty input contains no observations and violates the denominator requirement."
+      },
+      {
+        "question": "Why must weighted inputs be checked before zip?",
+        "answer": "Unequal lists would otherwise be paired only until the shorter one ends, silently leaving values unused."
+      }
+    ],
+    "focus": {
+      "problem": "You need the average of several different lists of scores. How can you write the calculation once and reuse it?",
+      "explanation": [
+        "Give the job a name: a function. Calling it supplies the values for one run; returning gives the answer back to the caller.",
+        "The first example only adds numbers. Once that handoff is clear, the practice task extends it to an average and rejects an empty list."
+      ],
+      "bridge": "Remember: a list can carry several numbers as one value. total([2, 5]) supplies one list, not two separate arguments.",
+      "terms": [
+        [
+          "Function",
+          "A reusable named job."
+        ],
+        [
+          "Argument",
+          "A value supplied when calling a function."
+        ],
+        [
+          "Return",
+          "End the call and send its result back."
+        ]
+      ],
+      "worked": "Follow [2, 5] into total and 7 back to answer. def defines the job without running it; sum adds the values; return hands back the total. print displays the returned value.",
+      "practice": "An average divides sum(values) by len(values), the number of entries. An empty list has no average here: raise ValueError before dividing. Printing an answer is not the same as returning it."
+    }
+  }
+}

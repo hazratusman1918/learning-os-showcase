@@ -1,0 +1,2237 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-decorators",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A decorator wraps a function to add behavior while keeping the original call style.",
+      "explanation": [
+        "A decorator wraps a function to add behavior while keeping the original call style."
+      ],
+      "bridge": "Trace the function through the decorator at definition time, then follow a later call through the wrapper and back to the original function.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Decorator",
+          "A callable applied to a function or class, commonly with @ syntax."
+        ],
+        [
+          "Wrapper",
+          "A function that adds behavior around a call to another function."
+        ],
+        [
+          "*args and **kwargs",
+          "Collect positional and keyword arguments for forwarding."
+        ],
+        [
+          "functools.wraps",
+          "Copies useful metadata from the wrapped function to its wrapper."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A decorator can replace a function name with a wrapper that adds behavior around the original call.",
+    "Decorators package reusable behavior such as logging or timing without editing each target function. They build on higher-order functions and closures."
+  ],
+  "why": "Decorators package reusable behavior such as logging or timing without editing each target function. They build on higher-order functions and closures.",
+  "takeaway": "A decorator can replace a function name with a wrapper that adds behavior around the original call.",
+  "objectives": [
+    "decorator syntax",
+    "wrappers",
+    "argument forwarding",
+    "functools.wraps",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "announce receives greet and returns wrapper. @announce is equivalent to greet = announce(greet). Later calls enter wrapper, which forwards arguments and returns the original result.",
+  "vocabulary": [
+    [
+      "Decorator",
+      "A callable applied to a function or class."
+    ],
+    [
+      "Wrapper",
+      "A function adding behavior around another call."
+    ],
+    [
+      "Argument forwarding",
+      "Pass received positional and keyword arguments onward."
+    ],
+    [
+      "functools.wraps",
+      "Copies useful metadata from a wrapped callable."
+    ],
+    [
+      "Decoration time",
+      "When Python applies the decorator during definition."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "@decorate runs on every call.",
+      "correction": "The decorator is applied at definition time; the wrapper runs on calls."
+    },
+    {
+      "belief": "A wrapper must repeat each parameter name.",
+      "correction": "*args and **kwargs can forward a general call."
+    },
+    {
+      "belief": "The wrapper can discard the original result.",
+      "correction": "If callers expect the result, return it from the wrapper."
+    }
+  ],
+  "depth": {
+    "detailed": "A decorator can replace a function name with a wrapper that adds behavior around the original call. Decorators package reusable behavior such as logging or timing without editing each target function. They build on higher-order functions and closures.",
+    "technical": "Examples use the bundled Python runtime and local values. announce receives greet and returns wrapper. @announce is equivalent to greet = announce(greet). Later calls enter wrapper, which forwards arguments and returns the original result. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-decorators.py",
+    "code": "from functools import wraps\ndef announce(function):\n    @wraps(function)\n    def wrapper(*args, **kwargs):\n        print(\"starting\")\n        return function(*args, **kwargs)\n    return wrapper\n@announce\ndef greet(name):\n    return f\"Hello, {name}\"\nprint(greet(\"Mina\"))",
+    "output": "starting\nHello, Mina",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"starting\",\"Hello, Mina\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import helper",
+        "syntax": "wraps helps preserve metadata on a wrapper.",
+        "state": "The helper is available.",
+        "returned": "No function is decorated yet.",
+        "misunderstanding": "Metadata preservation does not change execution semantics."
+      },
+      {
+        "title": "Define decorator",
+        "syntax": "announce receives a function and returns a replacement callable.",
+        "state": "It creates wrapper.",
+        "returned": "It does not call greet yet.",
+        "misunderstanding": "A decorator is an ordinary callable transformation."
+      },
+      {
+        "title": "Preserve metadata",
+        "syntax": "wraps(function) configures metadata copying for wrapper.",
+        "state": "The wrapper can retain the original name and docs.",
+        "returned": "This happens during decorator application.",
+        "misunderstanding": "The wrapper is not identical to the original."
+      },
+      {
+        "title": "Define wrapper",
+        "syntax": "args and kwargs capture a general call.",
+        "state": "wrapper can forward both kinds of arguments.",
+        "returned": "It runs when decorated greet is called.",
+        "misunderstanding": "Forwarding supports varied signatures."
+      },
+      {
+        "title": "Add before behavior",
+        "syntax": "The wrapper prints before calling the original.",
+        "state": "The side effect happens for each invocation.",
+        "returned": "The original has not returned yet.",
+        "misunderstanding": "This is behavior added around the target function."
+      },
+      {
+        "title": "Forward and return",
+        "syntax": "The original receives the captured arguments and its value is returned.",
+        "state": "Greeting flows back to caller.",
+        "returned": "Caller receives the same result.",
+        "misunderstanding": "Without return, wrapper would return None."
+      },
+      {
+        "title": "Return replacement",
+        "syntax": "announce gives Python the wrapper to bind under the decorated name.",
+        "state": "The wrapper is ready.",
+        "returned": "greet will point to it after decoration.",
+        "misunderstanding": "A decorator must return its replacement."
+      },
+      {
+        "title": "Apply syntax",
+        "syntax": "@announce transforms the function defined next.",
+        "state": "greet is rebound to wrapper.",
+        "returned": "This occurs before the print call.",
+        "misunderstanding": "Decoration is not repeated at each call."
+      },
+      {
+        "title": "Define target",
+        "syntax": "The original greet function accepts name.",
+        "state": "Its body returns a greeting.",
+        "returned": "It has not run yet.",
+        "misunderstanding": "The decorator receives this function object."
+      },
+      {
+        "title": "Return greeting",
+        "syntax": "The f-string builds text from name.",
+        "state": "The target returns Hello, Mina.",
+        "returned": "wrapper forwards it.",
+        "misunderstanding": "This runs only through the wrapper call."
+      },
+      {
+        "title": "Call decorated name",
+        "syntax": "The name resolves to wrapper, which logs and calls greet.",
+        "state": "Both wrapper and target execute.",
+        "returned": "Print shows starting then greeting.",
+        "misunderstanding": "The caller uses the original call shape."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A decorator can replace a function name with a wrapper that adds behavior around the original call.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import helper",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "from functools import wraps"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "functools"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Import wraps"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "The helper is available."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Helper ready"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from functools import wraps",
+            "syntax": "wraps helps preserve metadata on a wrapper.",
+            "state": "The helper is available.",
+            "returned": "No function is decorated yet.",
+            "misunderstanding": "Metadata preservation does not change execution semantics."
+          }
+        },
+        {
+          "description": "Define decorator",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def announce(function):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "function input"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Define announce"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "It creates wrapper."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Decorator ready"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def announce(function):",
+            "syntax": "announce receives a function and returns a replacement callable.",
+            "state": "It creates wrapper.",
+            "returned": "It does not call greet yet.",
+            "misunderstanding": "A decorator is an ordinary callable transformation."
+          }
+        },
+        {
+          "description": "Preserve metadata",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "@wraps(function)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "original function"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Apply wraps"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "The wrapper can retain the original",
+                "name and docs."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Metadata copied"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    @wraps(function)",
+            "syntax": "wraps(function) configures metadata copying for wrapper.",
+            "state": "The wrapper can retain the original name and docs.",
+            "returned": "This happens during decorator application.",
+            "misunderstanding": "The wrapper is not identical to the original."
+          }
+        },
+        {
+          "description": "Define wrapper",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "def wrapper(*args, **kwargs):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "incoming call"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Create wrapper"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "wrapper can forward both kinds of",
+                "arguments."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Callable prepared"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def wrapper(*args, **kwargs):",
+            "syntax": "args and kwargs capture a general call.",
+            "state": "wrapper can forward both kinds of arguments.",
+            "returned": "It runs when decorated greet is called.",
+            "misunderstanding": "Forwarding supports varied signatures."
+          }
+        },
+        {
+          "description": "Add before behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(\"starting\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "call"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Print marker"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "The side effect happens for each",
+                "invocation."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "starting"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        print(\"starting\")",
+            "syntax": "The wrapper prints before calling the original.",
+            "state": "The side effect happens for each invocation.",
+            "returned": "The original has not returned yet.",
+            "misunderstanding": "This is behavior added around the target function."
+          }
+        },
+        {
+          "description": "Forward and return",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "return function(*args, **kwargs)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "args, kwargs"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Call target"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "Greeting flows back to caller."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Result preserved"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return function(*args, **kwargs)",
+            "syntax": "The original receives the captured arguments and its value is returned.",
+            "state": "Greeting flows back to caller.",
+            "returned": "Caller receives the same result.",
+            "misunderstanding": "Without return, wrapper would return None."
+          }
+        },
+        {
+          "description": "Return replacement",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return wrapper"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "wrapper"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Return callable"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "The wrapper is ready."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Replacement"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return wrapper",
+            "syntax": "announce gives Python the wrapper to bind under the decorated name.",
+            "state": "The wrapper is ready.",
+            "returned": "greet will point to it after decoration.",
+            "misunderstanding": "A decorator must return its replacement."
+          }
+        },
+        {
+          "description": "Apply syntax",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "@announce"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "greet function"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Apply decorator"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "greet is rebound to wrapper."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "greet → wrapper"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "@announce",
+            "syntax": "@announce transforms the function defined next.",
+            "state": "greet is rebound to wrapper.",
+            "returned": "This occurs before the print call.",
+            "misunderstanding": "Decoration is not repeated at each call."
+          }
+        },
+        {
+          "description": "Define target",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "def greet(name):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "greet"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Define callable"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "Its body returns a greeting."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Original body"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def greet(name):",
+            "syntax": "The original greet function accepts name.",
+            "state": "Its body returns a greeting.",
+            "returned": "It has not run yet.",
+            "misunderstanding": "The decorator receives this function object."
+          }
+        },
+        {
+          "description": "Return greeting",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "return f\"Hello, {name}\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "name argument"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Format string"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "The target returns Hello, Mina."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Hello, Mina"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return f\"Hello, {name}\"",
+            "syntax": "The f-string builds text from name.",
+            "state": "The target returns Hello, Mina.",
+            "returned": "wrapper forwards it.",
+            "misunderstanding": "This runs only through the wrapper call."
+          }
+        },
+        {
+          "description": "Call decorated name",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "print(greet(\"Mina\"))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Original function",
+              "lines": [
+                "Mina"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Decorator application",
+              "lines": [
+                "Wrapper → target"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Wrapper call state",
+              "lines": [
+                "Both wrapper and target execute."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Original result / output",
+              "lines": [
+                "Two lines"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns a wrapper around",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forwards arguments to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns result through",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(greet(\"Mina\"))",
+            "syntax": "The name resolves to wrapper, which logs and calls greet.",
+            "state": "Both wrapper and target execute.",
+            "returned": "Print shows starting then greeting.",
+            "misunderstanding": "The caller uses the original call shape."
+          }
+        }
+      ]
+    },
+    "question": "Which function receives the call before the original greeting runs?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def twice(function):\n    def wrapper(value):\n        return function(value) * 2\n    return wrapper\n@twice\ndef number(value):\n    return value + 1\nprint(number(3))",
+    "output": "8",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"8\"], 'Check the output values and order.'",
+    "prompt": "What does number(3) return after the decorator doubles the original result?",
+    "options": [
+      "4",
+      "6",
+      "8"
+    ],
+    "correct": 2,
+    "feedback": [
+      "4 is the target result before wrapping.",
+      "The wrapper doubles the result, not the input.",
+      "Correct: the target returns 4, then the wrapper returns 8."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Decorate a function with a wrapper that prints a marker and preserves its result.",
+    "filename": "py-decorators.py",
+    "known": [
+      "Functions can be passed as values.",
+      "A nested function can close over the target.",
+      "A wrapper returns a value to its caller."
+    ],
+    "before": [
+      "Receive the function in the outer decorator.",
+      "Forward the input to the target.",
+      "Return its result."
+    ],
+    "plan": [
+      "Define announce(function).",
+      "Define wrapper(value).",
+      "Print a marker, call the target and return the result.",
+      "Decorate greet and call it."
+    ],
+    "starter": "def announce(function):\n    # TODO: define and return wrapper\n    pass\n@announce\ndef greet(name):\n    return f\"Hello, {name}\"\nprint(greet(\"Mina\"))",
+    "solution": "def announce(function):\n    def wrapper(value):\n        print(\"calling\")\n        return function(value)\n    return wrapper\n@announce\ndef greet(name):\n    return f\"Hello, {name}\"\nprint(greet(\"Mina\"))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"calling\",\"Hello, Mina\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"calling\",\"Hello, Mina\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Decorator shape",
+        "text": "The outer function receives greet."
+      },
+      {
+        "title": "Wrapper",
+        "text": "Define a nested function for the call input."
+      },
+      {
+        "title": "Preserve value",
+        "text": "Return function(value)."
+      },
+      {
+        "title": "Small example",
+        "code": "def wrapper(value):\n    print(\"calling\")\n    return function(value)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Return wrapper from announce and decorate greet."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write trace(function) as a decorator. Keep the original name and docstring. Print only the function name once before each call, forward positional and keyword arguments exactly once and return the original result.",
+    "filename": "independent-py-decorators.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "decorator syntax",
+      "wrappers",
+      "argument forwarding"
+    ],
+    "plan": [
+      "decorator syntax",
+      "wrappers",
+      "argument forwarding",
+      "functools.wraps"
+    ],
+    "starter": "from functools import wraps\n# TODO: define a trace decorator\n# TODO: use *args and **kwargs\n# TODO: call a decorated two-argument function",
+    "solution": "from functools import wraps\ndef trace(function):\n    @wraps(function)\n    def wrapper(*args, **kwargs):\n        print(function.__name__)\n        return function(*args, **kwargs)\n    return wrapper\n@trace\ndef combine(left, right=\"!\"):\n    return left + right\nprint(combine(\"Hi\", right=\" there\"))",
+    "tests": "assert callable(globals().get('trace')), 'Define trace before checking.'\nfrom contextlib import redirect_stdout\nfrom io import StringIO\ndef _join(a,b=1,*,offset=0):\n    'combine inputs'\n    print('body')\n    return a*b+offset\n_log=StringIO()\nwith redirect_stdout(_log):\n    _wrapped = trace(_join)\n    assert _wrapped.__name__ == _join.__name__ and _wrapped.__doc__ == _join.__doc__\n    assert _wrapped(4,3,offset=-2) == 10 and _wrapped(a=0) == 0\nassert _log.getvalue().splitlines() == ['_join','body','_join','body'], 'Print the name before the body runs.'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('trace')), 'Define trace before checking.'\nfrom contextlib import redirect_stdout\nfrom io import StringIO\ndef _join(a,b=1,*,offset=0):\n    'combine inputs'\n    print('body')\n    return a*b+offset\n_log=StringIO()\nwith redirect_stdout(_log):\n    _wrapped = trace(_join)\n    assert _wrapped.__name__ == _join.__name__ and _wrapped.__doc__ == _join.__doc__\n    assert _wrapped(4,3,offset=-2) == 10 and _wrapped(a=0) == 0\nassert _log.getvalue().splitlines() == ['_join','body','_join','body'], 'Print the name before the body runs.'",
+        "meaning": "Write trace(function) as a decorator. Keep the original name and docstring. Print only the function name once before each call, forward positional and keyword arguments exactly once and return the original result."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Metadata",
+        "text": "Apply wraps(function) to the wrapper."
+      },
+      {
+        "title": "Forward",
+        "text": "Accept *args and **kwargs."
+      },
+      {
+        "title": "Call",
+        "text": "Forward both to function."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "A wrapped function multiplies 3 by a keyword argument of 4. Predict both the line a user sees and the numeric value the caller should receive."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Decorate a function called with a keyword argument."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Separate decoration from calls",
+      "question": "Add one print in announce and one in wrapper. Which runs when the function is defined?",
+      "code": "def mark(function):\n    print(\"decorating\")\n    def wrapper():\n        print(\"calling\")\n        return function()\n    return wrapper\n@mark\ndef ready():\n    return \"ready\"\nprint(ready())",
+      "output": "decorating\ncalling\nready",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"decorating\",\"calling\",\"ready\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def announce(function):\n    def wrapper(value):\n        print(\"starting\")\n        function(value)\n    return wrapper\n@announce\ndef greet(name):\n    return f\"Hello, {name}\"\nprint(greet(\"Mina\"))",
+    "starter": "def announce(function):\n    def wrapper(value):\n        print(\"starting\")\n        function(value)\n    return wrapper\n@announce\ndef greet(name):\n    return f\"Hello, {name}\"\nprint(greet(\"Mina\"))",
+    "observedOutput": "The greeting is lost and None is printed because wrapper discards the target result.",
+    "prompt": "Preserve the wrapped function’s result for the caller.",
+    "explanation": "Return function(value) from wrapper so greet(...) receives the greeting string.",
+    "tests": "assert __learning_stdout__.strip().splitlines() == ['starting','Hello, Mina']\nassert announce(lambda n: n * 3)(4) == 12 and greet('Jo') == 'Hello, Jo'"
+  },
+  "reflection": "Explain what happens at decoration time versus call time, and why the wrapper returns the target result.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A decorator returns a wrapper. What does the decorated name refer to after definition?",
+    "options": [
+      "The output from running the original function",
+      "The decorator factory itself",
+      "The wrapper returned by the decorator"
+    ],
+    "correct": 2,
+    "explanation": "Decoration replaces the binding with the decorator’s return value. Calling the new binding runs the wrapper."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Glossary: Decorator",
+      "url": "https://docs.python.org/3/glossary.html#term-decorator"
+    },
+    {
+      "title": "functools.wraps",
+      "url": "https://docs.python.org/3/library/functools.html#functools.wraps"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain what happens at decoration time versus call time, and why the wrapper returns the target result.",
+    "reference": "announce receives greet and returns wrapper. @announce is equivalent to greet = announce(greet). Later calls enter wrapper, which forwards arguments and returns the original result. A decorator can replace a function name with a wrapper that adds behavior around the original call.",
+    "transfer": {
+      "goal": "Write the decorator scaled(function). Keep the function name. Call the original once with all supplied arguments and return three times its numeric result.",
+      "tests": "assert callable(globals().get('scaled')), 'Define scaled before checking.'\n_calls=[]\ndef _price(a,b=1):\n    _calls.append((a,b))\n    return a-b\n_f=scaled(_price)\nassert _f.__name__ == '_price' and _f(7,b=2) == 15 and _f(a=-2) == -9\nassert _calls == [(7,2),(-2,1)]"
+    }
+  }
+}

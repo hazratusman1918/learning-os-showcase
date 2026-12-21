@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "eda-advanced",
+  "version": 1,
+  "kind": "project",
+  "level": "advanced",
+  "title": "Messy-data investigation · Advanced",
+  "objective": "Investigate /datasets/messy-orders.csv. Compare treating negative amounts as refunds with quarantining them. Defend a recommendation, quantify its effect on city totals and explain what the data cannot establish.",
+  "starterCode": "import pandas as pd\nimport numpy as np\n# Design clean_orders(frame, negatives='quarantine').\n\ndef repair_total(frame):\n    return frame['amount'].sum()\n",
+  "steps": [
+    {
+      "id": "investigation",
+      "title": "Independent investigation",
+      "instruction": "Implement clean_orders(frame, negatives='quarantine'). Preserve input and all columns; add zero-based source_row positions. Normalize city whitespace and title case; missing/blank city becomes 'Unknown'. Parse amounts and dates; reject nonfinite/unreadable amounts, unreadable dates and extra exact source-row duplicates. Quarantine negative amounts only for negatives='quarantine'; keep them for 'keep'. Do not silently drop large values or unverified customer IDs. Return a dict with clean, rejected (preserving original indices), and summary (amount sum grouped by city). Handle empty input and unfamiliar records. Choose your design and tests; compare both policies on the actual file. Store bundled-file results in comparisons, keyed by quarantine and keep.",
+      "concept": "Choose your algorithm and your own tests. Record a plan and policy justification in the investigation report.",
+      "why": "The same function must work on new records, not only this file.",
+      "expected": "Pass behavioral checks including empty inputs and conflicting policies.",
+      "checks": [
+        {
+          "label": "Generalization and source preservation",
+          "code": "import pandas as pd\nimport numpy as np\nframes=[pd.DataFrame({'order_id':[1,1,2,3,4,5,6], 'city':[' a ',' a ','A',None,'B','b','a'], 'amount':['10','10','-4','unknown','20','inf','0'], 'date':['2025-01-01']*5+['bad','2025-01-01']}), pd.DataFrame({'order_id':[8,9], 'city':['','z'], 'amount':['2','5'], 'date':['bad','2025-03-01']}), pd.DataFrame({'order_id':[], 'city':[], 'amount':[], 'date':[]}).astype({'city':'object'})]\nfor frame in frames:\n for policy in ['quarantine','keep']:\n    original=frame.copy(deep=True); r=clean_orders(frame,policy)\n    expected=frame.copy(deep=True);expected['source_row']=range(len(frame));expected['city']=expected['city'].fillna('Unknown').str.strip().str.title().replace('','Unknown');expected['amount']=pd.to_numeric(expected['amount'],errors='coerce');expected['date']=pd.to_datetime(expected['date'],errors='coerce')\n    bad=frame.duplicated() | ~np.isfinite(expected['amount']) | expected['date'].isna()\n    if policy=='quarantine': bad=bad | (expected['amount']<0)\n    pd.testing.assert_frame_equal(r['clean'],expected.loc[~bad]);pd.testing.assert_frame_equal(r['rejected'],expected.loc[bad]);pd.testing.assert_series_equal(r['summary'],expected.loc[~bad].groupby('city')['amount'].sum());pd.testing.assert_frame_equal(frame,original)\n",
+          "feedback": "Compare the returned rows, rejected rows and outputs with the contract. Test edge cases separately; do not hard-code the bundled result."
+        },
+        {
+          "label": "Bundled orders policy comparison",
+          "code": "_raw=pd.read_csv('/datasets/messy-orders.csv')\nfor _policy in ['quarantine','keep']:\n    _result=clean_orders(_raw,_policy)\n    for _key in ['clean','rejected']:\n        pd.testing.assert_frame_equal(comparisons[_policy][_key],_result[_key])\n    pd.testing.assert_series_equal(comparisons[_policy]['summary'],_result['summary'])",
+          "feedback": "Apply both policies to the bundled orders, store comparisons, and explain the changed totals."
+        }
+      ],
+      "hints": [
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice."
+      ]
+    },
+    {
+      "id": "debug",
+      "title": "Repair and defend",
+      "instruction": "Repair repair_total(frame). Its starter adds text rather than amounts. Convert valid numbers, ignore unreadable/missing values, preserve signed amounts and return zero when no numbers remain. Do not mutate the frame. Provide a counterexample, explain the defect and justify the repair.",
+      "concept": "Use a small counterexample to expose the defect. Explain why your repair works.",
+      "why": "A passing happy-path example can conceal a broken edge case.",
+      "expected": "Earlier investigation checks and the independent repair both pass.",
+      "checks": [
+        {
+          "label": "Repair handles unseen cases",
+          "code": "f=pd.DataFrame({'amount':['12','3','bad',None,'-2']});before=f.copy(deep=True)\nassert repair_total(f)==13\npd.testing.assert_frame_equal(f,before)\nassert repair_total(pd.DataFrame({'amount':['bad',None]}))==0",
+          "feedback": "Construct a case that fails the starter and verify a general repair without mutating the input."
+        }
+      ],
+      "hints": [
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice."
+      ]
+    }
+  ]
+}

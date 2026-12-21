@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-polynomial-investigation",
+  "why": "Can a linear estimator learn a curved relationship?",
+  "simple": [
+    "Inspect where a fitted straight line misses machine quality.",
+    "Expand inputs into powers and interactions, then fit linear coefficients."
+  ],
+  "mentalModel": "Original inputs → training-fitted scaling → polynomial columns → weighted sum → predictions and held-aside errors.",
+  "takeaway": "Nonlinear in inputs can still mean linear in coefficients; more flexibility is not guaranteed generalization.",
+  "objectives": [
+    "Explain linear-in-coefficients polynomial regression.",
+    "Construct powers and interactions in a documented order.",
+    "Compare actual fitted curves and residuals on fixed splits.",
+    "Diagnose noise fitting, numerical conditioning and extrapolation.",
+    "Transfer a training-only pipeline to irrigation demand."
+  ],
+  "vocabulary": [
+    [
+      "Degree",
+      "Maximum total exponent in a generated feature."
+    ],
+    [
+      "Interaction",
+      "A product allowing the effect of one input to depend on another."
+    ],
+    [
+      "Extrapolation",
+      "Prediction outside the observed training range."
+    ]
+  ],
+  "sources": [
+    "Original deterministic synthetic manufacturing and irrigation scenarios.",
+    "Bundled sklearn 1.6.1 PolynomialFeatures and LinearRegression APIs."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "How can linear regression fit a curve without becoming nonlinear in its coefficients?",
+    "reference": "Transform inputs into powers and products; the fitted coefficients still multiply fixed columns and add together. Compare development evidence and extrapolation limits."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-polynomial-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-polynomial-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-polynomial-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-polynomial-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-polynomial-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "polynomial",
+    "status": "canonical",
+    "lessonNumber": 12,
+    "polynomialPrimer": true,
+    "question": "Can a linear estimator learn a curved relationship?",
+    "stages": {
+      "question": {
+        "title": "Why doesn’t a straight line work?",
+        "text": "Inspect fitted predictions and residuals before naming the method."
+      },
+      "mechanism": {
+        "title": "From x to x²",
+        "text": "Predict a weighted sum, then separate squared terms from interactions."
+      },
+      "experiment": {
+        "title": "Curve & Interaction Laboratory",
+        "text": "Predict, refit and compare expanded representations."
+      },
+      "diagnosis": {
+        "title": "Diagnose the failure",
+        "text": "Use computed errors, residuals and numerical warnings."
+      },
+      "code": {
+        "title": "Build the mechanism in Python",
+        "text": "Implement transformations before using a professional pipeline."
+      },
+      "library": {
+        "title": "The offline sklearn bridge",
+        "text": "Check the genuine fitted bundled runtime and training-only preprocessing."
+      },
+      "independent": {
+        "title": "Changed case: irrigation demand",
+        "text": "Make a plan, compare three degrees, interpret interaction and justify your selection."
+      },
+      "retrieval": {
+        "title": "Retrieve and transfer",
+        "text": "Answer changed-context questions from memory; delayed retention rules remain authoritative."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "The degree-1 residual plot bends systematically and its development MSE is large. What should you investigate?",
+        "options": [
+          "Missing curvature in the representation",
+          "A guaranteed causal effect",
+          "Development labels as extra features"
+        ],
+        "correct": 0,
+        "explanation": "Compare the computed degree-2 fit; curvature is a plausible explanation, not the only possible one."
+      },
+      {
+        "prompt": "With eight noisy rows, degree 6 fits training better than degree 2 but development worse. What does this support?",
+        "options": [
+          "Fitting some sample noise",
+          "A universal theorem that degree 6 is worse",
+          "Evidence that development should fit coefficients"
+        ],
+        "correct": 0,
+        "explanation": "The displayed errors support overfitting for this particular sample."
+      },
+      {
+        "prompt": "Why inspect the training/development gap?",
+        "options": [
+          "It can reveal generalization problems alongside absolute errors",
+          "A gap proves one unique cause",
+          "Only training error matters"
+        ],
+        "correct": 0,
+        "explanation": "Both errors and sampling conditions matter; a gap is diagnostic evidence."
+      },
+      {
+        "prompt": "At speed 110, fitted curves disagree outside the observed range. Which claim is justified?",
+        "options": [
+          "These estimates are unverified; seek new measurements",
+          "The smallest training SSE identifies the true outside curve",
+          "The synthetic formula is a manufacturing law"
+        ],
+        "correct": 0,
+        "explanation": "Training fit does not verify outside-range behavior."
+      },
+      {
+        "prompt": "Raw powers near 10000 are rejected by the numerical check. What next?",
+        "options": [
+          "Scale using training data, reduce degree and inspect conditioning",
+          "Hide the warning",
+          "Increase degree until coefficients look larger"
+        ],
+        "correct": 0,
+        "explanation": "QR avoids squaring conditioning; it cannot fix every unsuitable representation."
+      },
+      {
+        "prompt": "In 3s + 2sc, what is the change from adding one speed unit when cooling c=3?",
+        "options": [
+          "9",
+          "3",
+          "2"
+        ],
+        "correct": 0,
+        "explanation": "The increment is 3+2×3=9: cooling changes the speed effect."
+      },
+      {
+        "prompt": "You repeatedly choose a degree from the same development scores. Is that an untouched final evaluation?",
+        "options": [
+          "No; reserve a new final test",
+          "Yes, because no coefficients use development labels",
+          "Yes if the curve is smooth"
+        ],
+        "correct": 0,
+        "explanation": "Selection uses development information even without direct coefficient fitting."
+      },
+      {
+        "prompt": "Training SSE falls when a polynomial column is added. Does that establish a useful model?",
+        "options": [
+          "No; compare held-aside behavior and stability",
+          "Yes, always",
+          "Only if the coefficient is negative"
+        ],
+        "correct": 0,
+        "explanation": "Nested unregularized fitting rewards flexibility; generalization needs other evidence."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "What must the irrigation comparison hold fixed to attribute error changes to degree?",
+        "options": [
+          "Training/development observations, noise and fitting convention",
+          "Only chart colors",
+          "Nothing"
+        ],
+        "correct": 0,
+        "explanation": "Compare degrees on the same split and representation convention."
+      },
+      {
+        "prompt": "How should rainfall enter if the temperature effect depends on rainfall?",
+        "options": [
+          "Include a temperature×rainfall product and compare development behavior",
+          "Add rainfall alone and call it an interaction",
+          "Use the development target as a feature"
+        ],
+        "correct": 0,
+        "explanation": "An additive rainfall term shifts the response but does not by itself change the temperature effect."
+      },
+      {
+        "prompt": "A cold-weather query lies below every training temperature. What can you conclude?",
+        "options": [
+          "It is an unverified extrapolation requiring caution and new evidence",
+          "It must be accurate because degree 2 fits training",
+          "It can be verified by training MSE alone"
+        ],
+        "correct": 0,
+        "explanation": "State the domain limit independently of the selected degree."
+      },
+      {
+        "prompt": "What model choice is defensible?",
+        "options": [
+          "Use recorded numerical comparisons, residuals and limits to justify a stable candidate",
+          "Always the largest degree",
+          "Always the minimum training error"
+        ],
+        "correct": 0,
+        "explanation": "The automated check verifies comparisons and a competitive development score; prose reasoning remains self-reviewed."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "A curved relation is fitted with y=b0+b1x+b2x². Is it linear in the learned coefficients?",
+        "options": [
+          "Yes",
+          "No",
+          "Only if x=0"
+        ],
+        "correct": 0,
+        "explanation": "Weights enter as a sum of fixed features multiplied by coefficients."
+      },
+      {
+        "prompt": "For input −3, which degree-3 features exclude the constant?",
+        "options": [
+          "[−3,9,−27]",
+          "[−3,−6,−9]",
+          "[1,−3,9]"
+        ],
+        "correct": 0,
+        "explanation": "Use powers 1 through 3."
+      },
+      {
+        "prompt": "What does degree 2 mean with two inputs?",
+        "options": [
+          "Total exponent at most 2",
+          "Exactly two coefficients",
+          "Each input can be squared and then multiplied together"
+        ],
+        "correct": 0,
+        "explanation": "x1²x2² has total degree 4."
+      },
+      {
+        "prompt": "What does a squared feature add?",
+        "options": [
+          "A curved building block along one input",
+          "A new measured observation",
+          "A squared coefficient"
+        ],
+        "correct": 0,
+        "explanation": "The input is squared, not its learned weight."
+      },
+      {
+        "prompt": "A model contains 4a+3ab. At b=2, increasing a by one changes prediction by:",
+        "options": [
+          "10",
+          "4",
+          "6"
+        ],
+        "correct": 0,
+        "explanation": "4+3×2=10."
+      },
+      {
+        "prompt": "A straight-line residual plot arches across engine temperature. What is a useful next check?",
+        "options": [
+          "Try a curved representation on held-aside data",
+          "Assume random noise without checking",
+          "Delete all large residuals"
+        ],
+        "correct": 0,
+        "explanation": "Patterns can motivate a representation change, with alternative causes still possible."
+      },
+      {
+        "prompt": "A flexible model has nearly zero training error but worse development error. What might have happened?",
+        "options": [
+          "Overfitting",
+          "Guaranteed success",
+          "Proof that development is mislabeled"
+        ],
+        "correct": 0,
+        "explanation": "Investigate sample noise and complexity."
+      },
+      {
+        "prompt": "Can added unregularized nested columns increase the exact minimum training SSE?",
+        "options": [
+          "No, the old solution remains available",
+          "Always",
+          "Only when there is an intercept"
+        ],
+        "correct": 0,
+        "explanation": "Numerical errors or changed data/objectives are different cases."
+      },
+      {
+        "prompt": "Which score helps compare candidate degrees for generalization?",
+        "options": [
+          "Development error, with a fresh final test after selection",
+          "Training error alone",
+          "Coefficient sum alone"
+        ],
+        "correct": 0,
+        "explanation": "Selection and final evaluation have separate roles."
+      },
+      {
+        "prompt": "A retail model predicts far beyond its observed promotion range. Is the fit verified there?",
+        "options": [
+          "No",
+          "Yes if training MSE is small",
+          "Yes if features are squared"
+        ],
+        "correct": 0,
+        "explanation": "Extrapolation requires new evidence."
+      },
+      {
+        "prompt": "Why can very large raw powers be troublesome?",
+        "options": [
+          "Columns can become poorly conditioned and roundoff-sensitive",
+          "The intercept becomes a target",
+          "PolynomialFeatures fits coefficients"
+        ],
+        "correct": 0,
+        "explanation": "Bound degree and inspect stable solvers and scaling."
+      },
+      {
+        "prompt": "Where does fitted scaling belong?",
+        "options": [
+          "Inside a pipeline fitted on training rows",
+          "Fit once on train plus development",
+          "After looking at test targets"
+        ],
+        "correct": 0,
+        "explanation": "Keep learned preprocessing away from held-aside information."
+      },
+      {
+        "prompt": "Which default avoids two constant terms?",
+        "options": [
+          "PolynomialFeatures(include_bias=False) then LinearRegression(fit_intercept=True)",
+          "Two explicit intercept columns",
+          "No estimator"
+        ],
+        "correct": 0,
+        "explanation": "Expansion transforms; the estimator fits a separate intercept."
+      },
+      {
+        "prompt": "When might polynomial regression be inappropriate?",
+        "options": [
+          "Sharp discontinuities or high-dimensional feature growth without enough evidence",
+          "Whenever a curve exists",
+          "Whenever least squares is used"
+        ],
+        "correct": 0,
+        "explanation": "A bounded polynomial family is not a universal representation."
+      }
+    ],
+    "hints": [
+      "Build x, x², x³ in order; the intercept stays separate.",
+      "Multiply each expanded term by its fitted coefficient and add the intercept.",
+      "Hold data fixed to compare degree; inspect both training and development MSE.",
+      "An interaction changes a conditional effect; extrapolation remains unverified."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement scalar and batch expansion, prediction, MSE, two-feature expansion, interaction and a comparison of supplied fitted predictions. Follow the function order; validate dimensions, degree and separate intercept.",
+        "starter": "import math\ndef scalar_features(x, degree):\n    if isinstance(degree, bool) or not isinstance(degree, int) or not 1 <= degree <= 6:\n        raise ValueError('Integer degree 1..6 required')\n    if not isinstance(x, (int, float)) or not math.isfinite(x):\n        raise ValueError('Finite scalar required')\n    raise NotImplementedError(\"Implement this step\")\n\ndef expand_rows(xs, degree):\n    raise NotImplementedError(\"Implement this step\")\n\ndef expanded_predict(features, coefficients, intercept):\n    if len(features) != len(coefficients):\n        raise ValueError('Matching dimensions required')\n    raise NotImplementedError(\"Implement this step\")\n\ndef polynomial_predict(x, coefficients, intercept):\n    raise NotImplementedError(\"Implement this step\")\n\ndef mse(actual, predicted):\n    if not actual or len(actual) != len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    raise NotImplementedError(\"Implement this step\")\n\ndef interaction(x1, x2):\n    raise NotImplementedError(\"Implement this step\")\n\ndef two_features(row):\n    if len(row) != 2:\n        raise ValueError('Exactly two inputs required')\n    x1,x2 = row\n    raise NotImplementedError(\"Implement this step\")\n\ndef compare_fits(actual, degree1_predictions, degree2_predictions):\n    raise NotImplementedError(\"Implement this step\")\n\n# Practice: coefficients are supplied; you do not need to write a solver.\nprint('At x=2:', polynomial_predict(2, [4,-1], 3))\nprint('Two-input row:', two_features([2,3]))\n# A verified least-squares routine supplies actual fitted diagnostic predictions.\nimport numpy as np\n_x=np.array([-2.,-1.,0.,1.,2.]); _y=np.array([1.,4.,5.,4.,1.])\n_a=np.column_stack([np.ones(5),_x]); _b=np.column_stack([_a,_x**2])\n_p1=_a@np.linalg.lstsq(_a,_y,rcond=None)[0]; _p2=_b@np.linalg.lstsq(_b,_y,rcond=None)[0]\nprint('Fitted MSEs:', compare_fits(_y.tolist(),_p1.tolist(),_p2.tolist()))\n",
+        "solution": "import math\ndef scalar_features(x, degree):\n    if isinstance(degree, bool) or not isinstance(degree, int) or not 1 <= degree <= 6:\n        raise ValueError('Integer degree 1..6 required')\n    if not isinstance(x, (int, float)) or not math.isfinite(x):\n        raise ValueError('Finite scalar required')\n    return [x**k for k in range(1, degree+1)]\n\ndef expand_rows(xs, degree):\n    return [scalar_features(x, degree) for x in xs]\n\ndef expanded_predict(features, coefficients, intercept):\n    if len(features) != len(coefficients):\n        raise ValueError('Matching dimensions required')\n    return intercept + sum(x*w for x,w in zip(features, coefficients))\n\ndef polynomial_predict(x, coefficients, intercept):\n    return expanded_predict(scalar_features(x, len(coefficients)), coefficients, intercept)\n\ndef mse(actual, predicted):\n    if not actual or len(actual) != len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n\ndef interaction(x1, x2):\n    return x1*x2\n\ndef two_features(row):\n    if len(row) != 2:\n        raise ValueError('Exactly two inputs required')\n    x1,x2 = row\n    return [x1,x2,x1*x1,interaction(x1,x2),x2*x2]\n\ndef compare_fits(actual, degree1_predictions, degree2_predictions):\n    return [mse(actual,degree1_predictions),mse(actual,degree2_predictions)]\n\n# Practice: coefficients are supplied; you do not need to write a solver.\nprint('At x=2:', polynomial_predict(2, [4,-1], 3))\nprint('Two-input row:', two_features([2,3]))\n# A verified least-squares routine supplies actual fitted diagnostic predictions.\nimport numpy as np\n_x=np.array([-2.,-1.,0.,1.,2.]); _y=np.array([1.,4.,5.,4.,1.])\n_a=np.column_stack([np.ones(5),_x]); _b=np.column_stack([_a,_x**2])\n_p1=_a@np.linalg.lstsq(_a,_y,rcond=None)[0]; _p2=_b@np.linalg.lstsq(_b,_y,rcond=None)[0]\nprint('Fitted MSEs:', compare_fits(_y.tolist(),_p1.tolist(),_p2.tolist()))\n",
+        "tests": "\nassert scalar_features(-2,3)==[-2,4,-8]\nassert scalar_features(0,1)==[0]\nassert expand_rows([1,2],3)==[[1,1,1],[2,4,8]]\n_xs=[1,2]; expand_rows(_xs,2); assert _xs==[1,2]\nassert polynomial_predict(2,[4,-1],3)==7\nassert polynomial_predict(2,[4,-1],13)==17\nassert two_features([2,3])==[2,3,4,6,9]\nassert interaction(-2,3)==-6\nassert expanded_predict([2,3,4,6,9],[1,2,0,3,-1],5)==22\nassert mse([1,3],[2,1])==2.5\nassert compare_fits([1,4,5,4,1],[3,3,3,3,3],[1,4,5,4,1])==[2.8,0]\n_r=[2,3];_w=[1,2,3,4,5];two_features(_r);expanded_predict(two_features(_r),_w,0);assert _r==[2,3] and _w==[1,2,3,4,5]\nfor _fn,_args in [(scalar_features,(2,0)),(scalar_features,(2,7)),(scalar_features,(2,1.5)),(scalar_features,(2,True)),(scalar_features,([2],2)),(polynomial_predict,(2,[],1)),(expanded_predict,([1],[1,2],0)),(two_features,([1,2,3],)),(mse,([],[])),(mse,([1],[1,2]))]:\n    try: _fn(*_args)\n    except ValueError: pass\n    else: raise AssertionError('Invalid input must raise ValueError')\n"
+      },
+      "library": {
+        "goal": "Run and inspect a genuine training-only sklearn pipeline; verify feature order, coefficients, reconstruction and absence of development leakage.",
+        "starter": "import numpy as np\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\nfrom sklearn.linear_model import LinearRegression, Ridge\nfrom sklearn.pipeline import Pipeline\nimport sklearn\n\ndef fit_training(rows, settings):\n    train = [r for r in rows if r['split']=='train']\n    X = np.array([r['features'] for r in train]); y = np.array([r['y'] for r in train])\n    degree = settings['degree']\n    if degree < 1 or degree > (3 if X.shape[1]==2 else 6):\n        raise ValueError('Unsupported degree')\n    if len(train) < 1 + PolynomialFeatures(degree=degree, include_bias=False).fit(X).n_output_features_:\n        raise ValueError('Too few observations')\n    if not settings['interaction'] and X.shape[1]==2:\n        # A small explicit transformer keeps only additive powers, in sklearn order.\n        from sklearn.preprocessing import FunctionTransformer\n        powers = PolynomialFeatures(degree=degree,include_bias=False).fit(X).powers_\n        mask = np.count_nonzero(powers,axis=1)<=1\n        steps=[('scale',StandardScaler()),('poly',PolynomialFeatures(degree=degree,include_bias=False)),('additive',FunctionTransformer(lambda Z: Z[:,mask]))]\n    else:\n        steps=[('scale',StandardScaler()),('poly',PolynomialFeatures(degree=degree,include_bias=False))]\n    estimator = Ridge(alpha=settings['alpha'],solver='svd') if settings['alpha'] else LinearRegression(fit_intercept=True)\n    return Pipeline(steps+[('model',estimator)]).fit(X,y)\n\nmodel=fit_training(rows,settings)\nX=np.array([r['features'] for r in rows]); predicted=model.predict(X)\nprint('Bundled sklearn:',sklearn.__version__)\nprint('Feature names:',model.named_steps['poly'].get_feature_names_out())\nprint('Powers:',model.named_steps['poly'].powers_)\nprint('First fitted predictions:',predicted[:4])\n_poly=PolynomialFeatures(degree=2,include_bias=False)\nprint('fit_transform:',_poly.fit_transform([[2,3],[4,1]]))\nprint('transform:',_poly.transform([[1,2]]))\nprint('interaction_only:',PolynomialFeatures(2,interaction_only=True,include_bias=False).fit_transform([[2,3]]))\n",
+        "solution": "import numpy as np\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\nfrom sklearn.linear_model import LinearRegression, Ridge\nfrom sklearn.pipeline import Pipeline\nimport sklearn\n\ndef fit_training(rows, settings):\n    train = [r for r in rows if r['split']=='train']\n    X = np.array([r['features'] for r in train]); y = np.array([r['y'] for r in train])\n    degree = settings['degree']\n    if degree < 1 or degree > (3 if X.shape[1]==2 else 6):\n        raise ValueError('Unsupported degree')\n    if len(train) < 1 + PolynomialFeatures(degree=degree, include_bias=False).fit(X).n_output_features_:\n        raise ValueError('Too few observations')\n    if not settings['interaction'] and X.shape[1]==2:\n        # A small explicit transformer keeps only additive powers, in sklearn order.\n        from sklearn.preprocessing import FunctionTransformer\n        powers = PolynomialFeatures(degree=degree,include_bias=False).fit(X).powers_\n        mask = np.count_nonzero(powers,axis=1)<=1\n        steps=[('scale',StandardScaler()),('poly',PolynomialFeatures(degree=degree,include_bias=False)),('additive',FunctionTransformer(lambda Z: Z[:,mask]))]\n    else:\n        steps=[('scale',StandardScaler()),('poly',PolynomialFeatures(degree=degree,include_bias=False))]\n    estimator = Ridge(alpha=settings['alpha'],solver='svd') if settings['alpha'] else LinearRegression(fit_intercept=True)\n    return Pipeline(steps+[('model',estimator)]).fit(X,y)\n\nmodel=fit_training(rows,settings)\nX=np.array([r['features'] for r in rows]); predicted=model.predict(X)\nprint('Bundled sklearn:',sklearn.__version__)\nprint('Feature names:',model.named_steps['poly'].get_feature_names_out())\nprint('Powers:',model.named_steps['poly'].powers_)\nprint('First fitted predictions:',predicted[:4])\n_poly=PolynomialFeatures(degree=2,include_bias=False)\nprint('fit_transform:',_poly.fit_transform([[2,3],[4,1]]))\nprint('transform:',_poly.transform([[1,2]]))\nprint('interaction_only:',PolynomialFeatures(2,interaction_only=True,include_bias=False).fit_transform([[2,3]]))\n",
+        "tests": "\nassert sklearn.__version__=='1.6.1'\nassert np.array_equal(PolynomialFeatures(2,include_bias=False).fit_transform([[2,3]]),[[2,3,4,6,9]])\nassert np.array_equal(PolynomialFeatures(2,interaction_only=True,include_bias=False).fit_transform([[2,3]]),[[2,3,6]])\nassert np.array_equal(PolynomialFeatures(2,include_bias=True).fit_transform([[2,3]]),[[1,2,3,4,6,9]])\n_train=[r for r in rows if r['split']=='train'];_X=np.array([r['features'] for r in _train]);_y=np.array([r['y'] for r in _train])\nassert np.allclose(model.named_steps['scale'].mean_,_X.mean(axis=0),atol=1e-12)\n_changed=[dict(r,features=[1000000]*len(r['features']),y=-999999) if r['split']!='train' else r.copy() for r in rows]\n_other=fit_training(_changed,settings)\nassert np.allclose(model.predict(_X),_other.predict(_X),atol=1e-8)\nassert np.allclose(model.named_steps['scale'].mean_,_other.named_steps['scale'].mean_,atol=1e-12)\n_Z=model[:-1].transform(_X);_reconstructed=model.named_steps['model'].intercept_+_Z@model.named_steps['model'].coef_\nassert np.allclose(model.predict(_X),_reconstructed,atol=1e-9)\n_ref=fit_training(rows,settings)\nassert np.allclose(model.predict(X),_ref.predict(X),atol=1e-8)\n"
+      },
+      "independent": {
+        "goal": "Implement raw-unit irrigation features and predictions on changed scales; independently check numerical calculations. Explain how the lab uses training-standardized inputs separately.",
+        "starter": "import math\ndef scalar_features(x, degree):\n    if isinstance(degree, bool) or not isinstance(degree, int) or not 1 <= degree <= 6:\n        raise ValueError('Integer degree 1..6 required')\n    if not isinstance(x, (int, float)) or not math.isfinite(x):\n        raise ValueError('Finite scalar required')\n    raise NotImplementedError(\"Implement this step\")\n\ndef expand_rows(xs, degree):\n    raise NotImplementedError(\"Implement this step\")\n\ndef expanded_predict(features, coefficients, intercept):\n    if len(features) != len(coefficients):\n        raise ValueError('Matching dimensions required')\n    raise NotImplementedError(\"Implement this step\")\n\ndef polynomial_predict(x, coefficients, intercept):\n    raise NotImplementedError(\"Implement this step\")\n\ndef mse(actual, predicted):\n    if not actual or len(actual) != len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    raise NotImplementedError(\"Implement this step\")\n\ndef interaction(x1, x2):\n    raise NotImplementedError(\"Implement this step\")\n\ndef two_features(row):\n    if len(row) != 2:\n        raise ValueError('Exactly two inputs required')\n    x1,x2 = row\n    raise NotImplementedError(\"Implement this step\")\n\ndef compare_fits(actual, degree1_predictions, degree2_predictions):\n    raise NotImplementedError(\"Implement this step\")\n\ndef irrigation_features(temperature, rainfall):\n    # Raw-unit degree-2 expansion, with a separate intercept.\n    raise NotImplementedError(\"Changed features\")\n\ndef irrigation_prediction(temperature, rainfall, weights, intercept):\n    raise NotImplementedError(\"Changed prediction\")\n",
+        "solution": "import math\ndef scalar_features(x, degree):\n    if isinstance(degree, bool) or not isinstance(degree, int) or not 1 <= degree <= 6:\n        raise ValueError('Integer degree 1..6 required')\n    if not isinstance(x, (int, float)) or not math.isfinite(x):\n        raise ValueError('Finite scalar required')\n    return [x**k for k in range(1, degree+1)]\n\ndef expand_rows(xs, degree):\n    return [scalar_features(x, degree) for x in xs]\n\ndef expanded_predict(features, coefficients, intercept):\n    if len(features) != len(coefficients):\n        raise ValueError('Matching dimensions required')\n    return intercept + sum(x*w for x,w in zip(features, coefficients))\n\ndef polynomial_predict(x, coefficients, intercept):\n    return expanded_predict(scalar_features(x, len(coefficients)), coefficients, intercept)\n\ndef mse(actual, predicted):\n    if not actual or len(actual) != len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n\ndef interaction(x1, x2):\n    return x1*x2\n\ndef two_features(row):\n    if len(row) != 2:\n        raise ValueError('Exactly two inputs required')\n    x1,x2 = row\n    return [x1,x2,x1*x1,interaction(x1,x2),x2*x2]\n\ndef compare_fits(actual, degree1_predictions, degree2_predictions):\n    return [mse(actual,degree1_predictions),mse(actual,degree2_predictions)]\n\ndef irrigation_features(temperature, rainfall):\n    # Raw-unit degree-2 expansion, with a separate intercept.\n    return two_features([temperature,rainfall])\n\ndef irrigation_prediction(temperature, rainfall, weights, intercept):\n    return expanded_predict(irrigation_features(temperature,rainfall),weights,intercept)\n",
+        "tests": "\nassert scalar_features(-2,3)==[-2,4,-8]\nassert scalar_features(0,1)==[0]\nassert expand_rows([1,2],3)==[[1,1,1],[2,4,8]]\n_xs=[1,2]; expand_rows(_xs,2); assert _xs==[1,2]\nassert polynomial_predict(2,[4,-1],3)==7\nassert polynomial_predict(2,[4,-1],13)==17\nassert two_features([2,3])==[2,3,4,6,9]\nassert interaction(-2,3)==-6\nassert expanded_predict([2,3,4,6,9],[1,2,0,3,-1],5)==22\nassert mse([1,3],[2,1])==2.5\nassert compare_fits([1,4,5,4,1],[3,3,3,3,3],[1,4,5,4,1])==[2.8,0]\n_r=[2,3];_w=[1,2,3,4,5];two_features(_r);expanded_predict(two_features(_r),_w,0);assert _r==[2,3] and _w==[1,2,3,4,5]\nfor _fn,_args in [(scalar_features,(2,0)),(scalar_features,(2,7)),(scalar_features,(2,1.5)),(scalar_features,(2,True)),(scalar_features,([2],2)),(polynomial_predict,(2,[],1)),(expanded_predict,([1],[1,2],0)),(two_features,([1,2,3],)),(mse,([],[])),(mse,([1],[1,2]))]:\n    try: _fn(*_args)\n    except ValueError: pass\n    else: raise AssertionError('Invalid input must raise ValueError')\n\nassert irrigation_features(30,20)==[30,20,900,600,400]\nassert irrigation_prediction(30,20,[1,-.2,.01,-.005,0],10)==42\nassert abs(irrigation_prediction(18,50,[1,-.2,.01,-.005,0],10)-16.74)<1e-10\n"
+      }
+    }
+  }
+}

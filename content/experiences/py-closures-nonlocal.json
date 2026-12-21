@@ -1,0 +1,2056 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-closures-nonlocal",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A nested function can remember local state from the function call that created it.",
+      "explanation": [
+        "A nested function can remember local state from the function call that created it."
+      ],
+      "bridge": "Follow the counter value after make_counter returns, then see how nonlocal lets the nested function update the remembered binding.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Nested function",
+          "A function defined inside another function."
+        ],
+        [
+          "Closure",
+          "A function together with remembered names from its enclosing scope."
+        ],
+        [
+          "nonlocal",
+          "Declares that assignment updates a name in an enclosing function scope."
+        ],
+        [
+          "Captured state",
+          "A value a closure can still access after the outer function has returned."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A closure retains access to a local value after the function that created it returns.",
+    "Closures support small stateful behaviors without defining a class. A factory can return a function that privately remembers the values from its creation call."
+  ],
+  "why": "Closures support small stateful behaviors without defining a class. A factory can return a function that privately remembers the values from its creation call.",
+  "takeaway": "A closure retains access to a local value after the function that created it returns.",
+  "objectives": [
+    "nested functions",
+    "closures",
+    "enclosing scope",
+    "nonlocal",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "make_counter creates count and increment. increment closes over count. nonlocal says assignment updates the enclosing binding rather than making a new local one.",
+  "vocabulary": [
+    [
+      "Nested function",
+      "A function defined inside another function."
+    ],
+    [
+      "Closure",
+      "A function retaining access to enclosing names."
+    ],
+    [
+      "Enclosing scope",
+      "The outer function scope containing a captured binding."
+    ],
+    [
+      "nonlocal",
+      "Declares assignment to a binding in an enclosing function scope."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The outer local is always deleted when the call returns.",
+      "correction": "A closure can retain a binding it needs."
+    },
+    {
+      "belief": "Reading a captured name always needs nonlocal.",
+      "correction": "nonlocal is for rebinding; reading a captured value does not require it."
+    },
+    {
+      "belief": "Every factory-created closure shares one count.",
+      "correction": "Each factory call creates its own binding."
+    }
+  ],
+  "depth": {
+    "detailed": "A closure retains access to a local value after the function that created it returns. Closures support small stateful behaviors without defining a class. A factory can return a function that privately remembers the values from its creation call.",
+    "technical": "Examples use the bundled Python runtime and local values. make_counter creates count and increment. increment closes over count. nonlocal says assignment updates the enclosing binding rather than making a new local one. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-closures-nonlocal.py",
+    "code": "def make_counter(start):\n    count = start\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\ncounter = make_counter(4)\nprint(counter())\nprint(counter())",
+    "output": "5\n6",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"5\",\"6\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define factory",
+        "syntax": "The outer function will create a stateful callable.",
+        "state": "Its body runs when make_counter is called.",
+        "returned": "No count exists yet.",
+        "misunderstanding": "The nested function and captured environment form a closure."
+      },
+      {
+        "title": "Set captured value",
+        "syntax": "count is local to this call to make_counter.",
+        "state": "It begins at the supplied value.",
+        "returned": "increment can retain access to it.",
+        "misunderstanding": "Separate factory calls create separate bindings."
+      },
+      {
+        "title": "Define inner function",
+        "syntax": "increment is nested inside make_counter.",
+        "state": "It can see the enclosing count.",
+        "returned": "Its body waits until called.",
+        "misunderstanding": "Defining it does not increment count."
+      },
+      {
+        "title": "Declare enclosing assignment",
+        "syntax": "nonlocal identifies the binding increment will update.",
+        "state": "The following assignment targets outer count.",
+        "returned": "The declaration itself changes no value.",
+        "misunderstanding": "Without it, count += 1 creates an uninitialized local attempt."
+      },
+      {
+        "title": "Update state",
+        "syntax": "The count advances by one.",
+        "state": "First call changes 4 to 5.",
+        "returned": "The new value remains captured.",
+        "misunderstanding": "The closure preserves state between calls."
+      },
+      {
+        "title": "Return value",
+        "syntax": "The current number goes back to the caller.",
+        "state": "Caller receives 5.",
+        "returned": "No display happens inside increment.",
+        "misunderstanding": "return and print are separate."
+      },
+      {
+        "title": "Return closure",
+        "syntax": "The outer call returns increment while its captured binding remains reachable.",
+        "state": "The returned function can be called later.",
+        "returned": "The outer execution ends.",
+        "misunderstanding": "Only referenced variables need to remain available."
+      },
+      {
+        "title": "Create counter",
+        "syntax": "The factory creates one closure starting at four.",
+        "state": "counter holds increment.",
+        "returned": "count is privately retained.",
+        "misunderstanding": "This is not a global variable."
+      },
+      {
+        "title": "First call",
+        "syntax": "increment changes count to five and returns it.",
+        "state": "Captured state is now 5.",
+        "returned": "Displays 5.",
+        "misunderstanding": "The call sees the binding from the factory."
+      },
+      {
+        "title": "Second call",
+        "syntax": "The same closure increments the retained binding.",
+        "state": "Captured state is now 6.",
+        "returned": "Displays 6.",
+        "misunderstanding": "A new factory call would have an independent count."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A closure retains access to a local value after the function that created it returns.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define factory",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def make_counter(start):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "start"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Define maker"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "Its body runs when make_counter is",
+                "called."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "Factory ready"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def make_counter(start):",
+            "syntax": "The outer function will create a stateful callable.",
+            "state": "Its body runs when make_counter is called.",
+            "returned": "No count exists yet.",
+            "misunderstanding": "The nested function and captured environment form a closure."
+          }
+        },
+        {
+          "description": "Set captured value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "count = start"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "start=4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Bind count"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "It begins at the supplied value."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "4"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    count = start",
+            "syntax": "count is local to this call to make_counter.",
+            "state": "It begins at the supplied value.",
+            "returned": "increment can retain access to it.",
+            "misunderstanding": "Separate factory calls create separate bindings."
+          }
+        },
+        {
+          "description": "Define inner function",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "def increment():"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "count binding"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Create nested function"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "It can see the enclosing count."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "Closure captures scope"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def increment():",
+            "syntax": "increment is nested inside make_counter.",
+            "state": "It can see the enclosing count.",
+            "returned": "Its body waits until called.",
+            "misunderstanding": "Defining it does not increment count."
+          }
+        },
+        {
+          "description": "Declare enclosing assignment",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "nonlocal count"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "count"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Resolve assignment scope"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "The following assignment targets outer",
+                "count."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "Enclosing name"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        nonlocal count",
+            "syntax": "nonlocal identifies the binding increment will update.",
+            "state": "The following assignment targets outer count.",
+            "returned": "The declaration itself changes no value.",
+            "misunderstanding": "Without it, count += 1 creates an uninitialized local attempt."
+          }
+        },
+        {
+          "description": "Update state",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "count += 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "count=4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Increment"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "First call changes 4 to 5."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "5"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        count += 1",
+            "syntax": "The count advances by one.",
+            "state": "First call changes 4 to 5.",
+            "returned": "The new value remains captured.",
+            "misunderstanding": "The closure preserves state between calls."
+          }
+        },
+        {
+          "description": "Return value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "return count"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "count"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Return"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "Caller receives 5."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "5"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return count",
+            "syntax": "The current number goes back to the caller.",
+            "state": "Caller receives 5.",
+            "returned": "No display happens inside increment.",
+            "misunderstanding": "return and print are separate."
+          }
+        },
+        {
+          "description": "Return closure",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return increment"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "increment"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Return function"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "The returned function can be called",
+                "later."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "Callable with state"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return increment",
+            "syntax": "The outer call returns increment while its captured binding remains reachable.",
+            "state": "The returned function can be called later.",
+            "returned": "The outer execution ends.",
+            "misunderstanding": "Only referenced variables need to remain available."
+          }
+        },
+        {
+          "description": "Create counter",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "counter = make_counter(4)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Call factory"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "counter holds increment."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "Closure created"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "counter = make_counter(4)",
+            "syntax": "The factory creates one closure starting at four.",
+            "state": "counter holds increment.",
+            "returned": "count is privately retained.",
+            "misunderstanding": "This is not a global variable."
+          }
+        },
+        {
+          "description": "First call",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(counter())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "count=4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Update and return"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "Captured state is now 5."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "5"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(counter())",
+            "syntax": "increment changes count to five and returns it.",
+            "state": "Captured state is now 5.",
+            "returned": "Displays 5.",
+            "misunderstanding": "The call sees the binding from the factory."
+          }
+        },
+        {
+          "description": "Second call",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(counter())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outer function call",
+              "lines": [
+                "count=5"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Enclosing local binding",
+              "lines": [
+                "Update and return"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Returned inner function",
+              "lines": [
+                "Captured state is now 6."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Remembered / updated value",
+              "lines": [
+                "6"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates local state for",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is captured by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "updates through nonlocal",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "persists after outer return",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(counter())",
+            "syntax": "The same closure increments the retained binding.",
+            "state": "Captured state is now 6.",
+            "returned": "Displays 6.",
+            "misunderstanding": "A new factory call would have an independent count."
+          }
+        }
+      ]
+    },
+    "question": "Where does count live between calls to the returned function?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def make_value(value):\n    def read():\n        return value\n    return read\nreader = make_value(\"kept\")\nprint(reader())",
+    "output": "kept",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"kept\"], 'Check the output values and order.'",
+    "prompt": "What can reader access after make_value has returned?",
+    "options": [
+      "The captured value kept",
+      "Only its function name",
+      "Nothing"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. read closes over value.",
+      "The closure retains the referenced binding.",
+      "The captured binding remains accessible to the returned function."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create a closure that returns incrementing labels with a remembered prefix.",
+    "filename": "py-closures-nonlocal.py",
+    "known": [
+      "Functions are values and can be returned.",
+      "Nested functions can read enclosing names.",
+      "nonlocal is used when an enclosing binding is updated."
+    ],
+    "before": [
+      "Choose values the inner function should remember.",
+      "Use nonlocal for the counter update.",
+      "Call the result multiple times."
+    ],
+    "plan": [
+      "Define make_labeler(prefix).",
+      "Set count to zero.",
+      "Define next_label to increment and format.",
+      "Return it and call twice."
+    ],
+    "starter": "def make_labeler(prefix):\n    # TODO: remember and update count\n    pass\nlabel = make_labeler(\"item\")\nprint(label())\nprint(label())",
+    "solution": "def make_labeler(prefix):\n    count = 0\n    def next_label():\n        nonlocal count\n        count += 1\n        return f\"{prefix}-{count}\"\n    return next_label\nlabel = make_labeler(\"item\")\nprint(label())\nprint(label())",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"item-1\",\"item-2\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"item-1\",\"item-2\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Captured values",
+        "text": "prefix and count are created by the outer call."
+      },
+      {
+        "title": "Rebinding",
+        "text": "Declare nonlocal count."
+      },
+      {
+        "title": "Return function",
+        "text": "Return next_label without parentheses."
+      },
+      {
+        "title": "Small example",
+        "code": "def next_label():\n    nonlocal count\n    count += 1\n    return count"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Call the returned closure twice."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define make_counter(start) to return a zero-argument counter. Each call adds one to its private count and returns the new value. Interleaving counters must leave their states independent.",
+    "filename": "independent-py-closures-nonlocal.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "nested functions",
+      "closures",
+      "enclosing scope"
+    ],
+    "plan": [
+      "nested functions",
+      "closures",
+      "enclosing scope",
+      "nonlocal"
+    ],
+    "starter": "def make_counter(start):\n    # TODO: return an incrementing closure\n    pass\nsmall = make_counter(0)\nlarge = make_counter(10)\nprint(small())\nprint(large())\nprint(small())",
+    "solution": "def make_counter(start):\n    count = start\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\nsmall = make_counter(0)\nlarge = make_counter(10)\nprint(small())\nprint(large())\nprint(small())",
+    "tests": "assert callable(globals().get('make_counter')), 'Define make_counter before checking.'\n_a, _b = make_counter(-2), make_counter(5)\nassert (_a(), _b(), _b(), _a(), _a()) == (-1,6,7,0,1), 'Keep one count per factory call.'\nassert make_counter(5)() == 6 and _b() == 8",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('make_counter')), 'Define make_counter before checking.'\n_a, _b = make_counter(-2), make_counter(5)\nassert (_a(), _b(), _b(), _a(), _a()) == (-1,6,7,0,1), 'Keep one count per factory call.'\nassert make_counter(5)() == 6 and _b() == 8",
+        "meaning": "Define make_counter(start) to return a zero-argument counter. Each call adds one to its private count and returns the new value. Interleaving counters must leave their states independent."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Separate calls",
+        "text": "Each factory call creates its own count binding."
+      },
+      {
+        "title": "Update",
+        "text": "Use nonlocal inside increment."
+      },
+      {
+        "title": "Interleave",
+        "text": "Alternate calls to see independent state."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Start two counters at 4. Call the first twice, then the second once. You should see 5, 6, 5. Draw a separate box for each factory call."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create two counters and alternate their calls."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Interleave independent counters",
+      "question": "Call one closure between calls to the other. Does each retain a separate count?",
+      "code": "def make_counter(start):\n    count = start\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n    return increment\na = make_counter(0)\nb = make_counter(10)\nprint(a(), b(), a())",
+      "output": "1 11 2",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"1 11 2\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def make_counter():\n    count = 0\n    def increment():\n        count += 1\n        return count\n    return increment\nprint(make_counter()())",
+    "starter": "def make_counter():\n    count = 0\n    def increment():\n        count += 1\n        return count\n    return increment\nprint(make_counter()())",
+    "observedOutput": "UnboundLocalError occurs because assignment makes count local to increment without initializing it.",
+    "prompt": "Make increment update the enclosing count binding.",
+    "explanation": "Declare nonlocal count before assignment so increment updates the enclosing function’s binding.",
+    "tests": "_x, _y = make_counter(), make_counter()\nassert [_x(), _x(), _y(), _x()] == [1,2,1,3]"
+  },
+  "reflection": "What binding does a closure retain, and why is nonlocal needed for this update?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Two names point to the same counter closure. One name is used to increment it. Which count does the other see?",
+    "options": [
+      "The updated count",
+      "The initial count",
+      "An unrelated global count"
+    ],
+    "correct": 0,
+    "explanation": "The names refer to the same function and therefore the same captured binding. A separate factory call would create a new binding."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Execution Model: Naming and Binding",
+      "url": "https://docs.python.org/3/reference/executionmodel.html#resolution-of-names"
+    },
+    {
+      "title": "Python FAQ: Closures",
+      "url": "https://docs.python.org/3/faq/programming.html#why-do-lambdas-defined-in-a-loop-with-different-values-all-return-the-same-result"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What binding does a closure retain, and why is nonlocal needed for this update?",
+    "reference": "make_counter creates count and increment. increment closes over count. nonlocal says assignment updates the enclosing binding rather than making a new local one. A closure retains access to a local value after the function that created it returns.",
+    "transfer": {
+      "goal": "Write make_meter(start). Return a callable accepting a signed change and returning the new running total. Separate meters must have separate totals.",
+      "tests": "assert callable(globals().get('make_meter')), 'Define make_meter before checking.'\n_a,_b=make_meter(4),make_meter(4)\nassert (_a(-2),_a(0),_b(5),_a(8),_b(-9)) == (2,2,9,10,0)"
+    }
+  }
+}

@@ -1,0 +1,1399 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-typing-validation",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Type annotations help people and tools while runtime validation checks actual values.",
+      "explanation": [
+        "Type annotations help people and tools while runtime validation checks actual values."
+      ],
+      "bridge": "Separate a type hint from an executable condition that rejects an invalid input.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Type annotation",
+          "Metadata describing expected types."
+        ],
+        [
+          "Static checker",
+          "Tool that analyzes code without running it."
+        ],
+        [
+          "Runtime validation",
+          "Code that checks values during execution."
+        ],
+        [
+          "Contract",
+          "Conditions a function accepts and guarantees."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Annotations describe expected types, while explicit code validates values at runtime.",
+    "Type hints help editors and static analyzers reason about intended use. Untrusted input still needs runtime checks because annotations do not automatically reject wrong values."
+  ],
+  "why": "Type hints help editors and static analyzers reason about intended use. Untrusted input still needs runtime checks because annotations do not automatically reject wrong values.",
+  "takeaway": "Annotations describe expected types, while explicit code validates values at runtime.",
+  "objectives": [
+    "type annotations",
+    "static analysis",
+    "runtime validation",
+    "data contracts",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The annotation says percent expects an int and returns an int. isinstance and range checks enforce the contract while the program runs.",
+  "vocabulary": [
+    [
+      "Annotation",
+      "Metadata describing an expected type."
+    ],
+    [
+      "Static analysis",
+      "Reason about code without executing it."
+    ],
+    [
+      "Validation",
+      "Check actual values against a contract."
+    ],
+    [
+      "TypeError",
+      "Exception for a value with the wrong type."
+    ],
+    [
+      "ValueError",
+      "Exception for a value of the right type but invalid value."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A type hint converts a value.",
+      "correction": "It describes intent; use parsing or conversion to change a value."
+    },
+    {
+      "belief": "Annotations reject invalid input automatically.",
+      "correction": "Add runtime validation when values cross a boundary."
+    },
+    {
+      "belief": "Wrong type and out-of-range value are the same error.",
+      "correction": "TypeError can report wrong kind; ValueError can report disallowed range."
+    }
+  ],
+  "depth": {
+    "detailed": "Annotations describe expected types, while explicit code validates values at runtime. Type hints help editors and static analyzers reason about intended use. Untrusted input still needs runtime checks because annotations do not automatically reject wrong values.",
+    "technical": "Examples use the bundled Python runtime and local values. The annotation says percent expects an int and returns an int. isinstance and range checks enforce the contract while the program runs. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-typing-validation.py",
+    "code": "def percent(value: int) -> int:\n    if not isinstance(value, int):\n        raise TypeError(\"value must be an integer\")\n    if not 0 <= value <= 100:\n        raise ValueError(\"value must be 0 to 100\")\n    return value\nprint(percent(80))",
+    "output": "80",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"80\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Annotate function",
+        "syntax": "The signature communicates expected input and output types.",
+        "state": "Static tools can inspect int and int.",
+        "returned": "No runtime enforcement comes from the annotation alone.",
+        "misunderstanding": "The arrow annotation documents the return type."
+      },
+      {
+        "title": "Check type",
+        "syntax": "isinstance tests the actual runtime value.",
+        "state": "A non-integer is rejected.",
+        "returned": "Valid integers proceed.",
+        "misunderstanding": "bool is a subclass of int; stricter contracts may need extra logic."
+      },
+      {
+        "title": "Raise type error",
+        "syntax": "The wrong kind of value gets a clear exception.",
+        "state": "Execution stops for this invalid call.",
+        "returned": "The message names the requirement.",
+        "misunderstanding": "Validate at external boundaries, not only in annotations."
+      },
+      {
+        "title": "Check range",
+        "syntax": "A valid integer must also be within the domain.",
+        "state": "Only 0 through 100 are allowed.",
+        "returned": "Out-of-range values are rejected next.",
+        "misunderstanding": "Type correctness is not domain correctness."
+      },
+      {
+        "title": "Raise value error",
+        "syntax": "The type is valid but its value is outside the contract.",
+        "state": "The caller sees a domain-specific message.",
+        "returned": "Execution ends for invalid input.",
+        "misunderstanding": "Different exception types help identify the issue."
+      },
+      {
+        "title": "Return valid value",
+        "syntax": "The validated input satisfies type and range constraints.",
+        "state": "80 is returned unchanged.",
+        "returned": "Caller receives an integer.",
+        "misunderstanding": "Validated values can now enter trusted computation."
+      },
+      {
+        "title": "Call valid case",
+        "syntax": "The function receives an integer within bounds.",
+        "state": "Both checks pass.",
+        "returned": "Displays 80.",
+        "misunderstanding": "An annotation alone would not have rejected other values."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Annotations describe expected types, while explicit code validates values at runtime.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Annotate function",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def percent(value: int) -> int:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "value:int"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Declare contract"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "Static tools can inspect int and int."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "Expected type"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def percent(value: int) -> int:",
+            "syntax": "The signature communicates expected input and output types.",
+            "state": "Static tools can inspect int and int.",
+            "returned": "No runtime enforcement comes from the annotation alone.",
+            "misunderstanding": "The arrow annotation documents the return type."
+          }
+        },
+        {
+          "description": "Check type",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "if not isinstance(value, int):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "actual value"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Validate type"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "A non-integer is rejected."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "Accept or reject"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if not isinstance(value, int):",
+            "syntax": "isinstance tests the actual runtime value.",
+            "state": "A non-integer is rejected.",
+            "returned": "Valid integers proceed.",
+            "misunderstanding": "bool is a subclass of int; stricter contracts may need extra logic."
+          }
+        },
+        {
+          "description": "Raise type error",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "raise TypeError(\"value must be an",
+                "integer\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "wrong type"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Raise TypeError"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "Execution stops for this invalid call."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "Rejected"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        raise TypeError(\"value must be an integer\")",
+            "syntax": "The wrong kind of value gets a clear exception.",
+            "state": "Execution stops for this invalid call.",
+            "returned": "The message names the requirement.",
+            "misunderstanding": "Validate at external boundaries, not only in annotations."
+          }
+        },
+        {
+          "description": "Check range",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "if not 0 <= value <= 100:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "integer"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Compare range"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "Only 0 through 100 are allowed."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "Valid or invalid"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if not 0 <= value <= 100:",
+            "syntax": "A valid integer must also be within the domain.",
+            "state": "Only 0 through 100 are allowed.",
+            "returned": "Out-of-range values are rejected next.",
+            "misunderstanding": "Type correctness is not domain correctness."
+          }
+        },
+        {
+          "description": "Raise value error",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "raise ValueError(\"value must be 0 to",
+                "100\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "outside range"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Raise ValueError"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "The caller sees a domain-specific",
+                "message."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "Rejected"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        raise ValueError(\"value must be 0 to 100\")",
+            "syntax": "The type is valid but its value is outside the contract.",
+            "state": "The caller sees a domain-specific message.",
+            "returned": "Execution ends for invalid input.",
+            "misunderstanding": "Different exception types help identify the issue."
+          }
+        },
+        {
+          "description": "Return valid value",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "return value"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "80"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Return"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "80 is returned unchanged."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "80"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return value",
+            "syntax": "The validated input satisfies type and range constraints.",
+            "state": "80 is returned unchanged.",
+            "returned": "Caller receives an integer.",
+            "misunderstanding": "Validated values can now enter trusted computation."
+          }
+        },
+        {
+          "description": "Call valid case",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(percent(80))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Incoming value",
+              "lines": [
+                "80"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Annotation / contract",
+              "lines": [
+                "Run valid input"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Runtime check",
+              "lines": [
+                "Both checks pass."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Accepted or rejected value",
+              "lines": [
+                "80"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "guides tools and readers",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "checks actual value",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(percent(80))",
+            "syntax": "The function receives an integer within bounds.",
+            "state": "Both checks pass.",
+            "returned": "Displays 80.",
+            "misunderstanding": "An annotation alone would not have rejected other values."
+          }
+        }
+      ]
+    },
+    "question": "Which check enforces the range even when the type is correct?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "print(percent(101))",
+    "output": "ValueError",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"ValueError\"], 'Check the output values and order.'",
+    "prompt": "Which contract check rejects the integer 101?",
+    "options": [
+      "The type check",
+      "The range check",
+      "The return annotation"
+    ],
+    "correct": 1,
+    "feedback": [
+      "101 is an integer, so the type check passes.",
+      "Correct. The value exceeds the allowed range.",
+      "Return annotations do not validate values at runtime."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Validate a temperature reading’s type and allowed range.",
+    "filename": "py-typing-validation.py",
+    "known": [
+      "Annotations document intended types.",
+      "isinstance checks actual values.",
+      "ValueError can reject an out-of-range value."
+    ],
+    "before": [
+      "Check type before comparisons.",
+      "State inclusive boundaries.",
+      "Return only after all checks pass."
+    ],
+    "plan": [
+      "Annotate the parameter.",
+      "Reject non-integers.",
+      "Reject values outside -50 through 60.",
+      "Return a valid reading."
+    ],
+    "starter": "def validate_temp(value):\n    # TODO: add type and range checks\n    return value\nprint(validate_temp(20))",
+    "solution": "def validate_temp(value: int) -> int:\n    if not isinstance(value, int):\n        raise TypeError(\"temperature must be an integer\")\n    if not -50 <= value <= 60:\n        raise ValueError(\"temperature out of range\")\n    return value\nprint(validate_temp(20))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"20\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"20\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Annotation",
+        "text": "Mark value as an int."
+      },
+      {
+        "title": "Type boundary",
+        "text": "Use isinstance before the range comparison."
+      },
+      {
+        "title": "Range",
+        "text": "Use the inclusive condition -50 <= value <= 60."
+      },
+      {
+        "title": "Small example",
+        "code": "if not -50 <= value <= 60:\n    raise ValueError(\"temperature out of range\")"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Return only after both runtime checks pass."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Annotate average_score(scores: list[int]) -> float. Return the mean. Raise ValueError for an empty list or any element outside 0–100 or of a different type, including booleans.",
+    "filename": "independent-py-typing-validation.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "An integer annotation accepts a score parameter. What enforces the maximum of 100 at runtime?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def average_score(scores: list[int]) -> float:\n    if not scores:\n        raise ValueError(\"scores cannot be empty\")\n    if any(type(score) is not int or not 0 <= score <= 100 for score in scores):\n        raise ValueError(\"scores must be integers from 0 to 100\")\n    return sum(scores) / len(scores)\nprint(average_score([70, 90]))",
+    "tests": "import typing\nassert set(typing.get_type_hints(average_score))>={'scores','return'}\nassert average_score([0,100,14])==38 and average_score([1,2])==1.5\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert all(rejects(average_score,x) for x in [[],[-1],[101],[0,False],[2.0],[\"4\"]]), 'Invalid inputs must raise ValueError.'\n_reject_args()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Annotate average_score(scores: list[int]) -> float. Return the mean. Raise ValueError for an empty list or any element outside 0–100 or of a different type, including booleans."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Empty input",
+        "text": "Define what an empty score list means."
+      },
+      {
+        "title": "Every item",
+        "text": "Validate type and range for each score."
+      },
+      {
+        "title": "Calculate",
+        "text": "Average only after the contract passes."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Try a valid first item followed by an invalid second item."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use an any expression for invalid entries."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Pass a type-correct but invalid value",
+      "question": "Call percent(-1). Which check runs, and why is this not a TypeError?",
+      "code": "def percent(value: int) -> int:\n    if not isinstance(value, int):\n        raise TypeError(\"value must be an integer\")\n    if not 0 <= value <= 100:\n        raise ValueError(\"value must be 0 to 100\")\n    return value\ntry:\n    percent(-1)\nexcept ValueError:\n    print(\"range\")",
+      "output": "range",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"range\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def percent(value: int) -> int:\n    return value\nprint(percent(140))",
+    "starter": "def percent(value: int) -> int:\n    return value\nprint(percent(140))",
+    "observedOutput": "The annotation does not stop 140 from being returned even though it violates the stated percent range.",
+    "prompt": "Repair percent(value). Allow 0 through 100 and raise ValueError outside. Remove or catch the invalid example.",
+    "explanation": "Type annotations do not enforce domain constraints. Check the actual value and raise ValueError outside the range.",
+    "tests": "assert all(percent(n)==n for n in [0,38,100])\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(percent,-1) and rejects(percent,101), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+  },
+  "reflection": "What help does the annotation provide, and what must runtime validation still check?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "An integer annotation accepts a score parameter. What enforces the maximum of 100 at runtime?",
+    "correct": 1,
+    "options": [
+      "The int annotation alone",
+      "An explicit check"
+    ],
+    "explanation": "The type does not encode the permitted range."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Typing Documentation",
+      "url": "https://docs.python.org/3/library/typing.html"
+    },
+    {
+      "title": "Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What help does the annotation provide, and what must runtime validation still check?",
+    "reference": "The annotation says percent expects an int and returns an int. isinstance and range checks enforce the contract while the program runs. Annotations describe expected types, while explicit code validates values at runtime.",
+    "transfer": {
+      "goal": "Define positive(n: int) -> int. Return a strictly positive integer unchanged. Raise ValueError for everything else including True.",
+      "tests": "assert positive(1)==1 and positive(9)==9 and len(positive.__annotations__)>=2\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert all(rejects(positive,x) for x in [0,-1,\"2\",2.5,True]), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+    }
+  }
+}

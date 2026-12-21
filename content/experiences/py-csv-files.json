@@ -1,0 +1,2719 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-csv-files",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "CSV stores rows under a header, while each cell is still text until converted.",
+      "explanation": [
+        "CSV stores rows under a header, while each cell is still text until converted."
+      ],
+      "bridge": "Review how a DictWriter produces labeled columns and how DictReader maps the same header back to row keys.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "CSV header",
+          "The row that names each column."
+        ],
+        [
+          "DictWriter",
+          "Writes dictionary values in an explicit field order."
+        ],
+        [
+          "DictReader",
+          "Reads rows as dictionaries using header names."
+        ],
+        [
+          "Numeric conversion",
+          "Convert a CSV string before calculating with it."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "CSV represents rows and columns as text. The csv module handles delimiters and quoted fields; dictionary readers and writers connect cell values to header names.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "Structured CSV parsing preserves commas inside quoted fields and gives each value a label, which makes ordinary data work safer than splitting lines manually.",
+  "takeaway": "CSV represents rows and columns as text. The csv module handles delimiters and quoted fields; dictionary readers and writers connect cell values to header names.",
+  "objectives": [
+    "CSV headers and rows",
+    "DictReader and DictWriter",
+    "newline handling",
+    "numeric conversion",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "A header labels columns; DictReader maps each row to those labels, and DictWriter maps labeled values back to rows.",
+  "vocabulary": [
+    [
+      "CSV",
+      "A text representation of tabular rows."
+    ],
+    [
+      "Header",
+      "The row that names columns."
+    ],
+    [
+      "DictReader",
+      "Reads each data row as a dictionary keyed by the header."
+    ],
+    [
+      "DictWriter",
+      "Writes dictionaries using an explicit field order."
+    ],
+    [
+      "newline=\"\"",
+      "A file option recommended by csv for consistent row endings."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Split every row on commas.",
+      "correction": "Quoted fields can contain commas; let the csv module parse the format."
+    },
+    {
+      "belief": "CSV numbers arrive as integers.",
+      "correction": "CSV fields are strings until you convert them."
+    },
+    {
+      "belief": "Field order is implicit.",
+      "correction": "Give DictWriter the intended fieldnames and write the header."
+    }
+  ],
+  "depth": {
+    "detailed": "CSV represents rows and columns as text. The csv module handles delimiters and quoted fields; dictionary readers and writers connect cell values to header names. Structured CSV parsing preserves commas inside quoted fields and gives each value a label, which makes ordinary data work safer than splitting lines manually.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-csv-files.py",
+    "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"scores.csv\"\n    with path.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:\n        writer = csv.DictWriter(file, fieldnames=[\"name\", \"score\"])\n        writer.writeheader()\n        writer.writerows([{\"name\": \"Ari\", \"score\": 88}, {\"name\": \"Bea\", \"score\": 94}])\n    with path.open(newline=\"\", encoding=\"utf-8\") as file:\n        rows = list(csv.DictReader(file))\n    scores = [int(row[\"score\"]) for row in rows]\n    print(rows[0][\"name\"])\n    print(max(scores))\n    print(len(rows))",
+    "output": "Ari\n94\n2",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Ari\",\"94\",\"2\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Import the CSV parser",
+        "syntax": "csv reads and writes rows with quoting rules.",
+        "state": "Commas inside a quoted field stay within that field.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Import paths",
+        "syntax": "Path describes the output location.",
+        "state": "A location can be composed safely.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Import a safe workspace",
+        "syntax": "TemporaryDirectory protects ordinary files during practice.",
+        "state": "The generated CSV is disposable.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Open the workspace",
+        "syntax": "The temporary directory is active for this program.",
+        "state": "folder holds the sample file.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Choose the source path",
+        "syntax": "The filename ends in .csv.",
+        "state": "path identifies the source location.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Open for CSV writing",
+        "syntax": "newline=\"\" lets csv control row endings; UTF-8 is explicit.",
+        "state": "A managed output handle is active.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Declare field names",
+        "syntax": "DictWriter uses this column order.",
+        "state": "The header contract is name then score.",
+        "returned": "A writer is configured to map field names to columns.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Write the header",
+        "syntax": "writeheader stores the column labels.",
+        "state": "A CSV reader can map values to names.",
+        "returned": "The declared field names are written as the header row.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Write the records",
+        "syntax": "writerows serializes each mapping into one row.",
+        "state": "Two rows are stored; numeric values become text.",
+        "returned": "The next line can use this state or continue the current file workflow.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Open for reading",
+        "syntax": "The writer is closed before the reader opens.",
+        "state": "A new managed read handle is active.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Parse named rows",
+        "syntax": "DictReader maps cells to header-keyed dictionaries.",
+        "state": "rows contains two records with string values.",
+        "returned": "CSV fields become rows while quoting and delimiters are respected.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Convert the score fields",
+        "syntax": "int makes numeric comparison meaningful.",
+        "state": "scores contains integers 88 and 94.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Read the first name",
+        "syntax": "The first data row follows the header.",
+        "state": "Ari is printed.",
+        "returned": "Displayed output includes: Ari",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Find the highest score",
+        "syntax": "max compares converted numbers.",
+        "state": "94 is printed.",
+        "returned": "Displayed output includes: 94",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      },
+      {
+        "title": "Count data records",
+        "syntax": "len counts rows, not the header.",
+        "state": "2 is printed.",
+        "returned": "Displayed output includes: 2",
+        "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Headers connect CSV cells to meaning",
+      "caption": "CSV writes labeled columns, reads dictionaries, then converts numeric text before comparison.",
+      "frames": [
+        {
+          "description": "Import the CSV parser",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import csv"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "csv reads and writes rows with quoting",
+                "rules."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Import the CSV parser"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "Commas inside a quoted field stay",
+                "within that field."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import csv",
+            "syntax": "csv reads and writes rows with quoting rules.",
+            "state": "Commas inside a quoted field stay within that field.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Import paths",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "Path describes the output location."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Import paths"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "A location can be composed safely."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Path describes the output location.",
+            "state": "A location can be composed safely.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Import a safe workspace",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "TemporaryDirectory protects ordinary",
+                "files during practice."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Import a safe workspace"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "The generated CSV is disposable."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "TemporaryDirectory protects ordinary files during practice.",
+            "state": "The generated CSV is disposable.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Open the workspace",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "The temporary directory is active for",
+                "this program."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Open the workspace"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "folder holds the sample file."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "The temporary directory is active for this program.",
+            "state": "folder holds the sample file.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Choose the source path",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "path = Path(folder) / \"scores.csv\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "The filename ends in .csv."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Choose the source path"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "path identifies the source location."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    path = Path(folder) / \"scores.csv\"",
+            "syntax": "The filename ends in .csv.",
+            "state": "path identifies the source location.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Open for CSV writing",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "with path.open(\"w\", newline=\"\",",
+                "encoding=\"utf-8\") as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "newline=\"\" lets csv control row",
+                "endings; UTF-8 is explicit."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Open for CSV writing"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "A managed output handle is active."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with path.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:",
+            "syntax": "newline=\"\" lets csv control row endings; UTF-8 is explicit.",
+            "state": "A managed output handle is active.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Declare field names",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "writer = csv.DictWriter(file,",
+                "fieldnames=[\"name\", \"score\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "DictWriter uses this column order."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Declare field names"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "The header contract is name then",
+                "score."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "A writer is configured to map field",
+                "names to columns."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        writer = csv.DictWriter(file, fieldnames=[\"name\", \"score\"])",
+            "syntax": "DictWriter uses this column order.",
+            "state": "The header contract is name then score.",
+            "returned": "A writer is configured to map field names to columns.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Write the header",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "writer.writeheader()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "writeheader stores the column labels."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Write the header"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "A CSV reader can map values to names."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The declared field names are written",
+                "as the header row."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        writer.writeheader()",
+            "syntax": "writeheader stores the column labels.",
+            "state": "A CSV reader can map values to names.",
+            "returned": "The declared field names are written as the header row.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Write the records",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "writer.writerows([{\"name\": \"Ari\",",
+                "\"score\": 88}, {\"name\": \"Bea\", \"score\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "writerows serializes each mapping into",
+                "one row."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Write the records"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "Two rows are stored; numeric values",
+                "become text."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The next line can use this state or",
+                "continue the current file workflow."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        writer.writerows([{\"name\": \"Ari\", \"score\": 88}, {\"name\": \"Bea\", \"score\": 94}])",
+            "syntax": "writerows serializes each mapping into one row.",
+            "state": "Two rows are stored; numeric values become text.",
+            "returned": "The next line can use this state or continue the current file workflow.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Open for reading",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "with path.open(newline=\"\",",
+                "encoding=\"utf-8\") as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "The writer is closed before the reader",
+                "opens."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Open for reading"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "A new managed read handle is active."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with path.open(newline=\"\", encoding=\"utf-8\") as file:",
+            "syntax": "The writer is closed before the reader opens.",
+            "state": "A new managed read handle is active.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Parse named rows",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "rows = list(csv.DictReader(file))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "DictReader maps cells to header-keyed",
+                "dictionaries."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Parse named rows"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "rows contains two records with string",
+                "values."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "CSV fields become rows while quoting",
+                "and delimiters are respected."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        rows = list(csv.DictReader(file))",
+            "syntax": "DictReader maps cells to header-keyed dictionaries.",
+            "state": "rows contains two records with string values.",
+            "returned": "CSV fields become rows while quoting and delimiters are respected.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Convert the score fields",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "scores = [int(row[\"score\"]) for row in",
+                "rows]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "int makes numeric comparison",
+                "meaningful."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Convert the score fields"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "scores contains integers 88 and 94."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    scores = [int(row[\"score\"]) for row in rows]",
+            "syntax": "int makes numeric comparison meaningful.",
+            "state": "scores contains integers 88 and 94.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Read the first name",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "print(rows[0][\"name\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "The first data row follows the header."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Read the first name"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "Ari is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "Displayed output includes: Ari"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(rows[0][\"name\"])",
+            "syntax": "The first data row follows the header.",
+            "state": "Ari is printed.",
+            "returned": "Displayed output includes: Ari",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Find the highest score",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "print(max(scores))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "max compares converted numbers."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Find the highest score"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "94 is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "Displayed output includes: 94"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(max(scores))",
+            "syntax": "max compares converted numbers.",
+            "state": "94 is printed.",
+            "returned": "Displayed output includes: 94",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        },
+        {
+          "description": "Count data records",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 15",
+              "lines": [
+                "print(len(rows))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source and fields",
+              "lines": [
+                "len counts rows, not the header."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Reader / writer step",
+              "lines": [
+                "Count data records"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Row / data state",
+              "lines": [
+                "2 is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Result / next step",
+              "lines": [
+                "Displayed output includes: 2"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "locates",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "parses or writes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "preserves row structure",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(len(rows))",
+            "syntax": "len counts rows, not the header.",
+            "state": "2 is printed.",
+            "returned": "Displayed output includes: 2",
+            "misunderstanding": "Quoted fields can contain commas; let the csv module parse the format."
+          }
+        }
+      ]
+    },
+    "question": "Where does a field from a CSV row become a number suitable for comparison?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import csv\nfrom io import StringIO\nsource = \"name,score\\nAri,88\\n\"\nrows = list(csv.DictReader(StringIO(source)))\nprint(rows[0][\"name\"])\nprint(type(rows[0][\"score\"]).__name__)",
+    "output": "Ari\nstr",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Ari\",\"str\"], \"Check each displayed line and its order.\"",
+    "prompt": "What type does DictReader give score before you convert it?",
+    "options": [
+      "str",
+      "int",
+      "float"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: CSV fields remain strings until converted.",
+      "DictReader does not infer numeric types.",
+      "CSV parsing preserves fields as text."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create a temporary CSV with item and quantity columns, write two rows, convert quantities and display the item with the largest quantity.",
+    "filename": "py-csv-files.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Use DictWriter and DictReader with named fields",
+    "solution": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"inventory.csv\"\n    with path.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:\n        writer = csv.DictWriter(file, fieldnames=[\"item\", \"quantity\"])\n        writer.writeheader()\n        writer.writerows([{\"item\": \"pens\", \"quantity\": 4}, {\"item\": \"books\", \"quantity\": 7}])\n    with path.open(newline=\"\", encoding=\"utf-8\") as file:\n        rows = list(csv.DictReader(file))\n    best = max(rows, key=lambda row: int(row[\"quantity\"]))\n    print(best[\"item\"])\n    print(int(best[\"quantity\"]))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"books\",\"7\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"books\",\"7\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Choose explicit fieldnames and write the header."
+      },
+      {
+        "title": "Inputs",
+        "text": "Open CSV with newline=\"\" and encoding=\"utf-8\"."
+      },
+      {
+        "title": "Plan",
+        "text": "Read each row using DictReader."
+      },
+      {
+        "title": "Small example",
+        "text": "Convert quantity inside max’s key function.",
+        "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution writes, parses and compares labeled records."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "In a TemporaryDirectory write the supplied rows to measurements.csv as UTF-8 CSV with headers category, value, note. Read the file back as a list of dictionaries named loaded with text cells. Print Total: followed by the sum of the values to one decimal place, then Rows: and the count.",
+    "filename": "py-csv-files-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "rows = [{\"category\": \"A\", \"value\": 2.5, \"note\": \"warm, dry\"}, {\"category\": \"B\", \"value\": 3.5, \"note\": \"cool\"}]\n# Write, reload and summarize these rows.",
+    "solution": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"measurements.csv\"\n    rows = [{\"category\": \"A\", \"value\": 2.5, \"note\": \"warm, dry\"}, {\"category\": \"B\", \"value\": 3.5, \"note\": \"cool\"}]\n    with path.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:\n        writer = csv.DictWriter(file, fieldnames=[\"category\", \"value\", \"note\"])\n        writer.writeheader()\n        writer.writerows(rows)\n    with path.open(newline=\"\", encoding=\"utf-8\") as file:\n        loaded = list(csv.DictReader(file))\n    total = sum(float(row[\"value\"]) for row in loaded)\n    print(f\"Total: {total:.1f}\")\n    print(f\"Rows: {len(loaded)}\")",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Total: 6.0', 'Rows: 2'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    sample=[{\"category\":k,\"value\":v,\"note\":n} for k,v,n in [(\"X\",-1.5,'wet, \"cold\"'),(\"Y\",8.5,\"\"),(\"Z\",0.5,\"mild\")]]\n    env,lines,files=observe({\"rows\":sample})\n    saved=list(csv.DictReader(io.StringIO(files.get(\"measurements.csv\",\"\"))))\n    assert saved==env.get(\"loaded\")==[dict(r,value=str(r[\"value\"])) for r in sample], \"Round-trip each original field, even when a note contains punctuation.\"\n    assert lines==[\"Total: 7.5\",\"Rows: 3\"], \"Compute the sum and record count from all rows.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Total: 6.0', 'Rows: 2'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    sample=[{\"category\":k,\"value\":v,\"note\":n} for k,v,n in [(\"X\",-1.5,'wet, \"cold\"'),(\"Y\",8.5,\"\"),(\"Z\",0.5,\"mild\")]]\n    env,lines,files=observe({\"rows\":sample})\n    saved=list(csv.DictReader(io.StringIO(files.get(\"measurements.csv\",\"\"))))\n    assert saved==env.get(\"loaded\")==[dict(r,value=str(r[\"value\"])) for r in sample], \"Round-trip each original field, even when a note contains punctuation.\"\n    assert lines==[\"Total: 7.5\",\"Rows: 3\"], \"Compute the sum and record count from all rows.\"\n_verify_learning_task()",
+        "meaning": "The checker parses your CSV with changed values, commas and quotes, compares the decoded rows and verifies the totals."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Keep a stable field order including note."
+      },
+      {
+        "title": "Inputs",
+        "text": "Use DictWriter instead of joining cells by hand."
+      },
+      {
+        "title": "Plan",
+        "text": "Read with DictReader."
+      },
+      {
+        "title": "Small example",
+        "text": "Convert each value to float before summing.",
+        "code": "import csv\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution verifies the quoted comma round trip."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Keep a quoted comma",
+      "question": "Write and read a note that contains a comma.",
+      "code": "import csv\nfrom io import StringIO\nsource = StringIO(\"\")\nwriter = csv.DictWriter(source, fieldnames=[\"word\", \"note\"])\nwriter.writeheader()\nwriter.writerow({\"word\": \"Python\", \"note\": \"read, then check\"})\nsource.seek(0)\nrow = next(csv.DictReader(source))\nprint(row[\"note\"])",
+      "output": "read, then check",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"read, then check\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Convert a number field",
+      "question": "Sum score strings after explicit conversion.",
+      "code": "import csv\nfrom io import StringIO\nrows = list(csv.DictReader(StringIO(\"score\\n8\\n12\\n\")))\nprint(sum(int(row[\"score\"]) for row in rows))",
+      "output": "20",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"20\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Inspect the chosen order",
+      "question": "Write a header with an explicit field order.",
+      "code": "import csv\nfrom io import StringIO\nfile = StringIO(\"\")\nwriter = csv.DictWriter(file, fieldnames=[\"name\", \"score\"])\nwriter.writeheader()\nprint(file.getvalue().splitlines()[0])",
+      "output": "name,score",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"name,score\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import csv\nfrom io import StringIO\nsource = \"name,score\\nAri,88\\n\"\nrows = list(csv.DictReader(StringIO(source)))\nprint(rows[0][\"student\"])",
+    "starter": "import csv\nfrom io import StringIO\nsource = \"name,score\\nAri,88\\n\"\nrows = list(csv.DictReader(StringIO(source)))\nprint(rows[0][\"student\"])",
+    "observedOutput": "KeyError",
+    "prompt": "Use the name column and display the first name from source. Keep the source assignment.",
+    "explanation": "DictReader uses exact header text as dictionary keys. Select rows[0][\"name\"].",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Ari'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay({\"source\":\"score,name\\n7,Jo\\n\"})[1]==[\"Jo\"], \"Read by the header even when columns move.\"\n_verify_learning_task()"
+  },
+  "reflection": "How does a CSV header shape DictReader rows? Why do numeric fields need conversion, and why is splitting lines on commas unsafe?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "One record has the note \"warm, dry\". Why can splitting the raw line on commas corrupt the data?",
+    "options": [
+      "CSV forbids whitespace",
+      "Every note becomes a number",
+      "A quoted comma belongs to one field"
+    ],
+    "correct": 2,
+    "explanation": "The reader tracks quoting, so only separators outside a quoted field end that field."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: csv",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Write a temporary two-column CSV, read values by header, and calculate a numeric total from memory.",
+    "reference": "A header labels columns; DictReader maps each row to those labels, and DictWriter maps labeled values back to rows. CSV represents rows and columns as text. The csv module handles delimiters and quoted fields; dictionary readers and writers connect cell values to header names.",
+    "transfer": {
+      "goal": "Write sum_units(text) for CSV text with named item and units columns in either order. Return an integer total across all records. A header alone has total zero. Item names may contain commas.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('sum_units')\n    assert callable(f), \"Define the requested sum_units function.\"\n    for text,total in [('item,units\\n\"pens, blue\",4\\nclip,12\\n',16),(\"units,item\\n7,box\\n\",7),(\"item,units\\n\",0)]:\n        got=f(text)\n        assert type(got) is int and got==total, \"Use the column name and preserve quoted fields.\"\n_verify_learning_task()"
+    }
+  }
+}

@@ -1,0 +1,944 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-collaboration",
+  "simple": [
+    "Collaboration means combining changes while preserving each contributor’s intent. Learn the shared starting point and the meaning of a conflict before treating two different results as a disagreement that needs manual resolution.",
+    "If base has a = 1, ours has a = 2 and theirs still has a = 1, only one side changed the key. The results differ, but there are not two competing edits in this model. If theirs has a = 3, both changed from base and ended differently: now the conflict condition holds.",
+    "The small worked example shows only the last comparison, ours versus theirs. The complete exercise adds the two comparisons against base. Do not infer a full conflict detector from that one printed boolean; it illustrates a necessary distinction that must be placed in context."
+  ],
+  "why": "A green test suite cannot decide whether a changed scientific assumption is appropriate.",
+  "takeaway": "A pull request proposes a change against a base; review, checks and conflicts are separate signals.",
+  "objectives": [
+    "Explain github and remote, push and fetch, pull request, base before using them.",
+    "Implement conflicts(base, ours, theirs): sorted keys changed by both sides to different values, including deletions.",
+    "Implement ready(checks, approvals, unresolved): require nonempty all-passing checks, at least one approval, zero unresolved threads."
+  ],
+  "mentalModel": "A conflict in this exercise means both changed the same key from the starting state and ended with different results. Agreeing on the same new value is not a conflict.",
+  "vocabulary": [
+    [
+      "GitHub and remote",
+      "GitHub hosts repositories and collaboration tools. A Git remote is a named repository location; it need not be GitHub. Local commits do not automatically reach a remote."
+    ],
+    [
+      "Push and fetch",
+      "Push sends local reference updates and needed objects to a remote. Fetch retrieves remote information; it does not by itself merge that work into your current branch."
+    ],
+    [
+      "Pull request",
+      "A proposal to review and integrate one line of changes into another. It can contain discussion, automated checks and requested revisions."
+    ],
+    [
+      "Base",
+      "The shared starting state used to compare two branches of work. It tells whether either side actually changed something."
+    ],
+    [
+      "Ours and theirs",
+      "Labels for the two compared results. Their operational meaning depends on the Git operation; in this lesson they are explicit input dictionaries."
+    ],
+    [
+      "Three-way comparison",
+      "Compare each side with a base, then compare the resulting edits with one another. This avoids treating an unchanged side as a competing edit."
+    ],
+    [
+      "Conflict",
+      "In this model, both sides changed a key relative to base and ended with different values or deletion states. Human intent is needed to reconcile them."
+    ],
+    [
+      "Deletion and missing sentinel",
+      "Deletion means a key is absent. A unique sentinel represents absence so it is not confused with a stored value such as None."
+    ],
+    [
+      "Review approval",
+      "A reviewer’s recorded acceptance. It is evidence of review, not an automatic guarantee of correctness."
+    ],
+    [
+      "Automated check and CI",
+      "A check is a program reporting a pass/fail result. Continuous integration (CI) runs such checks as changes are proposed or combined."
+    ],
+    [
+      "Unresolved thread",
+      "A review discussion that still needs a response, decision or fix under the team’s process."
+    ],
+    [
+      "Merge readiness",
+      "The stated conditions for accepting a change. This exercise requires nonempty passing checks, at least one approval and no unresolved threads."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A reviewed pull request never needs checks.",
+      "correction": "Approval does not turn failed tests into passing tests."
+    },
+    {
+      "belief": "Both sides change a value from 1 to 2. Is that a conflict under this contract?",
+      "correction": "No. Both changed, but they agree on the final value. The model reports only different final outcomes."
+    }
+  ],
+  "depth": {
+    "detailed": "Keys can be added, edited or deleted. Gather the union of keys from all three dictionaries so additions and deletions are considered. For each key, obtain a value or a unique missing marker. Then test each side against base and the two sides against each other. Using None as the missing marker would confuse deletion with a legitimate None value. object() creates a distinct object for this comparison. If both sides delete the same key, their final missing markers agree and no conflict is reported. Return sorted conflicting keys for predictable output.",
+    "technical": "Passing checks and approval support a merge decision but do not replace understanding a change. A check can cover the wrong behavior; an approval can predate later edits. In real collaboration, confirm the evidence applies to the actual change being merged and resolve the underlying concerns in review. The readiness task encodes a deliberately small policy. all over an empty collection is True in Python, so bool(checks) is needed to demand that checks actually exist. All check values must pass, approvals must exceed zero, and unresolved must equal zero. These are model inputs, not live GitHub requests."
+  },
+  "worked": {
+    "filename": "dev-collaboration.py",
+    "code": "base={'a':1}\nours={'a':2}\ntheirs={'a':3}\nprint(ours['a'] != theirs['a'])",
+    "output": "True",
+    "tests": "assert base[\"a\"]==1",
+    "steps": [
+      {
+        "title": "Record the common starting state",
+        "syntax": "Create the base mapping with a equal to 1.",
+        "state": "base records the value before either edit.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It is True when the collection is empty. The policy separately requires at least one check."
+      },
+      {
+        "title": "Record our edit",
+        "syntax": "Create a separate mapping with a equal to 2.",
+        "state": "ours differs from base at a.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It is True when the collection is empty. The policy separately requires at least one check."
+      },
+      {
+        "title": "Record their edit",
+        "syntax": "Create a third mapping with a equal to 3.",
+        "state": "theirs differs from both base and ours at a.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It is True when the collection is empty. The policy separately requires at least one check."
+      },
+      {
+        "title": "Compare the final values",
+        "syntax": "Look up a in each edited mapping and compare with !=.",
+        "state": "The screen shows True. A complete detector must also compare both sides with base.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows True. A complete detector must also compare both sides with base.",
+        "misunderstanding": "No. Both changed, but they agree on the final value. The model reports only different final outcomes."
+      }
+    ],
+    "notice": [
+      "A pull request proposes a change against a base; review, checks and conflicts are separate signals.",
+      "Local simulation: compare base, ours and theirs per file; overlapping unequal edits require review.",
+      "Sharing a filename is not a conflict. Compare each side with the common base."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Compare both edits with their base",
+      "caption": "The worked final comparison checks disagreement. The full task also checks both changes against base.",
+      "frames": [
+        {
+          "description": "Compare both edits with their base",
+          "height": 285,
+          "nodes": [
+            {
+              "id": "base",
+              "label": "Base",
+              "lines": [
+                "a → 1"
+              ],
+              "x": 10,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "ours",
+              "label": "Ours",
+              "lines": [
+                "not set"
+              ],
+              "x": 230,
+              "y": 15,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "theirs",
+              "label": "Theirs",
+              "lines": [
+                "not set"
+              ],
+              "x": 230,
+              "y": 185,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "different",
+              "label": "Different?",
+              "lines": [
+                "not checked"
+              ],
+              "x": 470,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "base",
+              "to": "ours",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  115
+                ],
+                [
+                  230,
+                  60
+                ]
+              ],
+              "labelX": 180,
+              "labelY": 70
+            },
+            {
+              "from": "base",
+              "to": "theirs",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  160
+                ],
+                [
+                  230,
+                  225
+                ]
+              ],
+              "labelX": 185,
+              "labelY": 220
+            },
+            {
+              "from": "ours",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  60
+                ],
+                [
+                  470,
+                  115
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 65
+            },
+            {
+              "from": "theirs",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  225
+                ],
+                [
+                  470,
+                  160
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 235
+            }
+          ]
+        },
+        {
+          "description": "Compare both edits with their base",
+          "height": 285,
+          "nodes": [
+            {
+              "id": "base",
+              "label": "Base",
+              "lines": [
+                "a → 1"
+              ],
+              "x": 10,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "ours",
+              "label": "Ours",
+              "lines": [
+                "a → 2"
+              ],
+              "x": 230,
+              "y": 15,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "theirs",
+              "label": "Theirs",
+              "lines": [
+                "not set"
+              ],
+              "x": 230,
+              "y": 185,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "different",
+              "label": "Different?",
+              "lines": [
+                "not checked"
+              ],
+              "x": 470,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "base",
+              "to": "ours",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  115
+                ],
+                [
+                  230,
+                  60
+                ]
+              ],
+              "labelX": 180,
+              "labelY": 70
+            },
+            {
+              "from": "base",
+              "to": "theirs",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  160
+                ],
+                [
+                  230,
+                  225
+                ]
+              ],
+              "labelX": 185,
+              "labelY": 220
+            },
+            {
+              "from": "ours",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  60
+                ],
+                [
+                  470,
+                  115
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 65
+            },
+            {
+              "from": "theirs",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  225
+                ],
+                [
+                  470,
+                  160
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 235
+            }
+          ]
+        },
+        {
+          "description": "Compare both edits with their base",
+          "height": 285,
+          "nodes": [
+            {
+              "id": "base",
+              "label": "Base",
+              "lines": [
+                "a → 1"
+              ],
+              "x": 10,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "ours",
+              "label": "Ours",
+              "lines": [
+                "a → 2"
+              ],
+              "x": 230,
+              "y": 15,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "theirs",
+              "label": "Theirs",
+              "lines": [
+                "a → 3"
+              ],
+              "x": 230,
+              "y": 185,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "different",
+              "label": "Different?",
+              "lines": [
+                "not checked"
+              ],
+              "x": 470,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "base",
+              "to": "ours",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  115
+                ],
+                [
+                  230,
+                  60
+                ]
+              ],
+              "labelX": 180,
+              "labelY": 70
+            },
+            {
+              "from": "base",
+              "to": "theirs",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  160
+                ],
+                [
+                  230,
+                  225
+                ]
+              ],
+              "labelX": 185,
+              "labelY": 220
+            },
+            {
+              "from": "ours",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  60
+                ],
+                [
+                  470,
+                  115
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 65
+            },
+            {
+              "from": "theirs",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  225
+                ],
+                [
+                  470,
+                  160
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 235
+            }
+          ]
+        },
+        {
+          "description": "Compare both edits with their base",
+          "height": 285,
+          "nodes": [
+            {
+              "id": "base",
+              "label": "Base",
+              "lines": [
+                "a → 1"
+              ],
+              "x": 10,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "ours",
+              "label": "Ours",
+              "lines": [
+                "a → 2"
+              ],
+              "x": 230,
+              "y": 15,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "theirs",
+              "label": "Theirs",
+              "lines": [
+                "a → 3"
+              ],
+              "x": 230,
+              "y": 185,
+              "w": 170,
+              "h": 85,
+              "kind": "state"
+            },
+            {
+              "id": "different",
+              "label": "Different?",
+              "lines": [
+                "True"
+              ],
+              "x": 470,
+              "y": 95,
+              "w": 155,
+              "h": 85,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "base",
+              "to": "ours",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  115
+                ],
+                [
+                  230,
+                  60
+                ]
+              ],
+              "labelX": 180,
+              "labelY": 70
+            },
+            {
+              "from": "base",
+              "to": "theirs",
+              "label": "edit",
+              "points": [
+                [
+                  165,
+                  160
+                ],
+                [
+                  230,
+                  225
+                ]
+              ],
+              "labelX": 185,
+              "labelY": 220
+            },
+            {
+              "from": "ours",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  60
+                ],
+                [
+                  470,
+                  115
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 65
+            },
+            {
+              "from": "theirs",
+              "to": "different",
+              "label": "compare",
+              "points": [
+                [
+                  400,
+                  225
+                ],
+                [
+                  470,
+                  160
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 235
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print({'review':'approved','tests':'failed'}['tests'])",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "failed",
+    "options": [
+      "Approval does not turn failed tests into passing tests.",
+      "A reviewed pull request never needs checks."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Approval does not turn failed tests into passing tests.",
+      "Revisit the state: Approval does not turn failed tests into passing tests."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement conflicts(base, ours, theirs): sorted keys changed by both sides to different values, including deletions.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "set(base) | set(ours) | set(theirs): Convert mapping keys to sets and take their union, including keys absent from one side.",
+      "missing = object(): Create a unique marker that no normal input value is intended to represent.",
+      "mapping.get(key, missing): Read a value if the key exists, otherwise return the sentinel.",
+      "!= and ==: Compare values for inequality and equality. They produce booleans and do not assign values.",
+      "bool(checks) and all(checks.values()): Require at least one check, then require every recorded check value to be true."
+    ],
+    "before": [
+      "Implement conflicts(base, ours, theirs): sorted keys changed by both sides to different values, including deletions.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def conflicts(base,ours,theirs):\n    pass",
+    "solution": "def conflicts(base,ours,theirs):\n    missing=object()\n    return sorted(k for k in set(base)|set(ours)|set(theirs) if ours.get(k,missing)!=base.get(k,missing) and theirs.get(k,missing)!=base.get(k,missing) and ours.get(k,missing)!=theirs.get(k,missing))",
+    "tests": "assert conflicts({'a':1},{'a':2},{'a':3})==['a']\nassert conflicts({'a':1},{'a':2},{'a':2})==[]\nassert conflicts({'a':1},{},{'a':2})==['a']",
+    "checks": [
+      {
+        "code": "assert conflicts({'a':1},{'a':2},{'a':3})==['a']",
+        "meaning": "Checks the promised observable behavior: conflicts({'a':1},{'a':2},{'a':3})==['a']"
+      },
+      {
+        "code": "assert conflicts({'a':1},{'a':2},{'a':2})==[]",
+        "meaning": "Checks the promised observable behavior: conflicts({'a':1},{'a':2},{'a':2})==[]"
+      },
+      {
+        "code": "assert conflicts({'a':1},{},{'a':2})==['a']",
+        "meaning": "Checks the promised observable behavior: conflicts({'a':1},{},{'a':2})==['a']"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement conflicts(base, ours, theirs): sorted keys changed by both sides to different values, including deletions."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def conflicts(base,ours,theirs):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement ready(checks, approvals, unresolved): require nonempty all-passing checks, at least one approval, zero unresolved threads.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement ready(checks, approvals, unresolved): require nonempty all-passing checks, at least one approval, zero unresolved threads.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def ready(checks,approvals,unresolved):\n    pass",
+    "solution": "def ready(checks,approvals,unresolved):\n    return bool(checks) and all(checks.values()) and approvals>0 and unresolved==0",
+    "tests": "assert ready({'test':True},1,0)\nassert not ready({},1,0)\nassert not ready({'test':False},2,0)\nassert not ready({'test':True},1,1)",
+    "checks": [
+      {
+        "code": "assert ready({'test':True},1,0)",
+        "meaning": "Checks the promised observable behavior: ready({'test':True},1,0)"
+      },
+      {
+        "code": "assert not ready({},1,0)",
+        "meaning": "Checks the promised observable behavior: not ready({},1,0)"
+      },
+      {
+        "code": "assert not ready({'test':False},2,0)",
+        "meaning": "Checks the promised observable behavior: not ready({'test':False},2,0)"
+      },
+      {
+        "code": "assert not ready({'test':True},1,1)",
+        "meaning": "Checks the promised observable behavior: not ready({'test':True},1,1)"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement ready(checks, approvals, unresolved): require nonempty all-passing checks, at least one approval, zero unresolved threads."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def ready(checks,approvals,unresolved):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "base={'a':1}\nours={'a':2}\ntheirs={'a':3}\nprint(ours['a'] != theirs['a'])",
+      "tests": "assert base[\"a\"]==1"
+    }
+  ],
+  "debug": {
+    "code": "def conflicts(base,ours,theirs):\n    return sorted(set(ours)&set(theirs))",
+    "starter": "def conflicts(base,ours,theirs):\n    return sorted(set(ours)&set(theirs))",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Sharing a filename is not a conflict. Compare each side with the common base.",
+    "explanation": "Sharing a filename is not a conflict. Compare each side with the common base.",
+    "tests": "assert conflicts({'a':1},{'a':2},{'a':3})==['a']\nassert conflicts({'a':1},{'a':2},{'a':2})==[]\nassert conflicts({'a':1},{},{'a':2})==['a']"
+  },
+  "reflection": "Explain github & collaborative workflow to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "A pull request proposes a change against a base; review, checks and conflicts are separate signals.",
+    "Give a counterexample to: A reviewed pull request never needs checks.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Approval does not turn failed tests into passing tests.",
+      "A reviewed pull request never needs checks."
+    ],
+    "correct": 0,
+    "explanation": "Approval does not turn failed tests into passing tests."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement ready(checks, approvals, unresolved): require nonempty all-passing checks, at least one approval, zero unresolved threads.",
+    "reference": "def ready(checks,approvals,unresolved):\n    return bool(checks) and all(checks.values()) and approvals>0 and unresolved==0"
+  },
+  "sources": [
+    "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "Collaboration means combining changes while preserving each contributor’s intent. Learn the shared starting point and the meaning of a conflict before treating two different results as a disagreement that needs manual resolution.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Difference alone does not establish conflict",
+        "paragraphs": [
+          "If base has a = 1, ours has a = 2 and theirs still has a = 1, only one side changed the key. The results differ, but there are not two competing edits in this model. If theirs has a = 3, both changed from base and ended differently: now the conflict condition holds.",
+          "The small worked example shows only the last comparison, ours versus theirs. The complete exercise adds the two comparisons against base. Do not infer a full conflict detector from that one printed boolean; it illustrates a necessary distinction that must be placed in context."
+        ]
+      },
+      {
+        "title": "Represent missing information explicitly",
+        "paragraphs": [
+          "Keys can be added, edited or deleted. Gather the union of keys from all three dictionaries so additions and deletions are considered. For each key, obtain a value or a unique missing marker. Then test each side against base and the two sides against each other.",
+          "Using None as the missing marker would confuse deletion with a legitimate None value. object() creates a distinct object for this comparison. If both sides delete the same key, their final missing markers agree and no conflict is reported. Return sorted conflicting keys for predictable output."
+        ]
+      },
+      {
+        "title": "Separate merge mechanics from review quality",
+        "paragraphs": [
+          "Passing checks and approval support a merge decision but do not replace understanding a change. A check can cover the wrong behavior; an approval can predate later edits. In real collaboration, confirm the evidence applies to the actual change being merged and resolve the underlying concerns in review.",
+          "The readiness task encodes a deliberately small policy. all over an empty collection is True in Python, so bool(checks) is needed to demand that checks actually exist. All check values must pass, approvals must exceed zero, and unresolved must equal zero. These are model inputs, not live GitHub requests."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "set(base) | set(ours) | set(theirs)",
+        "Convert mapping keys to sets and take their union, including keys absent from one side."
+      ],
+      [
+        "missing = object()",
+        "Create a unique marker that no normal input value is intended to represent."
+      ],
+      [
+        "mapping.get(key, missing)",
+        "Read a value if the key exists, otherwise return the sentinel."
+      ],
+      [
+        "!= and ==",
+        "Compare values for inequality and equality. They produce booleans and do not assign values."
+      ],
+      [
+        "bool(checks) and all(checks.values())",
+        "Require at least one check, then require every recorded check value to be true."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Both sides change a value from 1 to 2. Is that a conflict under this contract?",
+        "answer": "No. Both changed, but they agree on the final value. The model reports only different final outcomes."
+      },
+      {
+        "question": "Why is all(checks.values()) alone insufficient?",
+        "answer": "It is True when the collection is empty. The policy separately requires at least one check."
+      }
+    ],
+    "focus": {
+      "problem": "Two people edit a shared setting. One chooses 2 and the other chooses 3. How do we know whether their work really conflicts?",
+      "explanation": [
+        "Compare each person’s result with the shared starting value. If only one person changed it, different final values are not two competing edits.",
+        "A conflict in this exercise means both changed the same key from the starting state and ended with different results. Agreeing on the same new value is not a conflict."
+      ],
+      "bridge": "Remember: a dictionary maps keys to values. Compare the same key in base, ours and theirs.",
+      "terms": [
+        [
+          "Base",
+          "The shared starting state."
+        ],
+        [
+          "Conflict",
+          "Competing changes that need a decision to reconcile."
+        ],
+        [
+          "Review",
+          "Examining a proposed change and its evidence before accepting it."
+        ]
+      ],
+      "worked": "Start at a = 1, then compare our 2 with their 3. The printed inequality shows disagreement; the full task must also check that each side changed from base.",
+      "practice": "Consider keys from all three dictionaries, including deletions. Use a unique missing marker so an absent key is not confused with a stored None. The later readiness task combines checks, approval and unresolved discussions."
+    }
+  }
+}

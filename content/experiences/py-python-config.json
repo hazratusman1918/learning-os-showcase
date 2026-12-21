@@ -1,0 +1,1399 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-python-config",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Configuration lets one program run with different settings without editing its source.",
+      "explanation": [
+        "Configuration lets one program run with different settings without editing its source."
+      ],
+      "bridge": "Distinguish defaults, explicit settings and environment variables; treat secrets as sensitive inputs.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Configuration",
+          "Settings controlling program behavior."
+        ],
+        [
+          "Environment variable",
+          "Named value supplied by the process environment."
+        ],
+        [
+          "Secret",
+          "Sensitive credential that must not be committed or printed."
+        ],
+        [
+          "Default",
+          "Value used when no override is supplied."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Configuration starts as text and must be parsed and validated before it controls work.",
+    "Deployed programs often receive settings from environment variables. Defaults support local use, parsing converts text to the required type, and validation catches unsafe values early."
+  ],
+  "why": "Deployed programs often receive settings from environment variables. Defaults support local use, parsing converts text to the required type, and validation catches unsafe values early.",
+  "takeaway": "Configuration starts as text and must be parsed and validated before it controls work.",
+  "objectives": [
+    "configuration defaults",
+    "environment variables",
+    "parsing",
+    "range validation",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The environment value is text. get supplies a default only when the key is absent. int parses the text; a range check enforces the program contract before the setting is used.",
+  "vocabulary": [
+    [
+      "Configuration",
+      "Settings that control a program without changing its code."
+    ],
+    [
+      "Environment variable",
+      "A named string supplied to a process by its environment."
+    ],
+    [
+      "Parse",
+      "Convert an external representation such as text into a typed value."
+    ],
+    [
+      "Validation",
+      "Check that a value satisfies the program contract."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Environment values arrive as integers.",
+      "correction": "Environment variables are strings and need parsing."
+    },
+    {
+      "belief": "A default validates every override.",
+      "correction": "Supplied values still need parsing and validation."
+    },
+    {
+      "belief": "Configuration errors should silently use another value.",
+      "correction": "Fail clearly so an invalid run is not mistaken for a valid one."
+    }
+  ],
+  "depth": {
+    "detailed": "Configuration starts as text and must be parsed and validated before it controls work. Deployed programs often receive settings from environment variables. Defaults support local use, parsing converts text to the required type, and validation catches unsafe values early.",
+    "technical": "Examples use the bundled Python runtime and local values. The environment value is text. get supplies a default only when the key is absent. int parses the text; a range check enforces the program contract before the setting is used. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-python-config.py",
+    "code": "import os\nos.environ[\"BATCH_SIZE\"] = \"8\"\nraw_size = os.environ.get(\"BATCH_SIZE\", \"4\")\nbatch_size = int(raw_size)\nif not 1 <= batch_size <= 64:\n    raise ValueError(\"BATCH_SIZE must be from 1 to 64\")\nprint(batch_size)",
+    "output": "8",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"8\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import environment tools",
+        "syntax": "os exposes the current process environment.",
+        "state": "The mapping can be read by key.",
+        "returned": "No setting is read yet.",
+        "misunderstanding": "Environment variables are strings."
+      },
+      {
+        "title": "Set demo override",
+        "syntax": "This local example provides a stable setting.",
+        "state": "BATCH_SIZE contains text \"8\".",
+        "returned": "The next line reads it.",
+        "misunderstanding": "A deployment normally sets this before startup."
+      },
+      {
+        "title": "Read text setting",
+        "syntax": "get returns the key value or its string default.",
+        "state": "raw_size is the string \"8\".",
+        "returned": "The text is ready for parsing.",
+        "misunderstanding": "It is not yet an integer."
+      },
+      {
+        "title": "Parse integer",
+        "syntax": "int converts valid digit text.",
+        "state": "batch_size is integer 8.",
+        "returned": "Numeric checks are now possible.",
+        "misunderstanding": "Malformed text raises ValueError."
+      },
+      {
+        "title": "Check allowed range",
+        "syntax": "The condition enforces the inclusive 1..64 bounds.",
+        "state": "8 passes.",
+        "returned": "Valid configuration continues.",
+        "misunderstanding": "Defaults do not validate overrides."
+      },
+      {
+        "title": "Reject invalid setting",
+        "syntax": "ValueError explains the required range.",
+        "state": "This branch is skipped by the example.",
+        "returned": "Invalid values stop clearly.",
+        "misunderstanding": "Do not silently substitute an unrelated value."
+      },
+      {
+        "title": "Use validated value",
+        "syntax": "The parsed value can now be used safely.",
+        "state": "The setting passed its contract.",
+        "returned": "Print shows 8.",
+        "misunderstanding": "Avoid printing secrets."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Configuration starts as text and must be parsed and validated before it controls work.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import environment tools",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import os"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 1"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "os exposes the current process",
+                "environment."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "The mapping can be read by key."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "The mapping can be read by key."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import os",
+            "syntax": "os exposes the current process environment.",
+            "state": "The mapping can be read by key.",
+            "returned": "No setting is read yet.",
+            "misunderstanding": "Environment variables are strings."
+          }
+        },
+        {
+          "description": "Set demo override",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "os.environ[\"BATCH_SIZE\"] = \"8\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 2"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "This local example provides a stable",
+                "setting."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "BATCH_SIZE contains text \"8\"."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "BATCH_SIZE contains text \"8\"."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "os.environ[\"BATCH_SIZE\"] = \"8\"",
+            "syntax": "This local example provides a stable setting.",
+            "state": "BATCH_SIZE contains text \"8\".",
+            "returned": "The next line reads it.",
+            "misunderstanding": "A deployment normally sets this before startup."
+          }
+        },
+        {
+          "description": "Read text setting",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "raw_size =",
+                "os.environ.get(\"BATCH_SIZE\", \"4\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 3"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "get returns the key value or its",
+                "string default."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "raw_size is the string \"8\"."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "raw_size is the string \"8\"."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "raw_size = os.environ.get(\"BATCH_SIZE\", \"4\")",
+            "syntax": "get returns the key value or its string default.",
+            "state": "raw_size is the string \"8\".",
+            "returned": "The text is ready for parsing.",
+            "misunderstanding": "It is not yet an integer."
+          }
+        },
+        {
+          "description": "Parse integer",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "batch_size = int(raw_size)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "int converts valid digit text."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "batch_size is integer 8."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "batch_size is integer 8."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "batch_size = int(raw_size)",
+            "syntax": "int converts valid digit text.",
+            "state": "batch_size is integer 8.",
+            "returned": "Numeric checks are now possible.",
+            "misunderstanding": "Malformed text raises ValueError."
+          }
+        },
+        {
+          "description": "Check allowed range",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "if not 1 <= batch_size <= 64:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 5"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "The condition enforces the inclusive",
+                "1..64 bounds."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "8 passes."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "8 passes."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "if not 1 <= batch_size <= 64:",
+            "syntax": "The condition enforces the inclusive 1..64 bounds.",
+            "state": "8 passes.",
+            "returned": "Valid configuration continues.",
+            "misunderstanding": "Defaults do not validate overrides."
+          }
+        },
+        {
+          "description": "Reject invalid setting",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "raise ValueError(\"BATCH_SIZE must be",
+                "from 1 to 64\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 6"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "ValueError explains the required",
+                "range."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "This branch is skipped by the example."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "This branch is skipped by the example."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    raise ValueError(\"BATCH_SIZE must be from 1 to 64\")",
+            "syntax": "ValueError explains the required range.",
+            "state": "This branch is skipped by the example.",
+            "returned": "Invalid values stop clearly.",
+            "misunderstanding": "Do not silently substitute an unrelated value."
+          }
+        },
+        {
+          "description": "Use validated value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(batch_size)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration sources",
+              "lines": [
+                "source line 7"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Default values",
+              "lines": [
+                "The parsed value can now be used",
+                "safely."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Environment override",
+              "lines": [
+                "The setting passed its contract."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated runtime settings",
+              "lines": [
+                "The setting passed its contract."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supply",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are used when absent",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "may replace defaults",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(batch_size)",
+            "syntax": "The parsed value can now be used safely.",
+            "state": "The setting passed its contract.",
+            "returned": "Print shows 8.",
+            "misunderstanding": "Avoid printing secrets."
+          }
+        }
+      ]
+    },
+    "question": "At what line does a text setting become a bounded integer?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "raw = \"0\"\nsize = int(raw)\nif not 1 <= size <= 64:\n    print(\"invalid\")",
+    "output": "invalid",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"invalid\"], 'Check the output values and order.'",
+    "prompt": "Why does this setting fail the contract?",
+    "options": [
+      "It is below the minimum of 1.",
+      "Environment values cannot be converted.",
+      "It exceeds the maximum of 64."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. Zero is below the lower bound.",
+      "The text parses to integer zero.",
+      "Zero does not exceed 64."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Read a text setting, parse it as an integer and reject values outside a valid range.",
+    "filename": "py-python-config.py",
+    "known": [
+      "Environment values are strings.",
+      "int converts numeric text.",
+      "if can enforce a range."
+    ],
+    "before": [
+      "configuration defaults",
+      "environment variables",
+      "parsing"
+    ],
+    "plan": [
+      "State the input contract.",
+      "Apply the transformation in named steps.",
+      "Report an inspectable result."
+    ],
+    "starter": "import os\nos.environ[\"WORKERS\"] = \"3\"\nraw = os.environ.get(\"WORKERS\", \"2\")\n# TODO: parse, enforce 1..8 and print",
+    "solution": "import os\nos.environ[\"WORKERS\"] = \"3\"\nraw = os.environ.get(\"WORKERS\", \"2\")\nworkers = int(raw)\nif not 1 <= workers <= 8:\n    raise ValueError(\"WORKERS must be from 1 to 8\")\nprint(workers)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"3\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"3\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Read",
+        "text": "Use os.environ.get with a text default."
+      },
+      {
+        "title": "Parse",
+        "text": "Convert the string with int."
+      },
+      {
+        "title": "Range",
+        "text": "Check lower and upper bounds."
+      },
+      {
+        "title": "Small example",
+        "code": "workers = int(raw)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Raise a useful error before using an invalid setting."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define parse_limit(raw, default) for text or None and an integer default. Use the default only for None. Parse a positive integer or raise ValueError.",
+    "filename": "independent-py-python-config.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "The default applies only when absent. Should a supplied empty string silently select it?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def parse_limit(raw, default):\n    value = default if raw is None else int(raw)\n    if value <= 0:\n        raise ValueError(\"limit must be positive\")\n    return value\nprint(parse_limit(\"5\", 2))",
+    "tests": "assert parse_limit(None,7)==7 and parse_limit(\" 02 \",8)==2 and parse_limit(\"4\",1)==4\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert all(rejects(parse_limit,v,d) for v,d in [(\"\",1),(\"0\",9),(\"x\",3),(\"-2\",1),(None,0)]), 'Invalid inputs must raise ValueError.'\n_reject_args()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define parse_limit(raw, default) for text or None and an integer default. Use the default only for None. Parse a positive integer or raise ValueError."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Missing",
+        "text": "Use the default only when raw is None."
+      },
+      {
+        "title": "Parse",
+        "text": "Convert supplied text to int."
+      },
+      {
+        "title": "Validate",
+        "text": "Reject zero and negatives."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Distinguish a missing value from an explicitly supplied zero."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Return only after the parsed value passes validation."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Test a configuration edge case",
+      "question": "Change the override to \"0\" and observe the explicit range check.",
+      "code": "size = int(\"0\")\nif not 1 <= size <= 64:\n    result = \"invalid\"\nelse:\n    result = \"ready\"\nprint(result)",
+      "output": "invalid",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"invalid\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def next_size(raw_size):\n    batch_size=raw_size\n    return batch_size+1\nprint(next_size(\"5\"))",
+    "starter": "def next_size(raw_size):\n    batch_size=raw_size\n    return batch_size+1\nprint(next_size(\"5\"))",
+    "observedOutput": "TypeError when adding text to a number.",
+    "prompt": "Parse a positive size from text in next_size(raw_size), then return size plus one. Raise ValueError for invalid text and nonpositive sizes.",
+    "explanation": "Convert external configuration at the boundary; parsing handles malformed text and a range check handles disallowed numbers.",
+    "tests": "assert next_size(\"5\")==6 and next_size(\" 9\")==10\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert all(rejects(next_size,x) for x in [\"0\",\"-1\",\"many\"]), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+  },
+  "reflection": "Why should configuration be parsed and validated at startup, before it reaches the core work?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "The default applies only when absent. Should a supplied empty string silently select it?",
+    "correct": 1,
+    "options": [
+      "Yes",
+      "No"
+    ],
+    "explanation": "Missing configuration and malformed configuration call for different handling."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python os.environ",
+      "url": "https://docs.python.org/3/library/os.html#os.environ"
+    },
+    {
+      "title": "Python exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Why should configuration be parsed and validated at startup, before it reaches the core work?",
+    "reference": "The environment value is text. get supplies a default only when the key is absent. int parses the text; a range check enforces the program contract before the setting is used. Configuration starts as text and must be parsed and validated before it controls work.",
+    "transfer": {
+      "goal": "Define parse_flag(raw) returning a boolean for yes or no, ignoring case and surrounding whitespace. Raise ValueError otherwise.",
+      "tests": "assert parse_flag(\" YeS \") is True and parse_flag(\"NO\") is False\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(parse_flag,\"maybe\") and rejects(parse_flag,\"\"), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+    }
+  }
+}

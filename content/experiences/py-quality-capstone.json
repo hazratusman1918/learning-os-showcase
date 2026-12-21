@@ -1,0 +1,1884 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-quality-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Tests, types, validation and documentation should describe the same project contract.",
+      "explanation": [
+        "Tests, types, validation and documentation should describe the same project contract."
+      ],
+      "bridge": "Follow data through validation and tests, then connect the evidence to a change decision.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Quality gate",
+          "Repeatable check required before accepting a change."
+        ],
+        [
+          "Boundary case",
+          "Input near the edge of the contract."
+        ],
+        [
+          "Maintainability",
+          "How safely people can understand and change code."
+        ],
+        [
+          "Evidence",
+          "Check results supporting a decision."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A reliable helper aligns its contract, validation, tests and documentation.",
+    "This capstone connects testing and maintainability topics: an input boundary is checked, accepted data is transformed, and tests verify ordinary and boundary behavior."
+  ],
+  "why": "This capstone connects testing and maintainability topics: an input boundary is checked, accepted data is transformed, and tests verify ordinary and boundary behavior.",
+  "takeaway": "A reliable helper aligns its contract, validation, tests and documentation.",
+  "objectives": [
+    "validation contracts",
+    "focused tests",
+    "boundary cases",
+    "documentation",
+    "quality evidence",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "clean_scores validates a list of integer scores, rejects an empty or out-of-range input, and returns a stable summary. Tests cover a normal example and one invalid boundary.",
+  "vocabulary": [
+    [
+      "Contract",
+      "Accepted inputs and promised outputs."
+    ],
+    [
+      "Boundary test",
+      "A case at or near a contract limit."
+    ],
+    [
+      "Quality gate",
+      "A repeatable check before accepting a change."
+    ],
+    [
+      "Evidence",
+      "Test or inspection result supporting the change."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "One passing example covers the contract.",
+      "correction": "Include boundaries and invalid inputs that matter."
+    },
+    {
+      "belief": "A type hint validates scores.",
+      "correction": "Runtime checks enforce the actual data contract."
+    },
+    {
+      "belief": "A test should match implementation details.",
+      "correction": "Prefer observable behavior and explicit boundary expectations."
+    }
+  ],
+  "depth": {
+    "detailed": "A reliable helper aligns its contract, validation, tests and documentation. This capstone connects testing and maintainability topics: an input boundary is checked, accepted data is transformed, and tests verify ordinary and boundary behavior.",
+    "technical": "Examples use the bundled Python runtime and local values. clean_scores validates a list of integer scores, rejects an empty or out-of-range input, and returns a stable summary. Tests cover a normal example and one invalid boundary. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-quality-capstone.py",
+    "code": "def score_summary(scores: list[int]) -> dict:\n    \"\"\"Return count and average for scores from 0 to 100.\"\"\"\n    if not scores:\n        raise ValueError(\"scores cannot be empty\")\n    if any(not isinstance(score, int) or not 0 <= score <= 100 for score in scores):\n        raise ValueError(\"scores must be integers from 0 to 100\")\n    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}\nreport = score_summary([70, 90])\nprint(report[\"count\"], report[\"average\"])",
+    "output": "2 80.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2 80.0\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Declare contract",
+        "syntax": "The signature documents a list input and dictionary result.",
+        "state": "The intended score domain is 0 through 100.",
+        "returned": "Annotations do not enforce the domain.",
+        "misunderstanding": "The function crosses a data-validation boundary."
+      },
+      {
+        "title": "Document behavior",
+        "syntax": "The docstring explains output and score limits.",
+        "state": "Callers can inspect the purpose.",
+        "returned": "No validation occurs yet.",
+        "misunderstanding": "Documentation and implementation should agree."
+      },
+      {
+        "title": "Reject empty list",
+        "syntax": "The function requires at least one score.",
+        "state": "An empty mean is undefined for this contract.",
+        "returned": "Raises ValueError.",
+        "misunderstanding": "Boundary rules should be explicit."
+      },
+      {
+        "title": "Raise empty error",
+        "syntax": "The invalid case gets a readable reason.",
+        "state": "Execution stops here for empty input.",
+        "returned": "Caller can handle ValueError.",
+        "misunderstanding": "Specific messages aid debugging."
+      },
+      {
+        "title": "Check every item",
+        "syntax": "any identifies a wrong type or score outside 0..100.",
+        "state": "Invalid values are rejected before summing.",
+        "returned": "Valid list continues.",
+        "misunderstanding": "Type hints alone would not perform this check."
+      },
+      {
+        "title": "Raise invalid data",
+        "syntax": "The domain violation receives a clear error.",
+        "state": "No report is built.",
+        "returned": "Caller receives ValueError.",
+        "misunderstanding": "Check data before calculation."
+      },
+      {
+        "title": "Build result",
+        "syntax": "Count and average are calculated only for valid nonempty input.",
+        "state": "The returned mapping summarizes scores.",
+        "returned": "Caller can read count and average.",
+        "misunderstanding": "This function returns data rather than printing."
+      },
+      {
+        "title": "Run example",
+        "syntax": "Two valid scores produce a report.",
+        "state": "Count is 2 and average is 80.0.",
+        "returned": "report stores result.",
+        "misunderstanding": "The same behavior can be asserted in tests."
+      },
+      {
+        "title": "Display result",
+        "syntax": "The selected fields are formatted on one line.",
+        "state": "No raw input is exposed.",
+        "returned": "Displays 2 80.0.",
+        "misunderstanding": "Output is the observable contract for this example."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A reliable helper aligns its contract, validation, tests and documentation.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Declare contract",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def score_summary(scores: list[int])",
+                "-> dict:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "scores"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Describe API"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "The intended score domain is 0 through",
+                "100."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Contract"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def score_summary(scores: list[int]) -> dict:",
+            "syntax": "The signature documents a list input and dictionary result.",
+            "state": "The intended score domain is 0 through 100.",
+            "returned": "Annotations do not enforce the domain.",
+            "misunderstanding": "The function crosses a data-validation boundary."
+          }
+        },
+        {
+          "description": "Document behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "\"\"\"Return count and average for scores",
+                "from 0 to 100.\"\"\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "API behavior"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Write docstring"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "Callers can inspect the purpose."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Contract explained"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    \"\"\"Return count and average for scores from 0 to 100.\"\"\"",
+            "syntax": "The docstring explains output and score limits.",
+            "state": "Callers can inspect the purpose.",
+            "returned": "No validation occurs yet.",
+            "misunderstanding": "Documentation and implementation should agree."
+          }
+        },
+        {
+          "description": "Reject empty list",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "if not scores:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "scores empty"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Validate presence"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "An empty mean is undefined for this",
+                "contract."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Reject"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if not scores:",
+            "syntax": "The function requires at least one score.",
+            "state": "An empty mean is undefined for this contract.",
+            "returned": "Raises ValueError.",
+            "misunderstanding": "Boundary rules should be explicit."
+          }
+        },
+        {
+          "description": "Raise empty error",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "raise ValueError(\"scores cannot be",
+                "empty\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "empty list"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Raise"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "Execution stops here for empty input."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Error"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        raise ValueError(\"scores cannot be empty\")",
+            "syntax": "The invalid case gets a readable reason.",
+            "state": "Execution stops here for empty input.",
+            "returned": "Caller can handle ValueError.",
+            "misunderstanding": "Specific messages aid debugging."
+          }
+        },
+        {
+          "description": "Check every item",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "if any(not isinstance(score, int) or",
+                "not 0 <= score <= 100 for score in"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "each score"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Validate values"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "Invalid values are rejected before",
+                "summing."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Accept or reject"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if any(not isinstance(score, int) or not 0 <= score <= 100 for score in scores):",
+            "syntax": "any identifies a wrong type or score outside 0..100.",
+            "state": "Invalid values are rejected before summing.",
+            "returned": "Valid list continues.",
+            "misunderstanding": "Type hints alone would not perform this check."
+          }
+        },
+        {
+          "description": "Raise invalid data",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "raise ValueError(\"scores must be",
+                "integers from 0 to 100\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "invalid score"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Raise"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "No report is built."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Error"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        raise ValueError(\"scores must be integers from 0 to 100\")",
+            "syntax": "The domain violation receives a clear error.",
+            "state": "No report is built.",
+            "returned": "Caller receives ValueError.",
+            "misunderstanding": "Check data before calculation."
+          }
+        },
+        {
+          "description": "Build result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return {\"count\": len(scores),",
+                "\"average\": sum(scores) / len(scores)}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "valid scores"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Calculate"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "The returned mapping summarizes",
+                "scores."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Report mapping"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}",
+            "syntax": "Count and average are calculated only for valid nonempty input.",
+            "state": "The returned mapping summarizes scores.",
+            "returned": "Caller can read count and average.",
+            "misunderstanding": "This function returns data rather than printing."
+          }
+        },
+        {
+          "description": "Run example",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "report = score_summary([70, 90])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "70,90"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Call"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "Count is 2 and average is 80.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "Report"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "report = score_summary([70, 90])",
+            "syntax": "Two valid scores produce a report.",
+            "state": "Count is 2 and average is 80.0.",
+            "returned": "report stores result.",
+            "misunderstanding": "The same behavior can be asserted in tests."
+          }
+        },
+        {
+          "description": "Display result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(report[\"count\"],",
+                "report[\"average\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input contract",
+              "lines": [
+                "report fields"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation and function",
+              "lines": [
+                "Print"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Test evidence",
+              "lines": [
+                "No raw input is exposed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Documented release decision",
+              "lines": [
+                "2 80.0"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "transforms accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports confidence in",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is recorded for",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(report[\"count\"], report[\"average\"])",
+            "syntax": "The selected fields are formatted on one line.",
+            "state": "No raw input is exposed.",
+            "returned": "Displays 2 80.0.",
+            "misunderstanding": "Output is the observable contract for this example."
+          }
+        }
+      ]
+    },
+    "question": "Where are invalid inputs stopped before the division?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "print(score_summary([0, 100])[\"average\"])",
+    "output": "50.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"50.0\"], 'Check the output values and order.'",
+    "prompt": "What average does the report return for the lower and upper allowed boundary?",
+    "options": [
+      "50",
+      "100",
+      "ValueError"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. The mean of 0 and 100 is 50.0.",
+      "100 is the upper value, not the mean.",
+      "Both boundary scores are valid."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Build a validated report with a count and average, then check a boundary case.",
+    "filename": "py-quality-capstone.py",
+    "known": [
+      "A function can validate its input.",
+      "A dictionary can represent a small report.",
+      "Tests can assert exact returned data."
+    ],
+    "before": [
+      "Define empty-input behavior.",
+      "Check type and score range before calculation.",
+      "Keep return data separate from printing."
+    ],
+    "plan": [
+      "Reject an empty list.",
+      "Reject invalid values.",
+      "Return count and average.",
+      "Print the result for a valid case."
+    ],
+    "starter": "def score_summary(scores):\n    # TODO: validate, then return count and average\n    pass\nprint(score_summary([60, 80]))",
+    "solution": "def score_summary(scores):\n    if not scores:\n        raise ValueError(\"scores cannot be empty\")\n    if any(not isinstance(x, int) or not 0 <= x <= 100 for x in scores):\n        raise ValueError(\"invalid score\")\n    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}\nprint(score_summary([60, 80]))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'count': 2, 'average': 70.0}\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"{'count': 2, 'average': 70.0}\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Empty case",
+        "text": "Reject no scores before dividing."
+      },
+      {
+        "title": "Domain",
+        "text": "Check every score is an integer from zero through one hundred."
+      },
+      {
+        "title": "Summary",
+        "text": "Return a dictionary with count and average."
+      },
+      {
+        "title": "Small example",
+        "code": "if any(not 0 <= x <= 100 for x in scores):\n    raise ValueError(\"invalid score\")"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Validate first, calculate second."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define score_summary(scores) returning a dict with count and average. Reject empty input with ValueError. Write TestReport with at least two unittest methods catching a wrong average and a missing empty guard.",
+    "filename": "independent-py-quality-capstone.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "Which test catches an implementation that divides by the number of distinct scores?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "import unittest\ndef score_summary(scores):\n    if not scores:\n        raise ValueError(\"scores cannot be empty\")\n    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}\nclass TestReport(unittest.TestCase):\n    def test_average(self):\n        self.assertEqual(score_summary([60, 80])[\"average\"], 70.0)\n    def test_empty(self):\n        with self.assertRaises(ValueError):\n            score_summary([])\ntest = TestReport()\ntest.test_average()\ntest.test_empty()\nprint(\"2 passed\")",
+    "tests": "assert score_summary([0,100,5])=={'count':3,'average':35} and score_summary([1,2])=={'count':2,'average':1.5}\n\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(score_summary,[]), 'Invalid inputs must raise ValueError.'\n_reject_args()\ndef _run_suite():\n    import unittest\n    assert issubclass(TestReport,unittest.TestCase)\n    def run():\n        suite=unittest.defaultTestLoader.loadTestsFromTestCase(TestReport)\n        r=unittest.TestResult()\n        suite.run(r)\n        return r\n    first=run()\n    assert first.testsRun>=2 and first.wasSuccessful() and not first.skipped\n    original=globals()['score_summary']\n    try:\n        for bug in [lambda scores:dict(original(scores),average=-1),lambda scores:original(scores) if scores else {}]:\n            globals()['score_summary']=bug\n            assert run().failures, 'Add assertions that catch each faulty version.'\n    finally:globals()['score_summary']=original\n_run_suite()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define score_summary(scores) returning a dict with count and average. Reject empty input with ValueError. Write TestReport with at least two unittest methods catching a wrong average and a missing empty guard."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Normal case",
+        "text": "Check the report fields for a typical input."
+      },
+      {
+        "title": "Invalid case",
+        "text": "Use assertRaises for empty input."
+      },
+      {
+        "title": "Contract",
+        "text": "Keep error behavior explicit."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Make one test fail on a deliberately wrong mean before restoring the calculation."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Invoke both focused case methods in the preview."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Test an endpoint",
+      "question": "Use scores [0, 100]. Why is this a stronger boundary check than [20, 80]?",
+      "code": "def score_summary(scores: list[int]) -> dict:\n    \"\"\"Return count and average for scores from 0 to 100.\"\"\"\n    if not scores:\n        raise ValueError(\"scores cannot be empty\")\n    if any(not isinstance(score, int) or not 0 <= score <= 100 for score in scores):\n        raise ValueError(\"scores must be integers from 0 to 100\")\n    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}\nreport = score_summary([0, 100])\nprint(report)",
+      "output": "{'count': 2, 'average': 50.0}",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'count': 2, 'average': 50.0}\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def score_summary(scores):\n    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}\nprint(score_summary([]))",
+    "starter": "def score_summary(scores):\n    return {\"count\": len(scores), \"average\": sum(scores) / len(scores)}\nprint(score_summary([]))",
+    "observedOutput": "ZeroDivisionError occurs because an empty list has no defined average in this contract.",
+    "prompt": "Reject an empty list with ValueError. Remove or catch the invalid call and keep count and average for valid input.",
+    "explanation": "Check not scores before calculating the mean and raise an explicit ValueError.",
+    "tests": "assert score_summary([2,3])==dict(count=2,average=2.5) and score_summary([0])==dict(count=1,average=0)\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(score_summary,[]), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+  },
+  "reflection": "How do validation, documentation and tests reinforce the score report’s contract?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Which test catches an implementation that divides by the number of distinct scores?",
+    "correct": 1,
+    "options": [
+      "A list with one score",
+      "A list containing repeated scores"
+    ],
+    "explanation": "Repetition separates the observation count from the distinct value count."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "unittest — Unit testing framework",
+      "url": "https://docs.python.org/3/library/unittest.html"
+    },
+    {
+      "title": "Python Typing Documentation",
+      "url": "https://docs.python.org/3/library/typing.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "How do validation, documentation and tests reinforce the score report’s contract?",
+    "reference": "clean_scores validates a list of integer scores, rejects an empty or out-of-range input, and returns a stable summary. Tests cover a normal example and one invalid boundary. A reliable helper aligns its contract, validation, tests and documentation.",
+    "transfer": {
+      "goal": "Define spread(scores) returning max minus min or raising ValueError if empty. Write TestSpread with two or more unittest methods catching an off-by-one result and a missing guard.",
+      "tests": "assert spread([1,1])==0 and spread([0,8,3])==8\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(spread,[]), 'Invalid inputs must raise ValueError.'\n_reject_args()\ndef _run_suite():\n    import unittest\n    assert issubclass(TestSpread,unittest.TestCase)\n    def run():\n        suite=unittest.defaultTestLoader.loadTestsFromTestCase(TestSpread)\n        r=unittest.TestResult()\n        suite.run(r)\n        return r\n    first=run()\n    assert first.testsRun>=2 and first.wasSuccessful() and not first.skipped\n    original=globals()['spread']\n    try:\n        for bug in [lambda scores:original(scores)+1,lambda scores:original(scores) if scores else 0]:\n            globals()['spread']=bug\n            assert run().failures, 'Add assertions that catch each faulty version.'\n    finally:globals()['spread']=original\n_run_suite()"
+    }
+  }
+}

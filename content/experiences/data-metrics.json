@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-metrics",
+  "why": "A fraud detector says every transaction is legitimate and gets 99% accuracy. Is it detecting fraud?",
+  "simple": [
+    "In a batch of 100 transactions, 99 are legitimate and one is fraudulent. The rule gets the common cases right and misses the only case that requires action.",
+    "Choose a denominator by the question it answers: all transactions, all alerts, or all actual frauds."
+  ],
+  "mentalModel": "Accuracy is the fraction of all cases correct. Precision asks which fraction of alerts are true positives: 20/25=.8. Recall asks which fraction of actual positives are found: 20/30=2/3. A positive means the event requiring action, here fraud.",
+  "takeaway": "Accuracy is the fraction of all cases correct. Precision asks which fraction of alerts are true positives: 20/25=.8. Recall asks which fraction of actual positives are found: 20/30=2/3. A positive means the event requiring action, here fraud.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "metrics",
+      "Accuracy is the fraction of all cases correct. Precision asks which fraction of alerts are true positives: 20/25=.8. Recall asks which fraction of actual positives are found: 20/30=2/3. A positive means the event requiring action, here fraud."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A screening tool has TP=9, FP=81, FN=1. What fraction of alerts identify a positive?",
+    "reference": "Precision conditions on the 90 alerts."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-metrics:prediction",
+        "data-metrics:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-metrics:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-metrics:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-metrics:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-metrics:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "metrics",
+    "labQuestion": "This separate lab uses 1000 expected cases, not the 100 transactions above. Prevalence is the fraction truly positive; threshold is the alert cutoff; missed-positive cost states the consequence. Keep prevalence and cost fixed, predict the effects of a higher threshold on caught positives, false alerts and total cost, then reveal. Counts are expected values from a synthetic score model, not an actual calibrated fraud classifier. Next change prevalence alone and explain why alert usefulness can change.",
+    "worked": [
+      {
+        "title": "Count before formulas",
+        "text": "Label TP as caught fraud (20), FP as false alerts (5), FN as missed fraud (10), and TN as correct passes (65). Check they sum to the 100 transactions."
+      },
+      {
+        "title": "Choose the right group",
+        "text": "For useful alerts, divide TP by TP+FP: 20/25=.8. For coverage of fraud, divide TP by TP+FN: 20/30=2/3. These denominators answer different questions."
+      },
+      {
+        "title": "Connect threshold to work",
+        "text": "Lowering an alert cutoff generally admits more cases. In the stated lab it catches more positives but creates more false alerts. Choose the cutoff using development data and inspection capacity, not the final test."
+      },
+      {
+        "title": "Price the mistakes",
+        "text": "In a separate inspection example, two misses at cost 10 plus six false alerts at cost 1 give 2×10+6×1=26 cost units. Identify each mistake count and its own cost before adding. The independent task changes the counts."
+      },
+      {
+        "title": "Check what can be deployed",
+        "text": "A proposed 30 daily alerts exceed a 20-alert capacity by 10. Report useful alerts, missed cases and workload together; a favorable metric may still describe an unusable policy. Recalculate when the independent case changes demand."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "TP=20, FN=10. Recall?",
+          "answer": {
+            "type": "number",
+            "value": 0.6666666666666666
+          },
+          "options": [
+            "Divide by all predictions.",
+            "Among 30 actual positives, 20 were detected."
+          ],
+          "correct": 1,
+          "explanation": "Among 30 actual positives, 20 were detected.",
+          "hints": [
+            "Decide whether the question concerns all cases, all alerts, all actual positives, workload, or mistake cost.",
+            "Method cue: Among 30 actual positives, 20 were detected.",
+            "Reasoning check: Among 30 actual positives, 20 were detected. Expected answer: 0.6666666666666666. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "TP=20, FP=5. Precision?",
+          "answer": {
+            "type": "number",
+            "value": 0.8
+          },
+          "options": [
+            "Divide by all actual positives.",
+            "Among 25 positive predictions, 20 are correct."
+          ],
+          "correct": 1,
+          "explanation": "Among 25 positive predictions, 20 are correct.",
+          "hints": [
+            "Decide whether the question concerns all cases, all alerts, all actual positives, workload, or mistake cost.",
+            "Method cue: Among 25 positive predictions, 20 are correct.",
+            "Reasoning check: Among 25 positive predictions, 20 are correct. Expected answer: 0.8. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner calls an all-negative detector effective because it labels 99 negatives correctly and misses one positive. What is its accuracy? Explain why that answer does not establish effective detection.",
+          "answer": {
+            "type": "number",
+            "value": 0.99
+          },
+          "options": [
+            "99/100 is accurate arithmetic but recall is zero.",
+            "High accuracy means failures are found."
+          ],
+          "correct": 0,
+          "explanation": "99/100 is accurate arithmetic but recall is zero.",
+          "hints": [
+            "Decide whether the question concerns all cases, all alerts, all actual positives, workload, or mistake cost.",
+            "Method cue: 99/100 is accurate arithmetic but recall is zero.",
+            "Reasoning check: 99/100 is accurate arithmetic but recall is zero. Expected answer: 0.99. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Does fixed sensitivity guarantee fixed precision when prevalence changes? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Precision is another name for sensitivity.",
+            "False positives among common negatives change alert composition."
+          ],
+          "correct": 1,
+          "explanation": "False positives among common negatives change alert composition.",
+          "hints": [
+            "Decide whether the question concerns all cases, all alerts, all actual positives, workload, or mistake cost.",
+            "Method cue: False positives among common negatives change alert composition.",
+            "Reasoning check: False positives among common negatives change alert composition. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "FN=4 with cost 10 each, FP=12 with cost 1 each. Total cost?",
+          "answer": {
+            "type": "number",
+            "value": 52
+          },
+          "options": [
+            "Optimize accuracy regardless of costs.",
+            "4×10+12×1=52."
+          ],
+          "correct": 1,
+          "explanation": "4×10+12×1=52.",
+          "hints": [
+            "Decide whether the question concerns all cases, all alerts, all actual positives, workload, or mistake cost.",
+            "Method cue: 4×10+12×1=52.",
+            "Reasoning check: 4×10+12×1=52. Expected answer: 52. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Capacity 20, proposed daily alerts 50. Excess alerts?",
+          "answer": {
+            "type": "number",
+            "value": 30
+          },
+          "options": [
+            "Accuracy removes workload constraints.",
+            "Compare required workload with capacity."
+          ],
+          "correct": 1,
+          "explanation": "Compare required workload with capacity.",
+          "hints": [
+            "Decide whether the question concerns all cases, all alerts, all actual positives, workload, or mistake cost.",
+            "Method cue: Compare required workload with capacity.",
+            "Reasoning check: Compare required workload with capacity. Expected answer: 30. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A screening tool has TP=9, FP=81, FN=1. What fraction of alerts identify a positive?",
+          "answer": {
+            "type": "number",
+            "value": 0.1
+          },
+          "options": [
+            "Precision conditions on the 90 alerts.",
+            "Use recall 9/10."
+          ],
+          "correct": 0,
+          "explanation": "Precision conditions on the 90 alerts.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Precision conditions on the 90 alerts.",
+            "Reasoning check: Precision conditions on the 90 alerts. Expected answer: 0.1. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "A rare-failure system has .99 accuracy and zero recall. Does that show effective detection? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Accuracy proves detection quality.",
+            "It misses every positive despite common negatives."
+          ],
+          "correct": 1,
+          "explanation": "It misses every positive despite common negatives.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: It misses every positive despite common negatives.",
+            "Reasoning check: It misses every positive despite common negatives. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "New-patient deployment: should one patient appear in both train and test? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Random rows guarantee independence.",
+            "Shared patient information violates the intended generalization unit."
+          ],
+          "correct": 1,
+          "explanation": "Shared patient information violates the intended generalization unit.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Shared patient information violates the intended generalization unit.",
+            "Reasoning check: Shared patient information violates the intended generalization unit. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One transaction scored when purchase authorization is requested.",
+        "Available purchase information and a later confirmed fraud outcome.",
+        "Purchase amount and permitted history known at authorization.",
+        "Whether the transaction is ultimately confirmed fraudulent.",
+        "Investigation or chargeback outcomes arrive afterward.",
+        "Using chargeback fields at purchase time leaks the outcome; choosing thresholds on final-test labels also contaminates evaluation."
+      ],
+      "table": {
+        "label": "A separate 100-transaction alert policy",
+        "type": "Teaching table",
+        "columns": [
+          "Alert decision",
+          "Fraud later",
+          "Legitimate later"
+        ],
+        "rows": [
+          [
+            "Alert",
+            20,
+            5
+          ],
+          [
+            "No alert",
+            10,
+            65
+          ]
+        ],
+        "index": [
+          "1",
+          "2"
+        ],
+        "shape": [
+          2,
+          3
+        ]
+      },
+      "tableMeaning": "Each displayed row summarizes an alert decision. Cell values count transactions; a single transaction is the underlying observation.",
+      "prediction": "For this second policy, are most alerts useful? Does it find all fraud? Count before using any metric names.",
+      "experiment": "Read across the alert row: 20 of its 25 alerts identify fraud. Read down the fraud column: 20 of 30 frauds receive alerts. The 99%-accurate all-legitimate rule above instead produces zero alerts and misses its one fraud; it uses a different prevalence from this comparison table.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "bar",
+          "title": "Consequences of the table policy",
+          "xLabel": "Case",
+          "yLabel": "Transactions",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Transactions",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 20,
+                  "label": "Caught fraud"
+                },
+                {
+                  "x": 1,
+                  "y": 5,
+                  "label": "False alerts"
+                },
+                {
+                  "x": 2,
+                  "y": 10,
+                  "label": "Missed fraud"
+                },
+                {
+                  "x": 3,
+                  "y": 65,
+                  "label": "Correct passes"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "The alert policy catches 20 frauds, misses 10, and sends 5 legitimate purchases for unnecessary review. It is 85/100 correct overall. These counts answer different operational questions; one score cannot express all consequences.",
+      "meaning": "Accuracy is the fraction of all cases correct. Precision asks which fraction of alerts are true positives: 20/25=.8. Recall asks which fraction of actual positives are found: 20/30=2/3. A positive means the event requiring action, here fraud.",
+      "deeper": [
+        "When both are defined, F1 combines precision and recall as 2PR/(P+R). It does not encode money, staffing capacity or true-negative performance. No-alert precision has a zero denominator and must be reported as undefined rather than silently perfect.",
+        "The illustrative lab assumes true-positive rate 1−t and false-positive rate (1−t)³. This controls its experiment; it is not a universal law of thresholds."
+      ]
+    }
+  }
+}

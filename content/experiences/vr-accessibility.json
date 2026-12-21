@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-accessibility",
+  "simple": [
+    "Can someone read observed orders and the target without relying on color?",
+    "Observed counts are 12,15,24 at hours 0,1,2. The target is 20 at every hour. Two lines must remain distinguishable."
+  ],
+  "why": "Readers should not need to distinguish particular colors to identify the lines or groups.",
+  "takeaway": "Use readable names and another visible clue.",
+  "objectives": [
+    "Distinguish observed/target lines using style as well as color, with labels and legend.",
+    "Create a labeled category comparison with hatch texture and write a textual summary outside the plot."
+  ],
+  "mentalModel": "Hours run across and orders up. The observed line has dots and is solid; the target is dashed and labeled. These clues remain useful if colors look similar.",
+  "vocabulary": [
+    [
+      "Contract",
+      "Inputs, outputs and failure behavior promised by a component."
+    ],
+    [
+      "Evidence",
+      "An observation that distinguishes competing explanations."
+    ],
+    [
+      "Boundary",
+      "A condition where an assumption stops holding."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Red and green alone are an accessible status encoding.",
+      "correction": "Different line styles provide a distinction independent of hue."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "Color-only distinctions exclude some viewers and disappear in grayscale exports. Both lines use the same style and lack a legend. Add redundant distinctions.",
+    "technical": "The authored chart renderer includes a data table and descriptive caption. These support access to values and intent but do not constitute screen-reader certification. Learner-generated PNGs include axis/title descriptions; meaningful interpretation still needs learner-authored text."
+  },
+  "worked": {
+    "filename": "vr-accessibility.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [12,15,24]\nfig, ax = plt.subplots()\nax.plot(range(len(data)),data,marker='o',linestyle='-',label='Observed')\nax.plot(range(len(data)),[20]*len(data),linestyle='--',label='Target')\nax.set(xlabel='Hour',ylabel='Orders',title='Observed orders vs target')\nax.legend()\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert ax.lines[0].get_linestyle()!=ax.lines[1].get_linestyle()\nassert ax.get_legend() is not None",
+    "steps": [
+      {
+        "title": "Line 1: import matplotlib.pyplot as plt",
+        "syntax": "import matplotlib.pyplot as plt",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      },
+      {
+        "title": "Define the observations",
+        "syntax": "A local deterministic dataset is assigned to data.",
+        "state": "data = [12,15,24]",
+        "returned": "The literal becomes an input value.",
+        "misunderstanding": "These are synthetic teaching data, not a population estimate."
+      },
+      {
+        "title": "Line 2: fig, ax = plt.subplots()",
+        "syntax": "fig, ax = plt.subplots()",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      },
+      {
+        "title": "Line 3: ax.plot(range(len(data)),data,marker='o',lin",
+        "syntax": "ax.plot(range(len(data)),data,marker='o',linestyle='-',label='Observed')",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      },
+      {
+        "title": "Line 4: ax.plot(range(len(data)),[20]*len(data),line",
+        "syntax": "ax.plot(range(len(data)),[20]*len(data),linestyle='--',label='Target')",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      },
+      {
+        "title": "Line 5: ax.set(xlabel='Hour',ylabel='Orders',title='",
+        "syntax": "ax.set(xlabel='Hour',ylabel='Orders',title='Observed orders vs target')",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      },
+      {
+        "title": "Line 6: ax.legend()",
+        "syntax": "ax.legend()",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      },
+      {
+        "title": "Line 7: print(\"figure ready\")",
+        "syntax": "print(\"figure ready\")",
+        "state": "Trace this statement in order; function bodies run only when called. A chart has a visual message, a textual summary and inspectable data. Legends connect labels to marks; shape/line style can reinforce category differences.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Red and green alone are an accessible status encoding."
+      }
+    ],
+    "notice": [
+      "Only hour 2 exceeds the target: 24 versus 20. A reader can identify the target by its dashed line and label, without naming its color.",
+      "This example does not certify every accessibility need. Check readable text, contrast, keyboard access and useful descriptions with real readers."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "line",
+      "title": "Observed orders vs target",
+      "xLabel": "Hour",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 0,
+              "y": 12
+            },
+            {
+              "x": 1,
+              "y": 15
+            },
+            {
+              "x": 2,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "The completed worked figure uses exactly [12,15,24] at hours 0, 1 and 2. Observations use a solid line; the target at 20 uses a dashed line, so color is not the only distinction.",
+      "reference": 20,
+      "referenceLabel": "Target (dashed)",
+      "xTicks": [
+        0,
+        1,
+        2
+      ],
+      "yDomain": [
+        10,
+        25
+      ],
+      "yTicks": [
+        10,
+        15,
+        20,
+        25
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "If both lines appeared gray, which clues would still tell you which is the target?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(len(set(['solid','dashed'])))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "2",
+    "options": [
+      "Different line styles provide a distinction independent of hue.",
+      "Red and green alone are an accessible status encoding."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Different line styles provide a distinction independent of hue.",
+      "Revisit the state: Different line styles provide a distinction independent of hue."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Distinguish observed/target lines using style as well as color, with labels and legend.",
+    "known": [
+      "Keep observations in their original pairs or groups.",
+      "You can define a function and return its result; here the result is a labeled plotting area."
+    ],
+    "before": [
+      "Distinguish observed/target lines using style as well as color, with labels and legend.",
+      "First name the values, the visual property carrying them, and a conclusion the chart must not imply."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,marker='o',linestyle='-',label='Observed')\n    ax.plot(range(len(data)),[20]*len(data),linestyle='--',label='Target')\n    ax.set(xlabel='Hour',ylabel='Orders',title='Observed orders vs target')\n    ax.legend()\n    return ax",
+    "tests": "ax=make_plot([12,15,24])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.lines[0].get_linestyle()!=ax.lines[1].get_linestyle()\nassert ax.get_legend() is not None",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert ax.lines[0].get_linestyle()!=ax.lines[1].get_linestyle()",
+        "meaning": "Checks the promised observable behavior: ax.lines[0].get_linestyle()!=ax.lines[1].get_linestyle()"
+      },
+      {
+        "code": "assert ax.get_legend() is not None",
+        "meaning": "Checks the promised observable behavior: ax.get_legend() is not None"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Distinguish observed/target lines using style as well as color, with labels and legend."
+      },
+      {
+        "title": "Direction",
+        "text": "Create fig, ax with plt.subplots(). Use data coordinates for the requested marks. Label the quantities and units; return ax."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create fig, ax with plt.subplots().\nUse data coordinates for the requested marks.\nLabel the quantities and units; return ax."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,marker='o',linestyle='-',label='Observed')"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Create a labeled category comparison with hatch texture and write a textual summary outside the plot.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Create a labeled category comparison with hatch texture and write a textual summary outside the plot.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.bar(range(len(data)),data,hatch='//',label='Orders')\n    ax.set(xlabel='Category',ylabel='Orders',title='Comparison with redundant texture')\n    ax.legend()\n    return ax",
+    "tests": "ax=make_plot([12,15,24])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert all(p.get_hatch() for p in ax.patches)\nassert ax.get_legend() is not None",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert all(p.get_hatch() for p in ax.patches)",
+        "meaning": "Checks the promised observable behavior: all(p.get_hatch() for p in ax.patches)"
+      },
+      {
+        "code": "assert ax.get_legend() is not None",
+        "meaning": "Checks the promised observable behavior: ax.get_legend() is not None"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Create a labeled category comparison with hatch texture and write a textual summary outside the plot."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Temporarily make both lines solid and remove their labels. Predict what gets harder to read, then restore different line patterns and names. Explain which clues carry the distinction.",
+      "code": "import matplotlib.pyplot as plt\ndata = [12,15,24]\nfig, ax = plt.subplots()\nax.plot(range(len(data)),data,marker='o',linestyle='-',label='Observed')\nax.plot(range(len(data)),[20]*len(data),linestyle='--',label='Target')\nax.set(xlabel='Hour',ylabel='Orders',title='Observed orders vs target')\nax.legend()\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert ax.lines[0].get_linestyle()!=ax.lines[1].get_linestyle()\nassert ax.get_legend() is not None"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.plot(data,color='red')\n    ax.plot([20]*len(data),color='green')\n    ax.set(xlabel='Hour',ylabel='Orders')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.plot(data,color='red')\n    ax.plot([20]*len(data),color='green')\n    ax.set(xlabel='Hour',ylabel='Orders')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Both lines use the same style and lack a legend. Add redundant distinctions.",
+    "explanation": "Both lines use the same style and lack a legend. Add redundant distinctions.",
+    "tests": "ax=make_plot([12,15,24])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.lines[0].get_linestyle()!=ax.lines[1].get_linestyle()\nassert ax.get_legend() is not None"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Use readable text, units, contrast and redundant encodings so the graph remains understandable without color alone.",
+    "Give a counterexample to: Red and green alone are an accessible status encoding.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Different line styles provide a distinction independent of hue.",
+      "Red and green alone are an accessible status encoding."
+    ],
+    "correct": 0,
+    "explanation": "Different line styles provide a distinction independent of hue."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Create a labeled category comparison with hatch texture and write a textual summary outside the plot.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.bar(range(len(data)),data,hatch='//',label='Orders')\n    ax.set(xlabel='Category',ylabel='Orders',title='Comparison with redundant texture')\n    ax.legend()\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/gallery/color/color_cycle_default.html",
+    "https://www.w3.org/WAI/tutorials/images/complex/"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Accessible visualization",
+  "track": "visual",
+  "visualReading": {
+    "question": "Can someone read observed orders and the target without relying on color?",
+    "data": "Observed counts are 12,15,24 at hours 0,1,2. The target is 20 at every hour. Two lines must remain distinguishable.",
+    "bridge": "Keep the same values and question; improve how a reader can identify them.",
+    "meaning": "Hours run across and orders up. The observed line has dots and is solid; the target is dashed and labeled. These clues remain useful if colors look similar.",
+    "terminology": "Redundant encoding means using more than one clue for the same distinction, such as a name plus a line pattern. A text description and data table offer another way to read the result.",
+    "observe": "Only hour 2 exceeds the target: 24 versus 20. A reader can identify the target by its dashed line and label, without naming its color.",
+    "limit": "This example does not certify every accessibility need. Check readable text, contrast, keyboard access and useful descriptions with real readers.",
+    "predict": "If both lines appeared gray, which clues would still tell you which is the target?"
+  }
+}

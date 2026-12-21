@@ -1,0 +1,1717 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-linked-lists",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A linked list stores each value in a node that refers to the next node.",
+      "explanation": [
+        "A linked list stores each value in a node that refers to the next node."
+      ],
+      "bridge": "Follow the head reference through nodes. Reaching a later node requires following earlier links.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Node",
+          "An object holding a value and a reference to another node."
+        ],
+        [
+          "Head",
+          "A reference to the first node."
+        ],
+        [
+          "Link",
+          "The next reference connecting nodes."
+        ],
+        [
+          "Traversal",
+          "Visit nodes by following their links."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A linked list connects nodes through references rather than storing positions in one indexed sequence.",
+    "Linked structures make the relationships between nodes explicit and can support local relinking. They trade away direct indexing: reaching a later node requires following links from the head."
+  ],
+  "why": "Linked structures make the relationships between nodes explicit and can support local relinking. They trade away direct indexing: reaching a later node requires following links from the head.",
+  "takeaway": "A linked list connects nodes through references rather than storing positions in one indexed sequence.",
+  "objectives": [
+    "nodes",
+    "head reference",
+    "next links",
+    "traversal",
+    "sequential access",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "head refers to the first Node. Each node’s next attribute points to another node or None. Traversal updates current to current.next until it reaches None.",
+  "vocabulary": [
+    [
+      "Node",
+      "An object holding a value and a reference to another node."
+    ],
+    [
+      "Head",
+      "The reference to the first node."
+    ],
+    [
+      "Link",
+      "A next reference connecting one node to another."
+    ],
+    [
+      "Traversal",
+      "Visit nodes by following their links."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "current.next means the next list index.",
+      "correction": "It follows a reference to another Node object."
+    },
+    {
+      "belief": "A linked list gives constant-time access to any position.",
+      "correction": "Access by position requires following links from the head."
+    },
+    {
+      "belief": "The last node should point back to the head in a simple list.",
+      "correction": "A simple singly linked list ends at None; cycles need deliberate handling."
+    }
+  ],
+  "depth": {
+    "detailed": "A linked list connects nodes through references rather than storing positions in one indexed sequence. Linked structures make the relationships between nodes explicit and can support local relinking. They trade away direct indexing: reaching a later node requires following links from the head.",
+    "technical": "Examples use the bundled Python runtime and local values. head refers to the first Node. Each node’s next attribute points to another node or None. Traversal updates current to current.next until it reaches None. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-linked-lists.py",
+    "code": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\nhead = Node(\"A\", Node(\"B\", Node(\"C\")))\ncurrent = head\nwhile current is not None:\n    print(current.value)\n    current = current.next",
+    "output": "A\nB\nC",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"B\",\"C\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define node",
+        "syntax": "Node describes one value and a next reference.",
+        "state": "A node can link to another node.",
+        "returned": "No instances are created yet.",
+        "misunderstanding": "The chain structure comes from references."
+      },
+      {
+        "title": "Initialize fields",
+        "syntax": "The constructor accepts a value and optional next node.",
+        "state": "Each node stores two fields.",
+        "returned": "The default next is None.",
+        "misunderstanding": "None marks the end of a simple chain."
+      },
+      {
+        "title": "Store value",
+        "syntax": "self.value keeps this node’s data.",
+        "state": "Current node has a value.",
+        "returned": "Traversal can read it.",
+        "misunderstanding": "Data belongs to each node."
+      },
+      {
+        "title": "Store link",
+        "syntax": "self.next references the following node or None.",
+        "state": "Nodes can connect into a chain.",
+        "returned": "The link is not an index.",
+        "misunderstanding": "Reference sharing and cycles are possible in general."
+      },
+      {
+        "title": "Build chain",
+        "syntax": "Nested constructor calls create C, then B→C, then A→B.",
+        "state": "head refers to A.",
+        "returned": "The three values form a chain.",
+        "misunderstanding": "The head name is the entry point; it is not a container copy."
+      },
+      {
+        "title": "Set cursor",
+        "syntax": "current starts at the head reference.",
+        "state": "Traversal begins at A.",
+        "returned": "The head itself is unchanged.",
+        "misunderstanding": "Keep a cursor to move through a chain."
+      },
+      {
+        "title": "Check end",
+        "syntax": "The loop continues while current refers to a node.",
+        "state": "When current becomes None, the loop stops.",
+        "returned": "This prevents reading a missing node.",
+        "misunderstanding": "A cyclic list would need a different termination strategy."
+      },
+      {
+        "title": "Visit node",
+        "syntax": "The value on current is displayed.",
+        "state": "This pass visits A, then B, then C.",
+        "returned": "Prints one value per node.",
+        "misunderstanding": "Visiting is sequential."
+      },
+      {
+        "title": "Follow next link",
+        "syntax": "current advances to the referenced next node.",
+        "state": "After C it becomes None.",
+        "returned": "The next condition ends the loop.",
+        "misunderstanding": "No direct jump to a later index exists."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A linked list connects nodes through references rather than storing positions in one indexed sequence.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define node",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Node:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "Node type"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Define structure"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "A node can link to another node."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Node ready"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Node:",
+            "syntax": "Node describes one value and a next reference.",
+            "state": "A node can link to another node.",
+            "returned": "No instances are created yet.",
+            "misunderstanding": "The chain structure comes from references."
+          }
+        },
+        {
+          "description": "Initialize fields",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def __init__(self, value,",
+                "next_node=None):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "value,next_node"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Receive node data"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "Each node stores two fields."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Inputs ready"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, value, next_node=None):",
+            "syntax": "The constructor accepts a value and optional next node.",
+            "state": "Each node stores two fields.",
+            "returned": "The default next is None.",
+            "misunderstanding": "None marks the end of a simple chain."
+          }
+        },
+        {
+          "description": "Store value",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "self.value = value"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "value"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Assign field"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "Current node has a value."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Node value"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.value = value",
+            "syntax": "self.value keeps this node’s data.",
+            "state": "Current node has a value.",
+            "returned": "Traversal can read it.",
+            "misunderstanding": "Data belongs to each node."
+          }
+        },
+        {
+          "description": "Store link",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "self.next = next_node"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "next_node"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Assign link"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "Nodes can connect into a chain."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Link set"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.next = next_node",
+            "syntax": "self.next references the following node or None.",
+            "state": "Nodes can connect into a chain.",
+            "returned": "The link is not an index.",
+            "misunderstanding": "Reference sharing and cycles are possible in general."
+          }
+        },
+        {
+          "description": "Build chain",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "head = Node(\"A\", Node(\"B\", Node(\"C\")))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "A→B→C"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Construct nodes"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "head refers to A."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Three linked nodes"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "head = Node(\"A\", Node(\"B\", Node(\"C\")))",
+            "syntax": "Nested constructor calls create C, then B→C, then A→B.",
+            "state": "head refers to A.",
+            "returned": "The three values form a chain.",
+            "misunderstanding": "The head name is the entry point; it is not a container copy."
+          }
+        },
+        {
+          "description": "Set cursor",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "current = head"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "head"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Initialize traversal"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "Traversal begins at A."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "At A"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "current = head",
+            "syntax": "current starts at the head reference.",
+            "state": "Traversal begins at A.",
+            "returned": "The head itself is unchanged.",
+            "misunderstanding": "Keep a cursor to move through a chain."
+          }
+        },
+        {
+          "description": "Check end",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "while current is not None:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "current"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Test link"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "When current becomes None, the loop",
+                "stops."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Node or end"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "while current is not None:",
+            "syntax": "The loop continues while current refers to a node.",
+            "state": "When current becomes None, the loop stops.",
+            "returned": "This prevents reading a missing node.",
+            "misunderstanding": "A cyclic list would need a different termination strategy."
+          }
+        },
+        {
+          "description": "Visit node",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(current.value)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "current.value"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Read data"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "This pass visits A, then B, then C."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "A, B, C"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(current.value)",
+            "syntax": "The value on current is displayed.",
+            "state": "This pass visits A, then B, then C.",
+            "returned": "Prints one value per node.",
+            "misunderstanding": "Visiting is sequential."
+          }
+        },
+        {
+          "description": "Follow next link",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "current = current.next"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Head reference",
+              "lines": [
+                "current.next"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current node",
+              "lines": [
+                "Advance reference"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Next link",
+              "lines": [
+                "After C it becomes None."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "End of chain",
+              "lines": [
+                "Next node or None"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "points to",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "contains and links to",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "advances traversal to",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    current = current.next",
+            "syntax": "current advances to the referenced next node.",
+            "state": "After C it becomes None.",
+            "returned": "The next condition ends the loop.",
+            "misunderstanding": "No direct jump to a later index exists."
+          }
+        }
+      ]
+    },
+    "question": "Which assignment moves the cursor without changing the head?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "head = Node(\"X\", Node(\"Y\"))\nprint(head.next.value)",
+    "output": "Y",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Y\"], 'Check the output values and order.'",
+    "prompt": "Which value is reached by following head.next once?",
+    "options": [
+      "X",
+      "Y",
+      "None"
+    ],
+    "correct": 1,
+    "feedback": [
+      "X is stored on the head node.",
+      "Correct. head.next points to the node storing Y.",
+      "The second node exists, so its value is not None."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create and traverse a three-node chain from a head reference.",
+    "filename": "py-linked-lists.py",
+    "known": [
+      "Classes can hold references to other objects.",
+      "while loops repeat until a boundary.",
+      "None can mark the end of a chain."
+    ],
+    "before": [
+      "Build the final node first or nest constructors.",
+      "Set each next reference deliberately.",
+      "Advance current on every loop pass."
+    ],
+    "plan": [
+      "Define Node with value and next.",
+      "Construct three linked nodes.",
+      "Traverse from head until current is None.",
+      "Print each value."
+    ],
+    "starter": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\n# TODO: link values 2 -> 4 -> 6\n# TODO: traverse and print each value",
+    "solution": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\nhead = Node(2, Node(4, Node(6)))\ncurrent = head\nwhile current is not None:\n    print(current.value)\n    current = current.next",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"4\",\"6\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"4\",\"6\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Node",
+        "text": "Each node stores its value and next reference."
+      },
+      {
+        "title": "Chain",
+        "text": "The last node keeps next=None."
+      },
+      {
+        "title": "Traversal",
+        "text": "Start current at head and follow next."
+      },
+      {
+        "title": "Small example",
+        "code": "head = Node(2, Node(4, Node(6)))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Loop while current is not None and advance it."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write inspect_chain(head, target) over an acyclic chain of Node objects with .value and .next. Return (total node count, boolean indicating presence) without changing links. None denotes an empty chain.",
+    "filename": "independent-py-linked-lists.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "nodes",
+      "head reference",
+      "next links"
+    ],
+    "plan": [
+      "nodes",
+      "head reference",
+      "next links",
+      "traversal"
+    ],
+    "starter": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\ndef inspect_chain(head, target):\n    # TODO\n    pass\nprint(inspect_chain(Node(3,Node(6,Node(9))), 6))",
+    "solution": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\ndef inspect_chain(head, target):\n    current = head\n    count = 0\n    found = False\n    while current is not None:\n        count += 1\n        if current.value == target:\n            found = True\n        current = current.next\n    return count, found\nprint(inspect_chain(Node(3,Node(6,Node(9))), 6))",
+    "tests": "assert callable(globals().get('inspect_chain')), 'Define inspect_chain before checking.'\n_tail=Node(8)\n_mid=Node(0,_tail)\n_head=Node(4,_mid)\nfor _start,_target,_count,_found in [(_head,4,3,True),(_head,8,3,True),(_mid,7,2,False),(None,1,0,False)]:\n    _n,_yes=inspect_chain(_start,_target)\n    assert _n==_count and _yes is _found, 'Keep counting after a match.'\nassert _head.next is _mid and _mid.next is _tail and _tail.next is None",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('inspect_chain')), 'Define inspect_chain before checking.'\n_tail=Node(8)\n_mid=Node(0,_tail)\n_head=Node(4,_mid)\nfor _start,_target,_count,_found in [(_head,4,3,True),(_head,8,3,True),(_mid,7,2,False),(None,1,0,False)]:\n    _n,_yes=inspect_chain(_start,_target)\n    assert _n==_count and _yes is _found, 'Keep counting after a match.'\nassert _head.next is _mid and _mid.next is _tail and _tail.next is None",
+        "meaning": "Write inspect_chain(head, target) over an acyclic chain of Node objects with .value and .next. Return (total node count, boolean indicating presence) without changing links. None denotes an empty chain."
+      }
+    ],
+    "hints": [
+      {
+        "title": "State",
+        "text": "Keep a node count and a found flag."
+      },
+      {
+        "title": "Loop",
+        "text": "Use one traversal from head."
+      },
+      {
+        "title": "Advance",
+        "text": "Always move to current.next."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "With X → Y → Z, a search for X succeeds at the head. Which work remains after you know the answer to the presence question?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Update state before advancing each node."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Break one link",
+      "question": "Set the second node’s next to None. Which values remain reachable from head?",
+      "code": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\nlast = Node(\"C\")\nmiddle = Node(\"B\", last)\nhead = Node(\"A\", middle)\nmiddle.next = None\ncurrent = head\nwhile current is not None:\n    print(current.value)\n    current = current.next",
+      "output": "A\nB",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"B\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\nhead = Node(\"A\", Node(\"B\"))\ncurrent = head\nsteps = 0\nwhile current is not None and steps < 4:\n    steps += 1\n    print(current.value)",
+    "starter": "class Node:\n    def __init__(self, value, next_node=None):\n        self.value = value\n        self.next = next_node\nhead = Node(\"A\", Node(\"B\"))\ncurrent = head\nsteps = 0\nwhile current is not None and steps < 4:\n    steps += 1\n    print(current.value)",
+    "observedOutput": "A appears four times before the safety limit stops the loop.",
+    "prompt": "Visit A then B once each, finish with current set to None and preserve the links and safety limit. Use the links even when a third node is added to head.",
+    "explanation": "Traversal must update current = current.next. Without that state change the loop remains on the head node.",
+    "tests": "assert current is None and __learning_stdout__.strip().splitlines()==['A','B'] and head.next.value=='B'\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='head')\n    stmt.value=ast.parse(\"Node('X',Node('Y',Node('Z')))\",mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert lines==['X','Y','Z'] and g['current'] is None, 'Keep the same behavior after changing head.'\n_variant()"
+  },
+  "reflection": "Explain how current reaches each node and why direct positional access is not available in this simple linked structure.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "In the chain A → B → C, a variable holds B. After A.next is set to C, what can you still reach from that variable?",
+    "options": [
+      "Only A",
+      "B and C",
+      "Nothing because B was deleted"
+    ],
+    "correct": 1,
+    "explanation": "Rewiring A changes its outgoing link. The separate reference to B remains valid and B still points to C."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Data Model: Objects",
+      "url": "https://docs.python.org/3/reference/datamodel.html#objects-values-and-types"
+    },
+    {
+      "title": "Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain how current reaches each node and why direct positional access is not available in this simple linked structure.",
+    "reference": "head refers to the first Node. Each node’s next attribute points to another node or None. Traversal updates current to current.next until it reaches None. A linked list connects nodes through references rather than storing positions in one indexed sequence.",
+    "transfer": {
+      "goal": "Write chain_values(head) to collect an acyclic chain into a list from head to tail. Nodes have .value and .next. The final link and an empty head are None. Keep all links intact.",
+      "tests": "assert callable(globals().get('chain_values')), 'Define chain_values before checking.'\nfrom types import SimpleNamespace\n_tail=SimpleNamespace(value=0,next=None)\n_head=SimpleNamespace(value=7,next=_tail)\nassert chain_values(_head)==[7,0] and chain_values(None)==[] and _head.next is _tail\nassert chain_values(_tail)==[0]"
+    }
+  }
+}

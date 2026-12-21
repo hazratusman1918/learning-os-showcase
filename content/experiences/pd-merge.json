@@ -1,0 +1,755 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-merge",
+  "simple": [
+    "A merge connects rows that share a key, such as customer_id. One customer can match several orders, so the customer’s information appears once per matching order.",
+    "Start with an inner merge: keep matches found in both tables. Unmatched records disappear from that result; inspect them before deciding that is acceptable."
+  ],
+  "why": "Joining the wrong key or joining duplicate lookup keys can multiply records and inflate totals without producing an error.",
+  "takeaway": "For each key, count matches on both sides before trusting the joined row count.",
+  "objectives": [
+    "Explain matching keys and validate merge cardinality.",
+    "Inner-merge customers with orders on customer_id, requiring unique customer keys. Do not alter either input."
+  ],
+  "mentalModel": "For each key, count matches on both sides before trusting the joined row count.",
+  "vocabulary": [
+    [
+      "Join key",
+      "Columns whose values identify matching records."
+    ],
+    [
+      "Cardinality",
+      "How many records can match on each side."
+    ],
+    [
+      "Inner join",
+      "Keep matching keys from both inputs."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Merge always preserves row count.",
+      "correction": "One-to-many and many-to-many matches can expand it."
+    },
+    {
+      "belief": "Pandas null keys behave like SQL null keys.",
+      "correction": "Pandas can match null keys to each other. Inspect missing keys explicitly."
+    }
+  ],
+  "depth": {
+    "detailed": "customers.merge(orders, on=\"customer_id\", how=\"inner\") combines columns for matches. A left join keeps all left records; a right join keeps all right records; outer keeps keys from either side. Missing matches create missing cells. indicator=True labels left_only, right_only and both in an audit column.",
+    "technical": "validate=\"one_to_many\" requires the left keys to be unique. For enriching orders from a customer lookup, put orders on the left and validate=\"many_to_one\". Many-to-many keys can create a Cartesian expansion within each key. Always inspect resulting counts and totals."
+  },
+  "worked": {
+    "filename": "pd-merge.py",
+    "code": "import pandas as pd\ncustomers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Ali\", \"Sara\", \"Noor\"]})\norders = pd.DataFrame({\"customer_id\": [1, 1, 4], \"amount\": [10, 20, 30]})\ncombined = customers.merge(orders, on=\"customer_id\", how=\"inner\", validate=\"one_to_many\")\nprint(combined[\"amount\"].tolist())",
+    "output": "[10, 20]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "One-to-many and many-to-many matches can expand it."
+      },
+      {
+        "title": "Create one row per customer key.",
+        "syntax": "Create one row per customer key.",
+        "state": "Inspect customers. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Pandas can match null keys to each other. Inspect missing keys explicitly."
+      },
+      {
+        "title": "Customer 1 has two orders; customer 4 has no lookup record.",
+        "syntax": "Customer 1 has two orders; customer 4 has no lookup record.",
+        "state": "Inspect customers and orders. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Pandas can match null keys to each other. Inspect missing keys explicitly."
+      },
+      {
+        "title": "Match key values; require the customer side to be unique",
+        "syntax": "Match key values; require the customer side to be unique. Only shared keys survive.",
+        "state": "Two rows match customer 1: Ali with amounts 10 and 20. Customers 2 and 3 and order key 4 have no partner and are absent from this inner result.",
+        "returned": "DataFrame",
+        "misunderstanding": "One-to-many and many-to-many matches can expand it.",
+        "before": "Customers 1, 2, 3 are known; orders refer to 1, 1, 4."
+      },
+      {
+        "title": "Inspect the matched amounts; the unmatched order is absent.",
+        "syntax": "Inspect the matched amounts; the unmatched order is absent.",
+        "state": "Inspect combined. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Pandas can match null keys to each other. Inspect missing keys explicitly."
+      }
+    ],
+    "notice": [
+      "Two rows match customer 1: Ali with amounts 10 and 20. Customers 2 and 3 and order key 4 have no partner and are absent from this inner result.",
+      "For each key, count matches on both sides before trusting the joined row count.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "For each key, count matches on both sides before trusting the joined row count.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [
+            "customer_id"
+          ],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create one row per customer key.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "customers",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali"
+                ],
+                [
+                  2,
+                  "Sara"
+                ],
+                [
+                  3,
+                  "Noor"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "customer_id"
+          ],
+          "layout": "transform",
+          "change": "Create one row per customer key."
+        },
+        {
+          "operation": "Customer 1 has two orders; customer 4 has no lookup record.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "customers",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali"
+                ],
+                [
+                  2,
+                  "Sara"
+                ],
+                [
+                  3,
+                  "Noor"
+                ]
+              ]
+            },
+            {
+              "label": "orders",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  10
+                ],
+                [
+                  1,
+                  20
+                ],
+                [
+                  4,
+                  30
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "customer_id"
+          ],
+          "layout": "transform",
+          "change": "Customer 1 has two orders; customer 4 has no lookup record."
+        },
+        {
+          "operation": "Match key values; require the customer side to be unique",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "customers",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali"
+                ],
+                [
+                  2,
+                  "Sara"
+                ],
+                [
+                  3,
+                  "Noor"
+                ]
+              ]
+            },
+            {
+              "label": "orders",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  10
+                ],
+                [
+                  1,
+                  20
+                ],
+                [
+                  4,
+                  30
+                ]
+              ]
+            },
+            {
+              "label": "combined",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "customer_id",
+                "name",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali",
+                  10
+                ],
+                [
+                  1,
+                  "Ali",
+                  20
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "customer_id"
+          ],
+          "keys": [
+            "customer_id"
+          ],
+          "layout": "transform",
+          "change": "Match key values; require the customer side to be unique. Only shared keys survive."
+        },
+        {
+          "operation": "Inspect the matched amounts; the unmatched order is absent.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "combined",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "customer_id",
+                "name",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali",
+                  10
+                ],
+                [
+                  1,
+                  "Ali",
+                  20
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "customer_id"
+          ],
+          "layout": "transform",
+          "change": "Inspect the matched amounts; the unmatched order is absent."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Which order amounts survive a right join when orders is the right-hand table?",
+    "code": "import pandas as pd\ncustomers = pd.DataFrame({\"customer_id\": [1, 2, 3], \"name\": [\"Ali\", \"Sara\", \"Noor\"]})\norders = pd.DataFrame({\"customer_id\": [1, 1, 4], \"amount\": [10, 20, 30]})\ncombined = customers.merge(orders, on=\"customer_id\", how=\"right\", validate=\"one_to_many\")\nprint(combined[\"amount\"].tolist())",
+    "output": "[10, 20, 30]",
+    "tests": "assert True",
+    "options": [
+      "The right join preserves all orders, including unmatched customer 4.",
+      "All joins discard unmatched order keys."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The right join preserves all orders, including unmatched customer 4.",
+      "The right join preserves all orders, including unmatched customer 4."
+    ]
+  },
+  "implementation": {
+    "goal": "Inner-merge customers with orders on customer_id, requiring unique customer keys. Do not alter either input.",
+    "known": [
+      "Keys and duplicate checks",
+      "Tables and row labels"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Inner-merge customers with orders on customer_id, requiring unique customer keys. Do not alter either input.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Identify the shared customer_id key.",
+      "Choose inner matching.",
+      "Validate uniqueness on the customer side."
+    ],
+    "starter": "import pandas as pd\ndef solve(customers, orders):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(customers, orders):\n    return customers.merge(orders, on=\"customer_id\", how=\"inner\", validate=\"one_to_many\")",
+    "tests": "import pandas as pd\ncustomers = pd.DataFrame({\"customer_id\": [1, 2], \"name\": [\"A\", \"B\"]})\norders = pd.DataFrame({\"customer_id\": [1, 1, 3], \"amount\": [10, 20, 30]})\nbefore = customers.copy()\nr = solve(customers, orders)\nassert r[\"amount\"].tolist() == [10, 20]\nassert r[\"name\"].tolist() == [\"A\", \"A\"]\nassert customers.equals(before)\ntry:\n    solve(pd.concat([customers, customers]), orders)\nexcept pd.errors.MergeError:\n    pass\nelse:\n    raise AssertionError(\"Duplicate lookup accepted\")",
+    "checks": [
+      {
+        "code": "assert r[\"amount\"].tolist() == [10, 20]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"name\"].tolist() == [\"A\", \"A\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert customers.equals(before)",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "The table before .merge is the left table; the supplied table is the right table. A key is the column used to match them. Every matching pair produces a result row."
+      },
+      {
+        "title": "Direction",
+        "text": "Identify the shared customer_id key."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Identify the shared customer_id key.\nChoose inner matching.\nValidate uniqueness on the customer side."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(customers, orders):\n    key = \"customer_id\"\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Practice uses the same inner join as the example. Require unique customer IDs with validate=\"one_to_many\". The independent task later puts orders on the left and preserves unmatched orders; many_to_one then checks the right lookup."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Preserve every order while attaching customer names; include a merge indicator and reject duplicated customer keys.",
+    "known": [
+      "Keys and duplicate checks",
+      "Tables and row labels"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Preserve every order while attaching customer names; include a merge indicator and reject duplicated customer keys.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Put the records that must survive on the left.",
+      "Use a left join with many-to-one validation.",
+      "Expose unmatched keys with an indicator."
+    ],
+    "starter": "import pandas as pd\ndef solve(orders, customers):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(orders, customers):\n    return orders.merge(customers, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)",
+    "tests": "import pandas as pd\ncustomers = pd.DataFrame({\"customer_id\": [1], \"name\": [\"A\"]})\norders = pd.DataFrame({\"customer_id\": [1, 9], \"amount\": [10, 20]})\nr = solve(orders, customers)\nassert len(r) == 2\nassert r[\"_merge\"].astype(str).tolist() == [\"both\", \"left_only\"]\nassert pd.isna(r.loc[1, \"name\"])",
+    "checks": [
+      {
+        "code": "assert len(r) == 2",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert r[\"_merge\"].astype(str).tolist() == [\"both\", \"left_only\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert pd.isna(r.loc[1, \"name\"])",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "For each key, count matches on both sides before trusting the joined row count."
+      },
+      {
+        "title": "Direction",
+        "text": "Put the records that must survive on the left."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Put the records that must survive on the left.\nUse a left join with many-to-one validation.\nExpose unmatched keys with an indicator."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(orders, customers):\n    return orders.merge(customers, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Joining the wrong key or joining duplicate lookup keys can multiply records and inflate totals without producing an error. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare join coverage",
+      "question": "inner keeps matches; left keeps all left records; right keeps all right records; outer keeps keys from either side. indicator=True adds a source column containing both, left_only or right_only. Print result to inspect it and any missing cells. Which key sets does each join retain? Draw the unmatched cells before running.",
+      "code": "import pandas as pd\na = pd.DataFrame({\"id\": [1, 2]})\nb = pd.DataFrame({\"id\": [2, 3]})\nfor kind in [\"inner\", \"left\", \"right\", \"outer\"]:\n    result = a.merge(b, on=\"id\", how=kind, indicator=True)\n    print(kind, sorted(result[\"id\"].tolist()))",
+      "tests": "assert len(a.merge(b, on=\"id\", how=\"outer\")) == 3"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(customers, orders):\n    return customers.merge(orders, on=\"customer_id\", how=\"outer\")\na = pd.DataFrame({\"customer_id\": [1, 2], \"name\": [\"A\", \"B\"]})\nb = pd.DataFrame({\"customer_id\": [1, 3], \"amount\": [10, 20]})\nprint(solve(a, b)[\"customer_id\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(customers, orders):\n    return customers.merge(orders, on=\"customer_id\", how=\"outer\")",
+    "observedOutput": "[1, 2, 3]",
+    "prompt": "Unmatched keys appeared in a result that should contain only matches. Which join policy caused it?",
+    "explanation": "The broken helper uses outer, not inner, and omits cardinality validation. Both policy and key uniqueness belong in the contract."
+  },
+  "reflection": "Why can two rows for one key on each side produce four joined rows? Draw the matches.",
+  "reflectionChecks": [
+    "Explain matching keys and validate merge cardinality.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What protects a customer lookup from duplicate keys during enrichment?",
+    "options": [
+      "Sorting before merge.",
+      "validate=\"many_to_one\" when orders are on the left.",
+      "Resetting the index."
+    ],
+    "correct": 1,
+    "explanation": "validate=\"many_to_one\" when orders are on the left."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/merging.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Revenue doubled after joining a lookup. What would you inspect first?",
+    "reference": "Check lookup key uniqueness, merge cardinality and row counts per key. Duplicate keys on both sides can multiply matches."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "A customer table knows names; an order table knows amounts. Attach the right name by matching customer IDs.",
+      "explanation": [
+        "The table before .merge is the left table; the supplied table is the right table. A key is the column used to match them. Every matching pair produces a result row.",
+        "A join type decides which unmatched records survive. An inner join keeps only matches. A left join keeps every left record and uses missing cells where the right table has no match."
+      ],
+      "bridge": "Remember labels identify records. A merge uses an explicit key column; equal row positions do not imply the same customer.",
+      "terms": [
+        [
+          "Key",
+          "A column used to match records in two tables."
+        ],
+        [
+          "Match",
+          "A left and right record with the same key value."
+        ],
+        [
+          "Inner join",
+          "A result containing only matching pairs."
+        ]
+      ],
+      "worked": "Attach names to matching orders. customers is left and orders is right; on names the matching column. Customer 1 has two orders, so Ali appears twice. validate=\"one_to_many\" checks unique left customer IDs while allowing repeated customer IDs among orders.",
+      "practice": "Practice uses the same inner join as the example. Require unique customer IDs with validate=\"one_to_many\". The independent task later puts orders on the left and preserves unmatched orders; many_to_one then checks the right lookup.",
+      "tables": [
+        {
+          "title": "Match IDs, not row positions",
+          "explanation": "Left: customers. Right: orders. The marked key column connects matching rows. ID 1 matches twice; IDs 2, 3 and 4 have no partner.",
+          "operation": "customers.merge(orders, on=\"customer_id\", how=\"inner\")",
+          "result": "Two rows match customer 1: Ali with amounts 10 and 20. Customers 2 and 3 and order key 4 have no partner and are absent from this inner result.",
+          "tables": [
+            {
+              "label": "customers",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali"
+                ],
+                [
+                  2,
+                  "Sara"
+                ],
+                [
+                  3,
+                  "Noor"
+                ]
+              ],
+              "focus": [
+                "customer_id"
+              ],
+              "keys": [
+                "customer_id"
+              ]
+            },
+            {
+              "label": "orders",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "customer_id",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  1,
+                  10
+                ],
+                [
+                  1,
+                  20
+                ],
+                [
+                  4,
+                  30
+                ]
+              ],
+              "focus": [
+                "customer_id"
+              ],
+              "keys": [
+                "customer_id"
+              ]
+            },
+            {
+              "label": "combined",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "customer_id",
+                "name",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali",
+                  10
+                ],
+                [
+                  1,
+                  "Ali",
+                  20
+                ]
+              ],
+              "focus": [
+                "customer_id"
+              ],
+              "keys": [
+                "customer_id"
+              ]
+            }
+          ],
+          "inputs": 2
+        },
+        {
+          "title": "What changes with a left join?",
+          "explanation": "Keep customers on the left, but change how to \"left\". Sara and Noor survive without matching orders.",
+          "operation": "customers.merge(orders, on=\"customer_id\", how=\"left\")",
+          "result": "Four rows: two matches for Ali plus two unmatched customer rows. Missing amounts mean no matched order, not zero spending.",
+          "tables": [
+            {
+              "label": "Left-join result",
+              "columns": [
+                "customer_id",
+                "name",
+                "amount"
+              ],
+              "rows": [
+                [
+                  1,
+                  "Ali",
+                  10
+                ],
+                [
+                  1,
+                  "Ali",
+                  20
+                ],
+                [
+                  2,
+                  "Sara",
+                  null
+                ],
+                [
+                  3,
+                  "Noor",
+                  null
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

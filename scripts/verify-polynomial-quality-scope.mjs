@@ -1,0 +1,13 @@
+import fs from 'node:fs';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+const dir='outputs/polynomial-quality/',baseline=JSON.parse(fs.readFileSync(dir+'source-baseline.json')),hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const sourceChecks=Object.entries(baseline.files).map(([path,expected])=>({path,expected,actual:hash(path),same:hash(path)===expected}));
+const manifest=JSON.parse(fs.readFileSync('content/lesson-manifest.json')),curriculum=JSON.parse(fs.readFileSync('content/curriculum.json'));
+assert.deepEqual(manifest.lessons.filter(l=>l.id!=='sm-polynomial-investigation'),baseline.manifest.lessons);assert.equal(manifest.lessons.length,baseline.manifest.lessons.length+1);
+assert.deepEqual(curriculum.chapters.filter(c=>c.id!=='supervised-polynomial-regression'),baseline.curriculum.chapters);
+for(const m of baseline.curriculum.modules)if(m.id!=='supervised')assert.deepEqual(curriculum.modules.find(x=>x.id===m.id),m);
+const preservedCurriculum=structuredClone(curriculum);preservedCurriculum.chapters=preservedCurriculum.chapters.filter(c=>c.id!=='supervised-polynomial-regression');preservedCurriculum.modules.find(m=>m.id==='supervised').outcome=baseline.curriculum.modules.find(m=>m.id==='supervised').outcome;assert.deepEqual(preservedCurriculum,baseline.curriculum);
+const original=JSON.parse(fs.readFileSync(dir+'inactive-baseline-check.json','utf8').replace(/^\uFEFF/,'')),copy=JSON.parse(fs.readFileSync(dir+'original-inactive-baseline-copy.json','utf8').replace(/^\uFEFF/,''));assert.deepEqual(original,copy);
+const final=JSON.parse(fs.readFileSync(dir+'inactive-final-check.json','utf8').replace(/^\uFEFF/,''));
+const dataChecks=original.files.map(b=>{const a=final.files.find(x=>x.path===b.path);return {path:b.path,original:b.sha256,closeout:a?.sha256,same:a?.sha256===b.sha256};});
+fs.writeFileSync(dir+'scope-verification.json',JSON.stringify({at:new Date().toISOString(),sourceChecks,dataChecks,originalTimestamp:original.at,closeoutTimestamp:final.at,priorLessons:baseline.manifest.lessons.length,canonicalLessons:manifest.lessons.length,historicalNote:original.historicalContext},null,2));
+assert(sourceChecks.every(x=>x.same),'Protected source mismatch: '+sourceChecks.filter(x=>!x.same).map(x=>x.path));assert(dataChecks.every(x=>x.same),'Learner files differ from original Lesson 12 baseline; do not replace the baseline');console.log(sourceChecks.length+' protected files unchanged; all three learner files match original Lesson 12 baseline; '+manifest.lessons.length+' canonical lessons.');

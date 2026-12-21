@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "sensor-lab",
+  "version": 2,
+  "kind": "project",
+  "title": "Sensor data quality laboratory · Beginner",
+  "objective": "Investigate nine fictional sensor readings using NumPy. Keep the original values, count problems, prepare comparable measurements, and explain what you cannot conclude.",
+  "starterCode": "import numpy as np\n# Build your investigation here.\n",
+  "steps": [
+    {
+      "id": "load",
+      "title": "Load and preserve raw observations",
+      "instruction": "Example: x = np.array([20., 22.]); saved = x.copy(). Changing x later will not change saved. Load /datasets/sensors.csv into raw using named fields. Keep an independent raw_copy before transforming anything.",
+      "concept": "A named field is a column you can request by name, such as raw[\"temperature\"]. An independent copy owns its own storage.",
+      "why": "The original observations are the baseline for every later check.",
+      "expected": "Named id, temperature and vibration fields; an independent preserved copy.",
+      "checks": [
+        {
+          "label": "Named fields loaded",
+          "code": "import numpy as np\nassert isinstance(raw,np.ndarray)\nassert raw.dtype.names==('id','temperature','vibration')",
+          "feedback": "Use the CSV header as field names."
+        },
+        {
+          "label": "Independent source copy",
+          "code": "assert not np.shares_memory(raw,raw_copy)\nfor field in raw.dtype.names:\n    np.testing.assert_allclose(raw[field],raw_copy[field],equal_nan=True)",
+          "feedback": "Make an independent copy rather than a second name for the same data."
+        }
+      ],
+      "hints": [
+        "A named field is a column you can request by name, such as raw[\"temperature\"]. An independent copy owns its own storage.",
+        "Load with names=True and delimiter=\",\".",
+        "Read file into raw; copy raw before transformations.",
+        "Use raw.copy() to preserve independent storage.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/sensors.csv', names=True, delimiter=',')\nraw_copy = raw.copy()\nduplicate_ids = len(raw) - len(np.unique(raw['id']))\nvalid = np.isfinite(raw['temperature']) & np.isfinite(raw['vibration'])\nclean = raw[valid].copy()\nrow_ids = clean['id'].copy()\nremoved_count = len(raw) - len(clean)\nfeatures = np.column_stack((clean['temperature'], clean['vibration']))\nmeans = features.mean(axis=0)\nscales = features.std(axis=0)\ndef standardize_features(values):\n    center = values.mean(axis=0)\n    spread = values.std(axis=0)\n    return (values - center) / np.where(spread == 0, 1, spread)\nnormalized = standardize_features(features)\nprint('Removed:', removed_count, 'Repeated IDs:', duplicate_ids)\nprint('Column means:', means)\n"
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Audit repeated IDs",
+      "instruction": "Example: IDs [4, 4, 7] have one extra occurrence, not two. Set duplicate_ids to the number of repeated row IDs beyond their first occurrence. Keep them in raw; repeated IDs require a policy decision, not silent deletion.",
+      "concept": "A repeated ID is an identifier that appears more than once. It may be a repeated reading or a copied record; the ID alone cannot tell us.",
+      "why": "Duplicate identifiers and missing values are separate quality issues.",
+      "expected": "The count is derived from the number of IDs and unique IDs.",
+      "checks": [
+        {
+          "label": "Repeated IDs counted",
+          "code": "assert duplicate_ids == len(raw)-len(np.unique(raw['id']))",
+          "feedback": "Compare total ID count with unique ID count."
+        }
+      ],
+      "hints": [
+        "A repeated ID is an identifier that appears more than once. It may be a repeated reading or a copied record; the ID alone cannot tell us.",
+        "Compare raw length and unique ID length.",
+        "Extract IDs; count unique values; subtract from total.",
+        "NumPy unique can find distinct IDs without modifying raw.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/sensors.csv', names=True, delimiter=',')\nraw_copy = raw.copy()\nduplicate_ids = len(raw) - len(np.unique(raw['id']))\nvalid = np.isfinite(raw['temperature']) & np.isfinite(raw['vibration'])\nclean = raw[valid].copy()\nrow_ids = clean['id'].copy()\nremoved_count = len(raw) - len(clean)\nfeatures = np.column_stack((clean['temperature'], clean['vibration']))\nmeans = features.mean(axis=0)\nscales = features.std(axis=0)\ndef standardize_features(values):\n    center = values.mean(axis=0)\n    spread = values.std(axis=0)\n    return (values - center) / np.where(spread == 0, 1, spread)\nnormalized = standardize_features(features)\nprint('Removed:', removed_count, 'Repeated IDs:', duplicate_ids)\nprint('Column means:', means)\n"
+      ]
+    },
+    {
+      "id": "filter",
+      "title": "Filter nonfinite measurements with aligned IDs",
+      "instruction": "Example: np.isfinite([20., np.nan]) gives [True, False]. Keep temperature 200: unusual does not by itself prove incorrect. Create clean by retaining rows whose temperature and vibration are finite. Set row_ids from those same rows and removed_count. Keep unusual finite values for discussion; no physical threshold is specified.",
+      "concept": "Finite means an ordinary number, not a missing number (NaN) or infinity. A mask is a True/False decision for each row. Keeping the same row across every column preserves its meaning.",
+      "why": "Applying different masks to IDs and values destroys alignment.",
+      "expected": "Clean values are finite; IDs align; removal count reconciles.",
+      "checks": [
+        {
+          "label": "Finite rows and IDs",
+          "code": "expected=raw[np.isfinite(raw['temperature']) & np.isfinite(raw['vibration'])]\nnp.testing.assert_equal(clean,expected)\nnp.testing.assert_equal(row_ids,clean['id'])\nassert removed_count==len(raw)-len(clean)",
+          "feedback": "Combine both finiteness conditions and use one mask for all fields."
+        }
+      ],
+      "hints": [
+        "Finite means an ordinary number, not a missing number (NaN) or infinity. A mask is a True/False decision for each row. Keeping the same row across every column preserves its meaning.",
+        "Combine both finiteness masks with elementwise AND.",
+        "Make one mask; select clean rows; extract aligned IDs; count removed.",
+        "Do not discard temperature 200 solely because it looks unusual without an authored policy.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/sensors.csv', names=True, delimiter=',')\nraw_copy = raw.copy()\nduplicate_ids = len(raw) - len(np.unique(raw['id']))\nvalid = np.isfinite(raw['temperature']) & np.isfinite(raw['vibration'])\nclean = raw[valid].copy()\nrow_ids = clean['id'].copy()\nremoved_count = len(raw) - len(clean)\nfeatures = np.column_stack((clean['temperature'], clean['vibration']))\nmeans = features.mean(axis=0)\nscales = features.std(axis=0)\ndef standardize_features(values):\n    center = values.mean(axis=0)\n    spread = values.std(axis=0)\n    return (values - center) / np.where(spread == 0, 1, spread)\nnormalized = standardize_features(features)\nprint('Removed:', removed_count, 'Repeated IDs:', duplicate_ids)\nprint('Column means:', means)\n"
+      ]
+    },
+    {
+      "id": "normalize",
+      "title": "Normalize features safely",
+      "instruction": "Example: [20., 22.] has mean 21 and population spread 1, giving [-1., 1.]. A constant column has spread zero; divide by 1 instead so it becomes zeros. Construct features with temperature then vibration. Store column means and population scales; create normalized, using a safe denominator for a constant column. Implement standardize_features(values) as a reusable function and use it to create normalized.",
+      "concept": "A feature is a measured column. Standardizing subtracts that column’s average and divides by its standard deviation (its typical spread). axis=0 means calculate separately down each column.",
+      "why": "Each measurement has its own units and scale.",
+      "expected": "Finite standardized values; correct column statistics and preserved raw input.",
+      "checks": [
+        {
+          "label": "Feature order and statistics",
+          "code": "np.testing.assert_allclose(features,np.column_stack((clean['temperature'],clean['vibration'])))\nnp.testing.assert_allclose(means,features.mean(axis=0))\nnp.testing.assert_allclose(scales,features.std(axis=0))",
+          "feedback": "Reduce across rows to obtain one statistic per feature."
+        },
+        {
+          "label": "Normalization and raw preservation",
+          "code": "expected=(features-means)/np.where(scales==0,1,scales)\nnp.testing.assert_allclose(normalized,expected)\nassert np.isfinite(normalized).all()\nfor field in raw.dtype.names:\n    np.testing.assert_allclose(raw[field],raw_copy[field],equal_nan=True)",
+          "feedback": "Choose a safe scale for constant features and avoid in-place changes to raw."
+        },
+        {
+          "label": "Constant-feature behavior",
+          "code": "np.testing.assert_allclose(standardize_features(np.array([[1.,4.],[3.,4.]])),[[-1,0],[1,0]])",
+          "feedback": "Your reusable function must avoid division by a zero scale."
+        }
+      ],
+      "hints": [
+        "A feature is a measured column. Standardizing subtracts that column’s average and divides by its standard deviation (its typical spread). axis=0 means calculate separately down each column.",
+        "Use axis=0 and population standard deviation.",
+        "Stack features; calculate means/scales; center and safely divide.",
+        "Replace zero scales with one so centered constant columns remain zero.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/sensors.csv', names=True, delimiter=',')\nraw_copy = raw.copy()\nduplicate_ids = len(raw) - len(np.unique(raw['id']))\nvalid = np.isfinite(raw['temperature']) & np.isfinite(raw['vibration'])\nclean = raw[valid].copy()\nrow_ids = clean['id'].copy()\nremoved_count = len(raw) - len(clean)\nfeatures = np.column_stack((clean['temperature'], clean['vibration']))\nmeans = features.mean(axis=0)\nscales = features.std(axis=0)\ndef standardize_features(values):\n    center = values.mean(axis=0)\n    spread = values.std(axis=0)\n    return (values - center) / np.where(spread == 0, 1, spread)\nnormalized = standardize_features(features)\nprint('Removed:', removed_count, 'Repeated IDs:', duplicate_ids)\nprint('Column means:', means)\n"
+      ]
+    }
+  ],
+  "level": "beginner"
+}

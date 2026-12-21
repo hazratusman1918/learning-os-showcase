@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-filter",
+  "simple": [
+    "Start with a column. Compare its values with a threshold. The result is a Boolean Series: one True or False decision per row.",
+    "Pass that mask to the table to keep the True rows. The original rows are not deleted. This is the NumPy mask idea with row labels attached."
+  ],
+  "why": "Filtering answers questions such as “Which students scored at least 80?” Separating the mask lets you inspect why a row was included.",
+  "takeaway": "Column → comparison → decisions → selected records.",
+  "objectives": [
+    "Build and inspect a Boolean Series before selecting rows.",
+    "Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input."
+  ],
+  "mentalModel": "Column → comparison → decisions → selected records.",
+  "vocabulary": [
+    [
+      "Mask",
+      "A labeled sequence of True/False decisions."
+    ],
+    [
+      "Predicate",
+      "A condition whose result is true or false."
+    ],
+    [
+      "Alignment",
+      "Matching decisions to rows by their labels."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "and combines Pandas conditions.",
+      "correction": "Use & for elementwise AND and | for OR, with parentheses around comparisons."
+    },
+    {
+      "belief": "A mask made from unrelated row labels is safe.",
+      "correction": "A Boolean Series aligns by index; make it from the table you intend to filter."
+    }
+  ],
+  "depth": {
+    "detailed": "Build high = df[\"score\"] >= 80 and low = df[\"score\"] <= 90. Then mask = high & low. Only later condense to (df[\"score\"] >= 80) & (df[\"score\"] <= 90). isin([\"Lahore\", \"Karachi\"]) tests membership; between(80, 90) includes both bounds by default.",
+    "technical": "With nullable Boolean data, missing decisions need an explicit interpretation. Do not replace unknown with False automatically without considering the question. Avoid mixing Python scalar and/or with vectorized Boolean operators."
+  },
+  "worked": {
+    "filename": "pd-filter.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nscores = df[\"score\"]\nmask = scores >= 80\nselected = df[mask]\nprint(selected[\"name\"].tolist())",
+    "output": "['Ali', 'Sara', 'Noor']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Use & for elementwise AND and | for OR, with parentheses around comparisons."
+      },
+      {
+        "title": "Create the table of names and scores.",
+        "syntax": "Create the table of names and scores.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "A Boolean Series aligns by index; make it from the table you intend to filter."
+      },
+      {
+        "title": "Select one column as a labeled Series.",
+        "syntax": "Select one column as a labeled Series.",
+        "state": "Inspect df and scores. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "A Boolean Series aligns by index; make it from the table you intend to filter."
+      },
+      {
+        "title": "Compare each score to 80",
+        "syntax": "Compare each score to 80. Keep the label beside each Boolean decision.",
+        "state": "Inspect df and mask. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "A Boolean Series aligns by index; make it from the table you intend to filter."
+      },
+      {
+        "title": "Use the Boolean Series to keep True rows; the source remains unchanged.",
+        "syntax": "Use the Boolean Series to keep True rows; the source remains unchanged.",
+        "state": "selected contains Ali 82, Sara 91 and Noor 88; labels 0, 2 and 4 preserve their original identities.",
+        "returned": "DataFrame",
+        "misunderstanding": "Use & for elementwise AND and | for OR, with parentheses around comparisons.",
+        "before": "mask is True, False, True, False, True for the five rows."
+      },
+      {
+        "title": "Print only the names of selected records.",
+        "syntax": "Print only the names of selected records.",
+        "state": "Inspect df and selected. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "A Boolean Series aligns by index; make it from the table you intend to filter."
+      }
+    ],
+    "notice": [
+      "selected contains Ali 82, Sara 91 and Noor 88; labels 0, 2 and 4 preserve their original identities.",
+      "Column → comparison → decisions → selected records."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Column → comparison → decisions → selected records.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create the table of names and scores.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create the table of names and scores."
+        },
+        {
+          "operation": "Select one column as a labeled Series.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "scores",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "score"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Select one column as a labeled Series."
+        },
+        {
+          "operation": "Compare each score to 80",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "mask",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Compare each score to 80. Keep the label beside each Boolean decision."
+        },
+        {
+          "operation": "Use the Boolean Series to keep True rows; the source remains unchanged.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "mask",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "2",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Use the Boolean Series to keep True rows; the source remains unchanged."
+        },
+        {
+          "operation": "Print only the names of selected records.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "2",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Print only the names of selected records."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the selected names at a threshold of 90.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nscores = df[\"score\"]\nmask = scores >= 90\nselected = df[mask]\nprint(selected[\"name\"].tolist())",
+    "output": "['Sara']",
+    "tests": "assert True",
+    "options": [
+      "Only Sara has score at least 90.",
+      "A larger threshold always selects more rows."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Only Sara has score at least 90.",
+      "Only Sara has score at least 90."
+    ]
+  },
+  "implementation": {
+    "goal": "Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input.",
+    "known": [
+      "NumPy Boolean masks",
+      "Selecting a Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Select the score Series.",
+      "Compare each value with the inclusive threshold.",
+      "Use the mask to select a new table."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    scores = df[\"score\"]\n    mask = scores >= 80\n    return df[mask].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [80, 79, 95, None]}, index=[4, 1, 8, 6])\nbefore = df.copy()\nassert solve(df).index.tolist() == [4, 8]\nassert solve(df.iloc[:0]).empty\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df).index.tolist() == [4, 8]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]).empty",
+        "meaning": "An input with no rows must return an empty result without failing."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Comparing score with 80 creates a labeled True/False sequence called a Boolean mask. It does not yet remove records."
+      },
+      {
+        "title": "Direction",
+        "text": "Select the score Series."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Select the score Series.\nCompare each value with the inclusive threshold.\nUse the mask to select a new table."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    scores = df[\"score\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Build each condition separately. Combine Pandas comparisons using parentheses and & for both or | for either. Python and/or does not compare entire Series element by element."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return rows scoring from 70 through 90 inclusive whose city is Lahore or Karachi.",
+    "known": [
+      "NumPy Boolean masks",
+      "Selecting a Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return rows scoring from 70 through 90 inclusive whose city is Lahore or Karachi.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Build a score-range mask and a city-membership mask separately.",
+      "Combine with elementwise AND and select."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    score_ok = df[\"score\"].between(70, 90)\n    city_ok = df[\"city\"].isin([\"Lahore\", \"Karachi\"])\n    return df[score_ok & city_ok].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [70, 90, 91, 80], \"city\": [\"Lahore\", \"Karachi\", \"Lahore\", \"Multan\"]})\nassert solve(df).index.tolist() == [0, 1]\nassert len(df) == 4",
+    "checks": [
+      {
+        "code": "assert solve(df).index.tolist() == [0, 1]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(df) == 4",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Column → comparison → decisions → selected records."
+      },
+      {
+        "title": "Direction",
+        "text": "Build a score-range mask and a city-membership mask separately."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Build a score-range mask and a city-membership mask separately.\nCombine with elementwise AND and select."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    score_ok = df[\"score\"].between(70, 90)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Filtering answers questions such as “Which students scored at least 80?” Separating the mask lets you inspect why a row was included. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "AND versus OR",
+      "question": "high and low are separate Boolean masks. | means either condition; & means both. No score can be at least 80 and below 65 simultaneously. Predict which extra row | keeps. Which row is added by OR? Why would AND select no rows?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nhigh = df[\"score\"] >= 80\nlow = df[\"score\"] < 65\nselected = df[high | low]\nprint(selected[\"name\"].tolist())",
+      "tests": "assert selected[\"name\"].tolist() == [\"Ali\", \"Ahmed\", \"Sara\", \"Noor\"]\nassert not (high & low).any()"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[df[\"score\"] > 80].copy()\nprint(solve(pd.DataFrame({\"score\": [80, 81]}))[\"score\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[df[\"score\"] > 80].copy()",
+    "observedOutput": "[81]",
+    "prompt": "The boundary score 80 is missing. Is the bug in selection or in the comparison?",
+    "explanation": "The predicate uses > rather than >=. Boundary tests reveal off-by-one-style mistakes in numeric filters."
+  },
+  "reflection": "Explain df[df[\"score\"] >= 80] by naming its three intermediate objects.",
+  "reflectionChecks": [
+    "Build and inspect a Boolean Series before selecting rows.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "How do you combine two Boolean Series element by element?",
+    "options": [
+      "With Python and.",
+      "With &, using parentheses for full comparisons.",
+      "With a comma."
+    ],
+    "correct": 1,
+    "explanation": "With &, using parentheses for full comparisons."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/indexing.html"
+    }
+  ],
+  "review": {
+    "kind": "code",
+    "prompt": "Closed book: Return rows whose score is at least 80. Preserve row order and labels; do not mutate the input. Write a complete solve(df) function, including the Pandas import.",
+    "reference": "import pandas as pd\ndef solve(df):\n    scores = df[\"score\"]\n    mask = scores >= 80\n    return df[mask].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [80, 79, 95, None]}, index=[4, 1, 8, 6])\nbefore = df.copy()\nassert solve(df).index.tolist() == [4, 8]\nassert solve(df.iloc[:0]).empty\nassert df.equals(before)"
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Which students scored at least 80? Decide for each row, then keep students whose decision is True.",
+      "explanation": [
+        "Comparing score with 80 creates a labeled True/False sequence called a Boolean mask. It does not yet remove records.",
+        "Passing that mask to df keeps complete rows marked True. Names stay beside their own scores, and original row labels remain attached."
+      ],
+      "bridge": "Remember Boolean masks from NumPy. Pandas uses the same decision-then-selection idea, with labels attached to decisions.",
+      "terms": [
+        [
+          "Boolean mask",
+          "One True/False decision for each row."
+        ],
+        [
+          "Condition",
+          "A question such as score ≥ 80."
+        ],
+        [
+          "Filter",
+          "Keep rows satisfying a condition."
+        ]
+      ],
+      "worked": "Select qualifying students in two steps: scores >= 80 creates the decisions; df[mask] applies them. The result keeps labels 0, 2 and 4.",
+      "practice": "Build each condition separately. Combine Pandas comparisons using parentheses and & for both or | for either. Python and/or does not compare entire Series element by element.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "The mask is True at labels 0, 2 and 4. Highlights mark those complete source records before selection.",
+          "operation": "selected = df[mask]",
+          "result": "selected contains Ali 82, Sara 91 and Noor 88; labels 0, 2 and 4 preserve their original identities.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [],
+              "keys": [],
+              "focusRows": [
+                "0",
+                "2",
+                "4"
+              ]
+            },
+            {
+              "label": "mask",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "2",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ],
+          "inputs": 2
+        }
+      ]
+    }
+  }
+}

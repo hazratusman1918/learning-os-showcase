@@ -1,0 +1,831 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-terminal",
+  "simple": [
+    "Begin with the computer’s filing system, then the place where commands are entered, then how location changes their meaning. You will model a few commands in Python after these ideas are clear. No command in this lesson runs in your real terminal.",
+    "Imagine a lab folder containing data and src. data contains raw.csv. The name raw.csv identifies an entry only when you know its container. Starting at /lab, the path data/raw.csv reaches it; starting at /lab/data, raw.csv is enough. Same file, different starting point.",
+    "The directory tree in the exercise is a dictionary: directory paths are keys, and lists of immediate entry names are values. A full path present as a key is a modeled directory. An entry that has no directory key is treated as a file. This is a teaching convention, not how an operating system stores directories."
+  ],
+  "why": "A training script can read the wrong data when launched from another directory.",
+  "takeaway": "A terminal command acts relative to a current directory; inspect that state before changing files.",
+  "objectives": [
+    "Explain filesystem, file, directory (folder), terminal before using them.",
+    "Implement navigate(cwd, commands) for a simulated shell. Support pwd, cd NAME, cd .. and ls against tree; reject unknown commands/directories. Return final path and observed output.",
+    "Implement list_files(tree, cwd) returning sorted direct child file paths only (exclude directory keys)."
+  ],
+  "mentalModel": "First find your current folder. Listing shows its contents; changing folder changes where later relative names begin. Neither action copies your files.",
+  "vocabulary": [
+    [
+      "Filesystem",
+      "The organization of stored files and directories, together with rules for naming and accessing them. Think of a hierarchy of containers, not a flat list of names."
+    ],
+    [
+      "File",
+      "A named item containing data, such as source code, text or an image. A filename alone does not tell you which directory contains it."
+    ],
+    [
+      "Directory (folder)",
+      "A container of named entries, which can be files or other directories. A directory can be empty."
+    ],
+    [
+      "Terminal",
+      "The text interface through which you send input to a command-line program and see its output. It is the interface, not the command language itself."
+    ],
+    [
+      "Shell",
+      "The program that interprets commands entered through a terminal. PowerShell, Bash and cmd have different rules. This lesson implements only four simplified commands."
+    ],
+    [
+      "Command and argument",
+      "A command requests an operation. An argument gives that operation extra information: in cd data, cd is the command and data identifies the destination."
+    ],
+    [
+      "Current working directory (cwd)",
+      "The directory used as the starting location for relative paths. Changing cwd changes your point of reference; it does not move files."
+    ],
+    [
+      "Path and component",
+      "A path describes a location. In /lab/data, lab and data are components separated by /. This lesson uses POSIX-style paths even on Windows."
+    ],
+    [
+      "Root, parent and child",
+      "The root is the top of a filesystem tree, represented here by /. A parent contains a directory; a child is directly inside it. The parent of /lab/data is /lab."
+    ],
+    [
+      "pwd, ls and cd",
+      "In this simulation, pwd reports cwd, ls lists its immediate entries, and cd changes cwd. cd .. means move to the parent. These are not a complete portable shell reference."
+    ],
+    [
+      "Simulation and state",
+      "A simulation represents selected behavior with simpler data. State is the information that persists between steps: here, a path string and an output list."
+    ],
+    [
+      "PurePosixPath",
+      "A Python object for manipulating POSIX-style path names without reading, creating or checking actual files. Its slash operator joins path components."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "cd copies a directory.",
+      "correction": "cd changes the current directory after checking the destination; it neither copies a directory nor moves its contents."
+    },
+    {
+      "belief": "Does cd data create data or move any files?",
+      "correction": "No. In this simulation it changes cwd only after finding the destination in the directory tree. Contents stay in place."
+    }
+  ],
+  "depth": {
+    "detailed": "pwd and ls observe the current location. Their results are appended to the output list so the caller can inspect what was observed. cd changes only the location; it produces no observation in this contract. To understand a sequence, track cwd after each command and output after each observation. Before accepting a destination, check it exists as a directory key. From /lab/data, cd .. returns to /lab. From /lab, cd .. would propose /, which is absent from this small tree and must be rejected. A real filesystem has a root; our model deliberately contains only a small subtree.",
+    "technical": "The worked example constructs a path object and joins a child name. It does not actually call cd. Binding cwd to the joined path models a changed location, while the represented directory contents remain the same. This distinction prevents “a new path value” from being mistaken for “a newly created folder”. In the implementation, process commands in their supplied order. Return both the final location and accumulated observations. In the advanced task, inspect only direct children, construct each full child path, remove modeled directories and sort what remains. Sorting makes output predictable; it does not change the stored tree."
+  },
+  "worked": {
+    "filename": "dev-terminal.py",
+    "code": "from pathlib import PurePosixPath\ncwd = PurePosixPath('/lab')\ncwd = cwd / 'data'\nprint(cwd)",
+    "output": "/lab/data",
+    "tests": "assert str(cwd) == \"/lab/data\"",
+    "steps": [
+      {
+        "title": "Import path operations",
+        "syntax": "Import binds PurePosixPath so later code can construct a path object.",
+        "state": "The name PurePosixPath is available; cwd does not exist yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "A relative name is interpreted from cwd. Changing cwd changes which full location that name describes."
+      },
+      {
+        "title": "Represent the starting location",
+        "syntax": "The constructor reads /lab as path text; assignment binds cwd to the resulting object.",
+        "state": "cwd represents /lab. No filesystem access occurs.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "A relative name is interpreted from cwd. Changing cwd changes which full location that name describes."
+      },
+      {
+        "title": "Join a child name",
+        "syntax": "The path slash operator forms /lab/data and assignment replaces the binding of cwd.",
+        "state": "cwd now represents /lab/data. No directory was copied or created.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "A relative name is interpreted from cwd. Changing cwd changes which full location that name describes."
+      },
+      {
+        "title": "Display the modeled location",
+        "syntax": "print converts the path to visible text.",
+        "state": "The screen shows /lab/data; cwd still represents that path.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows /lab/data; cwd still represents that path.",
+        "misunderstanding": "No. In this simulation it changes cwd only after finding the destination in the directory tree. Contents stay in place."
+      }
+    ],
+    "notice": [
+      "A terminal command acts relative to a current directory; inspect that state before changing files.",
+      "Simulation: a path is a location in a tree; cd changes the base, ls observes it. Nothing runs in your host shell.",
+      "The implementation ignores cd and observations. Preserve the command order and check the destination."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Follow the current location",
+      "caption": "Joining a path changes the modeled location, not the directory contents.",
+      "frames": [
+        {
+          "description": "Follow the current location",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Start",
+              "lines": [
+                "not set"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Join child",
+              "lines": [
+                "not joined yet"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Current path",
+              "lines": [
+                "not set"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "/",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "becomes",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Follow the current location",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Start",
+              "lines": [
+                "/lab"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Join child",
+              "lines": [
+                "not joined yet"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Current path",
+              "lines": [
+                "/lab"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "/",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "becomes",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Follow the current location",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Start",
+              "lines": [
+                "/lab"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Join child",
+              "lines": [
+                "/lab + data"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Current path",
+              "lines": [
+                "/lab/data"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "/",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "becomes",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Follow the current location",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Start",
+              "lines": [
+                "/lab"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Join child",
+              "lines": [
+                "/lab + data"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Current path",
+              "lines": [
+                "/lab/data"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "/",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "becomes",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "from pathlib import PurePosixPath\nprint(PurePosixPath('/lab/data').parent)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "/lab",
+    "options": [
+      "parent removes the last path component.",
+      "cd copies a directory."
+    ],
+    "correct": 0,
+    "feedback": [
+      "parent removes the last path component.",
+      "Revisit the state: parent removes the last path component."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement navigate(cwd, commands) for a simulated shell. Support pwd, cd NAME, cd .. and ls against tree; reject unknown commands/directories. Return final path and observed output.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "from pathlib import PurePosixPath: from identifies the module containing a definition; import binds that definition in this program. pathlib is Python’s path library.",
+      "PurePosixPath('/lab'): Construct a path object from the quoted text /lab. A leading slash makes this path absolute in the POSIX model.",
+      "cwd / 'data': For a path object, / joins a child name; it is not numeric division. The result is a new path object.",
+      ".parent, str(path), list(entries): parent reads the containing path, str makes displayable path text, and list makes a list of entries.",
+      "startswith('cd '), command[3:], rstrip('/'): Check the command prefix; select text after its first three characters; or remove trailing slashes when forming child paths. These manipulate strings, not directories."
+    ],
+    "before": [
+      "Implement navigate(cwd, commands) for a simulated shell. Support pwd, cd NAME, cd .. and ls against tree; reject unknown commands/directories. Return final path and observed output.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Parse one supported command at a time.",
+      "Resolve cd against cwd; verify it is a known directory.",
+      "Append observations without changing the tree."
+    ],
+    "starter": "tree = {\"/lab\": [\"data\", \"src\"], \"/lab/data\": [\"raw.csv\"], \"/lab/src\": []}\ndef navigate(cwd, commands):\n    pass",
+    "solution": "from pathlib import PurePosixPath\ntree = {\"/lab\": [\"data\", \"src\"], \"/lab/data\": [\"raw.csv\"], \"/lab/src\": []}\ndef navigate(cwd, commands):\n    output = []\n    for command in commands:\n        if command == 'pwd': output.append(cwd)\n        elif command == 'ls': output.append(list(tree[cwd]))\n        elif command.startswith('cd '):\n            arg = command[3:]\n            dest = str(PurePosixPath(cwd).parent) if arg == '..' else str(PurePosixPath(cwd) / arg)\n            if dest not in tree: raise ValueError('not a directory')\n            cwd = dest\n        else: raise ValueError('unsupported simulated command')\n    return cwd, output",
+    "tests": "assert navigate('/lab', ['cd data','pwd','ls']) == ('/lab/data', ['/lab/data',['raw.csv']])\nassert navigate('/lab/data',['cd ..'])[0] == '/lab'\ntry: navigate('/lab',['rm -rf /'])\nexcept ValueError: pass\nelse: raise AssertionError('unsupported command')",
+    "checks": [
+      {
+        "code": "assert navigate('/lab', ['cd data','pwd','ls']) == ('/lab/data', ['/lab/data',['raw.csv']])",
+        "meaning": "Checks the promised observable behavior: navigate('/lab', ['cd data','pwd','ls']) == ('/lab/data', ['/lab/data',['raw.csv']])"
+      },
+      {
+        "code": "assert navigate('/lab/data',['cd ..'])[0] == '/lab'",
+        "meaning": "Checks the promised observable behavior: navigate('/lab/data',['cd ..'])[0] == '/lab'"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement navigate(cwd, commands) for a simulated shell. Support pwd, cd NAME, cd .. and ls against tree; reject unknown commands/directories. Return final path and observed output."
+      },
+      {
+        "title": "Direction",
+        "text": "Parse one supported command at a time. Resolve cd against cwd; verify it is a known directory. Append observations without changing the tree."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Parse one supported command at a time.\nResolve cd against cwd; verify it is a known directory.\nAppend observations without changing the tree."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "from pathlib import PurePosixPath\ntree = {\"/lab\": [\"data\", \"src\"], \"/lab/data\": [\"raw.csv\"], \"/lab/src\": []}\ndef navigate(cwd, commands):\n    output = []\n    for command in commands:\n        if command == 'pwd': output.append(cwd)\n        elif command == 'ls': output.append(list(tree[cwd]))"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement list_files(tree, cwd) returning sorted direct child file paths only (exclude directory keys).",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement list_files(tree, cwd) returning sorted direct child file paths only (exclude directory keys).",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def list_files(tree, cwd):\n    pass",
+    "solution": "def list_files(tree, cwd):\n    return sorted(cwd.rstrip('/') + '/' + name for name in tree[cwd] if cwd.rstrip('/') + '/' + name not in tree)",
+    "tests": "assert list_files({'/p':['z.txt','sub','a.txt'],'/p/sub':[]},'/p') == ['/p/a.txt','/p/z.txt']\nassert list_files({'/p':[]},'/p') == []",
+    "checks": [
+      {
+        "code": "assert list_files({'/p':['z.txt','sub','a.txt'],'/p/sub':[]},'/p') == ['/p/a.txt','/p/z.txt']",
+        "meaning": "Checks the promised observable behavior: list_files({'/p':['z.txt','sub','a.txt'],'/p/sub':[]},'/p') == ['/p/a.txt','/p/z.txt']"
+      },
+      {
+        "code": "assert list_files({'/p':[]},'/p') == []",
+        "meaning": "Checks the promised observable behavior: list_files({'/p':[]},'/p') == []"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement list_files(tree, cwd) returning sorted direct child file paths only (exclude directory keys)."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def list_files(tree, cwd):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "from pathlib import PurePosixPath\ncwd = PurePosixPath('/lab')\ncwd = cwd / 'data'\nprint(cwd)",
+      "tests": "assert str(cwd) == \"/lab/data\""
+    }
+  ],
+  "debug": {
+    "code": "tree = {'/lab':['data'], '/lab/data':[]}\ndef navigate(cwd, commands):\n    return '/lab', []",
+    "starter": "tree = {'/lab':['data'], '/lab/data':[]}\ndef navigate(cwd, commands):\n    return '/lab', []",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The implementation ignores cd and observations. Preserve the command order and check the destination.",
+    "explanation": "The implementation ignores cd and observations. Preserve the command order and check the destination.",
+    "tests": "assert navigate('/lab', ['cd data','pwd','ls']) == ('/lab/data', ['/lab/data',['raw.csv']])\nassert navigate('/lab/data',['cd ..'])[0] == '/lab'\ntry: navigate('/lab',['rm -rf /'])\nexcept ValueError: pass\nelse: raise AssertionError('unsupported command')"
+  },
+  "reflection": "Explain terminal & filesystem to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "A terminal command acts relative to a current directory; inspect that state before changing files.",
+    "Give a counterexample to: cd copies a directory.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "parent removes the last path component.",
+      "cd copies a directory."
+    ],
+    "correct": 0,
+    "explanation": "parent removes the last path component."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement list_files(tree, cwd) returning sorted direct child file paths only (exclude directory keys).",
+    "reference": "def list_files(tree, cwd):\n    return sorted(cwd.rstrip('/') + '/' + name for name in tree[cwd] if cwd.rstrip('/') + '/' + name not in tree)"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/library/pathlib.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "Begin with the computer’s filing system, then the place where commands are entered, then how location changes their meaning. You will model a few commands in Python after these ideas are clear. No command in this lesson runs in your real terminal.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Locate before you act",
+        "paragraphs": [
+          "Imagine a lab folder containing data and src. data contains raw.csv. The name raw.csv identifies an entry only when you know its container. Starting at /lab, the path data/raw.csv reaches it; starting at /lab/data, raw.csv is enough. Same file, different starting point.",
+          "The directory tree in the exercise is a dictionary: directory paths are keys, and lists of immediate entry names are values. A full path present as a key is a modeled directory. An entry that has no directory key is treated as a file. This is a teaching convention, not how an operating system stores directories."
+        ]
+      },
+      {
+        "title": "Separate observation from change",
+        "paragraphs": [
+          "pwd and ls observe the current location. Their results are appended to the output list so the caller can inspect what was observed. cd changes only the location; it produces no observation in this contract. To understand a sequence, track cwd after each command and output after each observation.",
+          "Before accepting a destination, check it exists as a directory key. From /lab/data, cd .. returns to /lab. From /lab, cd .. would propose /, which is absent from this small tree and must be rejected. A real filesystem has a root; our model deliberately contains only a small subtree."
+        ]
+      },
+      {
+        "title": "Translate the model into Python",
+        "paragraphs": [
+          "The worked example constructs a path object and joins a child name. It does not actually call cd. Binding cwd to the joined path models a changed location, while the represented directory contents remain the same. This distinction prevents “a new path value” from being mistaken for “a newly created folder”.",
+          "In the implementation, process commands in their supplied order. Return both the final location and accumulated observations. In the advanced task, inspect only direct children, construct each full child path, remove modeled directories and sort what remains. Sorting makes output predictable; it does not change the stored tree."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "from pathlib import PurePosixPath",
+        "from identifies the module containing a definition; import binds that definition in this program. pathlib is Python’s path library."
+      ],
+      [
+        "PurePosixPath('/lab')",
+        "Construct a path object from the quoted text /lab. A leading slash makes this path absolute in the POSIX model."
+      ],
+      [
+        "cwd / 'data'",
+        "For a path object, / joins a child name; it is not numeric division. The result is a new path object."
+      ],
+      [
+        ".parent, str(path), list(entries)",
+        "parent reads the containing path, str makes displayable path text, and list makes a list of entries."
+      ],
+      [
+        "startswith('cd '), command[3:], rstrip('/')",
+        "Check the command prefix; select text after its first three characters; or remove trailing slashes when forming child paths. These manipulate strings, not directories."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Does cd data create data or move any files?",
+        "answer": "No. In this simulation it changes cwd only after finding the destination in the directory tree. Contents stay in place."
+      },
+      {
+        "question": "Why can the same relative filename refer to different files?",
+        "answer": "A relative name is interpreted from cwd. Changing cwd changes which full location that name describes."
+      }
+    ],
+    "focus": {
+      "problem": "You want to see the files in your school notes folder without clicking through a file explorer. What does typing a command actually do?",
+      "explanation": [
+        "A terminal is a text interface. A shell is the program that interprets what you type. Our small simulation understands only a few commands.",
+        "First find your current folder. Listing shows its contents; changing folder changes where later relative names begin. Neither action copies your files."
+      ],
+      "bridge": "Remember the folder tree: a child is inside a folder, and its parent is one level above. The simulation represents this tree with a dictionary.",
+      "terms": [
+        [
+          "Terminal",
+          "A text interface for entering commands and seeing output."
+        ],
+        [
+          "Current directory",
+          "The folder used as the starting point for relative locations."
+        ],
+        [
+          "Command",
+          "An instruction such as list contents or change folder."
+        ]
+      ],
+      "worked": "Join data onto the path /lab, giving /lab/data. PurePosixPath manipulates path text without changing any real folder. Its / operator joins a child name; print shows the resulting location.",
+      "practice": "The simulated pwd reports the current folder, ls lists its entries, and cd changes it. cd .. moves to the parent. Process commands in order and reject a destination absent from the modeled tree.",
+      "visual": {
+        "type": "mechanism",
+        "title": "One folder, two children",
+        "caption": "cd data changes the current location; it does not move or duplicate files.",
+        "frames": [
+          {
+            "description": "One folder, two children",
+            "height": 260,
+            "nodes": [
+              {
+                "id": "lab",
+                "label": "/lab",
+                "lines": [
+                  "start here"
+                ],
+                "x": 225,
+                "y": 5,
+                "w": 180,
+                "h": 85,
+                "kind": "file"
+              },
+              {
+                "id": "data",
+                "label": "data/",
+                "lines": [
+                  "raw.csv"
+                ],
+                "x": 65,
+                "y": 155,
+                "w": 180,
+                "h": 85,
+                "kind": "file"
+              },
+              {
+                "id": "src",
+                "label": "src/",
+                "lines": [],
+                "x": 390,
+                "y": 155,
+                "w": 180,
+                "h": 65,
+                "kind": "file"
+              }
+            ],
+            "edges": [
+              {
+                "from": "lab",
+                "to": "data",
+                "label": "cd data",
+                "points": [
+                  [
+                    265,
+                    90
+                  ],
+                  [
+                    155,
+                    155
+                  ]
+                ],
+                "labelX": 185,
+                "labelY": 120
+              },
+              {
+                "from": "lab",
+                "to": "src",
+                "label": "contains",
+                "points": [
+                  [
+                    365,
+                    90
+                  ],
+                  [
+                    480,
+                    155
+                  ]
+                ],
+                "labelX": 445,
+                "labelY": 120
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

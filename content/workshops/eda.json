@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "id": "eda",
+  "version": 1,
+  "kind": "project",
+  "level": "beginner",
+  "title": "Messy-data investigation · Beginner",
+  "objective": "Question: what are the recorded sales totals by city after applying a clear cleaning rule? These 122 fictional rows contain copied orders, inconsistent city names, missing or unreadable amounts, a negative amount, an unreadable date and a very large amount. A clean table is not proof the records are true.",
+  "starterCode": "import pandas as pd\n# Read the data first, then build your investigation.\n",
+  "steps": [
+    {
+      "id": "inspect",
+      "title": "Look before changing anything",
+      "instruction": "Load /datasets/messy-orders.csv into raw with pd.read_csv. Save raw_copy = raw.copy(deep=True). Print raw.head(), raw.dtypes and raw.isna().sum(). Set repeated to the count from raw.duplicated().sum(). Do not remove anything yet.",
+      "concept": "A DataFrame is a table. A missing value is an empty or unknown entry. A duplicate here means a complete row copied exactly. Example: two identical receipts should not count as two sales.",
+      "why": "Keeping the source lets you check whether cleaning lost or changed information.",
+      "expected": "raw, an independent raw_copy, and repeated computed from the source.",
+      "checks": [
+        {
+          "label": "Original records preserved",
+          "code": "import pandas as pd\n_source = pd.read_csv('/datasets/messy-orders.csv')\n_expected = _source.copy(deep=True)\n_expected['source_row'] = range(len(_expected))\n_expected['city'] = _expected['city'].str.strip().str.title()\n_expected['amount'] = pd.to_numeric(_expected['amount'], errors='coerce')\n_expected['date'] = pd.to_datetime(_expected['date'], errors='coerce')\n_bad = _source.duplicated() | _expected['amount'].isna() | (_expected['amount'] < 0) | _expected['date'].isna()\npd.testing.assert_frame_equal(raw, _source)\npd.testing.assert_frame_equal(raw_copy, _source)\nassert raw is not raw_copy\nassert repeated == int(_source.duplicated().sum())",
+          "feedback": "Read the original file, copy it, and count complete repeated rows before cleaning."
+        }
+      ],
+      "hints": [
+        "Start with observation, not deletion.",
+        "Use pd.read_csv and .copy(deep=True).",
+        "raw.duplicated() marks extra identical rows True.",
+        "repeated = int(raw.duplicated().sum())",
+        "import pandas as pd\nraw = pd.read_csv('/datasets/messy-orders.csv')\nraw_copy = raw.copy(deep=True)\nrepeated = int(raw.duplicated().sum())\nwork = raw.copy(deep=True)\nwork['source_row'] = range(len(work))\nwork['city'] = work['city'].str.strip().str.title()\nwork['amount'] = pd.to_numeric(work['amount'], errors='coerce')\nwork['date'] = pd.to_datetime(work['date'], errors='coerce')\nbad = raw.duplicated() | work['amount'].isna() | (work['amount'] < 0) | work['date'].isna()\nclean = work.loc[~bad].copy()\nrejected = work.loc[bad].copy()\nsummary = clean.groupby('city')['amount'].sum()\nprint('Accepted:', len(clean), 'Rejected:', len(rejected))\nprint(summary)\n"
+      ]
+    },
+    {
+      "id": "prepare",
+      "title": "Make comparable values",
+      "instruction": "Create work from raw.copy(deep=True). Add source_row with range(len(work)): this is each row’s original position. Clean city with .str.strip().str.title(). Convert amount with pd.to_numeric(errors='coerce') and date with pd.to_datetime(errors='coerce'). Example: ' Lahore ' becomes 'Lahore'; 'unknown' becomes a missing number, never zero.",
+      "concept": "Parsing means interpreting text as a number or date. Coerce means mark text that cannot be interpreted as missing.",
+      "why": "Consistent types allow meaningful comparisons; a source position lets you explain each decision.",
+      "expected": "work with normalized cities, numeric amounts, parsed dates and source_row.",
+      "checks": [
+        {
+          "label": "Conversions and row trace",
+          "code": "import pandas as pd\n_source = pd.read_csv('/datasets/messy-orders.csv')\n_expected = _source.copy(deep=True)\n_expected['source_row'] = range(len(_expected))\n_expected['city'] = _expected['city'].str.strip().str.title()\n_expected['amount'] = pd.to_numeric(_expected['amount'], errors='coerce')\n_expected['date'] = pd.to_datetime(_expected['date'], errors='coerce')\n_bad = _source.duplicated() | _expected['amount'].isna() | (_expected['amount'] < 0) | _expected['date'].isna()\npd.testing.assert_frame_equal(work, _expected)",
+          "feedback": "Make a copy, keep row positions, trim city spaces, and convert amounts and dates without inventing values."
+        }
+      ],
+      "hints": [
+        "Treat missing as unknown, not as a sale of zero.",
+        "Use errors=\"coerce\" for both conversions.",
+        "Use str.strip before str.title.",
+        "work[\"source_row\"] = range(len(work))",
+        "import pandas as pd\nraw = pd.read_csv('/datasets/messy-orders.csv')\nraw_copy = raw.copy(deep=True)\nrepeated = int(raw.duplicated().sum())\nwork = raw.copy(deep=True)\nwork['source_row'] = range(len(work))\nwork['city'] = work['city'].str.strip().str.title()\nwork['amount'] = pd.to_numeric(work['amount'], errors='coerce')\nwork['date'] = pd.to_datetime(work['date'], errors='coerce')\nbad = raw.duplicated() | work['amount'].isna() | (work['amount'] < 0) | work['date'].isna()\nclean = work.loc[~bad].copy()\nrejected = work.loc[bad].copy()\nsummary = clean.groupby('city')['amount'].sum()\nprint('Accepted:', len(clean), 'Rejected:', len(rejected))\nprint(summary)\n"
+      ]
+    },
+    {
+      "id": "separate",
+      "title": "Keep rejected rows for review",
+      "instruction": "For this nonnegative-sales report, reject extra exact copies, missing/unreadable amounts, negative amounts and unreadable dates. A negative amount could be a refund: keep it in rejected for the owner to review. Combine these conditions into bad, then use work.loc[~bad].copy() as clean and work.loc[bad].copy() as rejected. Keep 999999: no upper business limit was supplied.",
+      "concept": "Quarantine means set a record aside, without destroying it. A rule is a stated choice, not a discovery that every excluded row is wrong.",
+      "why": "Every source row must appear once in either accepted or rejected records.",
+      "expected": "clean and rejected follow the stated rule, preserve source_row and account for all rows.",
+      "checks": [
+        {
+          "label": "Cleaning rule and rejected records",
+          "code": "import pandas as pd\n_source = pd.read_csv('/datasets/messy-orders.csv')\n_expected = _source.copy(deep=True)\n_expected['source_row'] = range(len(_expected))\n_expected['city'] = _expected['city'].str.strip().str.title()\n_expected['amount'] = pd.to_numeric(_expected['amount'], errors='coerce')\n_expected['date'] = pd.to_datetime(_expected['date'], errors='coerce')\n_bad = _source.duplicated() | _expected['amount'].isna() | (_expected['amount'] < 0) | _expected['date'].isna()\npd.testing.assert_frame_equal(clean, _expected.loc[~_bad])\npd.testing.assert_frame_equal(rejected, _expected.loc[_bad])\nassert len(clean)+len(rejected)==len(raw)",
+          "feedback": "Combine duplicate, amount and date conditions with |. Keep rejected records and keep unusually large valid values."
+        }
+      ],
+      "hints": [
+        "Reject a row when any stated rejection condition is true.",
+        "Use raw.duplicated() so source_row does not prevent finding copied rows.",
+        "Combine .isna(), amount < 0 and duplicate flags with |.",
+        "~bad selects rows not rejected.",
+        "import pandas as pd\nraw = pd.read_csv('/datasets/messy-orders.csv')\nraw_copy = raw.copy(deep=True)\nrepeated = int(raw.duplicated().sum())\nwork = raw.copy(deep=True)\nwork['source_row'] = range(len(work))\nwork['city'] = work['city'].str.strip().str.title()\nwork['amount'] = pd.to_numeric(work['amount'], errors='coerce')\nwork['date'] = pd.to_datetime(work['date'], errors='coerce')\nbad = raw.duplicated() | work['amount'].isna() | (work['amount'] < 0) | work['date'].isna()\nclean = work.loc[~bad].copy()\nrejected = work.loc[bad].copy()\nsummary = clean.groupby('city')['amount'].sum()\nprint('Accepted:', len(clean), 'Rejected:', len(rejected))\nprint(summary)\n"
+      ]
+    },
+    {
+      "id": "validate",
+      "title": "Check totals and explain limits",
+      "instruction": "Create summary = clean.groupby('city')['amount'].sum(). A group is rows sharing a city; sum adds their amounts. Print accepted and rejected counts plus summary. Then write the investigation below: name your policy, quote counts, explain the negative and large amounts, and state why this file cannot establish real city sales. A customer ID 99 lacks a verified customer lookup here, so do not claim every customer is valid.",
+      "concept": "Validation means checking that the result obeys your rule. It cannot prove the source reflects reality.",
+      "why": "A reproducible total must come with its assumptions and uncertainty.",
+      "expected": "summary matches the cleaned records; the raw source remains unchanged. Written conclusions are self-reviewed.",
+      "checks": [
+        {
+          "label": "Totals agree and original survives",
+          "code": "import pandas as pd\n_source = pd.read_csv('/datasets/messy-orders.csv')\n_expected = _source.copy(deep=True)\n_expected['source_row'] = range(len(_expected))\n_expected['city'] = _expected['city'].str.strip().str.title()\n_expected['amount'] = pd.to_numeric(_expected['amount'], errors='coerce')\n_expected['date'] = pd.to_datetime(_expected['date'], errors='coerce')\n_bad = _source.duplicated() | _expected['amount'].isna() | (_expected['amount'] < 0) | _expected['date'].isna()\npd.testing.assert_series_equal(summary, _expected.loc[~_bad].groupby('city')['amount'].sum())\npd.testing.assert_frame_equal(raw, _source)\npd.testing.assert_frame_equal(raw_copy, _source)",
+          "feedback": "Group only accepted rows. Check that the original data still matches the file."
+        }
+      ],
+      "hints": [
+        "Compute totals from clean, not raw.",
+        "Group on city and sum amount.",
+        "Compare accepted + rejected with the input count.",
+        "summary = clean.groupby(\"city\")[\"amount\"].sum()",
+        "import pandas as pd\nraw = pd.read_csv('/datasets/messy-orders.csv')\nraw_copy = raw.copy(deep=True)\nrepeated = int(raw.duplicated().sum())\nwork = raw.copy(deep=True)\nwork['source_row'] = range(len(work))\nwork['city'] = work['city'].str.strip().str.title()\nwork['amount'] = pd.to_numeric(work['amount'], errors='coerce')\nwork['date'] = pd.to_datetime(work['date'], errors='coerce')\nbad = raw.duplicated() | work['amount'].isna() | (work['amount'] < 0) | work['date'].isna()\nclean = work.loc[~bad].copy()\nrejected = work.loc[bad].copy()\nsummary = clean.groupby('city')['amount'].sum()\nprint('Accepted:', len(clean), 'Rejected:', len(rejected))\nprint(summary)\n"
+      ]
+    }
+  ]
+}

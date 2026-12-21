@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-losses",
+  "why": "A prediction is three units too high. Should the fitting process treat that like three separate one-unit mistakes?",
+  "simple": [
+    "Different error measures emphasize different behavior. Choose the operational question before turning errors into formulas.",
+    "Subtract outcome from prediction to form a signed error, then decide whether signs should cancel."
+  ],
+  "mentalModel": "A loss is the quantity the training procedure tries to reduce. An evaluation metric reports how useful the resulting predictions are for a chosen purpose. We may fit with squared error while reporting MAE and operating costs; the training objective does not replace that human decision.",
+  "takeaway": "A loss is the quantity the training procedure tries to reduce. An evaluation metric reports how useful the resulting predictions are for a chosen purpose. We may fit with squared error while reporting MAE and operating costs; the training objective does not replace that human decision.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "losses",
+      "A loss is the quantity the training procedure tries to reduce. An evaluation metric reports how useful the resulting predictions are for a chosen purpose. We may fit with squared error while reporting MAE and operating costs; the training objective does not replace that human decision."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "One missed event costs 100, one false alert costs 1. Is unweighted error count sufficient to encode those consequences? Answer yes or no.",
+    "reference": "Equal counting discards the stated asymmetry."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-losses:prediction",
+        "data-losses:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-losses:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-losses:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-losses:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-losses:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "Define one residual",
+        "text": "Prediction 5 and target 2 give 5−2=3. Absolute error is 3 and squared error is 9."
+      },
+      {
+        "title": "Aggregate deliberately",
+        "text": "For errors −1 and 3, MAE=(1+3)/2=2. MSE=(1+9)/2=5. Root mean squared error (RMSE) is √5, bringing squared units back to target units."
+      },
+      {
+        "title": "Separate optimization from usefulness",
+        "text": "A fitting routine may optimize squared error, but staff may care about average unit error and costly missed demand. Record both the training loss and chosen evaluation metric."
+      },
+      {
+        "title": "Challenge cancellation",
+        "text": "Errors −3 and 3 average to zero but are both mistakes. And if a miss costs 100 while a false alert costs 1, unweighted counts cannot encode those consequences."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Errors −1 and 3. MAE?",
+          "answer": {
+            "type": "number",
+            "value": 2
+          },
+          "options": [
+            "Average signed errors.",
+            "Average magnitudes 1 and 3."
+          ],
+          "correct": 1,
+          "explanation": "Average magnitudes 1 and 3.",
+          "hints": [
+            "Identify whether the task asks for signed, absolute or squared error, and whether it describes fitting or evaluation.",
+            "Method cue: Average magnitudes 1 and 3.",
+            "Reasoning check: Average magnitudes 1 and 3. Expected answer: 2. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Prediction 5, target 2. Squared error?",
+          "answer": {
+            "type": "number",
+            "value": 9
+          },
+          "options": [
+            "Square residual 3.",
+            "Absolute error and squared error coincide."
+          ],
+          "correct": 0,
+          "explanation": "Square residual 3.",
+          "hints": [
+            "Identify whether the task asks for signed, absolute or squared error, and whether it describes fitting or evaluation.",
+            "Method cue: Square residual 3.",
+            "Reasoning check: Square residual 3. Expected answer: 9. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner reports zero mean signed error and claims accurate predictions. Does that follow: yes or no? Provide opposite nonzero errors that cancel.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Zero bias summary guarantees low loss.",
+            "Opposite errors can cancel."
+          ],
+          "correct": 1,
+          "explanation": "Opposite errors can cancel.",
+          "hints": [
+            "Identify whether the task asks for signed, absolute or squared error, and whether it describes fitting or evaluation.",
+            "Method cue: Opposite errors can cancel.",
+            "Reasoning check: Opposite errors can cancel. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "RMSE has the same units as target? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "RMSE remains squared units.",
+            "The square root restores original units."
+          ],
+          "correct": 1,
+          "explanation": "The square root restores original units.",
+          "hints": [
+            "Identify whether the task asks for signed, absolute or squared error, and whether it describes fitting or evaluation.",
+            "Method cue: The square root restores original units.",
+            "Reasoning check: The square root restores original units. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Errors 0 and 4. MSE?",
+          "answer": {
+            "type": "number",
+            "value": 8
+          },
+          "options": [
+            "(0+16)/2=8.",
+            "Square mean absolute error."
+          ],
+          "correct": 0,
+          "explanation": "(0+16)/2=8.",
+          "hints": [
+            "Identify whether the task asks for signed, absolute or squared error, and whether it describes fitting or evaluation.",
+            "Method cue: (0+16)/2=8.",
+            "Reasoning check: (0+16)/2=8. Expected answer: 8. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "One missed event costs 100, one false alert costs 1. Is unweighted error count sufficient to encode those consequences? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "All errors are interchangeable.",
+            "Equal counting discards the stated asymmetry."
+          ],
+          "correct": 1,
+          "explanation": "Equal counting discards the stated asymmetry.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Equal counting discards the stated asymmetry.",
+            "Reasoning check: Equal counting discards the stated asymmetry. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Same model has train MSE=.2 and future MSE=.8. Future/train ratio?",
+          "answer": {
+            "type": "number",
+            "value": 4
+          },
+          "options": [
+            "Compare .8/.2, then investigate sampling and shift.",
+            "The ratio proves which algorithm is wrong."
+          ],
+          "correct": 0,
+          "explanation": "Compare .8/.2, then investigate sampling and shift.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Compare .8/.2, then investigate sampling and shift.",
+            "Reasoning check: Compare .8/.2, then investigate sampling and shift. Expected answer: 4. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One service-day, identified by date.",
+        "Available past demand and a later total for the prediction day.",
+        "Calendar facts and completed earlier demand are available before opening.",
+        "Demand during the upcoming day.",
+        "The target and closing revenue are known after that day ends.",
+        "Using same-day totals or an aggregate including future demand can supply the answer too early."
+      ],
+      "table": {
+        "label": "Two checked demand predictions",
+        "type": "Teaching table",
+        "columns": [
+          "Predicted",
+          "Observed later",
+          "Signed error"
+        ],
+        "rows": [
+          [
+            3,
+            4,
+            -1
+          ],
+          [
+            7,
+            4,
+            3
+          ]
+        ],
+        "index": [
+          "1",
+          "2"
+        ],
+        "shape": [
+          2,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one checked service-day. Signed error is a later evaluation result, not an input.",
+      "prediction": "Would averaging −1 and 3 tell us typical mistake size? How would squaring change the influence of the larger mistake?",
+      "experiment": "Absolute errors are 1 and 3, averaging to 2. Squared errors are 1 and 9, averaging to 5. Compare how much of each total comes from the second case.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "grouped",
+          "title": "Two ways to weight the same mistakes",
+          "xLabel": "Checked day",
+          "yLabel": "Error contribution",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Absolute",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "Day A"
+                },
+                {
+                  "x": 1,
+                  "y": 3,
+                  "label": "Day B"
+                }
+              ]
+            },
+            {
+              "name": "Squared",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "label": "Day A"
+                },
+                {
+                  "x": 1,
+                  "y": 9,
+                  "label": "Day B"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "Squaring gives the larger error more relative influence: 9 versus 1 rather than 3 versus 1. Absolute error keeps original units; squared error has squared units. These quantities answer different questions.",
+      "meaning": "A loss is the quantity the training procedure tries to reduce. An evaluation metric reports how useful the resulting predictions are for a chosen purpose. We may fit with squared error while reporting MAE and operating costs; the training objective does not replace that human decision.",
+      "deeper": [
+        "MAE means mean absolute error; MSE means mean squared error. RMSE takes the square root after averaging squared errors, not before. A useful surrogate loss must still be evaluated against the intended decision."
+      ]
+    }
+  }
+}

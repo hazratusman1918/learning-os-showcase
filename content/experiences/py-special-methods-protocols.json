@@ -1,0 +1,2853 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-special-methods-protocols",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Built-in operations can work with your own objects when they follow Python’s behavioral protocols.",
+      "explanation": [
+        "Built-in operations can work with your own objects when they follow Python’s behavioral protocols."
+      ],
+      "bridge": "Use len(), str() and == at the call site, then trace the special methods Python looks up to implement those operations.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Protocol",
+          "A behavioral agreement that lets an object work with an operation."
+        ],
+        [
+          "Special method",
+          "A documented double-underscore method used by Python’s data model."
+        ],
+        [
+          "__len__",
+          "Defines the integer length used by len(object)."
+        ],
+        [
+          "__str__",
+          "Defines user-facing text used by str(object) and print(object)."
+        ],
+        [
+          "NotImplemented",
+          "A special result that lets Python try a comparison fallback."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Special methods let built-in operations such as str(), len() and == work with your own objects.",
+    "Python syntax and built-ins use protocols: objects provide agreed methods, and the language calls them for operations. Implementing a small number of special methods can make an object work naturally with existing tools."
+  ],
+  "why": "Python syntax and built-ins use protocols: objects provide agreed methods, and the language calls them for operations. Implementing a small number of special methods can make an object work naturally with existing tools.",
+  "takeaway": "Special methods let built-in operations such as str(), len() and == work with your own objects.",
+  "objectives": [
+    "special methods",
+    "__str__",
+    "__len__",
+    "__eq__",
+    "protocol behavior",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The caller uses ordinary operations such as str(playlist), len(playlist) and first == second. Python looks up special methods on the type and uses them to perform the operation. Prefer the ordinary operation at call sites rather than calling dunder methods directly.",
+  "vocabulary": [
+    [
+      "Special method",
+      "A method with a reserved double-underscore name used by Python’s object protocol."
+    ],
+    [
+      "Protocol",
+      "A behavioral agreement that lets an object work with an operation or tool."
+    ],
+    [
+      "__str__",
+      "Provides user-facing text for str(object) and print(object)."
+    ],
+    [
+      "__len__",
+      "Provides a non-negative integer length for len(object)."
+    ],
+    [
+      "__eq__",
+      "Defines behavior for equality comparisons such as a == b."
+    ],
+    [
+      "NotImplemented",
+      "A special result allowing Python to try the other operand’s reflected comparison behavior."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Call obj.__len__() everywhere instead of len(obj).",
+      "correction": "Use the built-in operation; it dispatches through the protocol and applies Python’s rules."
+    },
+    {
+      "belief": "Every method with a double underscore is meant to be called directly.",
+      "correction": "Implement documented special methods, but usually use normal syntax or built-ins at call sites."
+    },
+    {
+      "belief": "__eq__ should return a truthy string.",
+      "correction": "Equality methods should return a Boolean or NotImplemented for an unsupported comparison."
+    },
+    {
+      "belief": "__str__ can return any value.",
+      "correction": "__str__ must return a string. __len__ must return a valid non-negative integer."
+    }
+  ],
+  "depth": {
+    "detailed": "Special methods let built-in operations such as str(), len() and == work with your own objects. Python syntax and built-ins use protocols: objects provide agreed methods, and the language calls them for operations. Implementing a small number of special methods can make an object work naturally with existing tools.",
+    "technical": "Examples use the bundled Python runtime and local values. The caller uses ordinary operations such as str(playlist), len(playlist) and first == second. Python looks up special methods on the type and uses them to perform the operation. Prefer the ordinary operation at call sites rather than calling dunder methods directly. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-special-methods-protocols.py",
+    "code": "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n    def __len__(self):\n        return len(self.songs)\n    def __str__(self):\n        return f\"Playlist with {len(self)} songs\"\n    def __eq__(self, other):\n        if not isinstance(other, Playlist):\n            return NotImplemented\n        return self.songs == other.songs\nfirst = Playlist([\"Rain\", \"Wind\"])\nsecond = Playlist([\"Rain\", \"Wind\"])\nprint(len(first))\nprint(str(first))\nprint(first == second)",
+    "output": "2\nPlaylist with 2 songs\nTrue",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"Playlist with 2 songs\",\"True\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define Playlist",
+        "syntax": "Playlist is the type whose instances will follow selected built-in protocols.",
+        "state": "The class provides its own behavior for length, text and equality.",
+        "returned": "No list or playlist is constructed yet.",
+        "misunderstanding": "Protocol behavior is provided by method names Python recognizes."
+      },
+      {
+        "title": "Initialize songs",
+        "syntax": "The new instance receives a sequence of song names.",
+        "state": "self.songs stores the component list.",
+        "returned": "Later protocol methods can use it.",
+        "misunderstanding": "The list is still a separate object referenced by the attribute."
+      },
+      {
+        "title": "Store the sequence",
+        "syntax": "The assignment attaches the songs list to this playlist.",
+        "state": "The instance can inspect its songs.",
+        "returned": "The attribute is available to methods.",
+        "misunderstanding": "The assignment stores a reference; it does not clone the list."
+      },
+      {
+        "title": "Implement length",
+        "syntax": "Defining __len__ tells len(object) how to ask this type for its size.",
+        "state": "The method returns the number of songs.",
+        "returned": "len(playlist) uses this method.",
+        "misunderstanding": "Call len(playlist), not playlist.__len__(), in ordinary code."
+      },
+      {
+        "title": "Return the count",
+        "syntax": "len(self.songs) supplies an integer count.",
+        "state": "The count is 2.",
+        "returned": "The built-in len returns the method result.",
+        "misunderstanding": "__len__ must return a non-negative integer."
+      },
+      {
+        "title": "Implement display text",
+        "syntax": "__str__ defines the user-facing text form.",
+        "state": "str(playlist) will use this method.",
+        "returned": "print can display the returned string.",
+        "misunderstanding": "__str__ must return str, not print or return None."
+      },
+      {
+        "title": "Build the text from length",
+        "syntax": "len(self) uses the same protocol on the current object.",
+        "state": "The message says how many songs it contains.",
+        "returned": "Returns Playlist with 2 songs.",
+        "misunderstanding": "Calling len(self) is the normal operation that dispatches to __len__."
+      },
+      {
+        "title": "Implement equality",
+        "syntax": "__eq__ defines how == compares two Playlist instances.",
+        "state": "The implementation first checks whether the other value is compatible.",
+        "returned": "Unsupported types can return NotImplemented.",
+        "misunderstanding": "NotImplemented is distinct from NotImplementedError."
+      },
+      {
+        "title": "Check compatible type",
+        "syntax": "isinstance checks whether other is a Playlist instance or subclass.",
+        "state": "Only comparable playlists use the field rule below.",
+        "returned": "An unrelated type proceeds through Python’s comparison fallback.",
+        "misunderstanding": "Returning False for every unrelated type may block reflected comparison."
+      },
+      {
+        "title": "Defer unsupported comparison",
+        "syntax": "NotImplemented asks Python to try the other operand’s reflected operation or fallback.",
+        "state": "This object declines to define cross-type equality.",
+        "returned": "The interpreter decides the final comparison result.",
+        "misunderstanding": "Do not raise NotImplementedError to signal this protocol result."
+      },
+      {
+        "title": "Compare playlist values",
+        "syntax": "Matching types compare their stored song sequences.",
+        "state": "Equal song lists make the playlists equal by this chosen rule.",
+        "returned": "Returns a Boolean result.",
+        "misunderstanding": "This lesson chooses ordered list equality; another domain may need a different rule."
+      },
+      {
+        "title": "Construct first playlist",
+        "syntax": "The constructor stores the first list on one instance.",
+        "state": "first has two songs.",
+        "returned": "The constructor returns Playlist.",
+        "misunderstanding": "The class protocol methods work on this instance."
+      },
+      {
+        "title": "Construct a second value",
+        "syntax": "The second constructor creates another Playlist instance with equal values.",
+        "state": "Both objects contain the same ordered songs.",
+        "returned": "They remain distinct instances.",
+        "misunderstanding": "Equal does not mean identical."
+      },
+      {
+        "title": "Use the length protocol",
+        "syntax": "len(first) dispatches to Playlist.__len__.",
+        "state": "The result is 2.",
+        "returned": "Displays 2.",
+        "misunderstanding": "The caller uses Python’s built-in operation."
+      },
+      {
+        "title": "Use the text protocol",
+        "syntax": "str(first) dispatches to Playlist.__str__.",
+        "state": "The result is a readable summary.",
+        "returned": "Displays Playlist with 2 songs.",
+        "misunderstanding": "print also obtains user-facing text through str behavior."
+      },
+      {
+        "title": "Use equality syntax",
+        "syntax": "first == second dispatches to the implemented comparison protocol.",
+        "state": "The lists match in the same order.",
+        "returned": "Displays True.",
+        "misunderstanding": "This value comparison does not imply same identity."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Special methods let built-in operations such as str(), len() and == work with your own objects.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define Playlist",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Playlist:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "Playlist class"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Declare type"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The class provides its own behavior",
+                "for length, text and equality."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Protocol implementations follow"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Playlist:",
+            "syntax": "Playlist is the type whose instances will follow selected built-in protocols.",
+            "state": "The class provides its own behavior for length, text and equality.",
+            "returned": "No list or playlist is constructed yet.",
+            "misunderstanding": "Protocol behavior is provided by method names Python recognizes."
+          }
+        },
+        {
+          "description": "Initialize songs",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def __init__(self, songs):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "songs sequence"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Accept input"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "self.songs stores the component list."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Playlist state prepared"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, songs):",
+            "syntax": "The new instance receives a sequence of song names.",
+            "state": "self.songs stores the component list.",
+            "returned": "Later protocol methods can use it.",
+            "misunderstanding": "The list is still a separate object referenced by the attribute."
+          }
+        },
+        {
+          "description": "Store the sequence",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "self.songs = songs"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "Input list"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Set self.songs"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The instance can inspect its songs."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Two songs in this example"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.songs = songs",
+            "syntax": "The assignment attaches the songs list to this playlist.",
+            "state": "The instance can inspect its songs.",
+            "returned": "The attribute is available to methods.",
+            "misunderstanding": "The assignment stores a reference; it does not clone the list."
+          }
+        },
+        {
+          "description": "Implement length",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "def __len__(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "self.songs"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Define length behavior"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The method returns the number of",
+                "songs."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Integer length"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __len__(self):",
+            "syntax": "Defining __len__ tells len(object) how to ask this type for its size.",
+            "state": "The method returns the number of songs.",
+            "returned": "len(playlist) uses this method.",
+            "misunderstanding": "Call len(playlist), not playlist.__len__(), in ordinary code."
+          }
+        },
+        {
+          "description": "Return the count",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "return len(self.songs)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "songs list"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Count elements"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The count is 2."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "2"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return len(self.songs)",
+            "syntax": "len(self.songs) supplies an integer count.",
+            "state": "The count is 2.",
+            "returned": "The built-in len returns the method result.",
+            "misunderstanding": "__len__ must return a non-negative integer."
+          }
+        },
+        {
+          "description": "Implement display text",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "def __str__(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "Playlist object"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Define string protocol"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "str(playlist) will use this method."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Readable text"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __str__(self):",
+            "syntax": "__str__ defines the user-facing text form.",
+            "state": "str(playlist) will use this method.",
+            "returned": "print can display the returned string.",
+            "misunderstanding": "__str__ must return str, not print or return None."
+          }
+        },
+        {
+          "description": "Build the text from length",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return f\"Playlist with {len(self)}",
+                "songs\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "self"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Format with len(self)"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The message says how many songs it",
+                "contains."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Playlist with 2 songs"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return f\"Playlist with {len(self)} songs\"",
+            "syntax": "len(self) uses the same protocol on the current object.",
+            "state": "The message says how many songs it contains.",
+            "returned": "Returns Playlist with 2 songs.",
+            "misunderstanding": "Calling len(self) is the normal operation that dispatches to __len__."
+          }
+        },
+        {
+          "description": "Implement equality",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "def __eq__(self, other):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "other object"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Define comparison behavior"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The implementation first checks",
+                "whether the other value is compatible."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Type-aware equality"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __eq__(self, other):",
+            "syntax": "__eq__ defines how == compares two Playlist instances.",
+            "state": "The implementation first checks whether the other value is compatible.",
+            "returned": "Unsupported types can return NotImplemented.",
+            "misunderstanding": "NotImplemented is distinct from NotImplementedError."
+          }
+        },
+        {
+          "description": "Check compatible type",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "if not isinstance(other, Playlist):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "other"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Guard value type"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "Only comparable playlists use the",
+                "field rule below."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Compatible or fallback"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if not isinstance(other, Playlist):",
+            "syntax": "isinstance checks whether other is a Playlist instance or subclass.",
+            "state": "Only comparable playlists use the field rule below.",
+            "returned": "An unrelated type proceeds through Python’s comparison fallback.",
+            "misunderstanding": "Returning False for every unrelated type may block reflected comparison."
+          }
+        },
+        {
+          "description": "Defer unsupported comparison",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "return NotImplemented"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "Unsupported other"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Return NotImplemented"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "This object declines to define",
+                "cross-type equality."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Comparison fallback"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            return NotImplemented",
+            "syntax": "NotImplemented asks Python to try the other operand’s reflected operation or fallback.",
+            "state": "This object declines to define cross-type equality.",
+            "returned": "The interpreter decides the final comparison result.",
+            "misunderstanding": "Do not raise NotImplementedError to signal this protocol result."
+          }
+        },
+        {
+          "description": "Compare playlist values",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "return self.songs == other.songs"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "self.songs, other.songs"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Compare values"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "Equal song lists make the playlists",
+                "equal by this chosen rule."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "True or False"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return self.songs == other.songs",
+            "syntax": "Matching types compare their stored song sequences.",
+            "state": "Equal song lists make the playlists equal by this chosen rule.",
+            "returned": "Returns a Boolean result.",
+            "misunderstanding": "This lesson chooses ordered list equality; another domain may need a different rule."
+          }
+        },
+        {
+          "description": "Construct first playlist",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "first = Playlist([\"Rain\", \"Wind\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "Rain and Wind"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Construct object"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "first has two songs."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "first playlist"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "first = Playlist([\"Rain\", \"Wind\"])",
+            "syntax": "The constructor stores the first list on one instance.",
+            "state": "first has two songs.",
+            "returned": "The constructor returns Playlist.",
+            "misunderstanding": "The class protocol methods work on this instance."
+          }
+        },
+        {
+          "description": "Construct a second value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "second = Playlist([\"Rain\", \"Wind\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "Rain and Wind"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Construct object"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "Both objects contain the same ordered",
+                "songs."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "second playlist"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "second = Playlist([\"Rain\", \"Wind\"])",
+            "syntax": "The second constructor creates another Playlist instance with equal values.",
+            "state": "Both objects contain the same ordered songs.",
+            "returned": "They remain distinct instances.",
+            "misunderstanding": "Equal does not mean identical."
+          }
+        },
+        {
+          "description": "Use the length protocol",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "print(len(first))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "first"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Call len()"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The result is 2."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "2"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(len(first))",
+            "syntax": "len(first) dispatches to Playlist.__len__.",
+            "state": "The result is 2.",
+            "returned": "Displays 2.",
+            "misunderstanding": "The caller uses Python’s built-in operation."
+          }
+        },
+        {
+          "description": "Use the text protocol",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 15",
+              "lines": [
+                "print(str(first))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "first"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Call str()"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The result is a readable summary."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "Readable summary"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(str(first))",
+            "syntax": "str(first) dispatches to Playlist.__str__.",
+            "state": "The result is a readable summary.",
+            "returned": "Displays Playlist with 2 songs.",
+            "misunderstanding": "print also obtains user-facing text through str behavior."
+          }
+        },
+        {
+          "description": "Use equality syntax",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 16",
+              "lines": [
+                "print(first == second)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Object state",
+              "lines": [
+                "first and second"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Special method",
+              "lines": [
+                "Compare with =="
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python operation",
+              "lines": [
+                "The lists match in the same order."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible result",
+              "lines": [
+                "True"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read by protocol",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "implements behavior for",
+              "points": [
+                [
+                  383,
+                  246
+                ],
+                [
+                  257,
+                  300
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "dispatches through",
+              "points": [
+                [
+                  270,
+                  348
+                ],
+                [
+                  370,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line changes the namespace",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(first == second)",
+            "syntax": "first == second dispatches to the implemented comparison protocol.",
+            "state": "The lists match in the same order.",
+            "returned": "Displays True.",
+            "misunderstanding": "This value comparison does not imply same identity."
+          }
+        }
+      ]
+    },
+    "question": "Which special method does each built-in call?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "class Box:\n    def __init__(self, items):\n        self.items = items\n    def __len__(self):\n        return len(self.items)\nbox = Box([\"a\", \"b\", \"c\"])\nprint(len(box))",
+    "output": "3",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"3\"], 'Check the output values and order.'",
+    "prompt": "What integer does len(box) return when the class implements __len__ by counting its items?",
+    "options": [
+      "2",
+      "3",
+      "None"
+    ],
+    "correct": 1,
+    "feedback": [
+      "There are three items in the stored list.",
+      "Correct. len(box) dispatches to __len__, which returns 3.",
+      "The method returns the integer count, not None."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Make a ReadingList work with len() and print() using the appropriate special methods.",
+    "filename": "py-special-methods-protocols.py",
+    "known": [
+      "A class can implement methods.",
+      "Lists already support len.",
+      "print displays values using their string form."
+    ],
+    "before": [
+      "Choose what length means for this type.",
+      "Ensure __len__ returns a valid integer.",
+      "Ensure __str__ returns a string."
+    ],
+    "plan": [
+      "Store a list of titles.",
+      "Implement __len__ using its item count.",
+      "Implement __str__ with a readable summary.",
+      "Construct and use len() and print()."
+    ],
+    "starter": "# TODO: define ReadingList and store titles\n# TODO: implement __len__ and __str__\n# TODO: create a ReadingList and print len(list) and the object",
+    "solution": "class ReadingList:\n    def __init__(self, titles):\n        self.titles = titles\n    def __len__(self):\n        return len(self.titles)\n    def __str__(self):\n        return f\"ReadingList: {len(self)} titles\"\nreading = ReadingList([\"River\", \"Cloud\"])\nprint(len(reading))\nprint(reading)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"ReadingList: 2 titles\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"ReadingList: 2 titles\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Length meaning",
+        "text": "For this object, length is the number of titles."
+      },
+      {
+        "title": "Special method",
+        "text": "Define __len__(self) and return len(self.titles)."
+      },
+      {
+        "title": "Readable text",
+        "text": "Return a string from __str__."
+      },
+      {
+        "title": "Small example",
+        "code": "def __len__(self):\n    return len(self.titles)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create the object and call len(reading) plus print(reading)."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement Token(text) with a .text attribute. Compare two tokens by exact text, including case and empty text. Return NotImplemented from __eq__ for unrelated types.",
+    "filename": "independent-py-special-methods-protocols.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "special methods",
+      "__str__",
+      "__len__"
+    ],
+    "plan": [
+      "special methods",
+      "__str__",
+      "__len__",
+      "__eq__"
+    ],
+    "starter": "# Define Token with a text field.\n# Implement __eq__ that compares text for another Token.\n# Return NotImplemented for other types.\n# Compare two equal tokens and a token to a string.",
+    "solution": "class Token:\n    def __init__(self, text):\n        self.text = text\n    def __eq__(self, other):\n        if not isinstance(other, Token):\n            return NotImplemented\n        return self.text == other.text\nfirst = Token(\"ready\")\nsecond = Token(\"ready\")\nprint(first == second)\nprint(first == \"ready\")",
+    "tests": "assert callable(globals().get('Token')), 'Define Token before checking.'\n_t = Token('Go')\nassert _t.text == 'Go' and _t == Token('Go') and _t != Token('go') and Token('') == Token('')\nassert _t.__eq__('Go') is NotImplemented and _t.__eq__(None) is NotImplemented, 'Allow Python to try the other operand.'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Token')), 'Define Token before checking.'\n_t = Token('Go')\nassert _t.text == 'Go' and _t == Token('Go') and _t != Token('go') and Token('') == Token('')\nassert _t.__eq__('Go') is NotImplemented and _t.__eq__(None) is NotImplemented, 'Allow Python to try the other operand.'",
+        "meaning": "Implement Token(text) with a .text attribute. Compare two tokens by exact text, including case and empty text. Return NotImplemented from __eq__ for unrelated types."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Value rule",
+        "text": "Decide which fields determine equality."
+      },
+      {
+        "title": "Type check",
+        "text": "Check isinstance(other, Token) before accessing other.text."
+      },
+      {
+        "title": "Protocol fallback",
+        "text": "Return NotImplemented for unrelated types."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Compare two different tokens holding the same text, then compare a token with a plain string. In the second case, which operand might need a chance to respond?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare two tokens, then compare with a string to see Python’s fallback result."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the equality rule",
+      "question": "Reverse the songs in second. What do you learn about the current list-based equality contract?",
+      "code": "class Playlist:\n    def __init__(self, songs):\n        self.songs = songs\n    def __eq__(self, other):\n        if not isinstance(other, Playlist):\n            return NotImplemented\n        return self.songs == other.songs\nfirst = Playlist([\"Rain\", \"Wind\"])\nsecond = Playlist([\"Wind\", \"Rain\"])\nprint(first == second)",
+      "output": "False",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "class Playlist:\n    def __len__(self):\n        return str(len(self.songs))\n    def __init__(self, songs):\n        self.songs = songs\nplaylist = Playlist([\"Rain\"])\nprint(len(playlist))",
+    "starter": "class Playlist:\n    def __len__(self):\n        return str(len(self.songs))\n    def __init__(self, songs):\n        self.songs = songs\nplaylist = Playlist([\"Rain\"])\nprint(len(playlist))",
+    "observedOutput": "TypeError: __len__() should return an integer",
+    "prompt": "Fix the length protocol so it returns the type Python requires.",
+    "explanation": "__len__ returns a string in this starter. Convert nothing here: return the integer count produced by len(self.songs).",
+    "tests": "assert len(Playlist([])) == 0 and len(Playlist(['a','b','a'])) == 3"
+  },
+  "reflection": "Describe how len(), str() and == use special methods, and explain why callers should usually use those ordinary operations.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Why might an equality method return NotImplemented for an unfamiliar operand?",
+    "options": [
+      "To guarantee the two objects are unequal",
+      "To raise NotImplementedError immediately",
+      "To let Python try another comparison route"
+    ],
+    "correct": 2,
+    "explanation": "Returning this special value lets the other operand participate before Python applies its fallback."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Data Model: Special Method Names",
+      "url": "https://docs.python.org/3/reference/datamodel.html#special-method-names"
+    },
+    {
+      "title": "Python Built-in Functions: len and str",
+      "url": "https://docs.python.org/3/library/functions.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Describe how len(), str() and == use special methods, and explain why callers should usually use those ordinary operations.",
+    "reference": "The caller uses ordinary operations such as str(playlist), len(playlist) and first == second. Python looks up special methods on the type and uses them to perform the operation. Prefer the ordinary operation at call sites rather than calling dunder methods directly. Special methods let built-in operations such as str(), len() and == work with your own objects.",
+    "transfer": {
+      "goal": "Implement Rack(items) so len(rack) tracks the current length of the supplied list, including later additions. Empty racks should be false in a condition.",
+      "tests": "assert callable(globals().get('Rack')), 'Define Rack before checking.'\n_items = []\n_r = Rack(_items)\nassert len(_r) == 0 and not _r\n_items.extend(['x','x','y'])\nassert len(_r) == 3 and bool(_r) and len(Rack([0])) == 1"
+    }
+  }
+}

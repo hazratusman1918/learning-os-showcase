@@ -1,0 +1,1432 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-paths-pathlib",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A file path names a location using folder and filename parts.",
+      "explanation": [
+        "A file path names a location using folder and filename parts."
+      ],
+      "bridge": "Before the example, distinguish a relative path from the current working folder and an absolute path from a filesystem root.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Path",
+          "An object describing a file or folder location."
+        ],
+        [
+          "Current working directory",
+          "The starting folder for relative paths."
+        ],
+        [
+          "Relative path",
+          "A location described from the current folder."
+        ],
+        [
+          "Path join",
+          "Use / between Path components; pathlib chooses the separator."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A path names a file or folder location. pathlib.Path combines path parts and inspects a location without manually choosing operating-system separators.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "File programs fail when they assume the current folder or hand-build paths. Path objects make the starting point and destination explicit.",
+  "takeaway": "A path names a file or folder location. pathlib.Path combines path parts and inspects a location without manually choosing operating-system separators.",
+  "objectives": [
+    "path objects",
+    "relative and absolute paths",
+    "path joining",
+    "path inspection",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "A folder is a container; a path is a route through named containers to a file.",
+  "vocabulary": [
+    [
+      "Path",
+      "A structured name for a file or folder location."
+    ],
+    [
+      "Current working directory",
+      "The folder Python uses as the start for relative paths."
+    ],
+    [
+      "Relative path",
+      "A location described from the current folder."
+    ],
+    [
+      "Absolute path",
+      "A location described from a filesystem root."
+    ],
+    [
+      "Path join",
+      "The / operator joining components into one path."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A relative path starts beside Python itself.",
+      "correction": "It starts from the current working directory, which depends on how the program was launched."
+    },
+    {
+      "belief": "Use + to join path text.",
+      "correction": "Use Path(\"folder\") / \"file.txt\"; pathlib inserts the platform separator."
+    },
+    {
+      "belief": "A path proves the file exists.",
+      "correction": "A Path can name a missing location; check exists() or is_file() when that matters."
+    }
+  ],
+  "depth": {
+    "detailed": "A path names a file or folder location. pathlib.Path combines path parts and inspects a location without manually choosing operating-system separators. File programs fail when they assume the current folder or hand-build paths. Path objects make the starting point and destination explicit.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-paths-pathlib.py",
+    "code": "from pathlib import Path\nbase = Path.cwd()\nrelative = Path(\"reports\") / \"scores.csv\"\nabsolute = base / relative\nprint(relative.as_posix())\nprint(absolute.name)\nprint(absolute.is_absolute())",
+    "output": "reports/scores.csv\nscores.csv\nTrue",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"reports/scores.csv\",\"scores.csv\",\"True\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Import path support",
+        "syntax": "Path provides operations on file and folder names.",
+        "state": "The program can describe a location.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      },
+      {
+        "title": "Read the starting folder",
+        "syntax": "cwd() returns the current working directory.",
+        "state": "base stores an absolute starting point.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      },
+      {
+        "title": "Join relative parts",
+        "syntax": "The / operator joins folder and filename components.",
+        "state": "relative names reports/scores.csv below the current folder.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      },
+      {
+        "title": "Anchor at the working directory",
+        "syntax": "Joining an absolute base makes the route absolute.",
+        "state": "absolute names one full location.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      },
+      {
+        "title": "Display a portable spelling",
+        "syntax": "as_posix() formats separators consistently for this display.",
+        "state": "reports/scores.csv is printed.",
+        "returned": "Displayed output includes: reports/scores.csv",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      },
+      {
+        "title": "Select the final component",
+        "syntax": "name returns the final path part.",
+        "state": "scores.csv is printed.",
+        "returned": "Displayed output includes: scores.csv",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      },
+      {
+        "title": "Inspect the path form",
+        "syntax": "is_absolute() answers whether the path begins at a root.",
+        "state": "True is printed; this does not check existence.",
+        "returned": "Displayed output includes: True",
+        "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Path parts form a location",
+      "caption": "A relative path joins to the current folder; the resulting route can be inspected before a file is opened.",
+      "frames": [
+        {
+          "description": "Import path support",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "Path provides operations on file and",
+                "folder names."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Import path support"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "The program can describe a location."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Path provides operations on file and folder names.",
+            "state": "The program can describe a location.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        },
+        {
+          "description": "Read the starting folder",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "base = Path.cwd()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "cwd() returns the current working",
+                "directory."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Read the starting folder"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "base stores an absolute starting",
+                "point."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "base = Path.cwd()",
+            "syntax": "cwd() returns the current working directory.",
+            "state": "base stores an absolute starting point.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        },
+        {
+          "description": "Join relative parts",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "relative = Path(\"reports\") /",
+                "\"scores.csv\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "The / operator joins folder and",
+                "filename components."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Join relative parts"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "relative names reports/scores.csv",
+                "below the current folder."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "relative = Path(\"reports\") / \"scores.csv\"",
+            "syntax": "The / operator joins folder and filename components.",
+            "state": "relative names reports/scores.csv below the current folder.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        },
+        {
+          "description": "Anchor at the working directory",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "absolute = base / relative"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "Joining an absolute base makes the",
+                "route absolute."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Anchor at the working directory"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "absolute names one full location."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "absolute = base / relative",
+            "syntax": "Joining an absolute base makes the route absolute.",
+            "state": "absolute names one full location.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        },
+        {
+          "description": "Display a portable spelling",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(relative.as_posix())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "as_posix() formats separators",
+                "consistently for this display."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Display a portable spelling"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "reports/scores.csv is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "Displayed output includes:",
+                "reports/scores.csv"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(relative.as_posix())",
+            "syntax": "as_posix() formats separators consistently for this display.",
+            "state": "reports/scores.csv is printed.",
+            "returned": "Displayed output includes: reports/scores.csv",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        },
+        {
+          "description": "Select the final component",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(absolute.name)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "name returns the final path part."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Select the final component"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "scores.csv is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "Displayed output includes: scores.csv"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(absolute.name)",
+            "syntax": "name returns the final path part.",
+            "state": "scores.csv is printed.",
+            "returned": "Displayed output includes: scores.csv",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        },
+        {
+          "description": "Inspect the path form",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(absolute.is_absolute())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path inputs",
+              "lines": [
+                "is_absolute() answers whether the path",
+                "begins at a root."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Path rule / operation",
+              "lines": [
+                "Inspect the path form"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Location state",
+              "lines": [
+                "True is printed; this does not check",
+                "existence."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next operation / result",
+              "lines": [
+                "Displayed output includes: True"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "anchors relative to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "joins without string edits",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "identifies",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(absolute.is_absolute())",
+            "syntax": "is_absolute() answers whether the path begins at a root.",
+            "state": "True is printed; this does not check existence.",
+            "returned": "Displayed output includes: True",
+            "misunderstanding": "It starts from the current working directory, which depends on how the program was launched."
+          }
+        }
+      ]
+    },
+    "question": "Which path depends on the working directory?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "from pathlib import Path\npath = Path(\"data\") / \"daily.txt\"\nprint(path.parent.as_posix())\nprint(path.suffix)",
+    "output": "data\n.txt",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"data\",\".txt\"], \"Check each displayed line and its order.\"",
+    "prompt": "Which parent folder and suffix belong to this relative path?",
+    "options": [
+      "data and .txt",
+      "daily.txt and data",
+      "the current folder and no suffix"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: parent is data and suffix includes the dot.",
+      "parent is the folder; suffix is the final extension.",
+      "The path has both a parent and a .txt suffix."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Build a relative path for data/reading.txt and display its parent, name and suffix on separate lines.",
+    "filename": "py-paths-pathlib.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Import Path and inspect data/reading.txt",
+    "solution": "from pathlib import Path\npath = Path(\"data\") / \"reading.txt\"\nprint(path.parent.as_posix())\nprint(path.name)\nprint(path.suffix)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"data\",\"reading.txt\",\".txt\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"data\",\"reading.txt\",\".txt\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Import Path from pathlib."
+      },
+      {
+        "title": "Inputs",
+        "text": "Join the folder and filename with /."
+      },
+      {
+        "title": "Plan",
+        "text": "Read parent, name and suffix from the same path."
+      },
+      {
+        "title": "Small example",
+        "text": "Print each requested property separately.",
+        "code": "from pathlib import Path\npath = Path(\"data\") / \"reading.txt\"\nprint(path.parent.as_posix())\nprint(path.name)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution shows a portable relative path."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Build a pathlib path named absolute from the working directory and outputs/result.json. Print its filename, parent folder name and absolute status on separate lines.",
+    "filename": "py-paths-pathlib-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Build and inspect an absolute path",
+    "solution": "from pathlib import Path\nbase = Path.cwd()\nrelative = Path(\"outputs\") / \"result.json\"\nabsolute = base / relative\nprint(absolute.name)\nprint(absolute.parent.name)\nprint(absolute.is_absolute())",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['result.json', 'outputs', 'True'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    from pathlib import Path\n    assert globals().get(\"absolute\")==Path.cwd()/\"outputs\"/\"result.json\", \"Inspect the complete path.\"\n    env,lines=replay(literals={\"outputs\":\"archive\",\"result.json\":\"raw.csv\",\"outputs/result.json\":\"archive/raw.csv\"})\n    assert env.get(\"absolute\")==Path.cwd()/\"archive\"/\"raw.csv\" and lines==[\"raw.csv\",\"archive\",\"True\"], \"Derive each property from the joined path.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['result.json', 'outputs', 'True'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    from pathlib import Path\n    assert globals().get(\"absolute\")==Path.cwd()/\"outputs\"/\"result.json\", \"Inspect the complete path.\"\n    env,lines=replay(literals={\"outputs\":\"archive\",\"result.json\":\"raw.csv\",\"outputs/result.json\":\"archive/raw.csv\"})\n    assert env.get(\"absolute\")==Path.cwd()/\"archive\"/\"raw.csv\" and lines==[\"raw.csv\",\"archive\",\"True\"], \"Derive each property from the joined path.\"\n_verify_learning_task()",
+        "meaning": "The path object must point into the working directory. The checks change the two path components and inspect both the object and the display."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Start with Path.cwd()."
+      },
+      {
+        "title": "Inputs",
+        "text": "Create a relative outputs/result.json path."
+      },
+      {
+        "title": "Plan",
+        "text": "Join the base path and relative path."
+      },
+      {
+        "title": "Small example",
+        "text": "Inspect name, parent.name and is_absolute.",
+        "code": "from pathlib import Path\nexample = Path(\"books\") / \"index.txt\"\nprint(example.suffix)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution builds the full location without printing machine-specific folders."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Inspect a different suffix",
+      "question": "Change the filename to report.json and inspect suffix and stem.",
+      "code": "from pathlib import Path\npath = Path(\"reports\") / \"report.json\"\nprint(path.suffix)\nprint(path.stem)",
+      "output": ".json\nreport",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\".json\",\"report\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Compare relative and absolute",
+      "question": "Join a name to the current folder and compare both path forms.",
+      "code": "from pathlib import Path\nbase = Path.cwd()\nprint(Path(\"data\").is_absolute())\nprint((base / \"data\").is_absolute())",
+      "output": "False\nTrue",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\",\"True\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Look at nested parents",
+      "question": "Join nested folders and display the parent path.",
+      "code": "from pathlib import Path\npath = Path(\"data\") / \"2026\" / \"scores.csv\"\nprint(path.parent.as_posix())",
+      "output": "data/2026",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"data/2026\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "from pathlib import Path\npath = Path(\"data\") / \"score.csv\"\nprint(path.name)",
+    "starter": "from pathlib import Path\npath = Path(\"data\") / \"score.csv\"\nprint(path.name)",
+    "observedOutput": "score.csv",
+    "prompt": "Correct score.csv to scores.csv inside data. Keep the path object and print its filename.",
+    "explanation": "The join is correct; change only the misspelled final component to scores.csv.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['scores.csv'], \"Check the displayed lines and their order.\"\n\n    from pathlib import Path\n    assert globals().get(\"path\")==Path(\"data\")/\"scores.csv\", \"Fix the path itself.\"\n_verify_learning_task()"
+  },
+  "reflection": "How does the current working directory affect a relative path? What can a Path tell you before opening a file?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "You construct Path(\"exports\") / \"today.csv\" without opening it. What is guaranteed?",
+    "options": [
+      "The folder exists",
+      "The object names a relative location",
+      "Python created an empty file"
+    ],
+    "correct": 1,
+    "explanation": "Path construction describes a location. Filesystem changes require another operation."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    },
+    {
+      "title": "Python Standard Library: io",
+      "url": "https://docs.python.org/3/library/io.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Build a relative file path, join it to the working directory, and inspect its filename and extension.",
+    "reference": "A folder is a container; a path is a route through named containers to a file. A path names a file or folder location. pathlib.Path combines path parts and inspects a location without manually choosing operating-system separators.",
+    "transfer": {
+      "goal": "Write inventory(path) for a pathlib Path. Return a tuple of the immediate parent folder name, the filename without its last suffix, and the last suffix including the dot. Do not open the file.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('inventory')\n    assert callable(f), \"Define the requested inventory function.\"\n    from pathlib import Path\n    for path,want in [(\"raw/2025/part.3.csv\",(\"2025\",\"part.3\",\".csv\")),(\"logs/README\",(\"logs\",\"README\",\"\")),(\"tmp/.prefs\",(\"tmp\",\".prefs\",\"\"))]:\n        assert f(Path(path))==want, \"Handle multiple dots and names with no extension.\"\n_verify_learning_task()"
+    }
+  }
+}

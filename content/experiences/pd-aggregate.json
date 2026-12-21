@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-aggregate",
+  "simple": [
+    "A reduction turns many values into a smaller summary. The useful reduction depends on the question: total sales, median salary, smallest temperature or number of observed readings.",
+    "Counting rows, observed values and distinct values are different tasks. State which one you need before writing code."
+  ],
+  "why": "A report can use correct syntax and still answer the wrong question—for example, reporting number of rows instead of number of customers.",
+  "takeaway": "Name the quantity, the population and the missing-value policy.",
+  "objectives": [
+    "Distinguish totals, typical values, coverage and distinct counts.",
+    "Return rows, observed and distinct counts for the customer column as a dictionary; missing customers are not distinct observed customers."
+  ],
+  "mentalModel": "Name the quantity, the population and the missing-value policy.",
+  "vocabulary": [
+    [
+      "Median",
+      "The middle observed value after ordering."
+    ],
+    [
+      "nunique",
+      "Number of distinct observed values by default."
+    ],
+    [
+      "value_counts",
+      "Frequency of each observed category by default."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "count gives all rows.",
+      "correction": "Series.count counts nonmissing values; len gives all rows."
+    },
+    {
+      "belief": "Mean is always a good typical value.",
+      "correction": "Extreme values can dominate the mean. Compare median and inspect the distribution."
+    }
+  ],
+  "depth": {
+    "detailed": "sum totals values; mean averages them; median finds a central observed value; min and max give extremes. count measures availability. nunique counts distinct values. value_counts gives their frequencies. For a DataFrame, a reduction defaults to combining rows within each column (axis=0).",
+    "technical": "An empty or all-missing sum defaults to zero; min_count=1 can keep that result missing instead. Do not confuse no observations with a verified total of zero. Explicitly select meaningful numeric columns."
+  },
+  "worked": {
+    "filename": "pd-aggregate.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [10, 20, None, 20, 100]})\namounts = df[\"amount\"]\nsummary = amounts.agg([\"sum\", \"mean\", \"median\", \"count\"])\nprint(summary.to_dict())",
+    "output": "{'sum': 150.0, 'mean': 37.5, 'median': 20.0, 'count': 4.0}",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Series.count counts nonmissing values; len gives all rows."
+      },
+      {
+        "title": "Create amounts with a missing value and a large value.",
+        "syntax": "Create amounts with a missing value and a large value.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Extreme values can dominate the mean. Compare median and inspect the distribution."
+      },
+      {
+        "title": "Choose the quantity to summarize.",
+        "syntax": "Choose the quantity to summarize.",
+        "state": "Inspect df and amounts. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "Extreme values can dominate the mean. Compare median and inspect the distribution."
+      },
+      {
+        "title": "Apply four named reductions; each answers a different question.",
+        "syntax": "Apply four named reductions; each answers a different question.",
+        "state": "summary reports sum 150, mean 37.5, median 20 and count 4. These answer different questions.",
+        "returned": "Series",
+        "misunderstanding": "Series.count counts nonmissing values; len gives all rows.",
+        "before": "amounts contains five entries, including a gap and 100."
+      },
+      {
+        "title": "Read the reduction names beside their results.",
+        "syntax": "Read the reduction names beside their results.",
+        "state": "Inspect summary. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Extreme values can dominate the mean. Compare median and inspect the distribution."
+      }
+    ],
+    "notice": [
+      "summary reports sum 150, mean 37.5, median 20 and count 4. These answer different questions.",
+      "Name the quantity, the population and the missing-value policy."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Name the quantity, the population and the missing-value policy.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create amounts with a missing value and a large value.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  null
+                ],
+                [
+                  20
+                ],
+                [
+                  100
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create amounts with a missing value and a large value."
+        },
+        {
+          "operation": "Choose the quantity to summarize.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  null
+                ],
+                [
+                  20
+                ],
+                [
+                  100
+                ]
+              ]
+            },
+            {
+              "label": "amounts",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  null
+                ],
+                [
+                  20
+                ],
+                [
+                  100
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Choose the quantity to summarize."
+        },
+        {
+          "operation": "Apply four named reductions; each answers a different question.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  null
+                ],
+                [
+                  20
+                ],
+                [
+                  100
+                ]
+              ]
+            },
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                4
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "sum",
+                "mean",
+                "median",
+                "count"
+              ],
+              "rows": [
+                [
+                  150
+                ],
+                [
+                  37.5
+                ],
+                [
+                  20
+                ],
+                [
+                  4
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Apply four named reductions; each answers a different question."
+        },
+        {
+          "operation": "Read the reduction names beside their results.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                4
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "sum",
+                "mean",
+                "median",
+                "count"
+              ],
+              "rows": [
+                [
+                  150
+                ],
+                [
+                  37.5
+                ],
+                [
+                  20
+                ],
+                [
+                  4
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read the reduction names beside their results."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict all four summaries after replacing 100 with 30.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [10, 20, None, 20, 30]})\namounts = df[\"amount\"]\nsummary = amounts.agg([\"sum\", \"mean\", \"median\", \"count\"])\nprint(summary.to_dict())",
+    "output": "{'sum': 80.0, 'mean': 20.0, 'median': 20.0, 'count': 4.0}",
+    "tests": "assert True",
+    "options": [
+      "Four observed values sum to 80; their mean and median are both 20.",
+      "The missing value counts as zero in the mean denominator."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Four observed values sum to 80; their mean and median are both 20.",
+      "Four observed values sum to 80; their mean and median are both 20."
+    ]
+  },
+  "implementation": {
+    "goal": "Return rows, observed and distinct counts for the customer column as a dictionary; missing customers are not distinct observed customers.",
+    "known": [
+      "NumPy axes and reductions",
+      "Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return rows, observed and distinct counts for the customer column as a dictionary; missing customers are not distinct observed customers.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Count all records with len.",
+      "Count observed customer values.",
+      "Count distinct observed customer labels."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    customers = df[\"customer\"]\n    return {\"rows\": len(df), \"observed\": int(customers.count()), \"distinct\": int(customers.nunique())}",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"customer\": [\"A\", \"A\", None, \"B\"]})\nassert solve(df) == {\"rows\": 4, \"observed\": 3, \"distinct\": 2}\nassert solve(df.iloc[:0]) == {\"rows\": 0, \"observed\": 0, \"distinct\": 0}",
+    "checks": [
+      {
+        "code": "assert solve(df) == {\"rows\": 4, \"observed\": 3, \"distinct\": 2}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]) == {\"rows\": 0, \"observed\": 0, \"distinct\": 0}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Choose the question before calculating. Sum totals recorded amounts; mean divides that total by the observed count; median finds the middle ordered observed value."
+      },
+      {
+        "title": "Direction",
+        "text": "Count all records with len."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Count all records with len.\nCount observed customer values.\nCount distinct observed customer labels."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    customers = df[\"customer\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "len counts all records; .count() counts observed values; .nunique() counts distinct observed values. Choose the count matching your question."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return total amount, but preserve missingness when no amount is observed.",
+    "known": [
+      "NumPy axes and reductions",
+      "Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return total amount, but preserve missingness when no amount is observed.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Sum only when at least one value is observed."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df[\"amount\"].sum(min_count=1)",
+    "tests": "import pandas as pd\nassert solve(pd.DataFrame({\"amount\": [0., 2.]})) == 2\nassert pd.isna(solve(pd.DataFrame({\"amount\": [float(\"nan\")]})))\nassert pd.isna(solve(pd.DataFrame({\"amount\": pd.Series([], dtype=float)})))",
+    "checks": [
+      {
+        "code": "assert solve(pd.DataFrame({\"amount\": [0., 2.]})) == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert pd.isna(solve(pd.DataFrame({\"amount\": [float(\"nan\")]})))",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert pd.isna(solve(pd.DataFrame({\"amount\": pd.Series([], dtype=float)})))",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Name the quantity, the population and the missing-value policy."
+      },
+      {
+        "title": "Direction",
+        "text": "Sum only when at least one value is observed."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Sum only when at least one value is observed."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    return df[\"amount\"].sum(min_count=1)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "A report can use correct syntax and still answer the wrong question—for example, reporting number of rows instead of number of customers. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Category frequencies",
+      "question": "value_counts counts occurrences of each label. dropna=False includes missingness as a category in that frequency report. nunique() counts distinct observed values and excludes missingness by default. Why can the frequency report contain three groups while nunique reports two?",
+      "code": "import pandas as pd\ns = pd.Series([\"A\", \"A\", \"B\", None])\nprint(s.value_counts(dropna=False).tolist())\nprint(s.nunique())",
+      "tests": "assert s.value_counts(dropna=False).sum() == 4\nassert s.nunique() == 2"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    n = len(df)\n    return {\"rows\": n, \"observed\": n, \"distinct\": n}\nprint(solve(pd.DataFrame({\"customer\": [\"A\", \"A\", None, \"B\"]})))",
+    "starter": "import pandas as pd\ndef solve(df):\n    n = len(df)\n    return {\"rows\": n, \"observed\": n, \"distinct\": n}",
+    "observedOutput": "{'rows': 4, 'observed': 4, 'distinct': 4}",
+    "prompt": "Three different counts are identical. Which distinction did the implementation ignore?",
+    "explanation": "Rows include missing values and repetitions. Observed counts exclude missingness, while distinct counts also collapse repeated labels."
+  },
+  "reflection": "Choose two reductions for a salary report and explain what each hides.",
+  "reflectionChecks": [
+    "Distinguish totals, typical values, coverage and distinct counts.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Which counts distinct observed categories?",
+    "options": [
+      "count()",
+      "nunique()",
+      "len()"
+    ],
+    "correct": 1,
+    "explanation": "nunique()"
+  },
+  "relatedLesson": "axes",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/basics.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why can a zero sum be ambiguous?",
+    "reference": "The default sum can return zero with no observed values. Use a minimum count when unknown total must remain missing."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Five amount records include a missing value and an unusually large amount. What does a “typical amount” mean?",
+      "explanation": [
+        "Choose the question before calculating. Sum totals recorded amounts; mean divides that total by the observed count; median finds the middle ordered observed value.",
+        "Observed values are 10, 20, 20 and 100. Sum is 150, mean 37.5 and median 20. The missing fifth record is not zero."
+      ],
+      "bridge": "Remember GroupBy reduces each group. A Series can also be reduced directly, without grouping.",
+      "terms": [
+        [
+          "Mean",
+          "Sum of observed values divided by their count."
+        ],
+        [
+          "Median",
+          "The middle ordered value; average the middle pair when needed."
+        ],
+        [
+          "Count",
+          "Number of nonmissing values."
+        ]
+      ],
+      "worked": ".agg with calculation names compares four answers. The summary index names each calculation; count is 4 although the input has 5 rows.",
+      "practice": "len counts all records; .count() counts observed values; .nunique() counts distinct observed values. Choose the count matching your question.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "amounts contains five entries, including a gap and 100.",
+          "operation": "summary = amounts.agg([\"sum\", \"mean\", \"median\", \"count\"])",
+          "result": "summary reports sum 150, mean 37.5, median 20 and count 4. These answer different questions.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  null
+                ],
+                [
+                  20
+                ],
+                [
+                  100
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                4
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "sum",
+                "mean",
+                "median",
+                "count"
+              ],
+              "rows": [
+                [
+                  150
+                ],
+                [
+                  37.5
+                ],
+                [
+                  20
+                ],
+                [
+                  4
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

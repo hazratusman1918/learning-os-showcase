@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-elastic-investigation",
+  "why": "Can fewer inputs coexist with less arbitrary correlated selection?",
+  "simple": [
+    "Inspect overlapping measurements and sample-sensitive coefficients before mixing penalties.",
+    "Balance fit against absolute and squared coefficient pressure, then inspect what survives."
+  ],
+  "mentalModel": "Prediction error + L1 elimination pressure + L2 sharing pressure → actual refit → coefficient survival and development tradeoff.",
+  "takeaway": "Elastic Net offers a two-parameter compromise, not guaranteed stability, grouping, accuracy or causal discovery.",
+  "objectives": [
+    "Distinguish overall alpha from L1 mixing ratio.",
+    "Calculate the correctly normalized mixed objective and coordinate update.",
+    "Inspect fitted two-dimensional paths, survival and correlated sample behavior.",
+    "Demonstrate training-only scaling and numerical endpoint equivalence.",
+    "Choose a justified model on changed development evidence."
+  ],
+  "vocabulary": [
+    [
+      "Mixing ratio",
+      "The share of overall strength allocated to L1 rather than L2."
+    ],
+    [
+      "Effective strength",
+      "alpha times ratio for L1; alpha times one minus ratio for L2."
+    ],
+    [
+      "Realized penalty",
+      "Effective strength multiplied by the fitted coefficient norm, including the half factor for L2."
+    ]
+  ],
+  "sources": [
+    "Original deterministic industrial-energy and facility-water-demand cases.",
+    "Bundled sklearn ElasticNet, Lasso, Ridge and LinearRegression implementations and docstrings."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Why can a mixed penalty change correlated-feature survival without guaranteeing better predictions?",
+    "reference": "L1 thresholds weak residual signals while L2 shrinks shared weights; sample, units, signal and strength still matter. Compare converged development predictions."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-elastic-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-elastic-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-elastic-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-elastic-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-elastic-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "elastic",
+    "status": "canonical",
+    "lessonNumber": 11,
+    "elasticPrimer": true,
+    "question": "Can fewer inputs coexist with less arbitrary correlated selection?",
+    "stages": {
+      "question": {
+        "title": "Fewer inputs, less arbitrary selection?",
+        "text": "Inspect overlapping energy sensors and compare ordinary, Ridge and Lasso behavior before naming a mixture."
+      },
+      "mechanism": {
+        "title": "Two kinds of coefficient pressure",
+        "text": "Calculate fit, absolute and squared costs separately. Then combine thresholding with an enlarged coordinate denominator."
+      },
+      "experiment": {
+        "title": "Penalty Mixer & Feature Stability Laboratory",
+        "text": "Hold strength fixed while changing mixture, then reverse the experiment. Use actual fitted paths, shared weights and development predictions."
+      },
+      "diagnosis": {
+        "title": "A mixture is a tradeoff, not a guarantee",
+        "text": "Diagnose sample-sensitive selections, over-regularization, scaling and misleading model-selection scores."
+      },
+      "code": {
+        "title": "Implement one mixed coordinate",
+        "text": "Predict, calculate half-MSE, L1 and squared L2, then implement the combined objective and a transparent update."
+      },
+      "library": {
+        "title": "Inspect the offline professional optimizer",
+        "text": "Fit training-only pipelines and check convergence. Verify the correctly normalized Ridge, Lasso and ordinary endpoints."
+      },
+      "independent": {
+        "title": "Changed case: facility water demand",
+        "text": "Six new inputs change correlation, scales, noise and useful signal. Compare endpoints and mixtures; justify your numerical choice."
+      },
+      "retrieval": {
+        "title": "Transfer penalty-mixing reasoning",
+        "text": "Use fresh examples to distinguish strength, mixture, survival, convergence and model-selection evidence."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "At alpha=.6, which observation suggests sample-sensitive Lasso selection?",
+        "options": [
+          "The selected load sensor switches between A and B",
+          "Both sensor names remain unchanged",
+          "The split contains development rows"
+        ],
+        "correct": 0,
+        "explanation": "The numerical comparison shows one sensor replacing the other under pure L1."
+      },
+      {
+        "prompt": "The half mix retains both load sensors. What is justified?",
+        "options": [
+          "Elastic Net always groups correlated features",
+          "L2 permits shared influence in this authored fit; inspect coefficients and development error",
+          "The mixture proves both sensors are causal"
+        ],
+        "correct": 1,
+        "explanation": "Sharing occurs here, but neither stability nor improved predictions is guaranteed."
+      },
+      {
+        "prompt": "At alpha=32 and ratio=.5, predictions become constant. Why?",
+        "options": [
+          "Useful signals fell inside the all-zero threshold",
+          "The model learned nonlinear structure",
+          "The intercept was penalized"
+        ],
+        "correct": 0,
+        "explanation": "Both training and development errors reveal underfitting."
+      },
+      {
+        "prompt": "The OLS fit uses opposing sensor weights. What should you investigate?",
+        "options": [
+          "Training error alone",
+          "Coefficient movement across nearby samples and development predictions",
+          "Whether the largest coefficient must be causal"
+        ],
+        "correct": 1,
+        "explanation": "Weak penalty may leave unstable or unnecessary complexity; verify rather than assume."
+      },
+      {
+        "prompt": "Changing sensor B to milli-units changes the raw fit. What next?",
+        "options": [
+          "Fit scaling on all rows",
+          "Compare training-standardized equivalent-unit fits",
+          "Delete development rows to conceal the difference"
+        ],
+        "correct": 1,
+        "explanation": "Both penalties act on coordinate-dependent coefficients."
+      },
+      {
+        "prompt": "A weight is small or zero. What does it establish?",
+        "options": [
+          "This fitted rule uses little or none of that coordinate, conditional on settings and other inputs",
+          "The measurement is universally irrelevant",
+          "A causal effect is exactly zero"
+        ],
+        "correct": 0,
+        "explanation": "Predictive use is not causal importance."
+      },
+      {
+        "prompt": "Which score can compare different parameter pairs for selection?",
+        "options": [
+          "Total regularized objective, regardless of its changing weights",
+          "Development prediction error, with complexity and sensitivity considered",
+          "Only the smallest L1 norm"
+        ],
+        "correct": 1,
+        "explanation": "Different alpha/ratio objectives encode different preferences; totals are not comparable selection scores."
+      },
+      {
+        "prompt": "Why not select alpha and ratio by minimum training MSE?",
+        "options": [
+          "Training fit rewards flexibility; compare development outcomes and leave a final test untouched",
+          "Training MSE already measures unseen performance",
+          "L2 always fixes overfitting"
+        ],
+        "correct": 0,
+        "explanation": "Reused development data is not an untouched final test."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "Which overlap deserves inspection in the facility case?",
+        "options": [
+          "Population and its proxy, using values and sample comparisons",
+          "The old machine-load sensor labels",
+          "No overlap survives standardization"
+        ],
+        "correct": 0,
+        "explanation": "The inputs and meanings have changed."
+      },
+      {
+        "prompt": "How should you reproduce the pure-L2 endpoint?",
+        "options": [
+          "Ridge(alpha=alpha)",
+          "Ridge(alpha=n_training*alpha) with identical preprocessing",
+          "Lasso(alpha=alpha)"
+        ],
+        "correct": 1,
+        "explanation": "Multiplying the mixed objective at ratio zero by 2n gives SSE+n*alpha*L2."
+      },
+      {
+        "prompt": "What supports your selected configuration?",
+        "options": [
+          "Convergence, development predictions, surviving inputs and sensitivity evidence",
+          "Most zero coefficients regardless of error",
+          "A low weighted objective compared across ratios"
+        ],
+        "correct": 0,
+        "explanation": "No particular endpoint or mixture is universally preferred. Written justification remains self-reviewed."
+      },
+      {
+        "prompt": "What should a zero meter-noise weight mean?",
+        "options": [
+          "This fitted rule excludes it under these choices; no causal conclusion follows",
+          "It can never contain useful information",
+          "The scaler removed the target"
+        ],
+        "correct": 0,
+        "explanation": "Selection is conditional on data and modeling choices."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Why mix penalties for two interchangeable instruments?",
+        "options": [
+          "To permit elimination while moderating concentration on one predictor",
+          "To guarantee identical coefficients",
+          "To learn nonlinear interactions automatically"
+        ],
+        "correct": 0,
+        "explanation": "L1 and L2 express different preferences; outcomes require inspection."
+      },
+      {
+        "prompt": "At alpha=.8 and ratio=.25, what are effective L1 and L2 strengths?",
+        "options": [
+          ".2 and .6, with .6/2 multiplying squared weights",
+          ".25 and .75",
+          ".8 and .25"
+        ],
+        "correct": 0,
+        "explanation": "Strength and realized penalty value are different quantities."
+      },
+      {
+        "prompt": "Holding ratio fixed, what can increasing alpha do?",
+        "options": [
+          "Increase both kinds of pressure and eventually underfit",
+          "Only change a prediction threshold after training",
+          "Guarantee every individual weight decreases monotonically"
+        ],
+        "correct": 0,
+        "explanation": "The coefficients are refitted; individual paths need not be monotone."
+      },
+      {
+        "prompt": "For rho=.3, z=2, alpha=.4 and ratio=.5, the update is:",
+        "options": [
+          ".1/2.2",
+          "0.3/2",
+          "0.3−0.4"
+        ],
+        "correct": 0,
+        "explanation": "Threshold=.2 and L2 adds .2 to the denominator."
+      },
+      {
+        "prompt": "Does pure L2 normally yield exact sparse zeros at finite strength?",
+        "options": [
+          "No, it usually shrinks without a positive threshold interval",
+          "Yes, every small weight is rounded",
+          "Only when development labels are used"
+        ],
+        "correct": 0,
+        "explanation": "Exact zeros and tiny nonzeros must be distinguished."
+      },
+      {
+        "prompt": "Two correlated features survive a mixed fit. Is this guaranteed on new samples?",
+        "options": [
+          "No; inspect sample sensitivity and predictions",
+          "Yes, whenever ratio is below one",
+          "Yes, because standardization proves independence"
+        ],
+        "correct": 0,
+        "explanation": "Shared influence is possible, not guaranteed."
+      },
+      {
+        "prompt": "A measurement changes from kilograms to grams. Which comparison is sound?",
+        "options": [
+          "Fit preprocessing on training rows and compare equivalent standardized coordinates",
+          "Fit means using development rows too",
+          "Ignore units because coefficients have names"
+        ],
+        "correct": 0,
+        "explanation": "Raw coefficient penalties depend on units."
+      },
+      {
+        "prompt": "Adding 50 to every target should do what to an unpenalized intercept model?",
+        "options": [
+          "Shift the intercept by 50 with unchanged weights and residuals",
+          "Add 50 to every weight",
+          "Increase both penalties"
+        ],
+        "correct": 0,
+        "explanation": "The baseline offset is not penalized."
+      },
+      {
+        "prompt": "With n=40, alpha=.2 and ratio=0, equivalent Ridge strength is:",
+        "options": [
+          "8",
+          ".2",
+          ".005"
+        ],
+        "correct": 0,
+        "explanation": "Ridge uses SSE+strength*L2; the mixed objective uses SSE/(2n)+alpha*L2/2."
+      },
+      {
+        "prompt": "Which professional endpoints avoid unsuitable coordinate-descent calls?",
+        "options": [
+          "LinearRegression for alpha zero, Ridge(n*alpha) for pure L2, Lasso for pure L1",
+          "ElasticNet(alpha=0) for everything",
+          "Ridge(alpha=alpha) for every ratio"
+        ],
+        "correct": 0,
+        "explanation": "Use matched preprocessing and check normalization."
+      },
+      {
+        "prompt": "A warning reports failure to converge. What next?",
+        "options": [
+          "Inspect iterations, dual gap, stationarity, scaling and tolerance before trusting the fit",
+          "Hide the warning because predictions exist",
+          "Claim exact optimality from a large iteration budget"
+        ],
+        "correct": 0,
+        "explanation": "Diagnostics are evidence, not cosmetic output."
+      },
+      {
+        "prompt": "A nearly empty model has poor development predictions. What does that suggest?",
+        "options": [
+          "Over-regularization; simpler is not automatically better",
+          "Successful causal discovery",
+          "Development should choose weights directly"
+        ],
+        "correct": 0,
+        "explanation": "Select parameters with development evidence and reserve a final test. Zero weights do not establish causal irrelevance."
+      }
+    ],
+    "hints": [
+      "Compute half-MSE, absolute sum and squared sum separately; exclude the intercept.",
+      "Effective strengths are alpha*ratio and alpha*(1-ratio); L2 value includes a half factor.",
+      "A mixed coordinate uses soft_threshold(rho,alpha*ratio)/(z+alpha*(1-ratio)).",
+      "Compare actual development predictions, shared survival and nearby samples; no mixture is guaranteed best."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement prediction, MSE, L1, squared L2, the combined half-MSE objective, soft threshold and one nonmutating mixed coordinate update. Validate dimensions, alpha and ratio.",
+        "starter": "# Objective: MSE/2 + alpha*ratio*L1 + alpha*(1-ratio)*L2_squared/2.\n# The intercept is NOT penalized. rho and z both use mean, not sum.\n# coordinate_update receives one centered feature and remaining centered targets.\n# Do not mutate any input. See the worked calculation, then implement these functions.\ndef linear_predict(features, weights, intercept):\n    pass\n\ndef mse(actual, predicted):\n    pass\n\ndef l1_norm(weights):\n    pass\n\ndef l2_squared(weights):\n    pass\n\ndef elastic_objective(features, targets, weights, intercept, alpha, ratio):\n    pass\n\ndef soft_threshold(rho, alpha):\n    pass\n\ndef coordinate_update(column, remaining_targets, alpha, ratio):\n    pass\n\n# Centered feature [-1,1], remaining targets [-.8,.8]: rho=.8 and z=1.\n# alpha=.4, ratio=.5: threshold=.2; denominator=1.2; weight=.5.\n# Predict the update if ratio becomes 1, then edit and run.\nprint('Mixed coordinate:',coordinate_update([-1,1],[-.8,.8],.4,.5))\nprint('Objective:',elastic_objective([[1,2],[2,1]],[4,3],[1,-.5],2,.2,.5))\n",
+        "solution": "import math\n\ndef linear_predict(features, weights, intercept):\n    if len(features)!=len(weights):\n        raise ValueError('Matching dimensions required')\n    return intercept+sum(x*w for x,w in zip(features,weights))\n\ndef mse(actual, predicted):\n    if not actual or len(actual)!=len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n\ndef l1_norm(weights):\n    return sum(abs(w) for w in weights)\n\ndef l2_squared(weights):\n    return sum(w*w for w in weights)\n\ndef elastic_objective(features, targets, weights, intercept, alpha, ratio):\n    if not 0<=ratio<=1 or alpha<0 or not targets or len(features)!=len(targets):\n        raise ValueError('Check alpha and batch dimensions')\n    return mse(targets,[linear_predict(x,weights,intercept) for x in features])/2+alpha*ratio*l1_norm(weights)+alpha*(1-ratio)*l2_squared(weights)/2\n\ndef soft_threshold(rho, alpha):\n    if alpha<0:\n        raise ValueError('Nonnegative threshold required')\n    return math.copysign(max(abs(rho)-alpha,0),rho)\n\ndef coordinate_update(column, remaining_targets, alpha, ratio):\n    # Remaining targets exclude the intercept and all OTHER feature contributions.\n    if not column or len(column)!=len(remaining_targets) or alpha<0 or not 0<=ratio<=1:\n        raise ValueError('Matching nonempty vectors and nonnegative alpha required')\n    n=len(column)\n    rho=sum(x*y for x,y in zip(column,remaining_targets))/n\n    z=sum(x*x for x in column)/n\n    denominator=z+alpha*(1-ratio)\n    return soft_threshold(rho,alpha*ratio)/denominator if denominator else 0.0\n\n# Centered feature [-1,1], remaining targets [-.8,.8]: rho=.8 and z=1.\n# alpha=.4, ratio=.5: threshold=.2; denominator=1.2; weight=.5.\n# Predict the update if ratio becomes 1, then edit and run.\nprint('Mixed coordinate:',coordinate_update([-1,1],[-.8,.8],.4,.5))\nprint('Objective:',elastic_objective([[1,2],[2,1]],[4,3],[1,-.5],2,.2,.5))\n",
+        "tests": "\nimport copy\nassert linear_predict([2,-1],[.5,2],4)==3\nassert mse([2,5],[1,7])==2.5\nassert l1_norm([3,-1,0])==4\nassert soft_threshold(.4,.6)==0 and soft_threshold(-.4,.6)==0\nassert abs(soft_threshold(-1,.2)+.8)<1e-12\nassert soft_threshold(.6,.6)==0\nassert coordinate_update([0,0],[2,3],.1,1)==0\nassert abs(coordinate_update([-2,2],[-1,1],.2,1)-.45)<1e-12\n_X=[[1.,2.],[2.,-1.],[-1.,0.]];_y=[4.,0.,-2.];_w=[.3,-.4];_b=1.2\n_saved=copy.deepcopy((_X,_y,_w))\n_fit=mse(_y,[linear_predict(x,_w,_b) for x in _X])\nassert abs(elastic_objective(_X,_y,_w,_b,.2,1)-(_fit/2+.14))<1e-12\nassert elastic_objective(_X,_y,_w,_b,0,1)==_fit/2\n# Moving target and intercept together leaves residuals/penalty unchanged.\nassert abs(elastic_objective(_X,[y+9 for y in _y],_w,_b+9,.2,1)-elastic_objective(_X,_y,_w,_b,.2,1))<1e-12\n_column=[-1.,1.,-2.,2.];_remaining=[-.3,.3,-.6,.6];_saved_col=_column.copy();_saved_rem=_remaining.copy()\n_update=coordinate_update(_column,_remaining,.2,1)\ndef _one(w): return mse(_remaining,[w*x for x in _column])/2+.2*abs(w)\nassert _one(_update)<=_one(0) and _one(_update)<=_one(.3)\nassert _column==_saved_col and _remaining==_saved_rem and (_X,_y,_w)==_saved\nfor _bad in [lambda:linear_predict([1],[1,2],0),lambda:mse([],[]),lambda:soft_threshold(1,-1),lambda:coordinate_update([1],[],.1,1),lambda:elastic_objective(_X,_y,_w,_b,-1,.5)]:\n    try: _bad()\n    except ValueError: pass\n    else: raise AssertionError('Reject invalid dimensions or negative strength')\nassert l2_squared([3,-1,0])==10\nassert abs(coordinate_update([-1,1],[-.8,.8],.4,.5)-.5)<1e-12\nassert coordinate_update([-1,1],[-.1,.1],.4,.5)==0\nassert abs(coordinate_update([-1,1],[-.8,.8],.4,0)-.8/1.4)<1e-12\nassert abs(elastic_objective(_X,_y,_w,_b,.4,.5)-(_fit/2+.2*.7+.1*.25))<1e-12\nfor _ratio in [-.1,1.1]:\n    for _bad in [lambda:elastic_objective(_X,_y,_w,_b,.2,_ratio),lambda:coordinate_update([-1,1],[-1,1],.2,_ratio)]:\n        try: _bad()\n        except ValueError: pass\n        else: raise AssertionError('Reject invalid mixing ratio')\n"
+      },
+      "library": {
+        "goal": "Fit training-only pipelines, inspect convergence and predictions, and use correctly normalized professional endpoints.",
+        "starter": "import numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    a=settings['alpha']; r=settings['l1_ratio']\n    if a==0:\n        estimator=LinearRegression()\n    elif r==0:\n        estimator=Ridge(alpha=len(train)*a,solver='svd')\n    elif r==1:\n        estimator=Lasso(alpha=a,max_iter=100000,tol=1e-12,selection='cyclic')\n    else:\n        estimator=ElasticNet(alpha=a,l1_ratio=r,max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('model',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['model'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2)\nl1=float(np.abs(fitted.coef_).sum());l2=float(np.square(fitted.coef_).sum())\na=settings['alpha']*settings['l1_ratio'];b=settings['alpha']*(1-settings['l1_ratio'])\nobjective=loss+a*l1+b*l2/2\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1 value, L2 value, objective:',loss,a*l1,b*l2/2,objective)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0 and settings['l1_ratio']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('Endpoint: LinearRegression at zero strength; Ridge(n*alpha) for pure L2.')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n",
+        "solution": "import numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    a=settings['alpha']; r=settings['l1_ratio']\n    if a==0:\n        estimator=LinearRegression()\n    elif r==0:\n        estimator=Ridge(alpha=len(train)*a,solver='svd')\n    elif r==1:\n        estimator=Lasso(alpha=a,max_iter=100000,tol=1e-12,selection='cyclic')\n    else:\n        estimator=ElasticNet(alpha=a,l1_ratio=r,max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('model',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['model'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2)\nl1=float(np.abs(fitted.coef_).sum());l2=float(np.square(fitted.coef_).sum())\na=settings['alpha']*settings['l1_ratio'];b=settings['alpha']*(1-settings['l1_ratio'])\nobjective=loss+a*l1+b*l2/2\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1 value, L2 value, objective:',loss,a*l1,b*l2/2,objective)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0 and settings['l1_ratio']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('Endpoint: LinearRegression at zero strength; Ridge(n*alpha) for pure L2.')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n",
+        "tests": "\nimport copy\nassert np.allclose(pred,Z@fitted.coef_+fitted.intercept_)\nif settings['scaled']:\n    assert np.allclose(scaler.mean_,X.mean(axis=0))\n    assert np.allclose(scaler.scale_,X.std(axis=0))\n    assert abs(fitted.intercept_-y.mean())<1e-8\n_saved_rows=copy.deepcopy(rows)\n_changed=[dict(r,features=[x+10000 for x in r['features']],y=r['y']+999) if r['split']=='validation' else copy.deepcopy(r) for r in rows]\n_other=fit_training(_changed,settings)\nassert np.allclose(_other.predict(X),pred,atol=1e-7)\nassert rows==_saved_rows\n# Stationarity: nonzero weights balance signed L1 pressure; zeros stay within it.\n_g=Z.T@(pred-y)/len(y)+b*fitted.coef_\nassert abs(float(np.mean(pred-y)))<1e-7\nfor _j,_w in enumerate(fitted.coef_):\n    if abs(_w)>1e-8:\n        assert abs(_g[_j]+a*np.sign(_w))<1e-5\n    else:\n        assert abs(_g[_j])<=a+1e-5\n"
+      },
+      "independent": {
+        "goal": "Reconstruct the combined objective on six changed facility inputs; verify training-only fitting, convergence and predictions. Compare OLS, Ridge, Lasso and multiple mixed settings and justify the result.",
+        "starter": "# Objective: MSE/2 + alpha*ratio*L1 + alpha*(1-ratio)*L2_squared/2.\n# The intercept is NOT penalized. rho and z both use mean, not sum.\n# coordinate_update receives one centered feature and remaining centered targets.\n# Do not mutate any input. See the worked calculation, then implement these functions.\ndef linear_predict(features, weights, intercept):\n    pass\n\ndef mse(actual, predicted):\n    pass\n\ndef l1_norm(weights):\n    pass\n\ndef l2_squared(weights):\n    pass\n\ndef elastic_objective(features, targets, weights, intercept, alpha, ratio):\n    pass\n\ndef soft_threshold(rho, alpha):\n    pass\n\ndef coordinate_update(column, remaining_targets, alpha, ratio):\n    pass\nimport numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    a=settings['alpha']; r=settings['l1_ratio']\n    if a==0:\n        estimator=LinearRegression()\n    elif r==0:\n        estimator=Ridge(alpha=len(train)*a,solver='svd')\n    elif r==1:\n        estimator=Lasso(alpha=a,max_iter=100000,tol=1e-12,selection='cyclic')\n    else:\n        estimator=ElasticNet(alpha=a,l1_ratio=r,max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('model',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['model'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2)\nl1=float(np.abs(fitted.coef_).sum());l2=float(np.square(fitted.coef_).sum())\na=settings['alpha']*settings['l1_ratio'];b=settings['alpha']*(1-settings['l1_ratio'])\nobjective=loss+a*l1+b*l2/2\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1 value, L2 value, objective:',loss,a*l1,b*l2/2,objective)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0 and settings['l1_ratio']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('Endpoint: LinearRegression at zero strength; Ridge(n*alpha) for pure L2.')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n\nmanual=elastic_objective(Z.tolist(),y.tolist(),fitted.coef_.tolist(),float(fitted.intercept_),settings['alpha'],settings['l1_ratio'])\nassert abs(manual-objective)<1e-7\nassert np.allclose([linear_predict(x.tolist(),fitted.coef_.tolist(),float(fitted.intercept_)) for x in Z],pred)\nprint('Changed-case objective reconstructed:',manual)\n",
+        "solution": "import math\n\ndef linear_predict(features, weights, intercept):\n    if len(features)!=len(weights):\n        raise ValueError('Matching dimensions required')\n    return intercept+sum(x*w for x,w in zip(features,weights))\n\ndef mse(actual, predicted):\n    if not actual or len(actual)!=len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n\ndef l1_norm(weights):\n    return sum(abs(w) for w in weights)\n\ndef l2_squared(weights):\n    return sum(w*w for w in weights)\n\ndef elastic_objective(features, targets, weights, intercept, alpha, ratio):\n    if not 0<=ratio<=1 or alpha<0 or not targets or len(features)!=len(targets):\n        raise ValueError('Check alpha and batch dimensions')\n    return mse(targets,[linear_predict(x,weights,intercept) for x in features])/2+alpha*ratio*l1_norm(weights)+alpha*(1-ratio)*l2_squared(weights)/2\n\ndef soft_threshold(rho, alpha):\n    if alpha<0:\n        raise ValueError('Nonnegative threshold required')\n    return math.copysign(max(abs(rho)-alpha,0),rho)\n\ndef coordinate_update(column, remaining_targets, alpha, ratio):\n    # Remaining targets exclude the intercept and all OTHER feature contributions.\n    if not column or len(column)!=len(remaining_targets) or alpha<0 or not 0<=ratio<=1:\n        raise ValueError('Matching nonempty vectors and nonnegative alpha required')\n    n=len(column)\n    rho=sum(x*y for x,y in zip(column,remaining_targets))/n\n    z=sum(x*x for x in column)/n\n    denominator=z+alpha*(1-ratio)\n    return soft_threshold(rho,alpha*ratio)/denominator if denominator else 0.0\nimport numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    a=settings['alpha']; r=settings['l1_ratio']\n    if a==0:\n        estimator=LinearRegression()\n    elif r==0:\n        estimator=Ridge(alpha=len(train)*a,solver='svd')\n    elif r==1:\n        estimator=Lasso(alpha=a,max_iter=100000,tol=1e-12,selection='cyclic')\n    else:\n        estimator=ElasticNet(alpha=a,l1_ratio=r,max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('model',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['model'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2)\nl1=float(np.abs(fitted.coef_).sum());l2=float(np.square(fitted.coef_).sum())\na=settings['alpha']*settings['l1_ratio'];b=settings['alpha']*(1-settings['l1_ratio'])\nobjective=loss+a*l1+b*l2/2\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1 value, L2 value, objective:',loss,a*l1,b*l2/2,objective)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0 and settings['l1_ratio']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('Endpoint: LinearRegression at zero strength; Ridge(n*alpha) for pure L2.')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n\nmanual=elastic_objective(Z.tolist(),y.tolist(),fitted.coef_.tolist(),float(fitted.intercept_),settings['alpha'],settings['l1_ratio'])\nassert abs(manual-objective)<1e-7\nassert np.allclose([linear_predict(x.tolist(),fitted.coef_.tolist(),float(fitted.intercept_)) for x in Z],pred)\nprint('Changed-case objective reconstructed:',manual)\n",
+        "tests": "\nimport copy\nassert linear_predict([2,-1],[.5,2],4)==3\nassert mse([2,5],[1,7])==2.5\nassert l1_norm([3,-1,0])==4\nassert soft_threshold(.4,.6)==0 and soft_threshold(-.4,.6)==0\nassert abs(soft_threshold(-1,.2)+.8)<1e-12\nassert soft_threshold(.6,.6)==0\nassert coordinate_update([0,0],[2,3],.1,1)==0\nassert abs(coordinate_update([-2,2],[-1,1],.2,1)-.45)<1e-12\n_X=[[1.,2.],[2.,-1.],[-1.,0.]];_y=[4.,0.,-2.];_w=[.3,-.4];_b=1.2\n_saved=copy.deepcopy((_X,_y,_w))\n_fit=mse(_y,[linear_predict(x,_w,_b) for x in _X])\nassert abs(elastic_objective(_X,_y,_w,_b,.2,1)-(_fit/2+.14))<1e-12\nassert elastic_objective(_X,_y,_w,_b,0,1)==_fit/2\n# Moving target and intercept together leaves residuals/penalty unchanged.\nassert abs(elastic_objective(_X,[y+9 for y in _y],_w,_b+9,.2,1)-elastic_objective(_X,_y,_w,_b,.2,1))<1e-12\n_column=[-1.,1.,-2.,2.];_remaining=[-.3,.3,-.6,.6];_saved_col=_column.copy();_saved_rem=_remaining.copy()\n_update=coordinate_update(_column,_remaining,.2,1)\ndef _one(w): return mse(_remaining,[w*x for x in _column])/2+.2*abs(w)\nassert _one(_update)<=_one(0) and _one(_update)<=_one(.3)\nassert _column==_saved_col and _remaining==_saved_rem and (_X,_y,_w)==_saved\nfor _bad in [lambda:linear_predict([1],[1,2],0),lambda:mse([],[]),lambda:soft_threshold(1,-1),lambda:coordinate_update([1],[],.1,1),lambda:elastic_objective(_X,_y,_w,_b,-1,.5)]:\n    try: _bad()\n    except ValueError: pass\n    else: raise AssertionError('Reject invalid dimensions or negative strength')\nassert l2_squared([3,-1,0])==10\nassert abs(coordinate_update([-1,1],[-.8,.8],.4,.5)-.5)<1e-12\nassert coordinate_update([-1,1],[-.1,.1],.4,.5)==0\nassert abs(coordinate_update([-1,1],[-.8,.8],.4,0)-.8/1.4)<1e-12\nassert abs(elastic_objective(_X,_y,_w,_b,.4,.5)-(_fit/2+.2*.7+.1*.25))<1e-12\nfor _ratio in [-.1,1.1]:\n    for _bad in [lambda:elastic_objective(_X,_y,_w,_b,.2,_ratio),lambda:coordinate_update([-1,1],[-1,1],.2,_ratio)]:\n        try: _bad()\n        except ValueError: pass\n        else: raise AssertionError('Reject invalid mixing ratio')\n\nimport copy\nassert np.allclose(pred,Z@fitted.coef_+fitted.intercept_)\nif settings['scaled']:\n    assert np.allclose(scaler.mean_,X.mean(axis=0))\n    assert np.allclose(scaler.scale_,X.std(axis=0))\n    assert abs(fitted.intercept_-y.mean())<1e-8\n_saved_rows=copy.deepcopy(rows)\n_changed=[dict(r,features=[x+10000 for x in r['features']],y=r['y']+999) if r['split']=='validation' else copy.deepcopy(r) for r in rows]\n_other=fit_training(_changed,settings)\nassert np.allclose(_other.predict(X),pred,atol=1e-7)\nassert rows==_saved_rows\n# Stationarity: nonzero weights balance signed L1 pressure; zeros stay within it.\n_g=Z.T@(pred-y)/len(y)+b*fitted.coef_\nassert abs(float(np.mean(pred-y)))<1e-7\nfor _j,_w in enumerate(fitted.coef_):\n    if abs(_w)>1e-8:\n        assert abs(_g[_j]+a*np.sign(_w))<1e-5\n    else:\n        assert abs(_g[_j])<=a+1e-5\n"
+      }
+    }
+  }
+}

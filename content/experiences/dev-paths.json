@@ -1,0 +1,788 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-paths",
+  "simple": [
+    "A path is a description of a location, not the contents stored there. Learn how path descriptions, file bytes and decoded text differ before trying to read a file.",
+    "/project/data/sample.csv contains a root, directory names and a final filename. Joining root / data / sample.csv constructs this description. Reading file.suffix extracts .csv from the name without checking whether the file exists. The worked example teaches name handling, not file reading.",
+    "A relative input is convenient when projects move between computers, but it depends on a known starting directory. Document that starting directory or derive paths from a deliberate project root. Do not assume that the folder containing a script is always the process’s working directory."
+  ],
+  "why": "Working-directory assumptions make notebooks and scheduled jobs disagree.",
+  "takeaway": "Separate locating a file from parsing its contents. Resolve paths from an explicit project root.",
+  "objectives": [
+    "Explain operating system (os), absolute path, relative path, filename and suffix before using them.",
+    "Implement read_total(path): read UTF-8 lines of integer values from a worker file; ignore blank lines, reject malformed values.",
+    "Implement safe_relative(name) rejecting absolute paths and .. components; return a PurePosixPath. This is lexical validation, not symlink security."
+  ],
+  "mentalModel": "C:\\school\\notes\\python.txt gives a complete location on the C: drive. This is an absolute path. Moving the program’s starting folder does not change what that complete name describes.",
+  "vocabulary": [
+    [
+      "Operating system (OS)",
+      "Software that manages processes, storage and access to devices. Filesystem path rules partly depend on the OS."
+    ],
+    [
+      "Absolute path",
+      "A location expressed from a filesystem root. /project/data is absolute under POSIX rules; Windows commonly uses a drive-root form such as C:\\project\\data."
+    ],
+    [
+      "Relative path",
+      "A location interpreted from a starting directory, usually the process’s current working directory. data/sample.csv has no root of its own."
+    ],
+    [
+      "Filename and suffix",
+      "The final name in a path and its final extension. For sample.csv, the filename is sample.csv and the suffix is .csv. An extension is a naming convention, not validation of file contents."
+    ],
+    [
+      "Path versus PurePosixPath",
+      "Path uses the current platform’s concrete filesystem operations. PurePosixPath only interprets names using POSIX rules and never opens a file."
+    ],
+    [
+      "UTF-8 and encoding",
+      "UTF-8 is a rule for representing text characters as bytes. Specifying the encoding tells a reader how to turn stored bytes back into characters."
+    ],
+    [
+      "Line and whitespace",
+      "A line is text separated by a line break. Whitespace includes spaces, tabs and line breaks. A visually empty line can still contain spaces."
+    ],
+    [
+      "Parsing",
+      "Converting a representation into a useful value. int(\"12\") parses integer text; int(\"twelve\") raises ValueError."
+    ],
+    [
+      "Worker filesystem",
+      "The separate filesystem available to Python inside this learning app. Files created there are not automatically files on your host computer."
+    ],
+    [
+      "Lexical validation",
+      "Checking the written components of a path without accessing the filesystem or following links."
+    ],
+    [
+      "Parent traversal (..)",
+      "A path component meaning move to the parent. Allowing it in an input intended to stay under a chosen folder may escape that folder."
+    ],
+    [
+      "Symbolic link (symlink)",
+      "A filesystem entry referring to another location. A path with harmless-looking components can still resolve elsewhere through a link."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every slash-containing path is absolute.",
+      "correction": "A relative name has no root and depends on a base location."
+    },
+    {
+      "belief": "Does a .csv suffix prove a file contains comma-separated data?",
+      "correction": "No. The suffix is extracted from the name. Content must be opened and interpreted separately."
+    }
+  ],
+  "depth": {
+    "detailed": "Reading a file involves different steps: locate it, obtain bytes, decode text, split into lines, and parse selected lines. The implementation uses read_text with UTF-8 and splitlines to reach individual text lines. strip detects blank or space-only lines; int converts each remaining line to a whole number. An unreadable path, invalid UTF-8 and malformed integer text are different failures. Do not silently convert them into a total of zero. An empty file or one containing only blank lines legitimately contributes no numbers, so sum returns zero. Negative integer lines remain valid in this lesson’s contract.",
+    "technical": "The advanced exercise rejects an absolute POSIX path and any .. component. Checking components avoids wrongly rejecting a filename such as report..csv, where two dots are part of a name rather than a parent instruction. The result is a parsed relative path, not a file handle. This is deliberately lexical POSIX validation. It does not resolve symlinks, enforce Windows drive rules, establish file permissions or provide a complete security boundary. Keep this limitation attached to the technique when using it elsewhere; a production containment check needs filesystem-aware reasoning."
+  },
+  "worked": {
+    "filename": "dev-paths.py",
+    "code": "from pathlib import PurePosixPath\nroot = PurePosixPath('/project')\nfile = root / 'data' / 'sample.csv'\nprint(file.suffix)",
+    "output": ".csv",
+    "tests": "assert str(file) == \"/project/data/sample.csv\"",
+    "steps": [
+      {
+        "title": "Import path-name tools",
+        "syntax": "Bind PurePosixPath from pathlib.",
+        "state": "No files have been opened.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "The contract explicitly ignores blank lines. A nonblank line promises an integer representation, so twelve is malformed and should raise an error."
+      },
+      {
+        "title": "Name the project root",
+        "syntax": "Construct the absolute POSIX path /project.",
+        "state": "root refers to the path description /project.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "The contract explicitly ignores blank lines. A nonblank line promises an integer representation, so twelve is malformed and should raise an error."
+      },
+      {
+        "title": "Describe a nested file",
+        "syntax": "Each / appends one component from left to right.",
+        "state": "file represents /project/data/sample.csv.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "The contract explicitly ignores blank lines. A nonblank line promises an integer representation, so twelve is malformed and should raise an error.",
+        "before": "root describes /project. No file has been selected or opened."
+      },
+      {
+        "title": "Inspect the extension",
+        "syntax": "Read suffix, then pass that string to print.",
+        "state": "The displayed text is .csv; the file need not exist.",
+        "returned": "print displays the expected output shown here and returns None. The displayed text is .csv; the file need not exist.",
+        "misunderstanding": "No. The suffix is extracted from the name. Content must be opened and interpreted separately."
+      }
+    ],
+    "notice": [
+      "Separate locating a file from parsing its contents. Resolve paths from an explicit project root.",
+      "Pure paths model names; real pathlib paths perform I/O. This worker filesystem is disposable.",
+      "The bug counts characters in the filename rather than parsing the file."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Build a filename without opening it",
+      "caption": "Join directory and filename components, then inspect the ending. Describing a path does not open the file.",
+      "frames": [
+        {
+          "description": "Path tools are available; no file has been opened.",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "root",
+              "label": "Project root",
+              "lines": [
+                "not set"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 180,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "file",
+              "label": "Not selected yet",
+              "lines": [
+                "—"
+              ],
+              "x": 230,
+              "y": 35,
+              "w": 185,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "suffix",
+              "label": "Name ending",
+              "lines": [
+                "—"
+              ],
+              "x": 450,
+              "y": 35,
+              "w": 170,
+              "h": 95,
+              "kind": "state"
+            }
+          ],
+          "edges": []
+        },
+        {
+          "description": "The root path is /project.",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "root",
+              "label": "Project root",
+              "lines": [
+                "/project"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 180,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "file",
+              "label": "Not selected yet",
+              "lines": [
+                "—"
+              ],
+              "x": 230,
+              "y": 35,
+              "w": 185,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "suffix",
+              "label": "Name ending",
+              "lines": [
+                "—"
+              ],
+              "x": 450,
+              "y": 35,
+              "w": 170,
+              "h": 95,
+              "kind": "state"
+            }
+          ],
+          "edges": []
+        },
+        {
+          "description": "Join data and sample.csv to describe the file.",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "root",
+              "label": "Project root",
+              "lines": [
+                "/project"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 180,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "file",
+              "label": "File path",
+              "lines": [
+                "data/sample.csv"
+              ],
+              "x": 230,
+              "y": 35,
+              "w": 185,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "suffix",
+              "label": "Name ending",
+              "lines": [
+                "—"
+              ],
+              "x": 450,
+              "y": 35,
+              "w": 170,
+              "h": 95,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "root",
+              "to": "file",
+              "label": "join",
+              "points": [
+                [
+                  195,
+                  80
+                ],
+                [
+                  230,
+                  80
+                ]
+              ],
+              "labelX": 211,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Read .csv from the filename; the file need not exist.",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "root",
+              "label": "Project root",
+              "lines": [
+                "/project"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 180,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "file",
+              "label": "File path",
+              "lines": [
+                "data/sample.csv"
+              ],
+              "x": 230,
+              "y": 35,
+              "w": 185,
+              "h": 95,
+              "kind": "file"
+            },
+            {
+              "id": "suffix",
+              "label": "Name ending",
+              "lines": [
+                ".csv"
+              ],
+              "x": 450,
+              "y": 35,
+              "w": 170,
+              "h": 95,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "root",
+              "to": "file",
+              "label": "join",
+              "points": [
+                [
+                  195,
+                  80
+                ],
+                [
+                  230,
+                  80
+                ]
+              ],
+              "labelX": 211,
+              "labelY": 25
+            },
+            {
+              "from": "file",
+              "to": "suffix",
+              "label": "suffix",
+              "points": [
+                [
+                  415,
+                  80
+                ],
+                [
+                  450,
+                  80
+                ]
+              ],
+              "labelX": 430,
+              "labelY": 25
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "from pathlib import PurePosixPath\nprint(PurePosixPath('data/raw.csv').is_absolute())",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "False",
+    "options": [
+      "A relative name has no root and depends on a base location.",
+      "Every slash-containing path is absolute."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A relative name has no root and depends on a base location.",
+      "Revisit the state: A relative name has no root and depends on a base location."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement read_total(path): read UTF-8 lines of integer values from a worker file; ignore blank lines, reject malformed values.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "root / name: Join a path with a child component instead of manually concatenating separators.",
+      "file.suffix: Read a property. There are no parentheses because suffix is an attribute, not a method.",
+      "Path(path).read_text(encoding='utf-8'): Construct a concrete path, read the file and decode its bytes with UTF-8. encoding is a named argument.",
+      "splitlines(), strip(), int(line): Produce lines, remove surrounding whitespace, and parse a line as an integer. Each has a separate job.",
+      "p.is_absolute(), p.parts, '..' in p.parts: Check rootedness, obtain the tuple of components, and check for a component equal to .. . A tuple is an ordered collection whose elements cannot be reassigned."
+    ],
+    "before": [
+      "Implement read_total(path): read UTF-8 lines of integer values from a worker file; ignore blank lines, reject malformed values.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def read_total(path):\n    pass",
+    "solution": "from pathlib import Path\ndef read_total(path):\n    return sum(int(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line.strip())",
+    "tests": "from pathlib import Path\np=Path('/tmp/values.txt'); p.write_text('2\\n\\n3\\n',encoding='utf-8')\nassert read_total(p)==5\np.write_text('',encoding='utf-8'); assert read_total(p)==0\np.write_text('x',encoding='utf-8')\ntry: read_total(p)\nexcept ValueError: pass\nelse: raise AssertionError('malformed data')",
+    "checks": [
+      {
+        "code": "assert read_total(p)==5",
+        "meaning": "Checks the promised observable behavior: read_total(p)==5"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement read_total(path): read UTF-8 lines of integer values from a worker file; ignore blank lines, reject malformed values."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "from pathlib import Path"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement safe_relative(name) rejecting absolute paths and .. components; return a PurePosixPath. This is lexical validation, not symlink security.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement safe_relative(name) rejecting absolute paths and .. components; return a PurePosixPath. This is lexical validation, not symlink security.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def safe_relative(name):\n    pass",
+    "solution": "from pathlib import PurePosixPath\ndef safe_relative(name):\n    p=PurePosixPath(name)\n    if p.is_absolute() or '..' in p.parts: raise ValueError('outside root')\n    return p",
+    "tests": "assert str(safe_relative('data/raw.csv'))=='data/raw.csv'\nfor bad in ['/etc/passwd','../secret']:\n    try: safe_relative(bad)\n    except ValueError: pass\n    else: raise AssertionError('unsafe path')",
+    "checks": [
+      {
+        "code": "assert str(safe_relative('data/raw.csv'))=='data/raw.csv'",
+        "meaning": "Checks the promised observable behavior: str(safe_relative('data/raw.csv'))=='data/raw.csv'"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement safe_relative(name) rejecting absolute paths and .. components; return a PurePosixPath. This is lexical validation, not symlink security."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "from pathlib import PurePosixPath\ndef safe_relative(name):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "from pathlib import PurePosixPath\nroot = PurePosixPath('/project')\nfile = root / 'data' / 'sample.csv'\nprint(file.suffix)",
+      "tests": "assert str(file) == \"/project/data/sample.csv\""
+    }
+  ],
+  "debug": {
+    "code": "def read_total(path):\n    return len(str(path))",
+    "starter": "def read_total(path):\n    return len(str(path))",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The bug counts characters in the filename rather than parsing the file.",
+    "explanation": "The bug counts characters in the filename rather than parsing the file.",
+    "tests": "from pathlib import Path\np=Path('/tmp/values.txt'); p.write_text('2\\n\\n3\\n',encoding='utf-8')\nassert read_total(p)==5\np.write_text('',encoding='utf-8'); assert read_total(p)==0\np.write_text('x',encoding='utf-8')\ntry: read_total(p)\nexcept ValueError: pass\nelse: raise AssertionError('malformed data')"
+  },
+  "reflection": "Explain paths, files & os thinking to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Separate locating a file from parsing its contents. Resolve paths from an explicit project root.",
+    "Give a counterexample to: Every slash-containing path is absolute.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "A relative name has no root and depends on a base location.",
+      "Every slash-containing path is absolute."
+    ],
+    "correct": 0,
+    "explanation": "A relative name has no root and depends on a base location."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement safe_relative(name) rejecting absolute paths and .. components; return a PurePosixPath. This is lexical validation, not symlink security.",
+    "reference": "from pathlib import PurePosixPath\ndef safe_relative(name):\n    p=PurePosixPath(name)\n    if p.is_absolute() or '..' in p.parts: raise ValueError('outside root')\n    return p"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/library/pathlib.html",
+    "https://docs.python.org/3.12/tutorial/inputoutput.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "A path is a description of a location, not the contents stored there. Learn how path descriptions, file bytes and decoded text differ before trying to read a file.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Resolve names before reading",
+        "paragraphs": [
+          "/project/data/sample.csv contains a root, directory names and a final filename. Joining root / data / sample.csv constructs this description. Reading file.suffix extracts .csv from the name without checking whether the file exists. The worked example teaches name handling, not file reading.",
+          "A relative input is convenient when projects move between computers, but it depends on a known starting directory. Document that starting directory or derive paths from a deliberate project root. Do not assume that the folder containing a script is always the process’s working directory."
+        ]
+      },
+      {
+        "title": "Move through bytes, text and numbers",
+        "paragraphs": [
+          "Reading a file involves different steps: locate it, obtain bytes, decode text, split into lines, and parse selected lines. The implementation uses read_text with UTF-8 and splitlines to reach individual text lines. strip detects blank or space-only lines; int converts each remaining line to a whole number.",
+          "An unreadable path, invalid UTF-8 and malformed integer text are different failures. Do not silently convert them into a total of zero. An empty file or one containing only blank lines legitimately contributes no numbers, so sum returns zero. Negative integer lines remain valid in this lesson’s contract."
+        ]
+      },
+      {
+        "title": "Understand the boundary of the path check",
+        "paragraphs": [
+          "Imagine a user supplies ../../private/passwords.txt when the program expects a file inside school. Before opening anything, inspect the written path. Checking its text without asking the filesystem is called lexical validation. The advanced task rejects absolute POSIX paths and any .. component, which means move to a parent folder. A filename such as report..csv does not contain a separate .. component.",
+          "This is deliberately lexical POSIX validation. It does not resolve symlinks, enforce Windows drive rules, establish file permissions or provide a complete security boundary. Keep this limitation attached to the technique when using it elsewhere; a production containment check needs filesystem-aware reasoning."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "root / name",
+        "Join a path with a child component instead of manually concatenating separators."
+      ],
+      [
+        "file.suffix",
+        "Read a property. There are no parentheses because suffix is an attribute, not a method."
+      ],
+      [
+        "Path(path).read_text(encoding='utf-8')",
+        "Construct a concrete path, read the file and decode its bytes with UTF-8. encoding is a named argument."
+      ],
+      [
+        "splitlines(), strip(), int(line)",
+        "Produce lines, remove surrounding whitespace, and parse a line as an integer. Each has a separate job."
+      ],
+      [
+        "p.is_absolute(), p.parts, '..' in p.parts",
+        "Check rootedness, obtain the tuple of components, and check for a component equal to .. . A tuple is an ordered collection whose elements cannot be reassigned."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Does a .csv suffix prove a file contains comma-separated data?",
+        "answer": "No. The suffix is extracted from the name. Content must be opened and interpreted separately."
+      },
+      {
+        "question": "Why is a blank line different from the text twelve?",
+        "answer": "The contract explicitly ignores blank lines. A nonblank line promises an integer representation, so twelve is malformed and should raise an error."
+      }
+    ],
+    "focus": {
+      "problem": "Your school folder contains notes/python.txt and projects/app.py. How can a program say which file it wants to open?",
+      "explanation": [
+        "A path is a written location. From C:\\school, notes/python.txt leads into notes and then to python.txt. This is a relative path: its starting point comes from where the program currently is.",
+        "C:\\school\\notes\\python.txt gives a complete location on the C: drive. This is an absolute path. Moving the program’s starting folder does not change what that complete name describes."
+      ],
+      "bridge": "Remember: folders contain files and other folders. Follow the branches below to locate python.txt before thinking about Python path objects.",
+      "terms": [
+        [
+          "Path",
+          "A written location of a file or folder."
+        ],
+        [
+          "Absolute path",
+          "A complete location starting from a filesystem root."
+        ],
+        [
+          "Relative path",
+          "A location interpreted from where the program currently is."
+        ]
+      ],
+      "worked": "Describe sample.csv inside a project’s data folder, then read its .csv ending. PurePosixPath is Python’s tool for manipulating forward-slash path text without opening files. The / operator joins its pieces; suffix reads the final extension.",
+      "practice": "The task now reads a real file inside the app’s isolated Python worker. Path.read_text decodes its bytes into text using UTF-8, a text encoding. splitlines separates lines; int converts each nonblank line into a whole number. File reading is a new step beyond constructing a name.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Find the file by following the folders",
+        "caption": "Relative from C:\\school: notes/python.txt. Complete Windows location: C:\\school\\notes\\python.txt.",
+        "frames": [
+          {
+            "description": "Find the file by following the folders",
+            "height": 275,
+            "nodes": [
+              {
+                "id": "root",
+                "label": "C:\\school",
+                "lines": [],
+                "x": 235,
+                "y": 5,
+                "w": 170,
+                "h": 55,
+                "kind": "file"
+              },
+              {
+                "id": "notes",
+                "label": "notes/",
+                "lines": [],
+                "x": 70,
+                "y": 105,
+                "w": 170,
+                "h": 55,
+                "kind": "file"
+              },
+              {
+                "id": "projects",
+                "label": "projects/",
+                "lines": [],
+                "x": 395,
+                "y": 105,
+                "w": 170,
+                "h": 55,
+                "kind": "file"
+              },
+              {
+                "id": "python",
+                "label": "python.txt",
+                "lines": [],
+                "x": 70,
+                "y": 205,
+                "w": 170,
+                "h": 55,
+                "kind": "file"
+              },
+              {
+                "id": "app",
+                "label": "app.py",
+                "lines": [],
+                "x": 395,
+                "y": 205,
+                "w": 170,
+                "h": 55,
+                "kind": "file"
+              }
+            ],
+            "edges": [
+              {
+                "from": "root",
+                "to": "notes",
+                "label": "contains",
+                "points": [
+                  [
+                    280,
+                    60
+                  ],
+                  [
+                    155,
+                    105
+                  ]
+                ],
+                "labelX": 190,
+                "labelY": 80
+              },
+              {
+                "from": "root",
+                "to": "projects",
+                "label": "contains",
+                "points": [
+                  [
+                    365,
+                    60
+                  ],
+                  [
+                    480,
+                    105
+                  ]
+                ],
+                "labelX": 450,
+                "labelY": 80
+              },
+              {
+                "from": "notes",
+                "to": "python",
+                "label": "contains",
+                "points": [
+                  [
+                    155,
+                    160
+                  ],
+                  [
+                    155,
+                    205
+                  ]
+                ],
+                "labelX": 195,
+                "labelY": 187
+              },
+              {
+                "from": "projects",
+                "to": "app",
+                "label": "contains",
+                "points": [
+                  [
+                    480,
+                    160
+                  ],
+                  [
+                    480,
+                    205
+                  ]
+                ],
+                "labelX": 525,
+                "labelY": 187
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1573 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-gil-concurrency",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Threads and processes organize concurrent work, but parallelism depends on workload and runtime constraints.",
+      "explanation": [
+        "Threads and processes organize concurrent work, but parallelism depends on workload and runtime constraints."
+      ],
+      "bridge": "Compare I/O waiting with CPU-heavy work, then consider the GIL, process startup and data-transfer costs.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Concurrency",
+          "Manage tasks whose progress overlaps."
+        ],
+        [
+          "Thread",
+          "Execution path sharing process memory."
+        ],
+        [
+          "Process",
+          "Isolated operating-system execution unit."
+        ],
+        [
+          "GIL",
+          "A CPython implementation lock affecting Python bytecode execution in common builds."
+        ],
+        [
+          "I/O-bound",
+          "Work that spends substantial time waiting."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Choose concurrency tools from the measured workload, sharing needs and runtime constraints.",
+    "Threads can overlap waiting tasks while sharing memory. Processes can use multiple cores for CPU-heavy work but add startup and data-transfer costs. Async is a separate approach for cooperative I/O."
+  ],
+  "why": "Threads can overlap waiting tasks while sharing memory. Processes can use multiple cores for CPU-heavy work but add startup and data-transfer costs. Async is a separate approach for cooperative I/O.",
+  "takeaway": "Choose concurrency tools from the measured workload, sharing needs and runtime constraints.",
+  "objectives": [
+    "I/O-bound work",
+    "CPU-bound work",
+    "threading",
+    "multiprocessing",
+    "GIL constraints",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Classify work first. In default GIL-enabled CPython, threads are often useful for I/O waits but do not generally run Python bytecode in parallel; processes can bypass that lock. Optional free-threaded builds are available in CPython 3.13+ but are not the default and package compatibility matters.",
+  "vocabulary": [
+    [
+      "Concurrency",
+      "Overlap progress of multiple tasks."
+    ],
+    [
+      "I/O-bound",
+      "Work spends substantial time waiting."
+    ],
+    [
+      "CPU-bound",
+      "Work spends substantial time computing."
+    ],
+    [
+      "Thread",
+      "Execution path sharing process memory."
+    ],
+    [
+      "Process",
+      "Separate execution unit with separate memory."
+    ],
+    [
+      "GIL",
+      "Global interpreter lock in common CPython builds."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Threads always make Python CPU loops faster.",
+      "correction": "In default GIL-enabled CPython, Python bytecode execution is serialized by the GIL."
+    },
+    {
+      "belief": "Processes are free.",
+      "correction": "Startup, serialization, memory and coordination add costs."
+    },
+    {
+      "belief": "The GIL describes every Python implementation and build.",
+      "correction": "It is a CPython implementation detail; free-threaded CPython builds are optional and package compatibility varies."
+    }
+  ],
+  "depth": {
+    "detailed": "Choose concurrency tools from the measured workload, sharing needs and runtime constraints. Threads can overlap waiting tasks while sharing memory. Processes can use multiple cores for CPU-heavy work but add startup and data-transfer costs. Async is a separate approach for cooperative I/O.",
+    "technical": "The Learning OS bundles Python 3.12, so examples here teach the common GIL-enabled CPython model. Free-threaded CPython is optional beginning in 3.13 and officially supported in 3.14; it is not the default build. Always measure on the target runtime and check extension compatibility."
+  },
+  "worked": {
+    "filename": "py-gil-concurrency.py",
+    "code": "workload = \"io\"\nif workload == \"io\":\n    strategy = \"threads or async\"\nelif workload == \"cpu\":\n    strategy = \"processes or optimized native code\"\nelse:\n    strategy = \"measure first\"\nprint(strategy)",
+    "output": "threads or async",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"threads or async\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Classify input",
+        "syntax": "The example labels the workload as I/O-bound.",
+        "state": "The decision uses workload type.",
+        "returned": "No concurrency is started.",
+        "misunderstanding": "Classification is only a first choice; measurement still matters."
+      },
+      {
+        "title": "Check I/O case",
+        "syntax": "I/O work often waits on network, disk or another service.",
+        "state": "Other tasks can make progress while one waits.",
+        "returned": "Threads or async may fit.",
+        "misunderstanding": "Choose only when the API and workload support overlap."
+      },
+      {
+        "title": "Select overlapping tasks",
+        "syntax": "Threads share memory; async cooperatively yields at await.",
+        "state": "Both can overlap waiting.",
+        "returned": "The program chooses a candidate.",
+        "misunderstanding": "They are not interchangeable in every design."
+      },
+      {
+        "title": "Check CPU case",
+        "syntax": "CPU-bound work spends time computing.",
+        "state": "Threads in common GIL-enabled CPython do not usually parallelize Python bytecode.",
+        "returned": "Processes or native optimized work may fit.",
+        "misunderstanding": "Optional free-threaded builds change the constraint but not automatically the best choice."
+      },
+      {
+        "title": "Select compute strategy",
+        "syntax": "Processes can execute on separate cores but require data coordination.",
+        "state": "Native libraries may release the GIL or vectorize work.",
+        "returned": "Choice has costs.",
+        "misunderstanding": "Benchmark the real workload."
+      },
+      {
+        "title": "Handle unknown case",
+        "syntax": "An unclassified task needs evidence before selecting a tool.",
+        "state": "No assumption is made.",
+        "returned": "Measurement is the next action.",
+        "misunderstanding": "Avoid adding concurrency before identifying a bottleneck."
+      },
+      {
+        "title": "Set cautious approach",
+        "syntax": "The default for uncertainty is to measure.",
+        "state": "A simple design remains available.",
+        "returned": "Prints selected strategy.",
+        "misunderstanding": "Performance claims need target-environment evidence."
+      },
+      {
+        "title": "Display candidate",
+        "syntax": "The decision result is displayed.",
+        "state": "For this I/O case the candidate is threads or async.",
+        "returned": "No thread or task was launched.",
+        "misunderstanding": "This example teaches decision reasoning, not execution."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Choose concurrency tools from the measured workload, sharing needs and runtime constraints.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Classify input",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "workload = \"io\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "io workload"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Set category"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "The decision uses workload type."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "I/O wait"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "workload = \"io\"",
+            "syntax": "The example labels the workload as I/O-bound.",
+            "state": "The decision uses workload type.",
+            "returned": "No concurrency is started.",
+            "misunderstanding": "Classification is only a first choice; measurement still matters."
+          }
+        },
+        {
+          "description": "Check I/O case",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "if workload == \"io\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "workload"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Compare category"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "Other tasks can make progress while",
+                "one waits."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "I/O branch"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "if workload == \"io\":",
+            "syntax": "I/O work often waits on network, disk or another service.",
+            "state": "Other tasks can make progress while one waits.",
+            "returned": "Threads or async may fit.",
+            "misunderstanding": "Choose only when the API and workload support overlap."
+          }
+        },
+        {
+          "description": "Select overlapping tasks",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "strategy = \"threads or async\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "I/O bound"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Recommend"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "Both can overlap waiting."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "threads or async"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    strategy = \"threads or async\"",
+            "syntax": "Threads share memory; async cooperatively yields at await.",
+            "state": "Both can overlap waiting.",
+            "returned": "The program chooses a candidate.",
+            "misunderstanding": "They are not interchangeable in every design."
+          }
+        },
+        {
+          "description": "Check CPU case",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "elif workload == \"cpu\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "CPU bound"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Compare category"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "Threads in common GIL-enabled CPython",
+                "do not usually parallelize Python"
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "CPU branch"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "elif workload == \"cpu\":",
+            "syntax": "CPU-bound work spends time computing.",
+            "state": "Threads in common GIL-enabled CPython do not usually parallelize Python bytecode.",
+            "returned": "Processes or native optimized work may fit.",
+            "misunderstanding": "Optional free-threaded builds change the constraint but not automatically the best choice."
+          }
+        },
+        {
+          "description": "Select compute strategy",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "strategy = \"processes or optimized",
+                "native code\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "CPU workload"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Recommend"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "Native libraries may release the GIL",
+                "or vectorize work."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "processes or native"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    strategy = \"processes or optimized native code\"",
+            "syntax": "Processes can execute on separate cores but require data coordination.",
+            "state": "Native libraries may release the GIL or vectorize work.",
+            "returned": "Choice has costs.",
+            "misunderstanding": "Benchmark the real workload."
+          }
+        },
+        {
+          "description": "Handle unknown case",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "else:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "unknown"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Fallback"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "No assumption is made."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "Measure"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "else:",
+            "syntax": "An unclassified task needs evidence before selecting a tool.",
+            "state": "No assumption is made.",
+            "returned": "Measurement is the next action.",
+            "misunderstanding": "Avoid adding concurrency before identifying a bottleneck."
+          }
+        },
+        {
+          "description": "Set cautious approach",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "strategy = \"measure first\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "unknown case"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Choose"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "A simple design remains available."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "Measure first"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    strategy = \"measure first\"",
+            "syntax": "The default for uncertainty is to measure.",
+            "state": "A simple design remains available.",
+            "returned": "Prints selected strategy.",
+            "misunderstanding": "Performance claims need target-environment evidence."
+          }
+        },
+        {
+          "description": "Display candidate",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(strategy)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Workload type",
+              "lines": [
+                "io"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Threads",
+              "lines": [
+                "Print"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes",
+              "lines": [
+                "For this I/O case the candidate is",
+                "threads or async."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "GIL / coordination trade-off",
+              "lines": [
+                "threads or async"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "suggests",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "overlap I/O waits with",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "separate CPU work through",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(strategy)",
+            "syntax": "The decision result is displayed.",
+            "state": "For this I/O case the candidate is threads or async.",
+            "returned": "No thread or task was launched.",
+            "misunderstanding": "This example teaches decision reasoning, not execution."
+          }
+        }
+      ]
+    },
+    "question": "What assumption about the workload selects this strategy?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "workload = \"cpu\"\nstrategy = \"processes\" if workload == \"cpu\" else \"threads\"\nprint(strategy)",
+    "output": "processes",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"processes\"], 'Check the output values and order.'",
+    "prompt": "Which strategy does this simplified decision select for CPU-bound work?",
+    "options": [
+      "processes",
+      "threads",
+      "async only"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. This rule selects processes for CPU-bound work.",
+      "Threads are often useful for overlapping I/O waits.",
+      "The example’s stated branch selects processes."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Write a small workload classifier that recommends a first concurrency approach.",
+    "filename": "py-gil-concurrency.py",
+    "known": [
+      "I/O waits and CPU computation create different bottlenecks.",
+      "Threads share one process memory.",
+      "Processes have startup and transfer costs."
+    ],
+    "before": [
+      "Classify actual work, not programming-language preference.",
+      "Treat the result as a candidate.",
+      "Measure before claiming a speedup."
+    ],
+    "plan": [
+      "Accept a workload label.",
+      "Choose threads/async for I/O.",
+      "Choose processes for CPU.",
+      "Choose measurement for unknown work."
+    ],
+    "starter": "workload = \"cpu\"\n# TODO: recommend based on io, cpu or unknown\nprint(strategy)",
+    "solution": "workload = \"cpu\"\nif workload == \"io\":\n    strategy = \"threads or async\"\nelif workload == \"cpu\":\n    strategy = \"processes\"\nelse:\n    strategy = \"measure first\"\nprint(strategy)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"processes\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"processes\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "I/O",
+        "text": "Select overlapping waits for the io label."
+      },
+      {
+        "title": "CPU",
+        "text": "Consider process-level parallel work."
+      },
+      {
+        "title": "Unknown",
+        "text": "Return measure first."
+      },
+      {
+        "title": "Small example",
+        "code": "elif workload == \"cpu\":\n    strategy = \"processes\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "Handle all three workload categories."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "For ordinary GIL-enabled CPython define strategy(kind, independent). Return \"overlap\" for io, \"process\" for independent cpu work, \"serial\" for dependent cpu work and \"measure\" otherwise.",
+    "filename": "independent-py-gil-concurrency.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "Which work can usually overlap in threads on a GIL-enabled interpreter?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def strategy(kind,independent):\n    if kind==\"io\": return \"overlap\"\n    if kind==\"cpu\": return \"process\" if independent else \"serial\"\n    return \"measure\"",
+    "tests": "for k,s in [('io','overlap'),('cpu','process'),('unknown','measure'),('', 'measure')]:\n    assert strategy(k,True)==s and strategy(k,False)==('serial' if k=='cpu' else s)",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "For ordinary GIL-enabled CPython define strategy(kind, independent). Return \"overlap\" for io, \"process\" for independent cpu work, \"serial\" for dependent cpu work and \"measure\" otherwise."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Loop",
+        "text": "Visit each workload label."
+      },
+      {
+        "title": "Branch",
+        "text": "Use one decision per class."
+      },
+      {
+        "title": "Boundary case",
+        "text": "For the same CPU work, flip the independence flag."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "An unknown category should remain undecided even when tasks are independent."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Print each label with a cautious recommendation."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change runtime assumption",
+      "question": "How would an optional free-threaded CPython build affect the CPU-bound branch, and what still needs checking?",
+      "code": "build = \"free-threaded\"\npackage_ready = False\nprint(\"measure and check extensions\")",
+      "output": "measure and check extensions",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"measure and check extensions\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def parallel(kind):\n    return True\nprint(parallel(\"cpu\"))",
+    "starter": "def parallel(kind):\n    return True\nprint(parallel(\"cpu\"))",
+    "observedOutput": "True",
+    "prompt": "In a GIL-enabled interpreter, can threads overlap waiting on io? Return True for io, False for pure Python cpu work.",
+    "explanation": "In default GIL-enabled CPython, threads are useful for I/O overlap but not general parallel Python bytecode. Processes, native code, and optional free-threaded builds have different costs and compatibility limits.",
+    "tests": "assert parallel(\"cpu\") is False and parallel(\"io\") is True"
+  },
+  "reflection": "How do I/O-bound and CPU-bound work differ, and why should the GIL claim name its CPython build assumptions?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Which work can usually overlap in threads on a GIL-enabled interpreter?",
+    "correct": 1,
+    "options": [
+      "Two loops continuously executing Python bytecode in parallel",
+      "Waiting for independent responses"
+    ],
+    "explanation": "Blocking I/O can release the interpreter lock."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "threading — Thread-based parallelism",
+      "url": "https://docs.python.org/3.14/library/threading.html"
+    },
+    {
+      "title": "Python support for free threading",
+      "url": "https://docs.python.org/3.14/howto/free-threading-python.html"
+    },
+    {
+      "title": "multiprocessing — Process-based parallelism",
+      "url": "https://docs.python.org/3/library/multiprocessing.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "How do I/O-bound and CPU-bound work differ, and why should the GIL claim name its CPython build assumptions?",
+    "reference": "Classify work first. In default GIL-enabled CPython, threads are often useful for I/O waits but do not generally run Python bytecode in parallel; processes can bypass that lock. Optional free-threaded builds are available in CPython 3.13+ but are not the default and package compatibility matters. Choose concurrency tools from the measured workload, sharing needs and runtime constraints.",
+    "transfer": {
+      "goal": "Define can_overlap(kind, independent) returning True only for independent io tasks.",
+      "tests": "assert can_overlap(\"io\",True) is True and all(can_overlap(k,flag) is False for k,flag in [(\"cpu\",True),(\"io\",False),(\"other\",True)])"
+    }
+  }
+}

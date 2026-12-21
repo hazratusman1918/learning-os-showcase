@@ -1,0 +1,330 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-multivariable",
+  "simple": [
+    "Can we show parcel count as well as distance and time?",
+    "Three deliveries have (distance km, time min, parcels): (1,12,2), (2,14,4), (3,19,3). Now each row has three quantities worth considering."
+  ],
+  "why": "Adding more visual properties can show more information, but only if readers know what each one means.",
+  "takeaway": "Give each visible property one clear job.",
+  "objectives": [
+    "Represent parcel counts by proportional marker area while distance/time retain paired coordinates.",
+    "Split observations by route into separate labeled scatter collections instead of a single pooled trend."
+  ],
+  "mentalModel": "Position still shows distance and time. The surface area of each circle shows parcel count; the middle delivery has four parcels and twice the area of the two-parcel delivery.",
+  "vocabulary": [
+    [
+      "Contract",
+      "Inputs, outputs and failure behavior promised by a component."
+    ],
+    [
+      "Evidence",
+      "An observation that distinguishes competing explanations."
+    ],
+    [
+      "Boundary",
+      "A condition where an assumption stops holding."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Adding more encodings always increases clarity.",
+      "correction": "Twice the count requires twice the marker area, not twice its radius."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A pooled trend can reverse within groups, so inspect group membership before making a global claim. Squaring counts overstates marker areas. Validate the area mapping.",
+    "technical": "Position shows two variables; area can show a third; grouping/faceting and categorical color distinguish context. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-multivariable.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [(1,12,2),(2,14,4),(3,19,3)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data],s=[r[2]*10 for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Marker area = parcel count × 10')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert list(ax.collections[0].get_sizes())==[20,40,30]",
+    "steps": [
+      {
+        "title": "Line 1: import matplotlib.pyplot as plt",
+        "syntax": "import matplotlib.pyplot as plt",
+        "state": "Trace this statement in order; function bodies run only when called. Position shows two variables; area can show a third; grouping/faceting and categorical color distinguish context.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Adding more encodings always increases clarity."
+      },
+      {
+        "title": "Define the observations",
+        "syntax": "A local deterministic dataset is assigned to data.",
+        "state": "data = [(1,12,2),(2,14,4),(3,19,3)]",
+        "returned": "The literal becomes an input value.",
+        "misunderstanding": "These are synthetic teaching data, not a population estimate."
+      },
+      {
+        "title": "Line 2: fig, ax = plt.subplots()",
+        "syntax": "fig, ax = plt.subplots()",
+        "state": "Trace this statement in order; function bodies run only when called. Position shows two variables; area can show a third; grouping/faceting and categorical color distinguish context.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Adding more encodings always increases clarity."
+      },
+      {
+        "title": "Line 3: ax.scatter([r[0] for r in data],[r[1] for r ",
+        "syntax": "ax.scatter([r[0] for r in data],[r[1] for r in data],s=[r[2]*10 for r in data])",
+        "state": "Trace this statement in order; function bodies run only when called. Position shows two variables; area can show a third; grouping/faceting and categorical color distinguish context.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Adding more encodings always increases clarity."
+      },
+      {
+        "title": "Line 4: ax.set(xlabel='Distance (km)',ylabel='Time (",
+        "syntax": "ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Marker area = parcel count × 10')",
+        "state": "Trace this statement in order; function bodies run only when called. Position shows two variables; area can show a third; grouping/faceting and categorical color distinguish context.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Adding more encodings always increases clarity."
+      },
+      {
+        "title": "Line 5: print(\"figure ready\")",
+        "syntax": "print(\"figure ready\")",
+        "state": "Trace this statement in order; function bodies run only when called. Position shows two variables; area can show a third; grouping/faceting and categorical color distinguish context.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Adding more encodings always increases clarity."
+      }
+    ],
+    "notice": [
+      "The largest circle is the middle one, although the highest point is the third. “Most parcels” and “longest time” refer to different properties.",
+      "Three rows cannot show that parcel count causes longer times. Exact size comparisons are hard without labels or a size key."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "bubble",
+      "title": "Distance, time and parcel count",
+      "xLabel": "Distance (km)",
+      "yLabel": "Time (min)",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 1,
+              "y": 12,
+              "size": 20,
+              "label": "2 parcels"
+            },
+            {
+              "x": 2,
+              "y": 14,
+              "size": 40,
+              "label": "4 parcels"
+            },
+            {
+              "x": 3,
+              "y": 19,
+              "size": 30,
+              "label": "3 parcels"
+            }
+          ]
+        }
+      ],
+      "caption": "Three synthetic deliveries. Dot labels give parcel counts; area is proportional to those counts. Position still shows distance and time. The middle circle has twice the area of the first, not twice the radius. Drawing sizes use ten times parcel count, matching the code; the labels give the actual parcel counts.",
+      "pointLabels": true,
+      "xTicks": [
+        1,
+        2,
+        3
+      ],
+      "yDomain": [
+        10,
+        20
+      ],
+      "yTicks": [
+        10,
+        15,
+        20
+      ],
+      "xDomain": [
+        0.8,
+        3.5
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Which delivery should have the largest circle? Should it also be the highest point?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(4/2)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "2.0",
+    "options": [
+      "Twice the count requires twice the marker area, not twice its radius.",
+      "Adding more encodings always increases clarity."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Twice the count requires twice the marker area, not twice its radius.",
+      "Revisit the state: Twice the count requires twice the marker area, not twice its radius."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Represent parcel counts by proportional marker area while distance/time retain paired coordinates.",
+    "known": [
+      "Keep observations in their original pairs or groups.",
+      "You can define a function and return its result; here the result is a labeled plotting area."
+    ],
+    "before": [
+      "Represent parcel counts by proportional marker area while distance/time retain paired coordinates.",
+      "First name the values, the visual property carrying them, and a conclusion the chart must not imply."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter([r[0] for r in data],[r[1] for r in data],s=[r[2]*10 for r in data])\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Marker area = parcel count × 10')\n    return ax",
+    "tests": "ax=make_plot([(1,12,2),(2,14,4),(3,19,3)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_sizes())==[20,40,30]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_sizes())==[20,40,30]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_sizes())==[20,40,30]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Represent parcel counts by proportional marker area while distance/time retain paired coordinates."
+      },
+      {
+        "title": "Direction",
+        "text": "Create fig, ax with plt.subplots(). Use data coordinates for the requested marks. Label the quantities and units; return ax."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create fig, ax with plt.subplots().\nUse data coordinates for the requested marks.\nLabel the quantities and units; return ax."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Split observations by route into separate labeled scatter collections instead of a single pooled trend.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Split observations by route into separate labeled scatter collections instead of a single pooled trend.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    for group in ['A','B']:\n        rows=[r for r in data if r[2]==group]\n        ax.scatter([r[0] for r in rows],[r[1] for r in rows],label=group)\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Relationships within routes')\n    ax.legend()\n    return ax",
+    "tests": "ax=make_plot([(1,12,'A'),(2,14,'A'),(4,18,'B'),(5,24,'B')])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.collections)==2\nassert ax.get_legend() is not None",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.collections)==2",
+        "meaning": "Checks the promised observable behavior: len(ax.collections)==2"
+      },
+      {
+        "code": "assert ax.get_legend() is not None",
+        "meaning": "Checks the promised observable behavior: ax.get_legend() is not None"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Split observations by route into separate labeled scatter collections instead of a single pooled trend."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    for group in ['A','B']:"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Double the marker-area multiplier from 10 to 20. Predict which size ratios stay the same. Run, then explain why this makes every circle larger without doubling the parcel counts.",
+      "code": "import matplotlib.pyplot as plt\ndata = [(1,12,2),(2,14,4),(3,19,3)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data],s=[r[2]*10 for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Marker area = parcel count × 10')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert list(ax.collections[0].get_sizes())==[20,40,30]"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter([r[0] for r in data],[r[1] for r in data],s=[r[2]**2*10 for r in data])\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter([r[0] for r in data],[r[1] for r in data],s=[r[2]**2*10 for r in data])\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Squaring counts overstates marker areas. Validate the area mapping.",
+    "explanation": "Squaring counts overstates marker areas. Validate the area mapping.",
+    "tests": "ax=make_plot([(1,12,2),(2,14,4),(3,19,3)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_sizes())==[20,40,30]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Use several encodings sparingly; legends must explain size/color/shape meanings.",
+    "Give a counterexample to: Adding more encodings always increases clarity.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Twice the count requires twice the marker area, not twice its radius.",
+      "Adding more encodings always increases clarity."
+    ],
+    "correct": 0,
+    "explanation": "Twice the count requires twice the marker area, not twice its radius."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Split observations by route into separate labeled scatter collections instead of a single pooled trend.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    for group in ['A','B']:\n        rows=[r for r in data if r[2]==group]\n        ax.scatter([r[0] for r in rows],[r[1] for r in rows],label=group)\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Relationships within routes')\n    ax.legend()\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Multivariable data",
+  "track": "visual",
+  "visualReading": {
+    "question": "Can we show parcel count as well as distance and time?",
+    "data": "Three deliveries have (distance km, time min, parcels): (1,12,2), (2,14,4), (3,19,3). Now each row has three quantities worth considering.",
+    "bridge": "A dot already uses horizontal and vertical position for two columns. Add a third visual property only when your question needs it.",
+    "meaning": "Position still shows distance and time. The surface area of each circle shows parcel count; the middle delivery has four parcels and twice the area of the two-parcel delivery.",
+    "terminology": "A scatter plot with varying circle areas is often called a bubble chart. Area is the surface inside the circle, not its radius (center-to-edge distance).",
+    "observe": "The largest circle is the middle one, although the highest point is the third. “Most parcels” and “longest time” refer to different properties.",
+    "limit": "Three rows cannot show that parcel count causes longer times. Exact size comparisons are hard without labels or a size key.",
+    "predict": "Which delivery should have the largest circle? Should it also be the highest point?"
+  }
+}

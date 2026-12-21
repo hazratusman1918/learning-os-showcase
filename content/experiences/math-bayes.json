@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "math-bayes",
+  "why": "Suppose 100 of 1000 units are faulty. A detector flags 8 in 10 faulty units, but also 1 in 10 sound units. How many of its flags actually indicate faults?",
+  "simple": [
+    "There are 80 true flags and 90 false flags. The larger sound population can produce more flags even with its lower flag rate.",
+    "Conditional probability changes the reference group. Bayes uses starting group sizes and signal rates to build that new group."
+  ],
+  "mentalModel": "The prior is the fraction faulty before seeing a flag. The posterior is the fraction faulty after restricting to flagged units. Bayes updating keeps track of both routes to the observed signal.",
+  "takeaway": "The prior is the fraction faulty before seeing a flag. The posterior is the fraction faulty after restricting to flagged units. Bayes updating keeps track of both routes to the observed signal.",
+  "objectives": [
+    "Explain the idea using the example and its representation.",
+    "Justify a calculation, check it, and diagnose an incorrect argument.",
+    "Choose and apply a method in a changed problem without step-by-step prompts."
+  ],
+  "vocabulary": [
+    [
+      "bayes",
+      "The prior is the fraction faulty before seeing a flag. The posterior is the fraction faulty after restricting to flagged units. Bayes updating keeps track of both routes to the observed signal."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A correct final answer proves understanding.",
+      "correction": "Check the assumptions, representation and justification as well."
+    },
+    {
+      "belief": "The picture proves every case.",
+      "correction": "A finite picture illustrates; the argument must explain its valid domain."
+    }
+  ],
+  "connections": [
+    "Use the representation to make and test a prediction.",
+    "Revisit this idea in later independent mixed problems."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "Event prior .2, signal likelihood .6 if event and .1 otherwise. Posterior?",
+    "reference": "Weights .12 and .08 normalize to .12/.20."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "math-bayes:prediction",
+        "math-bayes:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "math-bayes:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "math-bayes:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "math-bayes:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "math-bayes:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "math",
+    "lab": "conditional",
+    "labQuestion": "This separate detector lab fixes sensitivity at .9, unlike the .8 used in the worked example. At 100 cases and false-positive rate .1, expect 90 true and 90 false positives. Change only the case count and predict how the posterior changes; do not expect the earlier 8/17 without the earlier detector rates.",
+    "worked": [
+      {
+        "title": "Known and wanted",
+        "text": "Out of 1000 units, 100 are faulty and 900 sound. We want the faulty fraction among flags. Expected counts make the reference group visible."
+      },
+      {
+        "title": "First route: faulty and flagged",
+        "text": "100×.8=80 true flags. As a fraction of all units, .1×.8=.08. Multiplication takes eight tenths of the faulty group."
+      },
+      {
+        "title": "Second route: sound and flagged",
+        "text": "900×.1=90 false flags. The sound fraction is 1−.1=.9, so the joint fraction is .9×.1=.09. Do not multiply by the faulty prior here."
+      },
+      {
+        "title": "Combine disjoint routes",
+        "text": "Every flag here comes from exactly one of the two groups. Add 80+90=170, then divide: 80/170=8/17, about .471. Equivalently .08/(.08+.09)."
+      },
+      {
+        "title": "Check and connect odds",
+        "text": "80 true flags are fewer than 90 false flags, so the answer should be below one half. For the later odds task: prior odds 1:9 mean 1 faulty per 9 sound; a signal 9 times as likely under fault multiplies the first side by 9, giving 9:9, hence probability 9/18=1/2."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Prior .1 times sensitivity .8 gives joint probability?",
+          "answer": {
+            "type": "number",
+            "value": 0.08
+          },
+          "options": [
+            "Add them.",
+            "Multiply conditional probability by prior."
+          ],
+          "correct": 1,
+          "explanation": "Multiply conditional probability by prior.",
+          "hints": [
+            "Account for both ways the signal can occur before restricting to the signal group.",
+            "Method cue: Multiply conditional probability by prior.",
+            "Work through it: Multiply conditional probability by prior. The result to check is 0.08. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "80 true flags, 90 false flags: posterior fault probability?",
+          "answer": {
+            "type": "number",
+            "value": 0.47058823529411764
+          },
+          "options": [
+            "Normalize by all 170 flags.",
+            "Sensitivity is the posterior."
+          ],
+          "correct": 0,
+          "explanation": "Normalize by all 170 flags.",
+          "hints": [
+            "Account for both ways the signal can occur before restricting to the signal group.",
+            "Method cue: Normalize by all 170 flags.",
+            "Work through it: Normalize by all 170 flags. The result to check is 0.47058823529411764. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Prior .5, sensitivity .8, FPR .2. Posterior given flag?",
+          "answer": {
+            "type": "number",
+            "value": 0.8
+          },
+          "options": [
+            "Joint weights .4 and .1 normalize to .4/.5.",
+            "Ignore priors."
+          ],
+          "correct": 0,
+          "explanation": "Joint weights .4 and .1 normalize to .4/.5.",
+          "hints": [
+            "Account for both ways the signal can occur before restricting to the signal group.",
+            "Method cue: Joint weights .4 and .1 normalize to .4/.5.",
+            "Work through it: Joint weights .4 and .1 normalize to .4/.5. The result to check is 0.8. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner multiplies faulty prior .1 by false-positive rate .1 to count sound flags. What is the correct joint probability of sound and flagged? Explain which starting group the rate applies to.",
+          "answer": {
+            "type": "number",
+            "value": 0.09
+          },
+          "options": [
+            "Sound prior .9 times .1.",
+            "FPR alone is the joint probability."
+          ],
+          "correct": 0,
+          "explanation": "Sound prior .9 times .1.",
+          "hints": [
+            "Account for both ways the signal can occur before restricting to the signal group.",
+            "Method cue: Sound prior .9 times .1.",
+            "Work through it: Sound prior .9 times .1. The result to check is 0.09. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Prior odds 1:9 and likelihood ratio 9. Posterior probability?",
+          "answer": {
+            "type": "number",
+            "value": 0.5
+          },
+          "options": [
+            "Posterior odds 1:1 correspond to one half.",
+            "Odds 1 means probability 1."
+          ],
+          "correct": 0,
+          "explanation": "Posterior odds 1:1 correspond to one half.",
+          "hints": [
+            "Account for both ways the signal can occur before restricting to the signal group.",
+            "Method cue: Posterior odds 1:1 correspond to one half.",
+            "Work through it: Posterior odds 1:1 correspond to one half. The result to check is 0.5. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "Event prior .2, signal likelihood .6 if event and .1 otherwise. Posterior?",
+          "answer": {
+            "type": "number",
+            "value": 0.6
+          },
+          "options": [
+            "Choose the larger likelihood without normalization.",
+            "Weights .12 and .08 normalize to .12/.20."
+          ],
+          "correct": 1,
+          "explanation": "Weights .12 and .08 normalize to .12/.20.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: Weights .12 and .08 normalize to .12/.20.",
+            "Work through it: Weights .12 and .08 normalize to .12/.20. The result to check is 0.6. Explain why the operation and the reference quantities fit this question."
+          ]
+        },
+        {
+          "prompt": "Predicted change for δ=(.1,−.1) at (3,4)?",
+          "answer": {
+            "type": "number",
+            "value": -0.2
+          },
+          "options": [
+            "(6,8)·(.1,−.1)=−.2.",
+            "Use displacement length alone."
+          ],
+          "correct": 0,
+          "explanation": "(6,8)·(.1,−.1)=−.2.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: (6,8)·(.1,−.1)=−.2.",
+            "Work through it: (6,8)·(.1,−.1)=−.2. The result to check is -0.2. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ]
+    },
+    "reflection": "Derive the central relation from the example. Translate it into words, state its conditions, and create a changed example that challenges a misconception.",
+    "reflectionChecks": [
+      "I connected numerical and verbal representations.",
+      "I justified a step rather than only reporting an answer.",
+      "I stated a limitation or counterexample."
+    ],
+    "reading": {
+      "bridge": "Conditional probability changes the reference group. Bayes uses starting group sizes and signal rates to build that new group.",
+      "chart": {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Count both routes to a flag",
+        "xLabel": "Outcome",
+        "yLabel": "Expected flagged units",
+        "caption": "Read the coordinates in the accessible table as well as the picture.",
+        "series": [
+          {
+            "name": "Expected flagged units",
+            "points": [
+              {
+                "x": 0,
+                "y": 80,
+                "label": "Faulty flags"
+              },
+              {
+                "x": 1,
+                "y": 90,
+                "label": "Sound flags"
+              }
+            ]
+          }
+        ]
+      },
+      "read": "The two bars are expected counts from the two starting populations. Divide the faulty bar by the total height of both bars, not by the original faulty population.",
+      "question": "If faults became rarer while detector rates stayed fixed, would the fraction of true flags rise or fall?",
+      "meaning": "The prior is the fraction faulty before seeing a flag. The posterior is the fraction faulty after restricting to flagged units. Bayes updating keeps track of both routes to the observed signal.",
+      "symbols": "P(fault)=.1 is the prior. P(flag|fault)=.8 is sensitivity, the rate of flags among faulty units. P(flag|sound)=.1 is the false-positive rate. Multiply a starting fraction by its flag rate to get the joint fraction in both groups.",
+      "deeper": [
+        "A likelihood ratio is the signal rate under one cause divided by its rate under the alternative. The count method is enough; odds are a compact equivalent. Results do not transfer unchanged to populations with different base rates or detector behavior."
+      ]
+    },
+    "notation": {
+      "type": "text",
+      "value": "P(fault|flag) = 80/(80+90)"
+    },
+    "notationLabel": "P(fault|flag) = 80/(80+90)"
+  }
+}

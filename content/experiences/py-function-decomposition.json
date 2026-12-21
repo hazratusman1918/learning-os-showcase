@@ -1,0 +1,1530 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-function-decomposition",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A larger task becomes easier to reason about when small functions each do one clear job.",
+      "explanation": [
+        "A larger task becomes easier to reason about when small functions each do one clear job."
+      ],
+      "bridge": "Trace how one function calls another and passes its returned value along.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Decomposition",
+          "Breaking one task into smaller named jobs."
+        ],
+        [
+          "Composition",
+          "Using one function result as another function input."
+        ],
+        [
+          "Responsibility",
+          "The specific job a function is meant to handle."
+        ],
+        [
+          "Reuse",
+          "Calling the same function for more than one value."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Split a larger job into small functions with clear responsibilities. One function can call another and pass along its returned value.",
+    "Predict the result, trace each call and returned value, then run the example to compare your reasoning with Python."
+  ],
+  "why": "Small functions make programs easier to read, test and change because each named step has a focused job.",
+  "takeaway": "Split a larger job into small functions with clear responsibilities. One function can call another and pass along its returned value.",
+  "objectives": [
+    "decomposition",
+    "composition",
+    "single responsibilities",
+    "Predict and explain a changed case",
+    "Build a short program independently"
+  ],
+  "mentalModel": "A workflow can be read as a chain: prepare one result, pass it to the next job, and display the final result.",
+  "vocabulary": [
+    [
+      "decomposition",
+      "Breaking a larger task into smaller jobs."
+    ],
+    [
+      "responsibility",
+      "The clear task owned by one function."
+    ],
+    [
+      "composition",
+      "Using one function result as another function input."
+    ],
+    [
+      "orchestration",
+      "Calling the steps in the order needed for the larger task."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Defining a function runs its body immediately.",
+      "correction": "A definition creates the function; its body runs when the function is called."
+    },
+    {
+      "belief": "A function that prints a value has returned that value.",
+      "correction": "print displays text and returns None. Use return when a caller needs the computed value."
+    },
+    {
+      "belief": "A parameter changes an outside variable with the same spelling.",
+      "correction": "Parameters and assignments inside a function are local to that call."
+    }
+  ],
+  "depth": {
+    "detailed": "Split a larger job into small functions with clear responsibilities. One function can call another and pass along its returned value. Small functions make programs easier to read, test and change because each named step has a focused job.",
+    "technical": "These examples use small deterministic inputs and standard Python functions. They introduce function calls, explicit values and returned results; exceptions, recursion, decorators and mutable default arguments are reserved for later units."
+  },
+  "worked": {
+    "filename": "py-function-decomposition.py",
+    "code": "def line_total(price, quantity):\n    return price * quantity\ndef add_tax(amount):\n    return amount + 3\nsubtotal = line_total(4, 3)\ntotal = add_tax(subtotal)\nprint(f\"Total: {total}\")",
+    "output": "Total: 15",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Total: 15\"], 'Check each displayed line and its order.'",
+    "steps": [
+      {
+        "title": "Define one focused calculation",
+        "syntax": "line_total handles price multiplied by quantity.",
+        "state": "It returns one subtotal.",
+        "returned": "No output yet.",
+        "misunderstanding": "A clear name states the function responsibility."
+      },
+      {
+        "title": "Return the line amount",
+        "syntax": "return sends price * quantity to the caller.",
+        "state": "The function produces one numeric line amount.",
+        "returned": "No display yet.",
+        "misunderstanding": "The caller can store this returned value."
+      },
+      {
+        "title": "Define the next calculation",
+        "syntax": "add_tax accepts an amount and returns the amount plus a fee.",
+        "state": "It returns a total value.",
+        "returned": "No output yet.",
+        "misunderstanding": "This job can be reused for any amount."
+      },
+      {
+        "title": "Return the taxed amount",
+        "syntax": "return sends amount * 3 back to the caller.",
+        "state": "The function produces the updated total.",
+        "returned": "No output yet.",
+        "misunderstanding": "The call site decides how to use this value."
+      },
+      {
+        "title": "Call the first job",
+        "syntax": "line_total(4, 3) returns 12.",
+        "state": "subtotal stores 12.",
+        "returned": "Assignment does not display.",
+        "misunderstanding": "The caller controls how returned values are used."
+      },
+      {
+        "title": "Pass result to the next job",
+        "syntax": "add_tax receives subtotal as its argument.",
+        "state": "total stores the calculated 15 value.",
+        "returned": "Assignment does not display.",
+        "misunderstanding": "Composition connects one focused job to another."
+      },
+      {
+        "title": "Display the final result",
+        "syntax": "The f-string inserts total.",
+        "state": "A labeled total is displayed.",
+        "returned": "print handles presentation.",
+        "misunderstanding": "The calculation and display responsibilities are separate."
+      }
+    ],
+    "notice": [
+      "A definition prepares work; a call runs it.",
+      "Trace arguments into the function, then follow returned values back to the caller."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Small functions form a workflow",
+      "caption": "Each function owns one calculation, and the caller connects their results.",
+      "frames": [
+        {
+          "description": "Define one focused calculation",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def line_total(price, quantity):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "line_total(price, quantity)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "multiply two values"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "It returns one subtotal."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "subtotal returned"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def line_total(price, quantity):",
+            "syntax": "line_total handles price multiplied by quantity.",
+            "state": "It returns one subtotal.",
+            "returned": "No output yet.",
+            "misunderstanding": "A clear name states the function responsibility."
+          }
+        },
+        {
+          "description": "Return the line amount",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "return price * quantity"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "return price * quantity"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "product leaves line_total"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "The function produces one numeric line",
+                "amount."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "amount returned"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return price * quantity",
+            "syntax": "return sends price * quantity to the caller.",
+            "state": "The function produces one numeric line amount.",
+            "returned": "No display yet.",
+            "misunderstanding": "The caller can store this returned value."
+          }
+        },
+        {
+          "description": "Define the next calculation",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "def add_tax(amount):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "add_tax(amount)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "apply tax factor"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "It returns a total value."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "total returned"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def add_tax(amount):",
+            "syntax": "add_tax accepts an amount and returns the amount plus a fee.",
+            "state": "It returns a total value.",
+            "returned": "No output yet.",
+            "misunderstanding": "This job can be reused for any amount."
+          }
+        },
+        {
+          "description": "Return the taxed amount",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "return amount + 3"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "return amount + 3"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "add the fixed fee"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "The function produces the updated",
+                "total."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "total returned"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return amount + 3",
+            "syntax": "return sends amount * 3 back to the caller.",
+            "state": "The function produces the updated total.",
+            "returned": "No output yet.",
+            "misunderstanding": "The call site decides how to use this value."
+          }
+        },
+        {
+          "description": "Call the first job",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "subtotal = line_total(4, 3)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "line_total(4, 3)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "4 × 3"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "subtotal stores 12."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "subtotal = 12"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "subtotal = line_total(4, 3)",
+            "syntax": "line_total(4, 3) returns 12.",
+            "state": "subtotal stores 12.",
+            "returned": "Assignment does not display.",
+            "misunderstanding": "The caller controls how returned values are used."
+          }
+        },
+        {
+          "description": "Pass result to the next job",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "total = add_tax(subtotal)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "add_tax(subtotal)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "12 × 3"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "total stores the calculated 15 value."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "total = 15"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "total = add_tax(subtotal)",
+            "syntax": "add_tax receives subtotal as its argument.",
+            "state": "total stores the calculated 15 value.",
+            "returned": "Assignment does not display.",
+            "misunderstanding": "Composition connects one focused job to another."
+          }
+        },
+        {
+          "description": "Display the final result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(f\"Total: {total}\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Main task inputs",
+              "lines": [
+                "print formatted total"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Focused function",
+              "lines": [
+                "no new calculation"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / result state",
+              "lines": [
+                "A labeled total is displayed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next function / caller",
+              "lines": [
+                "Total: 15…"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "delegates to",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns one job",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "feeds the next job",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "composes the whole task",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(f\"Total: {total}\")",
+            "syntax": "The f-string inserts total.",
+            "state": "A labeled total is displayed.",
+            "returned": "print handles presentation.",
+            "misunderstanding": "The calculation and display responsibilities are separate."
+          }
+        }
+      ]
+    },
+    "question": "What number leaves the first helper and becomes the next argument?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def double(n):\n    return n * 2\ndef plus_one(n):\n    return n + 1\nprint(plus_one(double(3)))",
+    "output": "7",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"7\"], 'Check each displayed line and its order.'",
+    "prompt": "Which call runs first to produce the value passed to plus_one?",
+    "options": [
+      "plus_one produces 7 before double runs.",
+      "double(3) returns 6, then plus_one returns 7.",
+      "The functions run in the order they were defined."
+    ],
+    "correct": 1,
+    "feedback": [
+      "The inner expression must produce an argument first.",
+      "Correct: double returns 6; plus_one receives 6 and returns 7.",
+      "Call order is determined by the expression, not definition order."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create separate functions for item subtotal and adding a fixed delivery fee. Call them in sequence and print the final total.",
+    "filename": "py-function-decomposition.py",
+    "known": [
+      "Names store values for later statements.",
+      "Lists and loops can organize and process data.",
+      "print displays a value; functions can return one."
+    ],
+    "before": [
+      "Underline each function name, parameter and call.",
+      "Predict which values enter a function and what returns.",
+      "Run the example, then use Check to compare exact output."
+    ],
+    "plan": [
+      "Define each function before calling it.",
+      "Keep parameters and returned values explicit.",
+      "Call the functions in order and display the final result."
+    ],
+    "starter": "# Write two small jobs and connect them",
+    "solution": "def subtotal(price, quantity):\n    return price * quantity\n\ndef add_delivery(amount):\n    return amount + 5\n\nitems = subtotal(3, 4)\ntotal = add_delivery(items)\nprint(f\"Total: {total}\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Total: 17\"], 'Check each displayed line and its order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Total: 17\"], 'Check each displayed line and its order.'",
+        "meaning": "The visible check verifies the requested output and sequence."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name each small job before writing its body."
+      },
+      {
+        "title": "Inputs",
+        "text": "List the values each job needs and make them parameters."
+      },
+      {
+        "title": "Result",
+        "text": "Use return for a value the caller must reuse."
+      },
+      {
+        "title": "Small example",
+        "code": "def subtotal(price, quantity):\n    return price * quantity\n"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use the solution after a genuine attempt; later retrieval should be completed without it."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define to_meters(kilometers) to return meters and label_distance(meters) to return Meters: followed by a space and that number. Print the composed result for 2 km.",
+    "filename": "py-function-decomposition-advanced.py",
+    "known": [
+      "Reuse the same function idea with changed values."
+    ],
+    "before": [
+      "Start with the changed values and desired result.",
+      "Predict each call and returned value.",
+      "Keep the new case readable and testable."
+    ],
+    "plan": [
+      "Choose a clear function responsibility.",
+      "Pass required data as arguments.",
+      "Return or display the result as the task requires."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def to_meters(kilometers):\n    return kilometers * 1000\n\ndef label_distance(meters):\n    return f\"Meters: {meters}\"\n\nprint(label_distance(to_meters(2)))",
+    "tests": "assert __learning_stdout__.splitlines()==['Meters: 2000'], 'Check the displayed lines and their order.'\nassert all(to_meters(n)==n*1000 and label_distance(n)==f\"Meters: {n}\" for n in [0,1.5,5])",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define to_meters(kilometers) to return meters and label_distance(meters) to return Meters: followed by a space and that number. Print the composed result for 2 km."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Decide what work belongs inside the function and what belongs at the call site."
+      },
+      {
+        "title": "Test a small case",
+        "text": "Pass the value returned by the converter directly to the formatter."
+      },
+      {
+        "title": "Plan",
+        "text": "What number leaves the first helper and becomes the next argument? Contrast the worked example with your task."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Give the label helper a known number of meters before wiring up the conversion."
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guidance; independent mastery requires a later unaided attempt."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change only one job",
+      "question": "Change the delivery fee. Which function body needs editing?",
+      "code": "def add_fee(amount):\n    return amount + 2\nprint(add_fee(10))",
+      "tests": "assert True"
+    },
+    {
+      "title": "Reuse a focused function",
+      "question": "Call the same conversion for two inputs.",
+      "code": "def to_minutes(hours):\n    return hours * 60\nprint(to_minutes(1))\nprint(to_minutes(2))",
+      "tests": "assert True"
+    },
+    {
+      "title": "Name the workflow",
+      "question": "Add a final function that formats a returned result.",
+      "code": "def double(n):\n    return n * 2\ndef label(n):\n    return f\"Value: {n}\"\nprint(label(double(4)))",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "def subtotal(price, quantity):\n    return price * quantity\ndef with_fee(amount):\n    return amount + 5\nitems = subtotal(3, 4)\nprint(with_fee)",
+    "starter": "def subtotal(price, quantity):\n    return price * quantity\ndef with_fee(amount):\n    return amount + 5\nitems = subtotal(3, 4)\nprint(with_fee)",
+    "observedOutput": "<function with_fee ...>",
+    "prompt": "The program displays the function itself instead of a calculated total. Call it with the subtotal result.",
+    "explanation": "Use with_fee(items) so the function runs and returns the total.",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"17\"], 'Check each displayed line and its order.'\nassert subtotal(3,2)==6 and with_fee(7)==12"
+  },
+  "reflection": "Explain how the functions divide responsibilities and how a returned value moves between them. Which function would you change if the fee rule changed?",
+  "reflectionChecks": [
+    "Did I distinguish definition from call?",
+    "Did I trace arguments and local names into the function?",
+    "Did I explain what value returned to the caller?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Which design lets a distance serve both a chart and a sentence?",
+    "correct": 0,
+    "options": [
+      "Return a number and format later",
+      "Print the sentence inside the only conversion helper"
+    ],
+    "explanation": "Keeping the numeric result separates conversion from presentation."
+  },
+  "connections": [
+    "Unit 04 builds on collections, decisions, loops, variables and formatted output from Units 01–03.",
+    "Unit 05 will use functions when working with files and errors."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Defining Functions",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+    },
+    {
+      "title": "Python Built-in Functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Break a two-step calculation into two small functions and show where the first result becomes the second function argument.",
+    "reference": "A workflow can be read as a chain: prepare one result, pass it to the next job, and display the final result. Split a larger job into small functions with clear responsibilities. One function can call another and pass along its returned value.",
+    "transfer": {
+      "goal": "Define double(n) to return twice n and label(n) to return Double: followed by a space and the doubled value. Call double inside label.",
+      "tests": "assert double(3)==6 and label(0)=='Double: 0' and label(-4)=='Double: -8'\ndouble=lambda n:123\nassert label(8)=='Double: 123'"
+    }
+  }
+}

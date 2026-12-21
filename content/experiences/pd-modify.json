@@ -1,0 +1,766 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-modify",
+  "simple": [
+    "A column expression can compute values without changing the table. Assigning those values to df[\"new_name\"] adds or replaces a column.",
+    "For independent editing, start with a copy. Methods such as rename and drop normally return a result; keep it by assigning it to a name."
+  ],
+  "why": "A cleaning helper should not quietly rewrite a caller’s original data. Clear assignments make the changes visible and testable.",
+  "takeaway": "Compute a result, then decide which name should refer to it.",
+  "objectives": [
+    "Distinguish a returned transformation from assignment to a table.",
+    "Return a copy with a bonus column equal to score + 5, leaving the caller’s input unchanged."
+  ],
+  "mentalModel": "Compute a result, then decide which name should refer to it.",
+  "vocabulary": [
+    [
+      "Assignment",
+      "Store a value under a name or column."
+    ],
+    [
+      "rename",
+      "Return changed labels, not changed values."
+    ],
+    [
+      "drop",
+      "Remove selected labels from the returned result."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Calling rename always changes df.",
+      "correction": "By default, keep its returned result with assignment."
+    },
+    {
+      "belief": "Chained selection assignment is reliable.",
+      "correction": "Use a single .loc assignment on the intended table; copy before independent editing."
+    }
+  ],
+  "depth": {
+    "detailed": "edited = df.copy(); edited[\"bonus\"] = edited[\"score\"] + 5 adds a column to edited. edited = edited.rename(columns={\"bonus\": \"adjusted\"}) keeps renamed output. edited = edited.drop(columns=[\"score\"]) removes one column. assign returns a table with added/replaced columns.",
+    "technical": "These lessons use Pandas 2.2.3. View/copy behavior and Copy-on-Write settings vary across releases. Avoid inferring independence from appearance; use .copy() and explicit single-step assignment. We avoid inplace to keep input/output relationships visible."
+  },
+  "worked": {
+    "filename": "pd-modify.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nedited = df.copy()\nedited[\"bonus\"] = edited[\"score\"] + 5\nprint(edited[\"bonus\"].tolist())",
+    "output": "[87, 66, 96, 79, 93]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "By default, keep its returned result with assignment."
+      },
+      {
+        "title": "Create the source table.",
+        "syntax": "Create the source table.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Use a single .loc assignment on the intended table; copy before independent editing."
+      },
+      {
+        "title": "Make a separate table for this edit.",
+        "syntax": "Make a separate table for this edit.",
+        "state": "Inspect df and edited. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Use a single .loc assignment on the intended table; copy before independent editing."
+      },
+      {
+        "title": "Add five to each score and assign the computed Series to a new column in edited",
+        "syntax": "Add five to each score and assign the computed Series to a new column in edited. df is unchanged.",
+        "state": "edited has a third column, bonus: 87, 66, 96, 79, 93. The caller’s df remains unchanged.",
+        "returned": "assignment (no returned object)",
+        "misunderstanding": "By default, keep its returned result with assignment.",
+        "before": "edited contains names and original scores only."
+      },
+      {
+        "title": "Inspect the new values.",
+        "syntax": "Inspect the new values.",
+        "state": "Inspect df and edited. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Use a single .loc assignment on the intended table; copy before independent editing."
+      }
+    ],
+    "notice": [
+      "edited has a third column, bonus: 87, 66, 96, 79, 93. The caller’s df remains unchanged.",
+      "Compute a result, then decide which name should refer to it.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Compute a result, then decide which name should refer to it.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create the source table.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create the source table."
+        },
+        {
+          "operation": "Make a separate table for this edit.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "edited",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Make a separate table for this edit."
+        },
+        {
+          "operation": "Add five to each score and assign the computed Series to a new column in edited",
+          "returned": "assignment (no returned object)",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "edited",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "name",
+                "score",
+                "bonus"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82,
+                  87
+                ],
+                [
+                  "Ahmed",
+                  61,
+                  66
+                ],
+                [
+                  "Sara",
+                  91,
+                  96
+                ],
+                [
+                  "Usman",
+                  74,
+                  79
+                ],
+                [
+                  "Noor",
+                  88,
+                  93
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "bonus"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Add five to each score and assign the computed Series to a new column in edited. df is unchanged."
+        },
+        {
+          "operation": "Inspect the new values.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "edited",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "name",
+                "score",
+                "bonus"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82,
+                  87
+                ],
+                [
+                  "Ahmed",
+                  61,
+                  66
+                ],
+                [
+                  "Sara",
+                  91,
+                  96
+                ],
+                [
+                  "Usman",
+                  74,
+                  79
+                ],
+                [
+                  "Noor",
+                  88,
+                  93
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Inspect the new values."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the bonus values if the adjustment is ten.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nedited = df.copy()\nedited[\"bonus\"] = edited[\"score\"] + 10\nprint(edited[\"bonus\"].tolist())",
+    "output": "[92, 71, 101, 84, 98]",
+    "tests": "assert True",
+    "options": [
+      "Vectorized addition adds ten to each score, including values above 100.",
+      "Pandas automatically caps scores at 100."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Vectorized addition adds ten to each score, including values above 100.",
+      "Vectorized addition adds ten to each score, including values above 100."
+    ]
+  },
+  "implementation": {
+    "goal": "Return a copy with a bonus column equal to score + 5, leaving the caller’s input unchanged.",
+    "known": [
+      "Python assignment and copies",
+      "Vectorized Series arithmetic"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a copy with a bonus column equal to score + 5, leaving the caller’s input unchanged.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Copy before editing.",
+      "Compute score plus five as a Series.",
+      "Assign bonus on the copy and return it."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    result = df.copy()\n    result[\"bonus\"] = result[\"score\"] + 5\n    return result",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [70, 90]})\nbefore = df.copy()\nr = solve(df)\nassert r[\"bonus\"].tolist() == [75, 95]\nassert df.equals(before)\nassert \"bonus\" not in df.columns",
+    "checks": [
+      {
+        "code": "assert r[\"bonus\"].tolist() == [75, 95]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      },
+      {
+        "code": "assert \"bonus\" not in df.columns",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Make a copy, calculate a value for every row, then assign that sequence to a named column. Assignment stores a change; calculating an expression alone does not add a column."
+      },
+      {
+        "title": "Direction",
+        "text": "Copy before editing."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Copy before editing.\nCompute score plus five as a Series.\nAssign bonus on the copy and return it."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    result = df.copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Work on a copy before editing. rename(columns={old: new}) changes a label; drop(columns=[name]) removes a column from its returned table."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return a table with score renamed to points and name removed; preserve row labels and do not mutate df.",
+    "known": [
+      "Python assignment and copies",
+      "Vectorized Series arithmetic"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a table with score renamed to points and name removed; preserve row labels and do not mutate df.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Rename the score label in a returned result.",
+      "Drop the name column from that result."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    renamed = df.rename(columns={\"score\": \"points\"})\n    return renamed.drop(columns=[\"name\"])",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"A\"], \"score\": [8]}, index=[9])\nr = solve(df)\nassert r.columns.tolist() == [\"points\"]\nassert r.loc[9, \"points\"] == 8\nassert df.columns.tolist() == [\"name\", \"score\"]",
+    "checks": [
+      {
+        "code": "assert r.columns.tolist() == [\"points\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.loc[9, \"points\"] == 8",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.columns.tolist() == [\"name\", \"score\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Compute a result, then decide which name should refer to it."
+      },
+      {
+        "title": "Direction",
+        "text": "Rename the score label in a returned result."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Rename the score label in a returned result.\nDrop the name column from that result."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    renamed = df.rename(columns={\"score\": \"points\"})\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "A cleaning helper should not quietly rewrite a caller’s original data. Clear assignments make the changes visible and testable. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Return from assign",
+      "question": "assign(bonus=...) returns a new table containing the calculated column. It does not store that column in df. The in checks ask whether the column name exists in each table. Why is bonus absent from df but present in new?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nnew = df.assign(bonus=df[\"score\"] + 5)\nprint(\"bonus\" in df.columns)\nprint(\"bonus\" in new.columns)",
+      "tests": "assert \"bonus\" not in df\nassert \"bonus\" in new"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    df[\"bonus\"] = df[\"score\"] + 5\n    return df\ndf = pd.DataFrame({\"score\": [70]})\nsolve(df)\nprint(df.columns.tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    df[\"bonus\"] = df[\"score\"] + 5\n    return df",
+    "observedOutput": "['score', 'bonus']",
+    "prompt": "The numeric values are correct, but the caller’s table changed. Which test exposes that?",
+    "explanation": "The helper assigns directly to its input. Create a copy and assign the new column there."
+  },
+  "reflection": "Explain the difference between returning a modified table and changing the caller’s table.",
+  "reflectionChecks": [
+    "Distinguish a returned transformation from assignment to a table.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "How do you safely keep rename output?",
+    "options": [
+      "Call df.rename(...) and ignore its return.",
+      "Assign the returned table to a name.",
+      "Use a chained assignment."
+    ],
+    "correct": 1,
+    "explanation": "Assign the returned table to a name."
+  },
+  "relatedLesson": "objects",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/indexing.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "What two things should you test in a non-mutating cleaning helper?",
+    "reference": "Test the returned values/labels and compare the original input with a pre-call copy."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Give each student five bonus points while keeping original scores available for comparison.",
+      "explanation": [
+        "Make a copy, calculate a value for every row, then assign that sequence to a named column. Assignment stores a change; calculating an expression alone does not add a column."
+      ],
+      "bridge": "Remember Python mutation versus copying. Editing a separate table makes comparison with the input easier.",
+      "terms": [
+        [
+          "Copy",
+          "A separate object for independent editing."
+        ],
+        [
+          "Assignment",
+          "Store values under a name or column label."
+        ],
+        [
+          "Column expression",
+          "A calculation applied to a whole column."
+        ]
+      ],
+      "worked": "Create bonus on edited. edited[\"score\"] + 5 calculates values; edited[\"bonus\"] = ... stores them. df remains the original two-column table.",
+      "practice": "Work on a copy before editing. rename(columns={old: new}) changes a label; drop(columns=[name]) removes a column from its returned table.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "edited contains names and original scores only.",
+          "operation": "edited[\"bonus\"] = edited[\"score\"] + 5",
+          "result": "edited has a third column, bonus: 87, 66, 96, 79, 93. The caller’s df remains unchanged.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [
+                "bonus"
+              ],
+              "keys": []
+            },
+            {
+              "label": "edited",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "name",
+                "score",
+                "bonus"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82,
+                  87
+                ],
+                [
+                  "Ahmed",
+                  61,
+                  66
+                ],
+                [
+                  "Sara",
+                  91,
+                  96
+                ],
+                [
+                  "Usman",
+                  74,
+                  79
+                ],
+                [
+                  "Noor",
+                  88,
+                  93
+                ]
+              ],
+              "focus": [
+                "bonus"
+              ],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

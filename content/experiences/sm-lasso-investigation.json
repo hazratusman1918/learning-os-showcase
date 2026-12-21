@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-lasso-investigation",
+  "why": "Can a useful predictor depend on fewer measurements?",
+  "simple": [
+    "Inspect redundant and weak inputs before naming sparse regression.",
+    "Balance half mean squared error against absolute coefficient size, then observe inputs switch off."
+  ],
+  "mentalModel": "Prediction error + absolute-weight pressure → refit with soft thresholds → some exact zeros → prediction-versus-complexity tradeoff.",
+  "takeaway": "Lasso can select a sparse linear rule, but units, correlated substitutes, convergence and development evidence matter.",
+  "objectives": [
+    "Explain L1 and exact-zero weights using soft thresholds.",
+    "Inspect actual coefficient paths and feature survival.",
+    "Diagnose scaling, correlated selection and underfitting.",
+    "Implement objective and coordinate mechanics before a professional pipeline.",
+    "Justify a sparse model on changed development evidence without causal claims."
+  ],
+  "vocabulary": [
+    [
+      "Sparse model",
+      "A fitted rule with some exactly zero coefficients."
+    ],
+    [
+      "Soft threshold",
+      "Reduce signal magnitude by alpha, stop at zero, and restore its sign."
+    ]
+  ],
+  "sources": [
+    "Original synthetic engineering and property resource-demand cases.",
+    "Bundled sklearn Lasso implementation/docstrings: half-MSE plus alpha times L1, coordinate descent and dual-gap stopping."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Why can a sparse rule change selected inputs across similar samples, and what does zero mean?",
+    "reference": "L1 fitting can switch off weights; correlated substitutes, units and alpha affect which remain. Zero does not establish causal irrelevance."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-lasso-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-lasso-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-lasso-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-lasso-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-lasso-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "lasso",
+    "status": "canonical",
+    "lessonNumber": 10,
+    "lassoPrimer": true,
+    "question": "Can useful predictions need fewer inputs?",
+    "stages": {
+      "question": {
+        "title": "Useful predictions with fewer inputs?",
+        "text": "Inspect four engineering measurements before choosing which a prediction rule should retain."
+      },
+      "mechanism": {
+        "title": "Why can a weight become exactly zero?",
+        "text": "Compare absolute and squared penalties, then work through a soft threshold before fitting many coordinates."
+      },
+      "experiment": {
+        "title": "Feature Selection Laboratory",
+        "text": "Predict, refit, inspect survival and development predictions, then explain the tradeoff."
+      },
+      "diagnosis": {
+        "title": "Fewer features is not automatically better",
+        "text": "Use computed fit, scaling and sample comparisons to diagnose underfitting and unstable selection."
+      },
+      "code": {
+        "title": "Implement the sparsity mechanism",
+        "text": "Build prediction, MSE, L1, the half-MSE objective, soft threshold and one simple coordinate update."
+      },
+      "library": {
+        "title": "Inspect real offline Lasso fitting",
+        "text": "Connect the mechanism to a training-only pipeline; verify convergence, coefficients and predictions."
+      },
+      "independent": {
+        "title": "Changed case: property resource demand",
+        "text": "Five new inputs, changed signal, units, correlation and noise require fresh comparisons and a justified selection."
+      },
+      "retrieval": {
+        "title": "Transfer sparse-regression reasoning",
+        "text": "Reconstruct assumptions and mechanisms in new contexts; guided completion is not mastery."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "At low alpha, which evidence justifies removing an input?",
+        "options": [
+          "Its name sounds unimportant",
+          "Compare its fitted behavior, development predictions and sample sensitivity",
+          "Lowest training error proves every input is necessary"
+        ],
+        "correct": 1,
+        "explanation": "Predictive usefulness needs evidence, and may depend on other available inputs."
+      },
+      {
+        "prompt": "Alpha=8 removes all guided inputs and raises both errors. What happened?",
+        "options": [
+          "Perfect feature selection",
+          "Underfitting: useful variation was removed",
+          "A new nonlinear relationship"
+        ],
+        "correct": 1,
+        "explanation": "The intercept-only prediction loses structure."
+      },
+      {
+        "prompt": "The retained member of a correlated pair switches between A and B. What follows?",
+        "options": [
+          "The selected feature is the true cause",
+          "Selection can be sample-sensitive; inspect substitutions and prediction behavior",
+          "Lasso always stabilizes the subset"
+        ],
+        "correct": 1,
+        "explanation": "Overlapping measurements can substitute for one another."
+      },
+      {
+        "prompt": "A proxy recorded in milli-units survives a raw fit. Why investigate scaling?",
+        "options": [
+          "Small raw coefficients cost less L1 for the same predictive contribution",
+          "Bigger units always add information",
+          "Scaling should fit all observations"
+        ],
+        "correct": 0,
+        "explanation": "Coordinate units affect the penalty; fit preprocessing on training only."
+      },
+      {
+        "prompt": "A coefficient is exactly zero. What does this establish?",
+        "options": [
+          "The feature has no real-world value",
+          "The fitted rule does not use it at this alpha, with these other inputs and this sample",
+          "It cannot be correlated with the target"
+        ],
+        "correct": 1,
+        "explanation": "Zero is conditional on fitting choices, not causal proof."
+      },
+      {
+        "prompt": "Why not choose the smallest training error or compare total objectives across alphas?",
+        "options": [
+          "Training-only selection rewards flexibility; objectives at different alpha encode different preferences",
+          "Both always give the best sparse model",
+          "Development data should fit the coefficients"
+        ],
+        "correct": 0,
+        "explanation": "Compare candidates using development outcomes and intended complexity; reserve final test data."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "Which overlap should you investigate in the property case?",
+        "options": [
+          "Machine load/cooling from the old problem",
+          "Occupancy and occupancy proxy using their values and sample comparison",
+          "No correlation can exist after scaling"
+        ],
+        "correct": 1,
+        "explanation": "The geometry and meanings have changed."
+      },
+      {
+        "prompt": "What supports the final subset?",
+        "options": [
+          "A converged fit, sparse-useful tradeoff on development data and sensitivity checks",
+          "Any model with the most zeros",
+          "Only minimum training error"
+        ],
+        "correct": 0,
+        "explanation": "Real numerical evidence matters; explanations remain self-reviewed."
+      },
+      {
+        "prompt": "What does a zero listing-code weight mean?",
+        "options": [
+          "No causality is proven; this fitted prediction rule does not use it",
+          "The code is universally meaningless",
+          "The target was not used during fitting"
+        ],
+        "correct": 0,
+        "explanation": "Avoid causal or universal interpretations of a selected subset."
+      },
+      {
+        "prompt": "How should you compare equivalent floor-area units?",
+        "options": [
+          "Fit the scaler using all rows",
+          "Use training-only statistics and compare raw versus standardized fits",
+          "Choose alpha on a final test repeatedly"
+        ],
+        "correct": 1,
+        "explanation": "Changing units changes raw coefficient pressure, not the observations."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "For [−2,1], what are L1 and L2 costs?",
+        "options": [
+          "3 and 5",
+          "5 and 3",
+          "−1 and 5"
+        ],
+        "correct": 0,
+        "explanation": "Absolute sizes versus squared sizes."
+      },
+      {
+        "prompt": "Why can Lasso set a weight exactly to zero?",
+        "options": [
+          "Soft threshold maps a range of weak residual signals to zero",
+          "It rounds all small coefficients after fitting",
+          "Its sigmoid saturates"
+        ],
+        "correct": 0,
+        "explanation": "Zero is part of the fitting mechanism."
+      },
+      {
+        "prompt": "With ρ=−.7, z=1 and alpha=.5, one updated coefficient is:",
+        "options": [
+          "−.2",
+          "−1.2",
+          "0.7"
+        ],
+        "correct": 0,
+        "explanation": "Subtract the threshold from magnitude and restore the sign."
+      },
+      {
+        "prompt": "What does a large alpha risk in a demand model?",
+        "options": [
+          "Removing useful inputs and underfitting",
+          "Guaranteed causal discovery",
+          "Always more active features"
+        ],
+        "correct": 0,
+        "explanation": "Complexity reduction can go too far."
+      },
+      {
+        "prompt": "A length feature changes from meters to centimeters. What matters?",
+        "options": [
+          "Raw weights and L1 costs change; training-only scaling can restore comparable coordinates",
+          "Only the label changes",
+          "The target must be multiplied by 100"
+        ],
+        "correct": 0,
+        "explanation": "Penalties depend on feature units."
+      },
+      {
+        "prompt": "Two redundant sensors exchange selected status after resampling. What should you conclude?",
+        "options": [
+          "Selection uncertainty requires inspection",
+          "One sensor is proven fraudulent",
+          "Lasso has no numerical solution"
+        ],
+        "correct": 0,
+        "explanation": "Substitutable predictors can have unstable identities."
+      },
+      {
+        "prompt": "Which is the Lasso convention taught here?",
+        "options": [
+          "MSE/2 + alpha times absolute coefficients",
+          "MSE + alpha/n times squared coefficients",
+          "SSE minus absolute coefficients"
+        ],
+        "correct": 0,
+        "explanation": "Do not equate numerical alpha with Ridge’s differently normalized objective."
+      },
+      {
+        "prompt": "Why exclude the intercept from the L1 penalty?",
+        "options": [
+          "The baseline offset is fitted separately; shifting the target should not penalize feature use",
+          "Intercepts cannot change",
+          "Only negative coefficients are penalized"
+        ],
+        "correct": 0,
+        "explanation": "Centering handles the baseline without regularizing it."
+      },
+      {
+        "prompt": "Where should strength be selected?",
+        "options": [
+          "Development data; keep the final test untouched",
+          "Only training error",
+          "Refit preprocessing on development targets"
+        ],
+        "correct": 0,
+        "explanation": "Repeated comparisons use development evidence."
+      },
+      {
+        "prompt": "When might a sparse Lasso rule be inappropriate?",
+        "options": [
+          "When many small effects matter or correlated selection is unstable",
+          "Whenever there are numeric features",
+          "Whenever the intercept is nonzero"
+        ],
+        "correct": 0,
+        "explanation": "The preference for sparsity is a modeling choice, not a universal truth."
+      },
+      {
+        "prompt": "Does Ridge normally share Lasso’s exact-zero selection mechanism?",
+        "options": [
+          "No: squared pressure usually shrinks without forcing zeros",
+          "Yes: they differ only in names",
+          "Both are post-fit thresholds"
+        ],
+        "correct": 0,
+        "explanation": "Both change fitting, with different penalties and normalization."
+      },
+      {
+        "prompt": "Can a zero coefficient prove a feature is not causal?",
+        "options": [
+          "No, zero depends on the other inputs, alpha and sample",
+          "Yes, provided training error is low",
+          "Yes, provided scaling is enabled"
+        ],
+        "correct": 0,
+        "explanation": "Prediction and causal inference are different tasks."
+      }
+    ],
+    "hints": [
+      "L1 adds absolute weights; never include the intercept.",
+      "Hold other feature contributions fixed: inspect the remaining target for one coordinate.",
+      "Subtract alpha from signal magnitude, stop at zero, restore sign, then divide by average squared feature.",
+      "Compare converged fits on development data, using training-only scaling; exact zero is not causal proof."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement prediction, MSE, L1, half-MSE Lasso objective, soft threshold and a nonmutating one-coordinate update. Reject negative alpha and invalid batch dimensions.",
+        "starter": "# Objective: MSE/2 + alpha*sum(abs(weights)); intercept is NOT penalized.\n# coordinate_update receives one centered feature and remaining centered targets.\n# Do not mutate any input. See the worked calculation, then implement these functions.\ndef linear_predict(features, weights, intercept):\n    pass\n\ndef mse(actual, predicted):\n    pass\n\ndef l1_norm(weights):\n    pass\n\ndef lasso_objective(features, targets, weights, intercept, alpha):\n    pass\n\ndef soft_threshold(rho, alpha):\n    pass\n\ndef coordinate_update(column, remaining_targets, alpha):\n    pass\n\n# Worked one-coordinate calculation: x=[-1,1], remaining=[-.4,.4].\n# rho=.4, z=1. At alpha=.6: max(.4-.6,0)=0, so weight=0.\n# At alpha=.2: weight=.2. Change the remaining targets and predict again.\nprint('Soft threshold:',soft_threshold(.4,.6))\nprint('Coordinate update:',coordinate_update([-1,1],[-.4,.4],.2))\nprint('Objective:',lasso_objective([[1,2],[2,1]],[4,3],[1,-.5],2,.2))\n",
+        "solution": "import math\n\ndef linear_predict(features, weights, intercept):\n    if len(features)!=len(weights):\n        raise ValueError('Matching dimensions required')\n    return intercept+sum(x*w for x,w in zip(features,weights))\n\ndef mse(actual, predicted):\n    if not actual or len(actual)!=len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n\ndef l1_norm(weights):\n    return sum(abs(w) for w in weights)\n\ndef lasso_objective(features, targets, weights, intercept, alpha):\n    if alpha<0 or not targets or len(features)!=len(targets):\n        raise ValueError('Check alpha and batch dimensions')\n    return mse(targets,[linear_predict(x,weights,intercept) for x in features])/2+alpha*l1_norm(weights)\n\ndef soft_threshold(rho, alpha):\n    if alpha<0:\n        raise ValueError('Nonnegative threshold required')\n    return math.copysign(max(abs(rho)-alpha,0),rho)\n\ndef coordinate_update(column, remaining_targets, alpha):\n    # Remaining targets exclude the intercept and all OTHER feature contributions.\n    if not column or len(column)!=len(remaining_targets) or alpha<0:\n        raise ValueError('Matching nonempty vectors and nonnegative alpha required')\n    n=len(column)\n    rho=sum(x*y for x,y in zip(column,remaining_targets))/n\n    z=sum(x*x for x in column)/n\n    return soft_threshold(rho,alpha)/z if z else 0.0\n\n# Worked one-coordinate calculation: x=[-1,1], remaining=[-.4,.4].\n# rho=.4, z=1. At alpha=.6: max(.4-.6,0)=0, so weight=0.\n# At alpha=.2: weight=.2. Change the remaining targets and predict again.\nprint('Soft threshold:',soft_threshold(.4,.6))\nprint('Coordinate update:',coordinate_update([-1,1],[-.4,.4],.2))\nprint('Objective:',lasso_objective([[1,2],[2,1]],[4,3],[1,-.5],2,.2))\n",
+        "tests": "\nimport copy\nassert linear_predict([2,-1],[.5,2],4)==3\nassert mse([2,5],[1,7])==2.5\nassert l1_norm([3,-1,0])==4\nassert soft_threshold(.4,.6)==0 and soft_threshold(-.4,.6)==0\nassert abs(soft_threshold(-1,.2)+.8)<1e-12\nassert soft_threshold(.6,.6)==0\nassert coordinate_update([0,0],[2,3],.1)==0\nassert abs(coordinate_update([-2,2],[-1,1],.2)-.45)<1e-12\n_X=[[1.,2.],[2.,-1.],[-1.,0.]];_y=[4.,0.,-2.];_w=[.3,-.4];_b=1.2\n_saved=copy.deepcopy((_X,_y,_w))\n_fit=mse(_y,[linear_predict(x,_w,_b) for x in _X])\nassert abs(lasso_objective(_X,_y,_w,_b,.2)-(_fit/2+.14))<1e-12\nassert lasso_objective(_X,_y,_w,_b,0)==_fit/2\n# Moving target and intercept together leaves residuals/penalty unchanged.\nassert abs(lasso_objective(_X,[y+9 for y in _y],_w,_b+9,.2)-lasso_objective(_X,_y,_w,_b,.2))<1e-12\n_column=[-1.,1.,-2.,2.];_remaining=[-.3,.3,-.6,.6];_saved_col=_column.copy();_saved_rem=_remaining.copy()\n_update=coordinate_update(_column,_remaining,.2)\ndef _one(w): return mse(_remaining,[w*x for x in _column])/2+.2*abs(w)\nassert _one(_update)<=_one(0) and _one(_update)<=_one(.3)\nassert _column==_saved_col and _remaining==_saved_rem and (_X,_y,_w)==_saved\nfor _bad in [lambda:linear_predict([1],[1,2],0),lambda:mse([],[]),lambda:soft_threshold(1,-1),lambda:coordinate_update([1],[],.1),lambda:lasso_objective(_X,_y,_w,_b,-1)]:\n    try: _bad()\n    except ValueError: pass\n    else: raise AssertionError('Reject invalid dimensions or negative strength')\n"
+      },
+      "library": {
+        "goal": "Fit training-only StandardScaler/Lasso, use ordinary LinearRegression at alpha zero, inspect actual convergence and reconstruct predictions.",
+        "starter": "import numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    estimator=LinearRegression() if settings['alpha']==0 else Lasso(alpha=settings['alpha'],max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('lasso',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['lasso'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2);penalty=float(np.abs(fitted.coef_).sum())\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1, weighted penalty, objective:',loss,penalty,settings['alpha']*penalty,loss+settings['alpha']*penalty)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('OLS baseline uses LinearRegression, not Lasso(alpha=0).')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n",
+        "solution": "import numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    estimator=LinearRegression() if settings['alpha']==0 else Lasso(alpha=settings['alpha'],max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('lasso',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['lasso'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2);penalty=float(np.abs(fitted.coef_).sum())\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1, weighted penalty, objective:',loss,penalty,settings['alpha']*penalty,loss+settings['alpha']*penalty)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('OLS baseline uses LinearRegression, not Lasso(alpha=0).')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n",
+        "tests": "\nimport copy\nassert np.allclose(pred,Z@fitted.coef_+fitted.intercept_)\nif settings['scaled']:\n    assert np.allclose(scaler.mean_,X.mean(axis=0))\n    assert np.allclose(scaler.scale_,X.std(axis=0))\n    assert abs(fitted.intercept_-y.mean())<1e-8\n_saved_rows=copy.deepcopy(rows)\n_changed=[dict(r,features=[x+10000 for x in r['features']],y=r['y']+999) if r['split']=='validation' else copy.deepcopy(r) for r in rows]\n_other=fit_training(_changed,settings)\nassert np.allclose(_other.predict(X),pred,atol=1e-7)\nassert rows==_saved_rows\n# Stationarity: nonzero weights balance signed L1 pressure; zeros stay within it.\n_g=Z.T@(pred-y)/len(y)\nassert abs(float(np.mean(pred-y)))<1e-7\nfor _j,_w in enumerate(fitted.coef_):\n    if abs(_w)>1e-8:\n        assert abs(_g[_j]+settings['alpha']*np.sign(_w))<1e-5\n    else:\n        assert abs(_g[_j])<=settings['alpha']+1e-5\n"
+      },
+      "independent": {
+        "goal": "Implement the same mechanism on the changed five-feature case, fit a training-only pipeline, verify objective and convergence, and justify a sparse-useful selection using development evidence.",
+        "starter": "# Objective: MSE/2 + alpha*sum(abs(weights)); intercept is NOT penalized.\n# coordinate_update receives one centered feature and remaining centered targets.\n# Do not mutate any input. See the worked calculation, then implement these functions.\ndef linear_predict(features, weights, intercept):\n    pass\n\ndef mse(actual, predicted):\n    pass\n\ndef l1_norm(weights):\n    pass\n\ndef lasso_objective(features, targets, weights, intercept, alpha):\n    pass\n\ndef soft_threshold(rho, alpha):\n    pass\n\ndef coordinate_update(column, remaining_targets, alpha):\n    pass\nimport numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    estimator=LinearRegression() if settings['alpha']==0 else Lasso(alpha=settings['alpha'],max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('lasso',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['lasso'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2);penalty=float(np.abs(fitted.coef_).sum())\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1, weighted penalty, objective:',loss,penalty,settings['alpha']*penalty,loss+settings['alpha']*penalty)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('OLS baseline uses LinearRegression, not Lasso(alpha=0).')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n\nmanual=lasso_objective(Z.tolist(),y.tolist(),fitted.coef_.tolist(),float(fitted.intercept_),settings['alpha'])\nassert abs(manual-(loss+settings['alpha']*penalty))<1e-7\nassert np.allclose([linear_predict(x.tolist(),fitted.coef_.tolist(),float(fitted.intercept_)) for x in Z],pred)\nprint('Changed-case objective reconstructed:',manual)\n",
+        "solution": "import math\n\ndef linear_predict(features, weights, intercept):\n    if len(features)!=len(weights):\n        raise ValueError('Matching dimensions required')\n    return intercept+sum(x*w for x,w in zip(features,weights))\n\ndef mse(actual, predicted):\n    if not actual or len(actual)!=len(predicted):\n        raise ValueError('Nonempty matching observations required')\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n\ndef l1_norm(weights):\n    return sum(abs(w) for w in weights)\n\ndef lasso_objective(features, targets, weights, intercept, alpha):\n    if alpha<0 or not targets or len(features)!=len(targets):\n        raise ValueError('Check alpha and batch dimensions')\n    return mse(targets,[linear_predict(x,weights,intercept) for x in features])/2+alpha*l1_norm(weights)\n\ndef soft_threshold(rho, alpha):\n    if alpha<0:\n        raise ValueError('Nonnegative threshold required')\n    return math.copysign(max(abs(rho)-alpha,0),rho)\n\ndef coordinate_update(column, remaining_targets, alpha):\n    # Remaining targets exclude the intercept and all OTHER feature contributions.\n    if not column or len(column)!=len(remaining_targets) or alpha<0:\n        raise ValueError('Matching nonempty vectors and nonnegative alpha required')\n    n=len(column)\n    rho=sum(x*y for x,y in zip(column,remaining_targets))/n\n    z=sum(x*x for x in column)/n\n    return soft_threshold(rho,alpha)/z if z else 0.0\nimport numpy as np\nimport warnings\nfrom sklearn.exceptions import ConvergenceWarning\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.pipeline import Pipeline\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in train],dtype=float)\n    y=np.array([r['y'] for r in train],dtype=float)\n    estimator=LinearRegression() if settings['alpha']==0 else Lasso(alpha=settings['alpha'],max_iter=100000,tol=1e-12,selection='cyclic')\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('lasso',estimator)])\n    with warnings.catch_warnings():\n        warnings.simplefilter('error',ConvergenceWarning)\n        model.fit(X,y)\n    return model\n\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train']; dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train])\nD=np.array([r['features'] for r in dev]);dy=np.array([r['y'] for r in dev])\nfitted=model.named_steps['lasso'];scaler=model.named_steps['scale']\nZ=scaler.transform(X) if settings['scaled'] else X\npred=model.predict(X)\nloss=float(np.mean((y-pred)**2)/2);penalty=float(np.abs(fitted.coef_).sum())\nprint('coef_:',fitted.coef_,'intercept_:',fitted.intercept_)\nprint('Active |weight| > 1e-8:',int(np.sum(np.abs(fitted.coef_)>1e-8)))\nprint('Exact zero:',int(np.sum(fitted.coef_==0)))\nprint('Fit half-MSE, L1, weighted penalty, objective:',loss,penalty,settings['alpha']*penalty,loss+settings['alpha']*penalty)\nprint('Training MSE:',2*loss,'Development MSE:',float(np.mean((dy-model.predict(D))**2)))\nif settings['alpha']>0:\n    print('n_iter_, dual_gap_:',fitted.n_iter_,fitted.dual_gap_)\n    assert fitted.n_iter_<fitted.max_iter and fitted.dual_gap_<1e-8*max(1,float(np.var(y)))\nelse:\n    print('OLS baseline uses LinearRegression, not Lasso(alpha=0).')\nif settings['scaled']:\n    print('Training-only means/scales:',scaler.mean_,scaler.scale_)\n    raw_coef=fitted.coef_/scaler.scale_\n    raw_intercept=fitted.intercept_-np.dot(raw_coef,scaler.mean_)\nelse:\n    raw_coef=fitted.coef_;raw_intercept=fitted.intercept_\nassert np.allclose(pred,X@raw_coef+raw_intercept)\n\nmanual=lasso_objective(Z.tolist(),y.tolist(),fitted.coef_.tolist(),float(fitted.intercept_),settings['alpha'])\nassert abs(manual-(loss+settings['alpha']*penalty))<1e-7\nassert np.allclose([linear_predict(x.tolist(),fitted.coef_.tolist(),float(fitted.intercept_)) for x in Z],pred)\nprint('Changed-case objective reconstructed:',manual)\n",
+        "tests": "\nimport copy\nassert linear_predict([2,-1],[.5,2],4)==3\nassert mse([2,5],[1,7])==2.5\nassert l1_norm([3,-1,0])==4\nassert soft_threshold(.4,.6)==0 and soft_threshold(-.4,.6)==0\nassert abs(soft_threshold(-1,.2)+.8)<1e-12\nassert soft_threshold(.6,.6)==0\nassert coordinate_update([0,0],[2,3],.1)==0\nassert abs(coordinate_update([-2,2],[-1,1],.2)-.45)<1e-12\n_X=[[1.,2.],[2.,-1.],[-1.,0.]];_y=[4.,0.,-2.];_w=[.3,-.4];_b=1.2\n_saved=copy.deepcopy((_X,_y,_w))\n_fit=mse(_y,[linear_predict(x,_w,_b) for x in _X])\nassert abs(lasso_objective(_X,_y,_w,_b,.2)-(_fit/2+.14))<1e-12\nassert lasso_objective(_X,_y,_w,_b,0)==_fit/2\n# Moving target and intercept together leaves residuals/penalty unchanged.\nassert abs(lasso_objective(_X,[y+9 for y in _y],_w,_b+9,.2)-lasso_objective(_X,_y,_w,_b,.2))<1e-12\n_column=[-1.,1.,-2.,2.];_remaining=[-.3,.3,-.6,.6];_saved_col=_column.copy();_saved_rem=_remaining.copy()\n_update=coordinate_update(_column,_remaining,.2)\ndef _one(w): return mse(_remaining,[w*x for x in _column])/2+.2*abs(w)\nassert _one(_update)<=_one(0) and _one(_update)<=_one(.3)\nassert _column==_saved_col and _remaining==_saved_rem and (_X,_y,_w)==_saved\nfor _bad in [lambda:linear_predict([1],[1,2],0),lambda:mse([],[]),lambda:soft_threshold(1,-1),lambda:coordinate_update([1],[],.1),lambda:lasso_objective(_X,_y,_w,_b,-1)]:\n    try: _bad()\n    except ValueError: pass\n    else: raise AssertionError('Reject invalid dimensions or negative strength')\n\nimport copy\nassert np.allclose(pred,Z@fitted.coef_+fitted.intercept_)\nif settings['scaled']:\n    assert np.allclose(scaler.mean_,X.mean(axis=0))\n    assert np.allclose(scaler.scale_,X.std(axis=0))\n    assert abs(fitted.intercept_-y.mean())<1e-8\n_saved_rows=copy.deepcopy(rows)\n_changed=[dict(r,features=[x+10000 for x in r['features']],y=r['y']+999) if r['split']=='validation' else copy.deepcopy(r) for r in rows]\n_other=fit_training(_changed,settings)\nassert np.allclose(_other.predict(X),pred,atol=1e-7)\nassert rows==_saved_rows\n# Stationarity: nonzero weights balance signed L1 pressure; zeros stay within it.\n_g=Z.T@(pred-y)/len(y)\nassert abs(float(np.mean(pred-y)))<1e-7\nfor _j,_w in enumerate(fitted.coef_):\n    if abs(_w)>1e-8:\n        assert abs(_g[_j]+settings['alpha']*np.sign(_w))<1e-5\n    else:\n        assert abs(_g[_j])<=settings['alpha']+1e-5\n"
+      }
+    }
+  }
+}

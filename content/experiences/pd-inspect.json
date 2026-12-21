@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-inspect",
+  "simple": [
+    "Before cleaning data, find out what arrived. head shows the first few records; tail shows the last ones. Neither is a random sample.",
+    "shape answers how many rows and columns exist. dtypes answers how values are stored in each column. A number-looking string is still text until you convert it."
+  ],
+  "why": "A summary of the wrong type or wrong records can look convincing. Inspection catches structural mistakes before they turn into analysis.",
+  "takeaway": "Ask a question first, then choose the inspection that answers it.",
+  "objectives": [
+    "Choose inspection tools based on a concrete question.",
+    "Return a dictionary with rows, columns and missing_scores for the supplied table. Do not print instead of returning."
+  ],
+  "mentalModel": "Ask a question first, then choose the inspection that answers it.",
+  "vocabulary": [
+    [
+      "dtype",
+      "How values in a column are represented."
+    ],
+    [
+      "head",
+      "The first n rows, by position."
+    ],
+    [
+      "Summary",
+      "A compact description, not a replacement for inspecting records."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "head proves all rows are clean.",
+      "correction": "The first rows may miss late errors. Inspect types, missingness and unusual values too."
+    },
+    {
+      "belief": "info returns a DataFrame.",
+      "correction": "info prints a structural report and returns None."
+    }
+  ],
+  "depth": {
+    "detailed": "head(2) and tail(2) inspect opposite ends. df.columns lists column labels; df.index lists row labels. df.info() prints non-null counts and dtypes. df.describe() summarizes numeric columns by default; it does not explain why values are unusual.",
+    "technical": "describe summarizes observed data, not population truth. Text columns can be inspected separately with describe(include=\"all\"). Percentiles and means can conceal multimodal distributions; inspect actual values and question context."
+  },
+  "worked": {
+    "filename": "pd-inspect.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nsample = df.head(2)\nprint(df.shape)\nprint(sample[\"name\"].tolist())",
+    "output": "(5, 2)\n['Ali', 'Ahmed']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Import the table toolkit.",
+        "syntax": "Import the table toolkit.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "The first rows may miss late errors. Inspect types, missingness and unusual values too."
+      },
+      {
+        "title": "Create the student table we want to inspect.",
+        "syntax": "Create the student table we want to inspect.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "info prints a structural report and returns None."
+      },
+      {
+        "title": "Take the first two rows by position",
+        "syntax": "Take the first two rows by position. The original still has five rows.",
+        "state": "sample holds Ali and Ahmed only. df remains a five-row table; the preview is not a full audit.",
+        "returned": "DataFrame",
+        "misunderstanding": "The first rows may miss late errors. Inspect types, missingness and unusual values too.",
+        "before": "df has five rows."
+      },
+      {
+        "title": "Read the shape attribute; no parentheses are needed because it is a stored property.",
+        "syntax": "Read the shape attribute; no parentheses are needed because it is a stored property.",
+        "state": "Inspect df and sample. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "info prints a structural report and returns None."
+      },
+      {
+        "title": "Read the sample names to confirm which rows head selected.",
+        "syntax": "Read the sample names to confirm which rows head selected.",
+        "state": "Inspect df and sample. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "info prints a structural report and returns None."
+      }
+    ],
+    "notice": [
+      "sample holds Ali and Ahmed only. df remains a five-row table; the preview is not a full audit.",
+      "Ask a question first, then choose the inspection that answers it.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Ask a question first, then choose the inspection that answers it.",
+      "frames": [
+        {
+          "operation": "Import the table toolkit.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Import the table toolkit."
+        },
+        {
+          "operation": "Create the student table we want to inspect.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create the student table we want to inspect."
+        },
+        {
+          "operation": "Take the first two rows by position",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "sample",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Take the first two rows by position. The original still has five rows."
+        },
+        {
+          "operation": "Read the shape attribute; no parentheses are needed because it is a stored property.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "sample",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read the shape attribute; no parentheses are needed because it is a stored property."
+        },
+        {
+          "operation": "Read the sample names to confirm which rows head selected.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "sample",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read the sample names to confirm which rows head selected."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict both printed lines after changing head to tail.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nsample = df.tail(2)\nprint(df.shape)\nprint(sample[\"name\"].tolist())",
+    "output": "(5, 2)\n['Usman', 'Noor']",
+    "tests": "assert True",
+    "options": [
+      "tail returns the last two rows while df retains its original shape.",
+      "Selecting a sample shrinks df permanently."
+    ],
+    "correct": 0,
+    "feedback": [
+      "tail returns the last two rows while df retains its original shape.",
+      "tail returns the last two rows while df retains its original shape."
+    ]
+  },
+  "implementation": {
+    "goal": "Return a dictionary with rows, columns and missing_scores for the supplied table. Do not print instead of returning.",
+    "known": [
+      "DataFrame rows and columns",
+      "Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a dictionary with rows, columns and missing_scores for the supplied table. Do not print instead of returning.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Read the two dimensions of the table.",
+      "isna marks missing scores; sum counts True values.",
+      "Return the three counts in a dictionary."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return {\"rows\": len(df), \"columns\": len(df.columns), \"missing_scores\": int(df[\"score\"].isna().sum())}",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [10, None, 20]})\nbefore = df.copy()\nassert solve(df) == {\"rows\": 3, \"columns\": 1, \"missing_scores\": 1}\nassert solve(df.iloc[:0]) == {\"rows\": 0, \"columns\": 1, \"missing_scores\": 0}\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df) == {\"rows\": 3, \"columns\": 1, \"missing_scores\": 1}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]) == {\"rows\": 0, \"columns\": 1, \"missing_scores\": 0}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Look at a few rows to recognize the columns, then check the full size. head(2) shows the first two rows; it is a preview, not a random sample or proof that every row is valid."
+      },
+      {
+        "title": "Direction",
+        "text": "Read the two dimensions of the table."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Read the two dimensions of the table.\nisna marks missing scores; sum counts True values.\nReturn the three counts in a dictionary."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    rows, columns = df.shape\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Use shape for both dimensions. For missing_scores, .isna() marks gaps and .sum() counts True values. Return these counts in a dictionary; printing them does not return an answer to the caller."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return per-column missing counts as a Series, including zero counts, without assuming any particular column names.",
+    "known": [
+      "DataFrame rows and columns",
+      "Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return per-column missing counts as a Series, including zero counts, without assuming any particular column names.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Build a Boolean table of missing cells.",
+      "Sum down rows to count each column."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.isna().sum()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"a\": [1, None], \"b\": [2, 3]})\nr = solve(df)\nassert r.to_dict() == {\"a\": 1, \"b\": 0}\nassert solve(df.iloc[:0]).to_dict() == {\"a\": 0, \"b\": 0}",
+    "checks": [
+      {
+        "code": "assert r.to_dict() == {\"a\": 1, \"b\": 0}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]).to_dict() == {\"a\": 0, \"b\": 0}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Ask a question first, then choose the inspection that answers it."
+      },
+      {
+        "title": "Direction",
+        "text": "Build a Boolean table of missing cells."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Build a Boolean table of missing cells.\nSum down rows to count each column."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    return df.isna().sum()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "A summary of the wrong type or wrong records can look convincing. Inspection catches structural mistakes before they turn into analysis. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Ask about types",
+      "question": "info() prints a report but returns None. dtypes reports column representations; astype(str) makes their names printable text. describe() returns a summary table; its count row records nonmissing values. .loc[\"count\", \"score\"] names that row and column. Why does printing the return of info add None after the report?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nprint(df.dtypes.astype(str).to_dict())\nprint(df.info())\nprint(df.describe().loc[\"count\", \"score\"])",
+      "tests": "assert df[\"score\"].dtype.kind in \"iu\"\nassert df.describe().loc[\"count\", \"score\"] == 5"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return {\"rows\": len(df), \"columns\": len(df.columns), \"missing_scores\": len(df)}\nprint(solve(pd.DataFrame({\"score\": [10, None, 20]})))",
+    "starter": "import pandas as pd\ndef solve(df):\n    return {\"rows\": len(df), \"columns\": len(df.columns), \"missing_scores\": len(df)}",
+    "observedOutput": "{'rows': 3, 'columns': 1, 'missing_scores': 3}",
+    "prompt": "The reported missing count is three, although only one cell is absent. Which quantity did the code count?",
+    "explanation": "len(df) counts rows. isna().sum() counts missing values in the chosen column."
+  },
+  "reflection": "For a new CSV, name four questions you would ask and the inspection tool for each.",
+  "reflectionChecks": [
+    "Choose inspection tools based on a concrete question.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What does df.info() return?",
+    "options": [
+      "A cleaned DataFrame.",
+      "None; its report is printed.",
+      "The number of missing cells."
+    ],
+    "correct": 1,
+    "explanation": "None; its report is printed."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/basics.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why is head plus describe not a complete data audit?",
+    "reference": "head sees only the beginning; numeric summaries can miss string errors, duplicate keys and missingness. Inspect structure, types, missing cells and unusual records for the actual question."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "You receive a student table and need to know what is in it before making changes.",
+      "explanation": [
+        "Look at a few rows to recognize the columns, then check the full size. head(2) shows the first two rows; it is a preview, not a random sample or proof that every row is valid.",
+        "shape reports (rows, columns). A column’s dtype describes how values are represented, such as numbers or text. A numeric-looking string is still text."
+      ],
+      "bridge": "Remember a DataFrame holds labeled rows and columns. Inspection describes that object without editing it.",
+      "terms": [
+        [
+          "Preview",
+          "A small visible portion of the data."
+        ],
+        [
+          "Shape",
+          "The number of rows and columns."
+        ],
+        [
+          "dtype",
+          "The representation used for values in a column."
+        ]
+      ],
+      "worked": "Preview two names and confirm the full table has five rows and two columns. .head(2) returns a smaller table; df.shape describes the original.",
+      "practice": "Use shape for both dimensions. For missing_scores, .isna() marks gaps and .sum() counts True values. Return these counts in a dictionary; printing them does not return an answer to the caller.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "df has five rows.",
+          "operation": "sample = df.head(2)",
+          "result": "sample holds Ali and Ahmed only. df remains a five-row table; the preview is not a full audit.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "sample",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

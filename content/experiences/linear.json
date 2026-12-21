@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "linear",
+  "simple": [
+    "A dot product multiplies corresponding entries of two vectors, then adds the products. It turns two lists of numbers into one number.",
+    "A weighted score is a dot product: each feature contributes its value times its weight. Adding a bias shifts the score.",
+    "Matrix multiplication repeats this idea. Each output entry combines one row from the left with one column from the right."
+  ],
+  "why": "A linear model produces predictions by combining features with learned weights. Understanding one dot product helps you inspect a prediction rather than treating the model as a black box.",
+  "takeaway": "Match the feature positions, multiply pairs, then add. Check the shared dimension first.",
+  "objectives": [
+    "Explain dot products & matrix multiplication using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "Elementwise multiplication keeps the contributions separate. A dot product combines them. Matrix multiplication repeats the calculation for rows of observations.",
+  "vocabulary": [
+    [
+      "Vector",
+      "An ordered set of numeric components. Positions must refer to corresponding quantities before two vectors are combined."
+    ],
+    [
+      "Feature",
+      "A measured or constructed input quantity, such as distance or duration. A feature’s units matter when interpreting its weight."
+    ],
+    [
+      "Weight",
+      "A coefficient describing how one feature contributes to a score. Multiplying a feature by its weight gives that feature’s contribution."
+    ],
+    [
+      "Elementwise product (*)",
+      "Multiply corresponding values without summing across positions. For two equal-length vectors it produces another vector."
+    ],
+    [
+      "Dot product",
+      "For the real-valued vectors here, multiply corresponding components and add all products to produce one scalar."
+    ],
+    [
+      "Matrix multiplication (@)",
+      "Combine rows from a left matrix with columns from a right matrix through dot products. The shared feature lengths must match."
+    ],
+    [
+      "Bias",
+      "An added offset independent of the feature values. With a scalar bias, each sample’s score receives the same offset."
+    ],
+    [
+      "Contracted axis",
+      "The shared dimension that is summed out. For a (samples, features) matrix and feature-length vector, the feature direction is contracted."
+    ],
+    [
+      "Score versus probability",
+      "A weighted sum is a numeric score. It need not be between zero and one and is not automatically a probability."
+    ],
+    [
+      "Multiple outputs",
+      "Several separate scores per sample. Each column of the weight matrix contains the weights for one output."
+    ],
+    [
+      "Orthogonal (perpendicular) vectors",
+      "For real nonzero vectors, a zero dot product means their directions are perpendicular. The worked experiment uses simple coordinate directions."
+    ],
+    [
+      "Shape compatibility",
+      "For (m, k) @ (k, n), matching k is the requirement and the result shape is (m, n). The row counts do not have to match."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "* performs matrix multiplication.",
+      "correction": "For NumPy arrays, * is elementwise multiplication; @ combines products by summation."
+    },
+    {
+      "belief": "Matching total size is sufficient.",
+      "correction": "The left column count must match the right row count for 2D matrix multiplication."
+    },
+    {
+      "belief": "A large dot product always means a small angle.",
+      "correction": "Magnitude also matters. Normalize nonzero vectors when you want cosine similarity."
+    }
+  ],
+  "depth": {
+    "detailed": "For x=[2,3] and w=[4,-1], x·w = 2×4 + 3×(-1) = 5. A negative weight subtracts a contribution. With bias 1, the final score is 6.",
+    "technical": "For real nonzero vectors, x·w = ||x|| ||w|| cos(theta). Perpendicular vectors have zero dot product; a zero vector has no defined angle. For matrices, (n,d) @ (d,k) produces (n,k). np.dot and @ differ on higher-dimensional arrays, so this lesson restricts calculations to vectors and matrices."
+  },
+  "worked": {
+    "filename": "linear.py",
+    "code": "import numpy as np\nx = np.array([2, 3])\nw = np.array([4, -1])\nproducts = x * w\nscore = x @ w\nprint(products.tolist())\nprint(score)",
+    "output": "[8, -3]\n5",
+    "tests": "assert products.tolist() == [8, -3]\nassert score == 5",
+    "steps": [
+      {
+        "title": "Import NumPy",
+        "syntax": "Use NumPy vectors and matrix operations.",
+        "state": "np → numeric operations",
+        "returned": "Nothing is printed.",
+        "misunderstanding": "The operator depends on its operand types."
+      },
+      {
+        "title": "Store features",
+        "syntax": "x holds two features in a fixed order.",
+        "state": "x: [2, 3]",
+        "returned": "A 1D array is returned.",
+        "misunderstanding": "Feature order must agree with the weights."
+      },
+      {
+        "title": "Store weights",
+        "syntax": "w supplies one contribution multiplier per feature.",
+        "state": "w: [4, -1]",
+        "returned": "w has shape (2,).",
+        "misunderstanding": "A negative weight is meaningful."
+      },
+      {
+        "title": "Inspect contributions",
+        "syntax": "* multiplies corresponding entries.",
+        "state": "2×4 = 8\n3×(-1) = -3",
+        "returned": "products is [8, -3].",
+        "misunderstanding": "Elementwise multiplication does not sum."
+      },
+      {
+        "title": "Add the contributions",
+        "syntax": "@ on these vectors computes their dot product.",
+        "state": "8 + (-3) = 5",
+        "returned": "score is a numeric scalar.",
+        "misunderstanding": "A dot product is not a two-element result."
+      },
+      {
+        "title": "Display contributions",
+        "syntax": "tolist formats the intermediate vector.",
+        "state": "[8, -3]",
+        "returned": "print returns None.",
+        "misunderstanding": "Intermediate values explain the final score."
+      },
+      {
+        "title": "Display the sum",
+        "syntax": "Print the scalar dot product.",
+        "state": "score: 5",
+        "returned": "print returns None.",
+        "misunderstanding": "No bias has been added in this example."
+      }
+    ],
+    "notice": [
+      "* gives two products; @ gives their sum for 1D vectors.",
+      "The two vectors must describe the same feature positions.",
+      "The score is affected by both direction and magnitude."
+    ],
+    "visual": {
+      "type": "dot-product",
+      "title": "One weighted score",
+      "data": {
+        "x": [
+          2,
+          3
+        ],
+        "w": [
+          4,
+          -1
+        ]
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Create feature values",
+          "phase": "features"
+        },
+        {
+          "label": "Create weights",
+          "phase": "weights"
+        },
+        {
+          "label": "Multiply corresponding entries",
+          "phase": "multiply"
+        },
+        {
+          "label": "Sum the products",
+          "phase": "sum"
+        },
+        {
+          "label": "Print the product vector",
+          "phase": "print-products"
+        },
+        {
+          "label": "Print the scalar score",
+          "phase": "print-score"
+        }
+      ],
+      "caption": "Two multiplications followed by one addition. A scalar has no axes: shape ()."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\nx = np.array([[1, 2], [3, 4]])\nw = np.array([2, -1])\nprint((x @ w + 1).tolist())",
+    "output": "[1, 3]",
+    "prompt": "Compute one weighted sum per row, then add bias 1. Predict the vector.",
+    "options": [
+      "[1, 3]: each row contributes one weighted sum plus bias.",
+      "[[2, -2], [6, -4]]: multiplication keeps every product.",
+      "[0, 2]: the bias is ignored."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: (2-2)+1=1 and (6-4)+1=3.",
+      "That is x*w without summation or bias.",
+      "Those are the dot products before adding the bias."
+    ],
+    "tests": "assert (x @ w + 1).tolist() == [1, 3]"
+  },
+  "implementation": {
+    "goal": "Implement predict(x, w, bias) for a (samples, features) matrix, a matching 1D weight vector and a scalar bias. Return one score per sample.",
+    "known": [
+      "A dot product adds corresponding products.",
+      "@ applies one vector to each matrix row.",
+      "A scalar bias broadcasts to each score."
+    ],
+    "before": [
+      "Input shapes: x=(n,d), w=(d,), bias is scalar.",
+      "Output shape: (n,).",
+      "Do not mutate features or weights.",
+      "Test one sample, zero samples and a nonsquare matrix."
+    ],
+    "plan": [
+      "Multiply the feature matrix by the weight vector with @.",
+      "Add bias to every resulting score.",
+      "Return the score vector."
+    ],
+    "starter": "import numpy as np\ndef predict(x, w, bias):\n    # x is (samples, features); w is (features,).\n    pass",
+    "solution": "import numpy as np\ndef predict(x, w, bias):\n    return x @ w + bias",
+    "tests": "np.testing.assert_allclose(predict(np.array([[1., 2.], [3., 4.]]), np.array([2., -1.]), 1), [1, 3])\nassert predict(np.ones((5, 2)), np.ones(2), 0).shape == (5,)\nassert predict(np.empty((0, 2)), np.ones(2), 0).shape == (0,)\nx = np.array([[1., 2.]])\npredict(x, np.array([1., 1.]), 0)\nnp.testing.assert_array_equal(x, [[1, 2]])",
+    "checks": [
+      {
+        "code": "assert predict(np.ones((5, 2)), np.ones(2), 0).shape == (5,)",
+        "meaning": "There must be one prediction per sample, not one per feature."
+      },
+      {
+        "code": "np.testing.assert_allclose(result, [1, 3])",
+        "meaning": "Check arithmetic and bias as well as shape."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "You want one scalar per row, not one product per cell."
+      },
+      {
+        "title": "Direction",
+        "text": "Use @ rather than * to sum along the feature dimension."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Multiply the feature matrix by the weight vector with @.\nAdd bias to every resulting score.\nReturn the score vector."
+      },
+      {
+        "title": "Partial code",
+        "code": "scores = x @ w\n# Add the offset to every score."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Matrix-vector multiplication contracts features. Broadcasting the scalar bias keeps the output shape (samples,)."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write multi_predict(x, weights, biases) for multiple outputs. Validate 2D x and weights, matching feature counts, and one bias per output.",
+    "before": [
+      "Shapes: x=(n,d), weights=(d,k), biases=(k,).",
+      "Return shape (n,k).",
+      "Each weight column is a separate linear score.",
+      "Reject a bias vector with the wrong number of outputs."
+    ],
+    "plan": [
+      "Check dimensionality and contracted feature lengths.",
+      "Check biases is 1D of length k.",
+      "Compute x @ weights and broadcast the output biases."
+    ],
+    "starter": "import numpy as np\ndef multi_predict(x, weights, biases):\n    pass",
+    "solution": "import numpy as np\ndef multi_predict(x, weights, biases):\n    if x.ndim != 2 or weights.ndim != 2 or biases.ndim != 1:\n        raise ValueError(\"dimensions\")\n    if x.shape[1] != weights.shape[0] or weights.shape[1] != biases.size:\n        raise ValueError(\"shape mismatch\")\n    return x @ weights + biases",
+    "tests": "r = multi_predict(np.array([[1,2],[3,4]]), np.array([[2,1],[-1,0]]), np.array([1,10]))\nnp.testing.assert_array_equal(r, [[1,11],[3,13]])\ntry:\n    multi_predict(np.ones((2,3)), np.ones((3,2)), np.ones(3))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"bias mismatch\")",
+    "checks": [
+      {
+        "code": "assert r.shape == (2, 2)",
+        "meaning": "Two samples and two output heads remain after contracting the feature dimension."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Weight columns describe output heads."
+      },
+      {
+        "title": "Direction",
+        "text": "The inner dimensions contract; biases align with the result’s last axis."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Check dimensionality and contracted feature lengths.\nCheck biases is 1D of length k.\nCompute x @ weights and broadcast the output biases."
+      },
+      {
+        "title": "Partial code",
+        "code": "scores = x @ weights\n# Validate one bias per output column."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The shared feature dimension disappears while sample and output dimensions remain."
+      }
+    ],
+    "known": [
+      "A dot product adds corresponding products.",
+      "@ applies one vector to each matrix row.",
+      "A scalar bias broadcasts to each score."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Perpendicular vectors",
+      "question": "Why do these real vectors have zero dot product?",
+      "code": "import numpy as np\na = np.array([1, 0])\nb = np.array([0, 2])\nprint(a @ b)",
+      "tests": "assert a @ b == 0"
+    },
+    {
+      "title": "Change the weight",
+      "question": "Which contribution changes if the first weight doubles?",
+      "code": "import numpy as np\nx = np.array([2, 3])\nw = np.array([8, -1])\nprint(x @ w)",
+      "tests": "assert x @ w == 13"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef predict(x, w, bias):\n    return x * w + bias\nprint(predict(np.array([[1,2],[3,4]]), np.array([2,-1]), 1).tolist())",
+    "starter": "import numpy as np\ndef predict(x, w, bias):\n    return x * w + bias",
+    "observedOutput": "[[3, -1], [7, -3]]",
+    "prompt": "The code produces a matrix rather than one score per row. Explain the missing operation and repair it.",
+    "explanation": "* retains each contribution. @ sums matching feature products before adding bias, returning one score per row."
+  },
+  "reflection": "Derive a two-feature score by hand, distinguish * from @, and explain the (n,d) @ (d,k) output shape. Mention how magnitude affects the geometric interpretation.",
+  "reflectionChecks": [
+    "Did I show multiplication and summation separately?",
+    "Did I name the contracted dimension?",
+    "Did I distinguish raw dot product from normalized similarity?"
+  ],
+  "connections": [
+    "Linear regression and neural-network linear layers.",
+    "Vector similarity and geometric projections."
+  ],
+  "checkpoint": {
+    "id": "linear-quiz",
+    "type": "single",
+    "prompt": "What shape results from (8, 3) @ (3, 2)?",
+    "options": [
+      "(8, 2)",
+      "(3, 3)",
+      "(8, 3, 2)"
+    ],
+    "correct": 0,
+    "explanation": "(8, 2): contract the shared feature dimension 3."
+  },
+  "sources": [
+    "https://numpy.org/doc/2.0/reference/generated/numpy.matmul.html",
+    "https://numpy.org/doc/2.0/reference/generated/numpy.dot.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "calculation",
+    "prompt": "Compute [2,3]·[4,-1] by hand. Predict the shape of (8,3) @ (3,2).",
+    "reference": "2×4+3×(-1)=5. The result shape is (8,2): the feature dimension 3 is summed out."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "A dot product is a sum of paired products. Matrix multiplication organizes many such calculations. Start with the meaning of features and weights, then predict the output shape before using * or @.",
+    "prerequisites": [
+      "A vector is a one-dimensional array and a matrix is a two-dimensional array.",
+      "Multiplication produces individual contributions; addition combines them. Negative numbers can subtract from a total.",
+      "Array shape describes axis lengths, while the application decides which axis means samples, features or outputs."
+    ],
+    "sections": [
+      {
+        "title": "Calculate contributions before summing",
+        "paragraphs": [
+          "The worked features are [2, 3] and weights are [4, -1]. Multiplying pairwise gives [8, -3]. Adding those contributions gives 5. The negative weight means the second feature subtracts from the score; it is not an invalid weight under this contract.",
+          "x * w retains both contributions, while x @ w reduces them to one scalar. Both operations can be useful, but they answer different questions. Looking only at whether code runs will not reveal that an expected scalar has accidentally remained a vector."
+        ]
+      },
+      {
+        "title": "Extend one score to many samples",
+        "paragraphs": [
+          "A samples-by-features matrix stores one feature vector in each row. Multiplying that matrix by a matching 1D weight vector computes a score for each row, giving a 1D output with length equal to the sample count. A scalar bias broadcasts across those scores.",
+          "The beginner predict implementation assumes the stated 2D input, matching 1D weights and scalar bias. It is a compact arithmetic function, not a comprehensive validator. Changing feature order in x without changing the corresponding weight order changes the meaning even if the shapes still match."
+        ]
+      },
+      {
+        "title": "Read multiple outputs from weight columns",
+        "paragraphs": [
+          "For x shape (samples, features), arrange weights as (features, outputs). Each column gives one output’s feature coefficients. The multiplication contracts the feature axis and leaves shape (samples, outputs), one score per sample-output pair.",
+          "The biases vector has one entry per output and broadcasts across samples. The advanced task validates both array ranks and the matching feature/output lengths. A transposed weight matrix can be wrong even when its dimensions accidentally fit a square case, so use named axes and nonsquare checks."
+        ]
+      },
+      {
+        "title": "Interpret the result within its limits",
+        "paragraphs": [
+          "A larger positive weight increases the contribution of a positive feature; a bias shifts every corresponding output. These calculations describe a chosen scoring rule, not proof that the rule was learned from data, is accurate, or represents causation.",
+          "For 1D vectors, @ and the real-vector dot product coincide. np.dot has different conventions from @ for some higher-dimensional inputs, so do not generalize their equivalence beyond the shapes discussed here. The lesson deliberately develops the 1D and 2D cases first."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "products = x * w",
+        "Compute a vector of corresponding products, preserving the feature positions."
+      ],
+      [
+        "score = x @ w",
+        "For equal-length 1D vectors, add the paired products into one scalar."
+      ],
+      [
+        "x @ w + bias",
+        "For a matrix x, calculate one score per row and add the scalar offset to each."
+      ],
+      [
+        "x @ weights + biases",
+        "Contract features against the first weights axis, then add one bias per output column."
+      ],
+      [
+        "x.shape[1] == weights.shape[0]",
+        "Check that the two feature lengths agree."
+      ],
+      [
+        "weights.shape[1] == biases.size",
+        "Check that the output count matches the number of bias values."
+      ],
+      [
+        "np.dot(a, b)",
+        "For the real 1D vectors in this lesson, compute their dot product. Do not assume identical higher-rank behavior to @."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "What is the difference between [2, 3] * [4, -1] as NumPy vectors and their dot product?",
+        "answer": "The elementwise result is [8, -3]. The dot product adds those contributions and yields the scalar 5."
+      },
+      {
+        "question": "What shape results from (5, 3) @ (3, 2)?",
+        "answer": "Shape (5, 2): the shared feature length three is contracted, leaving samples and outputs."
+      },
+      {
+        "question": "Does the weighted score automatically represent a probability?",
+        "answer": "No. Its range is unconstrained by this calculation. Interpreting it as a probability requires additional modeling and assumptions."
+      }
+    ],
+    "focus": {
+      "problem": "A score gives four points for each item of one kind and subtracts one point for each item of another. What score do counts [2, 3] produce?",
+      "explanation": [
+        "The separate contributions are 2 × 4 = 8 and 3 × -1 = -3. Adding them gives 5. That sum of paired products is a dot product.",
+        "Elementwise multiplication keeps the contributions separate. A dot product combines them. Matrix multiplication repeats the calculation for rows of observations."
+      ],
+      "bridge": "Remember: positions must describe matching quantities. Reordering the inputs without reordering their weights changes the meaning.",
+      "terms": [
+        [
+          "Weight",
+          "A multiplier describing a value’s contribution."
+        ],
+        [
+          "Dot product",
+          "Add corresponding products into one score."
+        ],
+        [
+          "Bias",
+          "An offset added to the score."
+        ]
+      ],
+      "worked": "Compare x * w, which returns [8, -3], with x @ w, which returns 5. @ is the multiplication operation that combines these contributions.",
+      "practice": "For a samples-by-features matrix, x @ w gives one score per row; a scalar bias is added to each. In the later multi-output task, each weight-matrix column defines a separate score. These scores are not automatically probabilities."
+    }
+  }
+}

@@ -1,0 +1,298 @@
+/* Trail controls are local to the map. The curriculum list keeps its own layout. */
+.quest-trail {
+  --qt-label:#0d1b30;
+  --qt-map:radial-gradient(ellipse at 70% 25%, #122c40, transparent 65%), #101e32;
+  --qt-border:#314460;
+  --qt-path:#98a5bb;
+  --qt-pin:#233951;
+  --qt-gold:#403429;
+  --qt-green:#1c4542;
+  --qt-shadow:#050e24;
+  margin:0 0 2rem;
+  padding-top:14px;
+  scroll-margin-top:98px;
+  overflow-wrap:anywhere;
+}
+html[data-theme=light] .quest-trail {
+  --qt-label:#f5faff;
+  --qt-map:radial-gradient(ellipse at 70% 25%, #d4ecec, transparent 65%), #e6eff9;
+  --qt-border:#b1c4d4;
+  --qt-path:#577794;
+  --qt-pin:#eef6ff;
+  --qt-gold:#fff3cb;
+  --qt-green:#d1f8ea;
+  --qt-shadow:#b3c2d8;
+}
+.quest-trail .qt-row, .quest-trail .qt-kicker, .quest-trail .qt-ranges {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.quest-trail .qt-row {justify-content:space-between}
+.quest-trail .qt-kicker {
+  font:.9rem/1.3 var(--mono);
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--gold);
+}
+.quest-trail #trail-heading {
+  margin:9px 0;
+  font:700 3.2rem/1.12 var(--display);
+  letter-spacing:-.04em;
+  letter-spacing:-.045em;
+  color:#fff8e8;
+  text-shadow:0 .0625em #263555, 0 .125em #060c1faa;
+}
+html[data-theme=light] .quest-trail #trail-heading {color:var(--text);text-shadow:0 .0625em #c2d3e7}
+.quest-trail button, .quest-trail select {
+  min-height:44px;
+  max-width:100%;
+  padding:9px 15px;
+  font-size:.965rem;
+  border:1px solid var(--qt-border);
+  border-radius:10px;
+  background:var(--card);
+  color:var(--text);
+  gap:10px;
+}
+.quest-trail :is(button,select,a):focus-visible {outline:3px solid var(--accent);outline-offset:3px}
+.quest-trail :is(button,select):is(:hover,:focus-visible) {border-color:var(--mint)}
+.quest-trail .qt-tools {justify-content:flex-start;gap:18px;margin:8px 0 12px}
+.quest-trail .qt-tools p {margin:0;color:var(--sub);font-size:1rem}
+.quest-trail #trail-subject {min-width:0;font-weight:700;cursor:pointer}
+.quest-trail .qt-progress {margin:0 0 12px;color:var(--sub);font-size:.94rem}
+.quest-trail .qt-ranges {gap:6px}
+.quest-trail .qt-ranges button {font-size:.86rem;padding:6px 10px;min-height:36px}
+.quest-trail .qt-ranges button[aria-pressed=true] {
+  --qt-bar:var(--mint);
+  background:var(--qt-green);
+  border-color:var(--mint);
+  color:var(--mint);
+  box-shadow:inset 0 -3px var(--mint);
+}
+.quest-trail .qt-row > button:is(:hover,:focus-visible),
+.quest-trail .qt-ranges button:is(:hover,:focus-visible) {
+  color:var(--mint);
+  background:var(--soft-accent);
+  box-shadow:inset 0 -3px var(--qt-bar,transparent),0 3px var(--qt-shadow);
+}
+
+.qt-terrain {
+  position:relative;
+  isolation:isolate;
+  border:1px solid var(--qt-border);
+  border-radius:20px;
+  overflow:hidden;
+  background:var(--qt-map);
+}
+.qt-terrain .qt-river, .qt-terrain .qt-dots, .qt-terrain::before {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:-1;
+  color:var(--qt-path);
+}
+.qt-terrain .qt-river {z-index:-2}
+.qt-dots .qt-lit {stroke:var(--mint);stroke-width:5px}
+html[data-theme=light] .qt-river {opacity:.3}
+.qt-terrain::before {
+  content:"";
+  opacity:.65;
+  background:
+    url('/quest/fir.svg') 18% 4% / 26px,
+    url('/quest/fir.svg') 21% 6% / 20px,
+    url('/quest/fir.svg') 46% 5% / 30px,
+    url('/quest/fir.svg') 49% 4% / 36px,
+    url('/quest/fir.svg') 52% 6% / 26px,
+    url('/quest/fir.svg') 1% 54% / 26px,
+    url('/quest/fir.svg') 4% 51% / 34px,
+    url('/quest/fir.svg') 7% 56% / 24px,
+    url('/quest/peak.svg') 20% 46% / 75px,
+    url('/quest/fir.svg') 67% 55% / 25px,
+    url('/quest/fir.svg') 70% 53% / 33px,
+    url('/quest/fir.svg') 74% 56% / 22px,
+    url('/quest/peak.svg') 94% 44% / 67px,
+    url('/quest/fir.svg') 44% 94% / 24px,
+    url('/quest/fir.svg') 47% 92% / 30px,
+    url('/quest/peak.svg') 97% 98% / 72px;
+  background-repeat:no-repeat;
+}
+.quest-trail :is(.qt-camps,.qt-missions) {list-style:none;padding:0;margin:0}
+.quest-trail :is(.qt-camps,.qt-missions) > li {min-width:0;margin:0}
+.quest-trail .qt-camps {
+  --row-height:clamp(14rem, 18vw, 16.375rem);
+  display:grid;
+  grid-auto-columns:minmax(0,1fr);
+  grid-auto-rows:minmax(var(--row-height),auto);
+}
+.qt-camps > li {grid-row:1;padding:calc(var(--row-height) * .58 - 24px) 6px 1.25rem}
+.qt-camps > li:nth-child(2) {padding-top:calc(var(--row-height) * .44 - 24px)}
+.qt-camps > li:nth-child(3) {padding-top:calc(var(--row-height) * .64 - 24px)}
+.qt-camps > li:nth-child(4) {padding-top:calc(var(--row-height) * .42 - 24px)}
+.qt-camps > li:nth-child(5) {grid-area:2/4;padding-top:calc(var(--row-height) * .38 - 24px)}
+.qt-camps > li:nth-child(6) {grid-area:2/3;padding-top:calc(var(--row-height) * .52 - 24px)}
+.qt-camps > li:nth-child(7) {grid-area:2/2;padding-top:calc(var(--row-height) * .32 - 24px)}
+.qt-camps > li:nth-child(8) {grid-area:2/1;padding-top:calc(var(--row-height) * .50 - 24px)}
+.quest-trail .qt-stop, .quest-trail .qt-stop:is(:hover,:active) {
+  --qt-accent:var(--mint);
+  width:100%;
+  flex-direction:column;
+  gap:0;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+  font-weight:700;
+  text-align:center;
+  line-height:1.3;
+  transform:none;
+}
+/* Keep the measured pin anchored as its marker lifts. */
+.qt-stop .qt-pin {
+  flex:none;
+  width:49px;
+  height:49px;
+}
+.qt-marker {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  border:2px solid #5d7999;
+  background:var(--qt-pin);
+  box-shadow:inset 0 3px #ffffff1c,0 4px var(--qt-shadow);
+  font:700 1rem/1 var(--mono);
+}
+.qt-stop.qt-done .qt-marker {background:var(--qt-green);color:var(--mint);border-color:var(--mint)}
+.quest-trail .qt-stop[aria-current] {--qt-accent:var(--gold)}
+.qt-stop[aria-current] .qt-marker {
+  background:var(--qt-gold);
+  color:var(--gold);
+  border-color:var(--gold);
+  box-shadow:inset 0 3px #ffffff1c,0 4px var(--qt-shadow),0 0 0 5px #ffca5733;
+}
+.qt-stop[aria-current] .qt-marker::before {
+  content:"";
+  position:absolute;
+  bottom:100%;
+  left:calc(50% - 2px);
+  width:25px;
+  height:25px;
+  background:url('/quest/flag.svg') center/contain no-repeat;
+  filter:drop-shadow(1px 2px 0 #09132b99);
+}
+.qt-stop:is(:hover,:focus-visible) .qt-marker {
+  color:var(--qt-accent);
+  border-color:var(--qt-accent);
+  box-shadow:inset 0 3px #ffffff24,0 6px var(--qt-shadow),
+    0 0 0 5px color-mix(in srgb,var(--qt-accent) 22%,transparent);
+}
+.qt-stop .qt-place, .qt-stop .qt-count {
+  max-width:100%;
+  background:var(--qt-label);
+  border-radius:6px;
+  padding:2px 8px;
+  text-wrap:balance;
+}
+.qt-stop .qt-place {margin-top:9px;font-size:clamp(.96rem,1.24vw,1.12rem)}
+.qt-stop .qt-count {font-weight:400;color:var(--sub);font-size:.86rem}
+.qt-stop[aria-current] .qt-place {color:var(--gold)}
+.qt-stop[aria-pressed=true] .qt-place {box-shadow:0 0 0 1px var(--mint)}
+.qt-stop:is(:hover,:focus-visible) .qt-place {
+  color:var(--qt-accent);
+  background:color-mix(in srgb,var(--qt-accent) 10%,var(--qt-label));
+}
+
+#trail-missions .qt-row {margin:24px 0 14px}
+#trail-unit-title {display:flex;align-items:center;gap:12px;font-size:1.38rem;margin:0}
+#trail-unit-title img {flex:none}
+.quest-trail .qt-missions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.qt-missions a {
+  --qt-accent:var(--mint);
+  display:flex;
+  height:100%;
+  align-items:center;
+  gap:15px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  color:var(--text);
+  background:var(--card);
+  padding:16px 20px;
+  font-weight:700;
+  line-height:1.4;
+}
+.qt-missions a[aria-current] {--qt-accent:var(--gold);border-color:var(--gold)}
+.qt-missions a:is(:hover,:focus-visible) {
+  text-decoration:none;
+  color:var(--text);
+  border-color:var(--qt-accent);
+  box-shadow:0 4px var(--qt-shadow);
+  background:color-mix(in srgb,var(--qt-accent) 6%,var(--card));
+}
+.qt-missions a > span:last-child {margin-left:auto;color:var(--sub);font-size:1.2rem}
+.qt-missions .qt-number {
+  font:1rem var(--mono);
+  color:var(--sub);
+  border-radius:8px;
+  padding:.4rem;
+  background:var(--raised);
+}
+.qt-missions a:is([aria-current],:hover,:focus-visible) .qt-number {
+  background:var(--qt-accent);
+  color:var(--ink);
+}
+.qt-missions a:is(:hover,:focus-visible) > span:last-child {color:var(--qt-accent)}
+.qt-missions small {display:block;font:.82rem/1.4 var(--mono);color:var(--mint);margin-top:4px}
+@media (prefers-reduced-motion:no-preference) {
+  .qt-dots path {transition:stroke .14s,stroke-width .14s}
+  .qt-marker,.qt-missions a,.qt-missions a > span:last-child {
+    transition:transform .16s ease-out,border-color .16s,box-shadow .16s,color .16s,background-color .16s;
+  }
+  .qt-stop:is(:hover,:focus-visible) .qt-marker,
+  .qt-missions a:is(:hover,:focus-visible) {transform:translateY(-3px)}
+  .qt-missions a:is(:hover,:focus-visible) > span:last-child {transform:translateX(3px)}
+  .quest-trail .qt-row > button:is(:hover,:focus-visible),
+  .quest-trail .qt-ranges button:is(:hover,:focus-visible) {transform:translateY(-2px)}
+  .qt-stop:active .qt-marker,.qt-missions a:active {transform:translateY(1px)}
+}
+@media (max-width:880px) {
+  .quest-trail .qt-missions {grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:735px) {
+  .quest-trail {padding-top:6px}
+  .quest-trail #trail-heading {font-size:2.6rem}
+  .quest-trail .qt-tools {gap:10px;margin-top:14px}
+  .quest-trail #trail-subject {width:100%;padding-inline:8px}
+  .qt-terrain .qt-river, .qt-terrain .qt-dots {display:none}
+  .qt-terrain::before {
+    inset:3.3rem auto 3.3rem 42px;
+    height:auto;
+    width:0;
+    border-left:3px dotted var(--qt-path);
+    opacity:1;
+    background:none;
+  }
+  .quest-trail .qt-camps {display:flex;flex-direction:column;padding:12px;gap:9px}
+  .quest-trail .qt-camps > li:nth-child(n) {padding:0}
+  .quest-trail .qt-stop, .quest-trail .qt-stop:hover {
+    display:grid;
+    grid-template-columns:37px minmax(0,1fr) 19px;
+    align-items:center;
+    column-gap:13px;
+    padding:10px 13px;
+    text-align:left;
+  }
+  .qt-stop .qt-pin {grid-row:1/3;width:37px;height:37px;font-size:.86rem}
+  .qt-stop .qt-place, .qt-stop .qt-count {grid-column:2;margin:0;padding:0;background:none;text-wrap:wrap}
+  .qt-stop::after {content:"";grid-area:1/3/3/4;height:19px;background:url('/quest/fir.svg') center/contain no-repeat}
+  .qt-stop.qt-done::after {background-image:url('/quest/tent.svg')}
+  .qt-stop[aria-current]::after {background-image:url('/quest/flag.svg')}
+  .qt-stop[aria-pressed=true]:not([aria-current]) .qt-place {box-shadow:none}
+  .quest-trail .qt-stop[aria-pressed=true] {background:linear-gradient(90deg,transparent,#ffcb551a)}
+  .qt-missions a {padding:13px 14px}
+}

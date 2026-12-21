@@ -1,0 +1,773 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-git-model",
+  "simple": [
+    "Git records versions of a project. To understand what a commit contains, first separate the files you are editing, the next snapshot you are preparing, and the history already recorded.",
+    "Suppose the last commit contains old content for a.py. You edit the working file to new content but have not staged it. A new commit made now still contains the index’s old content. Git is not ignoring your save; the save and the staging decision affect different states.",
+    "The worked example represents working tree, index and commit as Python dictionaries whose keys are paths and values are file-content strings. The commit is copied from index. Looking up a.py in that snapshot displays old, even though the working dictionary says new."
+  ],
+  "why": "Staging only part of a change explains why a commit may differ from your working directory.",
+  "takeaway": "A commit records the staged version, not every current edit.",
+  "objectives": [
+    "Explain version control, git, repository, working tree before using them.",
+    "Implement stage(index, working, paths): return a copied index with selected updates and selected deletions.",
+    "Implement commit(index, parent): return an independent snapshot record with files and parent. Later mutations must not change it."
+  ],
+  "mentalModel": "Think of editing a document, selecting pages for an envelope, then sealing the envelope. Later edits on your desk do not change what was selected.",
+  "vocabulary": [
+    [
+      "Version control",
+      "A system for recording changes so earlier states can be inspected and work can be compared or combined."
+    ],
+    [
+      "Git",
+      "A version-control tool that records project snapshots and relationships between them. It can operate locally without GitHub or an internet connection."
+    ],
+    [
+      "Repository",
+      "The stored version history and associated Git information for a project. A normal working repository also has checked-out files you edit."
+    ],
+    [
+      "Working tree",
+      "The currently checked-out files where edits happen. Saving a file changes the working tree; it does not automatically make a commit."
+    ],
+    [
+      "Index (staging area)",
+      "The prepared content for the next commit. It can differ from both the working tree and the previous commit."
+    ],
+    [
+      "Stage",
+      "Select a file’s current change for the next snapshot. Later edits to the working file are not automatically added to that prepared content."
+    ],
+    [
+      "Commit",
+      "A recorded snapshot plus metadata and parent references. A normal new commit records the index, not every unstaged edit."
+    ],
+    [
+      "Snapshot",
+      "A record of project contents at a point in history. The conceptual model is a complete state, even though Git stores and reuses objects efficiently."
+    ],
+    [
+      "Parent commit",
+      "A previous commit referenced by a new commit. Parent relationships connect snapshots into history."
+    ],
+    [
+      "Tracked and untracked",
+      "Tracked files are known to Git’s version history or index. An untracked file exists in the working tree but has not been added to the index."
+    ],
+    [
+      "Diff",
+      "A description of differences between two states. You can compare working tree to index or index to the last commit; those answer different questions."
+    ],
+    [
+      "Deletion",
+      "A change recording that a path should no longer be in the next snapshot. In this model, staging a missing selected path removes it from the copied index."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A commit continuously reflects the working tree.",
+      "correction": "A commit records the staged snapshot. The working tree can already differ from the index when that snapshot is taken."
+    },
+    {
+      "belief": "If a file is edited after staging, which version goes into the next commit?",
+      "correction": "The staged version, unless the later edit is staged again. The working tree and index can differ."
+    }
+  ],
+  "depth": {
+    "detailed": "Staging selects content for the next commit. If you stage a.py and edit it again, the newly edited version is only in the working tree until staged again. Reviewing the staged difference answers “what am I about to record?” Reviewing the unstaged difference answers “what remains outside it?”. The implementation returns a new index containing selected updates and deletions. Unselected paths retain their previous staged content. It should not mutate the caller’s existing index, because the caller may need to compare the old prepared snapshot with the new one.",
+    "technical": "dict(index) creates a shallow copy: the mapping is independent but nested mutable values would still be shared. Here the values are strings, so later replacing one dictionary entry cannot rewrite the snapshot’s stored string. For more complicated data, understand the value types before claiming independence. The advanced commit record stores files and parent. It models the connection between a snapshot and earlier history; it does not create a real Git object, compute a commit identifier, sign a commit or contact a remote. Explain the model first, then transfer its three-state distinction to real Git tools."
+  },
+  "worked": {
+    "filename": "dev-git-model.py",
+    "code": "working={'a.py':'new'}\nindex={'a.py':'old'}\ncommit=dict(index)\nprint(commit['a.py'])",
+    "output": "old",
+    "tests": "assert working[\"a.py\"]==\"new\"",
+    "steps": [
+      {
+        "title": "Represent working content",
+        "syntax": "Create a dictionary mapping a.py to the text new.",
+        "state": "working contains the edited file content in the model.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It lets the caller inspect the proposed state without overwriting the old one. Selected entries change in the result, while unselected ones retain their prior state."
+      },
+      {
+        "title": "Represent staged content",
+        "syntax": "Create a separate dictionary mapping a.py to old.",
+        "state": "index differs from working; the edited content has not been staged.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It lets the caller inspect the proposed state without overwriting the old one. Selected entries change in the result, while unselected ones retain their prior state."
+      },
+      {
+        "title": "Snapshot the prepared index",
+        "syntax": "dict(index) makes a separate mapping with the staged file-content strings.",
+        "state": "commit contains a.py = old, independently of later entry replacements in index.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It lets the caller inspect the proposed state without overwriting the old one. Selected entries change in the result, while unselected ones retain their prior state."
+      },
+      {
+        "title": "Inspect the recorded version",
+        "syntax": "Read a.py from commit and print its value.",
+        "state": "The screen shows old. This snapshot did not read working.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows old. This snapshot did not read working.",
+        "misunderstanding": "The staged version, unless the later edit is staged again. The working tree and index can differ."
+      }
+    ],
+    "notice": [
+      "A commit stores a snapshot and parent links; the index is the proposed next snapshot.",
+      "Simulation: working tree → index → immutable snapshot. No command in this lesson touches a real repository.",
+      "The bug stages unselected files and mutates the existing index."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Edited ≠ staged ≠ recorded",
+      "caption": "The dashed path is the missing staging action. The solid path copies the staged version. These are local dictionaries, not real Git operations.",
+      "frames": [
+        {
+          "description": "After line 1: Edit the working copy",
+          "nodes": [
+            {
+              "id": "working",
+              "label": "Working tree",
+              "lines": [
+                "a.py → new"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "index",
+              "label": "Index",
+              "lines": [
+                "not created yet"
+              ],
+              "x": 195,
+              "y": 145,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "commit",
+              "label": "Recorded snapshot",
+              "lines": [
+                "not created yet"
+              ],
+              "x": 195,
+              "y": 280,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "working",
+              "to": "index",
+              "label": "stage — not performed",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  145
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 124,
+              "dashed": true
+            },
+            {
+              "from": "index",
+              "to": "commit",
+              "label": "copy index",
+              "points": [
+                [
+                  320,
+                  230
+                ],
+                [
+                  320,
+                  280
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 262,
+              "dashed": false
+            }
+          ],
+          "height": 385
+        },
+        {
+          "description": "After line 2: Keep a previously staged version",
+          "nodes": [
+            {
+              "id": "working",
+              "label": "Working tree",
+              "lines": [
+                "a.py → new"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "index",
+              "label": "Index",
+              "lines": [
+                "a.py → old"
+              ],
+              "x": 195,
+              "y": 145,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "commit",
+              "label": "Recorded snapshot",
+              "lines": [
+                "not created yet"
+              ],
+              "x": 195,
+              "y": 280,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "working",
+              "to": "index",
+              "label": "stage — not performed",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  145
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 124,
+              "dashed": true
+            },
+            {
+              "from": "index",
+              "to": "commit",
+              "label": "copy index",
+              "points": [
+                [
+                  320,
+                  230
+                ],
+                [
+                  320,
+                  280
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 262,
+              "dashed": false
+            }
+          ],
+          "height": 385
+        },
+        {
+          "description": "After line 3: Snapshot the index",
+          "nodes": [
+            {
+              "id": "working",
+              "label": "Working tree",
+              "lines": [
+                "a.py → new"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "index",
+              "label": "Index",
+              "lines": [
+                "a.py → old"
+              ],
+              "x": 195,
+              "y": 145,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "commit",
+              "label": "Recorded snapshot",
+              "lines": [
+                "a.py → old"
+              ],
+              "x": 195,
+              "y": 280,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "working",
+              "to": "index",
+              "label": "stage — not performed",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  145
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 124,
+              "dashed": true
+            },
+            {
+              "from": "index",
+              "to": "commit",
+              "label": "copy index",
+              "points": [
+                [
+                  320,
+                  230
+                ],
+                [
+                  320,
+                  280
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 262,
+              "dashed": false
+            }
+          ],
+          "height": 385
+        },
+        {
+          "description": "After line 4: Inspect the recorded version",
+          "nodes": [
+            {
+              "id": "working",
+              "label": "Working tree",
+              "lines": [
+                "a.py → new"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "index",
+              "label": "Index",
+              "lines": [
+                "a.py → old"
+              ],
+              "x": 195,
+              "y": 145,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "commit",
+              "label": "Recorded snapshot",
+              "lines": [
+                "a.py → old"
+              ],
+              "x": 195,
+              "y": 280,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "working",
+              "to": "index",
+              "label": "stage — not performed",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  145
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 124,
+              "dashed": true
+            },
+            {
+              "from": "index",
+              "to": "commit",
+              "label": "copy index",
+              "points": [
+                [
+                  320,
+                  230
+                ],
+                [
+                  320,
+                  280
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 262,
+              "dashed": false
+            }
+          ],
+          "height": 385
+        }
+      ]
+    },
+    "question": "Will committing save the edited or the staged version?",
+    "predict": "working says new and index says old. Which string will the copied snapshot contain? What operation is missing if you intended to save new?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "index={'a':'v1'}\nsnapshot=dict(index)\nindex['a']='v2'\nprint(snapshot['a'])",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "v1",
+    "options": [
+      "The snapshot copied the staged content before the later edit.",
+      "A commit continuously reflects the working tree."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The snapshot copied the staged content before the later edit.",
+      "Revisit the state: The snapshot copied the staged content before the later edit."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement stage(index, working, paths): return a copied index with selected updates and selected deletions.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "{'a.py': 'new'}: A file path mapped to its modeled contents. This is data representing a file, not a disk write.",
+      "dict(index): Construct a new dictionary from index. With immutable string values, entry replacement stays independent.",
+      "commit['a.py']: Look up the file content in the committed snapshot, not in working.",
+      "path in working: Test whether the mapping has that key, independently of whether its value is empty text.",
+      "result.pop(path, None): Remove a selected path if present; use None as the harmless default if it was already absent."
+    ],
+    "before": [
+      "Implement stage(index, working, paths): return a copied index with selected updates and selected deletions.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def stage(index, working, paths):\n    pass",
+    "solution": "def stage(index, working, paths):\n    result=dict(index)\n    for path in paths:\n        if path in working: result[path]=working[path]\n        else: result.pop(path,None)\n    return result",
+    "tests": "i={'a':'old','b':'keep'}; w={'a':'new'}\nassert stage(i,w,['a'])=={'a':'new','b':'keep'}\nassert stage(i,w,['b'])=={'a':'old'}\nassert i=={'a':'old','b':'keep'}",
+    "checks": [
+      {
+        "code": "assert stage(i,w,['a'])=={'a':'new','b':'keep'}",
+        "meaning": "Checks the promised observable behavior: stage(i,w,['a'])=={'a':'new','b':'keep'}"
+      },
+      {
+        "code": "assert stage(i,w,['b'])=={'a':'old'}",
+        "meaning": "Checks the promised observable behavior: stage(i,w,['b'])=={'a':'old'}"
+      },
+      {
+        "code": "assert i=={'a':'old','b':'keep'}",
+        "meaning": "Checks the promised observable behavior: i=={'a':'old','b':'keep'}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "Start with index={a:old,b:keep}, working={a:new}, paths=[a]. Only a should change."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Copy the index first. For each selected path, copy its working version if present; otherwise remove that selected path. Leave unselected files alone."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "copy index\nfor selected path: update or remove\nreturn copied index"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def stage(index, working, paths):\n    result=dict(index)\n    for path in paths:"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement commit(index, parent): return an independent snapshot record with files and parent. Later mutations must not change it.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement commit(index, parent): return an independent snapshot record with files and parent. Later mutations must not change it.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def commit(index,parent):\n    pass",
+    "solution": "def commit(index,parent):\n    return {'files':dict(index),'parent':parent}",
+    "tests": "i={'a':'1'}; c=commit(i,'abc'); i['a']='2'\nassert c=={'files':{'a':'1'},'parent':'abc'}\nassert commit({},None)['files']=={}",
+    "checks": [
+      {
+        "code": "assert c=={'files':{'a':'1'},'parent':'abc'}",
+        "meaning": "Checks the promised observable behavior: c=={'files':{'a':'1'},'parent':'abc'}"
+      },
+      {
+        "code": "assert commit({},None)['files']=={}",
+        "meaning": "Checks the promised observable behavior: commit({},None)['files']=={}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement commit(index, parent): return an independent snapshot record with files and parent. Later mutations must not change it."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def commit(index,parent):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "working={'a.py':'new'}\nindex={'a.py':'old'}\ncommit=dict(index)\nprint(commit['a.py'])",
+      "tests": "assert working[\"a.py\"]==\"new\""
+    }
+  ],
+  "debug": {
+    "code": "def stage(index,working,paths):\n    index.update(working)\n    return index",
+    "starter": "def stage(index,working,paths):\n    index.update(working)\n    return index",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The bug stages unselected files and mutates the existing index.",
+    "explanation": "The bug stages unselected files and mutates the existing index.",
+    "tests": "i={'a':'old','b':'keep'}; w={'a':'new'}\nassert stage(i,w,['a'])=={'a':'new','b':'keep'}\nassert stage(i,w,['b'])=={'a':'old'}\nassert i=={'a':'old','b':'keep'}"
+  },
+  "reflection": "Explain git mental model to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "A commit stores a snapshot and parent links; the index is the proposed next snapshot.",
+    "Give a counterexample to: A commit continuously reflects the working tree.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "The snapshot copied the staged content before the later edit.",
+      "A commit continuously reflects the working tree."
+    ],
+    "correct": 0,
+    "explanation": "The snapshot copied the staged content before the later edit."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement commit(index, parent): return an independent snapshot record with files and parent. Later mutations must not change it.",
+    "reference": "def commit(index,parent):\n    return {'files':dict(index),'parent':parent}"
+  },
+  "sources": [
+    "https://git-scm.com/book/en/v2/Getting-Started-What-is-Git%3F",
+    "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "Git records versions of a project. To understand what a commit contains, first separate the files you are editing, the next snapshot you are preparing, and the history already recorded.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Keep three states in your head",
+        "paragraphs": [
+          "Suppose the last commit contains old content for a.py. You edit the working file to new content but have not staged it. A new commit made now still contains the index’s old content. Git is not ignoring your save; the save and the staging decision affect different states.",
+          "The worked example represents working tree, index and commit as Python dictionaries whose keys are paths and values are file-content strings. The commit is copied from index. Looking up a.py in that snapshot displays old, even though the working dictionary says new."
+        ]
+      },
+      {
+        "title": "Stage deliberately and inspect the comparison",
+        "paragraphs": [
+          "Staging selects content for the next commit. If you stage a.py and edit it again, the newly edited version is only in the working tree until staged again. Reviewing the staged difference answers “what am I about to record?” Reviewing the unstaged difference answers “what remains outside it?”.",
+          "The implementation returns a new index containing selected updates and deletions. Unselected paths retain their previous staged content. It should not mutate the caller’s existing index, because the caller may need to compare the old prepared snapshot with the new one."
+        ]
+      },
+      {
+        "title": "Know where the simplified copy model ends",
+        "paragraphs": [
+          "dict(index) creates a shallow copy: the mapping is independent but nested mutable values would still be shared. Here the values are strings, so later replacing one dictionary entry cannot rewrite the snapshot’s stored string. For more complicated data, understand the value types before claiming independence.",
+          "The advanced commit record stores files and parent. It models the connection between a snapshot and earlier history; it does not create a real Git object, compute a commit identifier, sign a commit or contact a remote. Explain the model first, then transfer its three-state distinction to real Git tools."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "{'a.py': 'new'}",
+        "A file path mapped to its modeled contents. This is data representing a file, not a disk write."
+      ],
+      [
+        "dict(index)",
+        "Construct a new dictionary from index. With immutable string values, entry replacement stays independent."
+      ],
+      [
+        "commit['a.py']",
+        "Look up the file content in the committed snapshot, not in working."
+      ],
+      [
+        "path in working",
+        "Test whether the mapping has that key, independently of whether its value is empty text."
+      ],
+      [
+        "result.pop(path, None)",
+        "Remove a selected path if present; use None as the harmless default if it was already absent."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "If a file is edited after staging, which version goes into the next commit?",
+        "answer": "The staged version, unless the later edit is staged again. The working tree and index can differ."
+      },
+      {
+        "question": "Why return a copied index from stage?",
+        "answer": "It lets the caller inspect the proposed state without overwriting the old one. Selected entries change in the result, while unselected ones retain their prior state."
+      }
+    ],
+    "focus": {
+      "problem": "You saved changes to a.py, but your new commit still contains the old text. Which version did Git actually record?",
+      "explanation": [
+        "Saving changes your working files. Staging chooses content for the next commit. A commit records that staged snapshot, not every current edit.",
+        "Think of editing a document, selecting pages for an envelope, then sealing the envelope. Later edits on your desk do not change what was selected."
+      ],
+      "bridge": "Remember: a dictionary can represent filenames and their text. We use separate dictionaries for working files, staged files and the recorded snapshot.",
+      "terms": [
+        [
+          "Working tree",
+          "The project files you are currently editing."
+        ],
+        [
+          "Staging area",
+          "Content selected for the next commit."
+        ],
+        [
+          "Commit",
+          "A recorded project snapshot linked to earlier history."
+        ]
+      ],
+      "worked": "Compare working a.py = new with staged a.py = old. dict(index) copies the staged mapping into commit. Reading the committed value therefore shows old.",
+      "practice": "Copy the index, then update or delete only the selected paths. Leave unselected staged content alone. A shallow dictionary copy is sufficient here because file contents are immutable strings."
+    }
+  }
+}

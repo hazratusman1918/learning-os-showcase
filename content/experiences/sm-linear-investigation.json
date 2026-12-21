@@ -1,0 +1,334 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-linear-investigation",
+  "why": "A low-cost sensor gives a signal, but you need a reference reading in useful units. Learn a simple prediction rule from paired examples, then check it on observations the rule did not use for fitting.",
+  "simple": [
+    "Supervised learning learns a prediction rule from examples with known answers. Here each sensor signal is paired with a measured reference reading.",
+    "Linear Regression predicts a numerical target by adding a starting value to a constant change per input unit. With one input feature, this rule draws a straight line. Fitting chooses the line’s slope and intercept to reduce squared prediction errors on training examples."
+  ],
+  "mentalModel": "A line is a rule; its residuals reveal where the rule misses.",
+  "takeaway": "Inspect residuals and unseen performance before trusting a fitted line.",
+  "objectives": [
+    "Explain supervised learning, regression, feature, target and prediction using the sensor example.",
+    "Connect a selected observation to the prediction line, residual, squared error and average loss.",
+    "Explain how intercept and slope move the line before calculating with the equation.",
+    "Diagnose training versus unseen behavior, reproduce prediction and loss, then use scikit-learn.",
+    "Fit a changed case using training rows only and retrieve the mechanism later."
+  ],
+  "vocabulary": [
+    [
+      "Supervised learning",
+      "Learning from examples that pair an input with a known answer."
+    ],
+    [
+      "Regression",
+      "Predicting a numerical amount rather than a category."
+    ],
+    [
+      "Feature x",
+      "An input available when making a prediction; here the sensor signal."
+    ],
+    [
+      "Target y",
+      "The measured answer used to train or evaluate the model."
+    ],
+    [
+      "Prediction ŷ",
+      "The model’s estimate of y for a supplied x."
+    ],
+    [
+      "Coefficient / slope b₁",
+      "How much the prediction changes when x increases by one unit."
+    ],
+    [
+      "Intercept b₀",
+      "The prediction at x=0; it moves the line up or down."
+    ],
+    [
+      "Residual",
+      "Actual y minus predicted ŷ; a signed vertical difference."
+    ],
+    [
+      "Squared error",
+      "The residual multiplied by itself."
+    ],
+    [
+      "Mean squared error (MSE)",
+      "Average squared error over a specified set of observations."
+    ],
+    [
+      "Fitting",
+      "Choosing the model’s adjustable numbers using training examples."
+    ]
+  ],
+  "sources": [
+    "Original synthetic datasets and authored teaching activities.",
+    "https://scikit-learn.org/stable/supervised_learning.html",
+    "https://scikit-learn.org/stable/modules/linear_model.html#ordinary-least-squares"
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Retrieve prediction, residual, squared loss and train-only fitting.",
+    "reference": "Fit coefficients on training rows. Evaluate unseen rows separately."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-linear-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-linear-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-linear-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-linear-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-linear-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "regression",
+    "question": "How does a model choose a line that predicts new observations well?",
+    "stages": {
+      "question": {
+        "title": "What is Linear Regression, and why use it?",
+        "text": "Start with a concrete prediction problem, inspect the visual, then name the model and its parts. The data here are synthetic teaching examples, not measurements from a deployed sensor."
+      },
+      "mechanism": {
+        "title": "Follow one prediction, then improve the line",
+        "text": "Select an observation and follow x → prediction → residual → squared error. The chart uses your saved settings. The small worked examples on the left explain the arithmetic separately."
+      },
+      "experiment": {
+        "title": "Predict a change, then test the line",
+        "text": "Write what you expect and why. Change one setting, prepare it, then reveal: the chart stays unchanged until reveal. Start with the intercept, then the slope. A learning rate is the size of an automatic fitting step. An outlier is an unusually far-away observation; here it adds 7 target units to training row r15. Pin before and after states to compare."
+      },
+      "diagnosis": {
+        "title": "A perfect training fit can still fail",
+        "text": "The separate diagnostic example below fits its three training observations exactly, but the same straight-line pattern does not continue into the new region. Inspect the actual and predicted values before deciding why it fails. Your workspace settings remain saved."
+      },
+      "code": {
+        "title": "Reproduce prediction and average squared error",
+        "text": "A list xs contains input values. Implement one prediction for each input, then pair each actual answer with its prediction, square their differences and average. Empty or unequal-length error lists must raise ValueError. Run tries your program; Check evaluates the stated requirements. This guided stage is practice."
+      },
+      "library": {
+        "title": "Connect your mechanism to scikit-learn",
+        "text": "After passing the mechanism checks, use the professional library on the same saved dataset. fit chooses the coefficient and intercept using training rows; predict applies that learned rule to supplied inputs. Validation answers are used only to measure error afterward. This stage remains guided practice."
+      },
+      "independent": {
+        "title": "Plan a changed calibration investigation",
+        "text": "This sensor has a different input range and different observations. Choose the line’s direction and starting value from the evidence. Write a plan, compare results, explain a limitation and implement fitting with training rows only. Your guided case remains saved separately."
+      },
+      "retrieval": {
+        "title": "Recall the mechanism on a later visit",
+        "text": "Answer changed questions from memory and explain your reasoning. A successful early attempt does not establish retention. Retained status still requires independent retrieval after demonstration and the existing delay. You can return here through Review later."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "Why can training MSE 0 coexist with validation MSE 320.667?",
+        "options": [
+          "The training calculation must be wrong.",
+          "The observed linear pattern does not continue into the new region.",
+          "Validation rows should be added before reporting the same score."
+        ],
+        "correct": 1,
+        "explanation": "A zero training residual does not establish the same relationship outside the observed range."
+      },
+      {
+        "prompt": "Which next step best diagnoses this failure?",
+        "options": [
+          "Increase the learning rate until the training loss becomes negative.",
+          "Inspect residuals across x and obtain representative observations before comparing an alternative relationship.",
+          "Report only training error."
+        ],
+        "correct": 1,
+        "explanation": "Investigate where the assumed relationship breaks; compare alternatives without tuning against an untouched final test."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "Which fitting procedure respects the changed case?",
+        "options": [
+          "Fit all rows, then report validation loss.",
+          "Fit only training rows and use validation to assess choices.",
+          "Choose the coefficient using validation targets alone."
+        ],
+        "correct": 1,
+        "explanation": "Validation targets must not determine the fitted coefficients."
+      },
+      {
+        "prompt": "Your line predicts smaller y for larger x. What would establish this as a causal effect?",
+        "options": [
+          "A negative slope alone.",
+          "Low training loss alone.",
+          "Additional causal design and assumptions; prediction alone does not."
+        ],
+        "correct": 2,
+        "explanation": "A predictive association is not a causal intervention result."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "From memory: y=4, prediction=7. What is the squared-error contribution?",
+        "options": [
+          "−3",
+          "3",
+          "9"
+        ],
+        "correct": 2,
+        "explanation": "Residual is −3 and its square is 9."
+      },
+      {
+        "prompt": "A new validation label changes. What should happen to coefficients from the same training fit?",
+        "options": [
+          "They remain unchanged.",
+          "They must change.",
+          "They become undefined."
+        ],
+        "correct": 0,
+        "explanation": "Training fit is independent of held-out targets."
+      },
+      {
+        "prompt": "A room-heating model has slope −0.6 kWh per °C. If the input temperature rises by 2°C while the intercept stays fixed, how does predicted usage change?",
+        "options": [
+          "It falls by 1.2 kWh.",
+          "It falls by 0.6 kWh.",
+          "It must become −1.2 kWh."
+        ],
+        "correct": 0,
+        "explanation": "Slope is the change in prediction per input unit: −0.6 × 2 = −1.2 kWh. This is a change, not the full prediction."
+      },
+      {
+        "prompt": "Point A has actual 8 and prediction 6. Point B has actual 2 and prediction 7. Which point has the larger residual magnitude?",
+        "options": [
+          "A, because +2 is greater than −5.",
+          "B: its vertical miss is 5 units rather than 2.",
+          "Both, because their residuals cancel."
+        ],
+        "correct": 1,
+        "explanation": "Residuals are +2 and −5. Compare absolute sizes 2 and 5; B also contributes the larger squared error, 25 rather than 4."
+      },
+      {
+        "prompt": "For a delivery-time line, increase the intercept by 3 minutes and keep the slope fixed. What happens to predictions at distances −1, 0 and 4 in the model’s input coordinates?",
+        "options": [
+          "Only the prediction at zero increases.",
+          "The changes are −3, 0 and 12.",
+          "Each prediction increases by 3 minutes."
+        ],
+        "correct": 2,
+        "explanation": "The intercept is added once to every prediction, regardless of x. The slope and spacing between predictions stay unchanged."
+      },
+      {
+        "prompt": "A calibration line has tiny training error for signals between 1 and 3. New signals lie between 8 and 10. What is justified?",
+        "options": [
+          "The tiny training error guarantees equally accurate new predictions.",
+          "Inspect representative new-region measurements and residuals before trusting extrapolation.",
+          "Replace the reserved answers with the model predictions."
+        ],
+        "correct": 1,
+        "explanation": "Training fit checks the observed range. It does not establish that the relationship continues into an unrepresented region."
+      }
+    ],
+    "hints": [
+      "Select a row. Use its signal x as input; do not give the model the measured answer y when predicting.",
+      "Add the intercept to slope × x. Then subtract that prediction from the actual target to find the signed residual.",
+      "Square each residual, add the squares and divide by the number of rows in that split. Fit with training rows only."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement predict(xs, slope, intercept) and mse(actual, predicted). Return a list of predictions and mean squared error; reject unequal or empty inputs to mse.",
+        "starter": "def predict(xs, slope, intercept):\n    raise NotImplementedError(\"Compute one prediction per x\")\n\ndef mse(actual, predicted):\n    raise NotImplementedError(\"Average the squared residuals\")\n",
+        "solution": "def predict(xs, slope, intercept):\n    return [slope*x + intercept for x in xs]\n\ndef mse(actual, predicted):\n    if not actual or len(actual) != len(predicted):\n        raise ValueError(\"Matched nonempty inputs required\")\n    return sum((y-p)**2 for y,p in zip(actual,predicted))/len(actual)\n",
+        "tests": "assert predict([0,2,-1], 1.5, 1)==[1,4,-.5]\nassert predict([],2,1)==[]\nassert abs(mse([1,5],[2,3])-2.5)<1e-9\nassert mse([3],[3])==0\nfor a,b in [([],[]),([1],[1,2])]:\n    try:\n        mse(a,b)\n        assert False, \"Reject invalid lengths\"\n    except ValueError:\n        pass"
+      },
+      "independent": {
+        "goal": "Implement fit_line(rows), where rows contain x, y and split. Return (slope, intercept) fitted using train rows only. Reject fewer than two training rows and constant training x. Do not mutate rows. Explain why validation targets cannot influence these parameters. Use the centered-sums fitting method explained in Mechanism, or another method meeting the same numerical requirements. A constant x means all training inputs are identical, so a unique slope cannot be identified.",
+        "starter": "def fit_line(rows):\n    # Plan your method, then implement it.\n    raise NotImplementedError\n",
+        "solution": "def fit_line(rows):\n    train=[r for r in rows if r[\"split\"]==\"train\"]\n    if len(train)<2: raise ValueError(\"Need training observations\")\n    mx=sum(r[\"x\"] for r in train)/len(train)\n    my=sum(r[\"y\"] for r in train)/len(train)\n    denominator=sum((r[\"x\"]-mx)**2 for r in train)\n    if denominator==0: raise ValueError(\"Constant x\")\n    slope=sum((r[\"x\"]-mx)*(r[\"y\"]-my) for r in train)/denominator\n    return slope,my-slope*mx\n",
+        "tests": "import copy\nfor m,b in [(-.8,6),(2.3,-4),(0,2)]:\n    rows=[dict(x=x,y=m*x+b,split=\"train\") for x in [-2,0,1,4]]+[dict(x=10,y=900,split=\"validation\")]\n    old=copy.deepcopy(rows)\n    got=fit_line(rows)\n    assert abs(got[0]-m)<1e-8 and abs(got[1]-b)<1e-8, \"Fit training rows only\"\n    assert rows==old, \"Preserve raw rows\"\n    rows[-1][\"y\"]=-999\n    assert fit_line(rows)==got, \"Validation targets must not affect fit\"\nfor rows in [[],[dict(x=1,y=2,split=\"train\")],[dict(x=1,y=y,split=\"train\") for y in [2,3]]]:\n    try:\n        fit_line(rows)\n        assert False, \"Reject underdetermined input\"\n    except ValueError: pass"
+      },
+      "library": {
+        "goal": "Fit the current training rows using LinearRegression. Compare coef_[0] (slope) and intercept_ (starting value) with your manually chosen settings. They match only if your settings already minimize training squared error. The validation MSE evaluates the newly fitted library line, not your still-saved manual line.",
+        "starter": "from sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_squared_error\n# rows is the current workspace dataset snapshot\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\nvalid = [r for r in rows if r[\"split\"] == \"validation\"]\nmodel = LinearRegression().fit([[r[\"x\"]] for r in train], [r[\"y\"] for r in train])\npredictions = model.predict([[r[\"x\"]] for r in valid])\nprint(\"Slope, intercept:\", model.coef_[0], model.intercept_)\nprint(\"Validation MSE:\", mean_squared_error([r[\"y\"] for r in valid], predictions))\n",
+        "tests": "assert len(predictions)==len(valid)\nassert len(train)+len(valid)==len(rows)\nassert all(r[\"split\"]==\"train\" for r in train)\n# Check the learned mechanism, not just the lengths of its outputs.\nimport numpy as np\nassert all(r[\"split\"]==\"validation\" for r in valid)\nassert len(train)==sum(r[\"split\"]==\"train\" for r in rows)\nassert len(valid)==sum(r[\"split\"]==\"validation\" for r in rows)\nmx=sum(r[\"x\"] for r in train)/len(train)\nmy=sum(r[\"y\"] for r in train)/len(train)\nexpected_slope=sum((r[\"x\"]-mx)*(r[\"y\"]-my) for r in train)/sum((r[\"x\"]-mx)**2 for r in train)\nexpected_intercept=my-expected_slope*mx\nassert np.isclose(model.coef_[0],expected_slope), \"Fit training rows only\"\nassert np.isclose(model.intercept_,expected_intercept)\nassert np.allclose(predictions,[expected_intercept+expected_slope*r[\"x\"] for r in valid]), \"Apply the fitted line to validation inputs\"",
+        "solution": "from sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_squared_error\n# rows is the current workspace dataset snapshot\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\nvalid = [r for r in rows if r[\"split\"] == \"validation\"]\nmodel = LinearRegression().fit([[r[\"x\"]] for r in train], [r[\"y\"] for r in train])\npredictions = model.predict([[r[\"x\"]] for r in valid])\nprint(\"Slope, intercept:\", model.coef_[0], model.intercept_)\nprint(\"Validation MSE:\", mean_squared_error([r[\"y\"] for r in valid], predictions))\n"
+      }
+    },
+    "status": "canonical",
+    "lessonNumber": 1,
+    "primer": {
+      "situation": "Imagine a cheap sensor reports signal 2. During calibration, a trusted instrument also tells you the reference reading. Later you will have only the cheap signal. Can a learned rule estimate the missing reference reading?",
+      "look": "Look at the plotted dots. Each dot is one paired measurement: its horizontal position is the sensor signal and its vertical position is the reference reading. The line is the model’s current guess. On your first visit it is deliberately a poor starting guess, not an already fitted answer. After experimenting, this chart keeps your own saved rule.",
+      "learning": "Learning from input–answer pairs is called supervised learning. The sensor signal is the input feature x. The measured reference reading is the target y. At prediction time, the rule receives x and produces an estimate called a prediction, written ŷ (“y hat”). It does not receive the unknown answer y.",
+      "regression": "We want an amount, such as 4.2 reference units, rather than a category such as faulty/not faulty. Predicting a numerical amount is regression. Linear Regression uses a starting value plus a constant change for every additional unit of input. House size → price, study hours → exam score, and temperature → electricity usage are other numerical prediction questions. Classification instead predicts a category, such as faulty or working; that is a different task.",
+      "line": "The same increase in x always produces the same change in the predicted reading. Equal steps across therefore give equal steps up or down: a straight line. The observed dots need not lie exactly on it. With one feature this model learns two adjustable numbers, not one prediction for each stored row.",
+      "intercept": "The starting value is the intercept, written b₀: the prediction at x=0. Increasing it by 1 lifts every prediction by 1. It does not change the tilt. If zero is outside the observed range, treat this starting value as part of the rule, not a measured physical fact.",
+      "slope": "The change per input unit is the slope, also called the coefficient, written b₁. A positive slope rises to the right; a negative slope falls. Increasing the slope changes predictions more at larger positive x while leaving the prediction at x=0 fixed.",
+      "equation": "Now name the rule: ŷ = b₀ + b₁x. Start with b₀, add b₁ once for every unit of x, and obtain ŷ. In the code, intercept means b₀ and slope means b₁. The hat distinguishes an estimate from the measured answer.",
+      "error": "Select a row in the chart. Compare its actual y with the line’s prediction at the same x. The vertical difference y − ŷ is its residual. Positive means the line predicted too low; negative means it predicted too high. Squaring that difference gives the squared error, so positive and negative misses cannot cancel. A miss of 3 units contributes 9 squared units, while a miss of 1 contributes 1: larger misses receive disproportionately more penalty.",
+      "fitting": "Fitting chooses slope and intercept to reduce the average squared error on training observations. That average is a loss called mean squared error (MSE); smaller is better on the same data and scale. Training rows help choose the numbers. Validation rows are held aside to check predictions on observations not used in that fit. Their squares use a separate average.",
+      "useful": "Use Linear Regression to predict continuous numerical targets such as time, cost or a calibrated reading. It is an interpretable baseline: a simple first model whose coefficient has a clear meaning, against which later choices can be compared. It does not directly classify categories, and not every relationship follows a straight line. A useful prediction also does not prove that changing the feature causes the target to change."
+    }
+  }
+}

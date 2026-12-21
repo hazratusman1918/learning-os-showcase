@@ -1,0 +1,556 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "arrays",
+  "simple": [
+    "A NumPy array stores values in a regular arrangement. A 2D array is like a rectangular table: each row has the same number of columns.",
+    "shape describes the length of each axis. A table with two rows and three columns has shape (2, 3).",
+    "dtype is the array’s element type. Converting measurements to a floating type lets you store fractions."
+  ],
+  "why": "Models expect a consistent layout of samples and features. Confusing the number of axes with the number of values can silently swap the meaning of your data.",
+  "takeaway": "Before calculating, name each axis and check shape and dtype.",
+  "objectives": [
+    "Explain arrays, shape & dtype using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "The shape is (2, 3): two rows and three columns. There are two axes but six values. The data type separately determines how each number is stored.",
+  "vocabulary": [
+    [
+      "NumPy and np",
+      "NumPy supplies numerical data structures and operations. import numpy as np gives the module the shorter local name np; that name is a convention, not a language keyword."
+    ],
+    [
+      "ndarray",
+      "NumPy’s main n-dimensional array type. It describes a regular arrangement of elements with a shape, element dtype and underlying storage."
+    ],
+    [
+      "Element",
+      "One stored array item. A two-row, three-column numeric table contains six elements."
+    ],
+    [
+      "Axis",
+      "One direction of indexing in an array. A 2D table needs a row position along axis 0 and a column position along axis 1."
+    ],
+    [
+      "Dimension and ndim",
+      "Here, dimension means an axis, not a measurement unit. ndim counts axes: a vector is 1D and a table is 2D, regardless of how many elements they contain."
+    ],
+    [
+      "shape",
+      "A tuple with one length per axis. Shape (2, 3) means two positions on axis 0 and three on axis 1. It does not say which real-world quantities those axes represent."
+    ],
+    [
+      "size",
+      "The total number of elements, obtained by multiplying axis lengths. For shape (2, 3), size is six while ndim is two."
+    ],
+    [
+      "dtype",
+      "The representation used for each element. A standard numeric array uses one dtype throughout, such as integer or floating point. dtype affects which values can be represented and how calculations behave."
+    ],
+    [
+      "Floating point and float",
+      "A numeric representation supporting fractions and a finite precision. dtype=float requests an ordinary floating dtype; it does not promise exact arithmetic for every decimal fraction."
+    ],
+    [
+      "np.array",
+      "A constructor that forms an array from supplied values. Its dtype and copy arguments let the caller state representation and storage requirements."
+    ],
+    [
+      "np.asarray",
+      "Convert input into an array, reusing a compatible existing array when possible. Conversion does not automatically mean independent storage."
+    ],
+    [
+      "Regular rows and ragged input",
+      "Regular nested rows have matching lengths. Ragged rows have unequal lengths and cannot form the ordinary rectangular numeric matrix promised in this lesson."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Array",
+      "A regular collection of elements."
+    ],
+    [
+      "ndim",
+      "The number of axes."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Six elements means six dimensions.",
+      "correction": "A (2, 3) array has six values but only two axes."
+    },
+    {
+      "belief": "A numeric array will automatically keep every fraction assigned later.",
+      "correction": "An integer dtype cannot represent fractions; explicitly choose a floating dtype."
+    },
+    {
+      "belief": "Every np.asarray call makes a copy.",
+      "correction": "An existing compatible array can be reused. Shape validation does not guarantee independent storage."
+    }
+  ],
+  "depth": {
+    "detailed": "ndim equals len(shape); size is the product of the axis lengths. A shape (3,) array has one axis, while (1, 3) has two.",
+    "technical": "ndarray is homogeneous at the element dtype level. This lesson uses numeric dtypes, not object arrays. np.asarray may reuse an input array if dtype requirements already match. Ragged nested lists are not a regular numeric matrix."
+  },
+  "worked": {
+    "filename": "arrays.py",
+    "code": "import numpy as np\na = np.array([[1, 2, 3], [4, 5, 6]], dtype=float)\nprint(a.shape)\nprint(a.ndim, a.size)\nprint(a[1, 2])",
+    "output": "(2, 3)\n2 6\n6.0",
+    "tests": "assert a.shape == (2, 3)\nassert a.ndim == 2 and a.size == 6\nassert a.dtype.kind == \"f\"",
+    "steps": [
+      {
+        "title": "Import the toolkit",
+        "syntax": "import binds the NumPy module to the short name np.",
+        "state": "np → NumPy module",
+        "returned": "No printed output.",
+        "misunderstanding": "np is a conventional alias, not a special keyword."
+      },
+      {
+        "title": "Create a numeric table",
+        "syntax": "The nested lists become two rows; dtype=float requests a floating representation.",
+        "state": "       col0 col1 col2\nrow0    1    2    3\nrow1    4    5    6",
+        "returned": "np.array returns a 2D array.",
+        "misunderstanding": "The outer list counts rows, not columns."
+      },
+      {
+        "title": "Read the axis lengths",
+        "syntax": "a.shape reads the tuple of axis lengths.",
+        "state": "axis 0: 2 rows\naxis 1: 3 columns\nshape: (2, 3)",
+        "returned": "print displays (2, 3).",
+        "misunderstanding": "shape is not a count of all elements."
+      },
+      {
+        "title": "Count axes and values",
+        "syntax": "ndim counts axes; size counts all elements.",
+        "state": "ndim = 2\nsize = 2 × 3 = 6",
+        "returned": "print displays 2 6.",
+        "misunderstanding": "A long vector still has one axis."
+      },
+      {
+        "title": "Select one value",
+        "syntax": "[1, 2] means second row, third column because indexing starts at zero.",
+        "state": "row1, col2 → 6.0",
+        "returned": "The indexed NumPy scalar prints as 6.0.",
+        "misunderstanding": "The floating representation does not change the shape."
+      }
+    ],
+    "notice": [
+      "shape, ndim and size answer different questions.",
+      "A row index comes before a column index in this table.",
+      "The dtype is floating even though the input literals were integers."
+    ],
+    "visual": {
+      "type": "array-grid",
+      "title": "Rows × columns",
+      "data": {
+        "values": [
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            6
+          ]
+        ],
+        "selection": [
+          1,
+          2
+        ]
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Create a 2 × 3 array",
+          "phase": "create"
+        },
+        {
+          "label": "Count positions along each axis",
+          "phase": "shape"
+        },
+        {
+          "label": "Count axes and all elements",
+          "phase": "size"
+        },
+        {
+          "label": "Select row 1, column 2",
+          "phase": "select"
+        }
+      ],
+      "caption": "Two rows × three columns = six elements. Coordinates use zero-based indices."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\na = np.zeros((2, 1, 3))\nprint(a.ndim)\nprint(a.size)",
+    "output": "3\n6",
+    "prompt": "How many axes and how many values? The length-one axis still counts.",
+    "options": [
+      "Three axes, six elements.",
+      "Two axes, six elements.",
+      "Six axes, three elements."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The tuple has three lengths; their product is six.",
+      "A length-one axis still exists.",
+      "Dimensions are not individual elements."
+    ],
+    "tests": "assert a.ndim == 3 and a.size == 6"
+  },
+  "implementation": {
+    "goal": "Build as_float_matrix(rows). Convert regular numeric rows to a floating NumPy array and reject anything that is not 2D. Independent storage is not promised.",
+    "known": [
+      "np.asarray converts compatible numeric input.",
+      "dtype=float requests fractions.",
+      "ndim distinguishes a vector from a matrix."
+    ],
+    "before": [
+      "Input: rectangular numeric rows or a numeric array.",
+      "Return: a 2D floating array.",
+      "Do not edit the input values.",
+      "Reject a scalar, a vector and a 3D array. A (0, 3) matrix is still 2D."
+    ],
+    "plan": [
+      "Convert input with dtype=float.",
+      "Inspect the resulting ndim.",
+      "Raise ValueError unless it equals two.",
+      "Return the converted array."
+    ],
+    "starter": "import numpy as np\ndef as_float_matrix(rows):\n    # Convert to floating dtype; reject arrays that are not 2D.\n    pass",
+    "solution": "import numpy as np\ndef as_float_matrix(rows):\n    a = np.asarray(rows, dtype=float)\n    if a.ndim != 2:\n        raise ValueError(\"expected 2D\")\n    return a",
+    "tests": "a = as_float_matrix([[1, 2], [3, 4]])\nassert a.shape == (2, 2) and a.dtype.kind == \"f\"\ntry:\n    as_float_matrix([1, 2])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"must reject 1D\")\nfor invalid in [3, [[[1]]]]:\n    try:\n        as_float_matrix(invalid)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"reject non-2D\")\nassert as_float_matrix(np.empty((0, 3))).shape == (0, 3)",
+    "checks": [
+      {
+        "code": "assert a.shape == (2, 2) and a.dtype.kind == \"f\"",
+        "meaning": "Verify layout and numeric representation separately."
+      },
+      {
+        "code": "as_float_matrix([1, 2])  # must raise ValueError",
+        "meaning": "A vector cannot silently become a matrix."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Validate the arrangement after conversion, not the number of values."
+      },
+      {
+        "title": "Direction",
+        "text": "Use np.asarray(rows, dtype=float), then check a.ndim."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Convert input with dtype=float.\nInspect the resulting ndim.\nRaise ValueError unless it equals two.\nReturn the converted array."
+      },
+      {
+        "title": "Partial code",
+        "code": "a = np.asarray(rows, dtype=float)\nif ...:\n    raise ValueError(\"expected 2D\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Conversion determines representation; the guard determines dimensionality. Return the array without reshaping invalid data to conceal its layout."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "arrays-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Build a floating matrix",
+      "objective": "Build as_float_matrix(rows). Convert regular numeric rows to a floating NumPy array and reject anything that is not 2D. Independent storage is not promised.",
+      "steps": [
+        {
+          "id": "convert",
+          "title": "Construct the numeric matrix",
+          "instruction": "Implement as_float_matrix for regular numeric rows. Return a NumPy array of floating values.",
+          "concept": "Array construction and dtype",
+          "why": "Downstream numeric operations need a predictable numeric representation.",
+          "expected": "A two-by-two floating array with unchanged values.",
+          "checks": [
+            {
+              "label": "NumPy array returned",
+              "code": "import numpy as np\na = as_float_matrix([[1,2],[3,4]])\nassert isinstance(a,np.ndarray)",
+              "feedback": "Return the converted array rather than the original list."
+            },
+            {
+              "label": "Floating values preserved",
+              "code": "import numpy as np\na = as_float_matrix([[1,2],[3,4]])\nassert a.dtype.kind == 'f'\nnp.testing.assert_allclose(a,[[1,2],[3,4]])",
+              "feedback": "Request a floating dtype during conversion."
+            }
+          ],
+          "hints": [
+            "Input lists and arrays are different objects with different metadata.",
+            "Use an array-conversion operation with an explicit floating dtype.",
+            "Convert rows; store the array; return it.",
+            "Check the converted array’s dtype.kind, not the input type.",
+            "import numpy as np\ndef as_float_matrix(rows):\n    a = np.asarray(rows, dtype=float)\n    if a.ndim != 2:\n        raise ValueError(\"expected 2D\")\n    return a"
+          ]
+        },
+        {
+          "id": "dimensions",
+          "title": "Enforce the 2D contract",
+          "instruction": "Add validation to reject scalar, 1D and 3D inputs with ValueError while preserving a valid empty 2D matrix.",
+          "concept": "Rank versus shape",
+          "why": "Array conversion alone accepts inputs outside this function’s contract.",
+          "expected": "Only 2D arrays are accepted.",
+          "checks": [
+            {
+              "label": "Rank and edge-case contract",
+              "code": "a = as_float_matrix([[1, 2], [3, 4]])\nassert a.shape == (2, 2) and a.dtype.kind == \"f\"\ntry:\n    as_float_matrix([1, 2])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"must reject 1D\")\nfor invalid in [3, [[[1]]]]:\n    try:\n        as_float_matrix(invalid)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"reject non-2D\")\nassert as_float_matrix(np.empty((0, 3))).shape == (0, 3)",
+              "feedback": "Inspect ndim after conversion; a (0, 3) shape still has two dimensions."
+            }
+          ],
+          "hints": [
+            "An empty axis does not make an array one-dimensional.",
+            "Compare ndim to the required rank after conversion.",
+            "Convert; if rank is not two, raise ValueError; otherwise return.",
+            "Use a dimension check rather than a fixed shape such as (2, 2).",
+            "import numpy as np\ndef as_float_matrix(rows):\n    a = np.asarray(rows, dtype=float)\n    if a.ndim != 2:\n        raise ValueError(\"expected 2D\")\n    return a"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Implement owned_matrix(rows): enforce the same 2D floating contract, and always return independent storage.",
+    "before": [
+      "Accept 2D numeric lists and arrays.",
+      "Return floating values of the same shape.",
+      "Edits to the result must not affect the source.",
+      "Reject 1D input rather than automatically reshaping it."
+    ],
+    "plan": [
+      "Create a floating array with copy=True.",
+      "Reject non-2D results.",
+      "Return and test memory independence."
+    ],
+    "starter": "import numpy as np\ndef owned_matrix(rows):\n    pass",
+    "solution": "import numpy as np\ndef owned_matrix(rows):\n    a = np.array(rows, dtype=float, copy=True)\n    if a.ndim != 2:\n        raise ValueError(\"expected 2D\")\n    return a",
+    "tests": "source = np.array([[1., 2.]])\nr = owned_matrix(source)\nassert r.dtype.kind == \"f\" and r.shape == (1, 2)\nassert not np.shares_memory(r, source)\nr[0, 0] = 9\nassert source[0, 0] == 1\ntry:\n    owned_matrix([1, 2])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"reject vector\")",
+    "checks": [
+      {
+        "code": "assert not np.shares_memory(r, source)",
+        "meaning": "Check ownership, not only equal numeric values."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Shape and ownership are separate promises."
+      },
+      {
+        "title": "Direction",
+        "text": "np.array has an explicit copy parameter."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create a floating array with copy=True.\nReject non-2D results.\nReturn and test memory independence."
+      },
+      {
+        "title": "Partial code",
+        "code": "a = np.array(rows, dtype=float, copy=True)\n# Validate dimensionality."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The explicit copy separates storage even for an already compatible floating input."
+      }
+    ],
+    "known": [
+      "np.asarray converts compatible numeric input.",
+      "dtype=float requests fractions.",
+      "ndim distinguishes a vector from a matrix."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Vector or table?",
+      "question": "How does another pair of brackets change shape?",
+      "code": "import numpy as np\nprint(np.array([1, 2, 3]).shape)\nprint(np.array([[1, 2, 3]]).shape)",
+      "tests": "assert np.array([[1, 2, 3]]).ndim == 2"
+    },
+    {
+      "title": "Integer assignment",
+      "question": "Can an integer array preserve 2.5?",
+      "code": "import numpy as np\na = np.array([1, 2])\na[0] = 2.5\nprint(a.tolist())",
+      "tests": "assert a[0] == 2"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef as_float_matrix(rows):\n    return np.asarray(rows)\nprint(as_float_matrix([1, 2]).shape)",
+    "starter": "import numpy as np\ndef as_float_matrix(rows):\n    return np.asarray(rows)",
+    "observedOutput": "(2,)",
+    "prompt": "This function accepts a vector and keeps integer dtype. Which two promises are missing?",
+    "explanation": "Without dtype=float the input may stay integer. Without checking ndim, vectors pass. Add conversion and a dimensionality guard."
+  },
+  "reflection": "Teach shape, ndim, size and dtype using a (2, 1, 3) array. Explain why conversion alone is not ownership.",
+  "reflectionChecks": [
+    "Did I count the length-one axis?",
+    "Did I multiply axis lengths for size?",
+    "Did I distinguish dtype from shape?"
+  ],
+  "connections": [
+    "Training matrices commonly use rows for samples and columns for features.",
+    "Images and batches add more axes; their meaning must be documented."
+  ],
+  "checkpoint": {
+    "id": "arrays-quiz",
+    "type": "single",
+    "prompt": "What is the shape of np.array([[1, 2, 3], [4, 5, 6]])?",
+    "options": [
+      "(3, 2)",
+      "(2, 3)",
+      "(6,)"
+    ],
+    "correct": 1,
+    "explanation": "(2, 3): two rows, three columns, six elements and two axes."
+  },
+  "sources": [
+    "https://numpy.org/doc/2.0/user/absolute_beginners.html",
+    "https://numpy.org/doc/2.0/reference/generated/numpy.asarray.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "prediction",
+    "prompt": "For shape (2, 1, 3), recall ndim and size. How does (3,) differ from (1, 3)?",
+    "reference": "ndim is 3 and size is 6. (3,) is a vector; (1, 3) is a one-row matrix with two axes."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "NumPy is a Python library for numerical arrays. Before creating or indexing one, learn what its elements, axes, shape and dtype describe. These are different properties, and knowing one does not determine all the others.",
+    "prerequisites": [
+      "A Python list is an ordered container; nested lists can represent rows of a table.",
+      "Python functions are called with parentheses, and named arguments such as dtype=float state a setting explicitly.",
+      "Integer positions start at zero: position 0 is the first item."
+    ],
+    "sections": [
+      {
+        "title": "Count values separately from coordinates",
+        "paragraphs": [
+          "Imagine two samples with three measurements each. The sample axis has length two; the measurement axis has length three. shape records (2, 3), ndim records 2, and size records 6. These answer “how long is each axis?”, “how many axes?” and “how many elements?” respectively.",
+          "A vector with six entries still has shape (6,) and only one axis. A one-row table with six columns has shape (1, 6) and two axes. Their values can look similar when printed, but later indexing and broadcasting use their actual shapes, not their visual appearance."
+        ]
+      },
+      {
+        "title": "Choose representation deliberately",
+        "paragraphs": [
+          "In the worked example, integer-looking input values are converted with dtype=float, so selecting one yields 6.0. The .0 reflects representation, not a change in the number of rows or columns. Shape and dtype can change independently.",
+          "Assigning 2.5 into a typical integer array stores an integer-converted value rather than changing the whole array to floating point. This is why the experiment inspects the result. Decide whether fractions must be retained before constructing the array, rather than hoping an assignment will upgrade its dtype."
+        ]
+      },
+      {
+        "title": "Read the conversion contract",
+        "paragraphs": [
+          "as_float_matrix converts regular numeric input with np.asarray and then requires ndim equal to 2. A nested one-row table is valid; a flat list is not 2D. A scalar is 0D. The dimensionality check states what layout the function accepts, not just whether arithmetic happens to run.",
+          "The beginner task does not promise a fresh allocation. If the caller supplies a suitable float array, np.asarray can return that same array. The advanced owned_matrix task explicitly requires independent storage, so construction must request a copy. Match the operation to the caller’s ownership promise."
+        ]
+      },
+      {
+        "title": "Learn the operations before the first run",
+        "paragraphs": [
+          "np.zeros(shape) creates an array filled with zeros; np.arange(stop) creates consecutive integer values from zero up to but excluding stop. A constructor creates values, while shape, ndim and size inspect properties. A bracket expression selects a value or subset. Keep those jobs separate as you read the worked code.",
+          "For this lesson’s table, a[1, 2] uses the second row and third column. The comma separates axis selectors. NumPy arrays use positional indexing; named row labels and .loc/.iloc are part of Pandas and are explained in that track. There is no general ndarray.loc operation."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "import numpy as np",
+        "Import the numerical library and bind the local alias np so its constructors can be called."
+      ],
+      [
+        "np.array([[1, 2, 3], [4, 5, 6]], dtype=float)",
+        "The outer list supplies rows; each inner list supplies column values. The named dtype argument requests floating elements."
+      ],
+      [
+        "a.shape, a.ndim, a.size, a.dtype",
+        "Read attributes without parentheses. They describe layout, axis count, element count and representation."
+      ],
+      [
+        "a[1, 2]",
+        "Select one element using a zero-based position on each axis. The result is a numeric scalar."
+      ],
+      [
+        "np.asarray(rows, dtype=float)",
+        "Convert or reuse input as a floating array; this alone does not enforce 2D shape or independence."
+      ],
+      [
+        "a.ndim != 2",
+        "Compare the axis count with two; != means not equal. Use the result as the validation condition."
+      ],
+      [
+        "np.array(rows, dtype=float, copy=True)",
+        "Request independent array storage while converting the input representation."
+      ],
+      [
+        "np.zeros((2, 1, 3))",
+        "Construct a zero-filled array with three axes of lengths 2, 1 and 3: ndim is 3 and size is 6."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Can an array have six elements and only one dimension?",
+        "answer": "Yes. Shape (6,) has one axis of length six. Element count and axis count measure different things."
+      },
+      {
+        "question": "Why is np.asarray insufficient when the output must be independent?",
+        "answer": "It may reuse an already-compatible array. A storage-independence promise requires an explicit copying operation."
+      },
+      {
+        "question": "Do shape and dtype tell you what each column means?",
+        "answer": "No. They describe structure and representation. The meaning of samples and measurements comes from the data contract."
+      }
+    ],
+    "focus": {
+      "problem": "You measured three things for each of two plants. How can you keep those six measurements in a table that NumPy can calculate with?",
+      "explanation": [
+        "A NumPy array arranges values along numbered directions, called axes. In this table axis 0 identifies the plant and axis 1 identifies its measurement.",
+        "The shape is (2, 3): two rows and three columns. There are two axes but six values. The data type separately determines how each number is stored."
+      ],
+      "bridge": "Remember: a nested list can supply rows. NumPy expects regular numeric rows of equal length for this rectangular table.",
+      "terms": [
+        [
+          "Array",
+          "Values arranged in a regular layout."
+        ],
+        [
+          "Shape",
+          "The length of each axis, such as (2, 3)."
+        ],
+        [
+          "dtype",
+          "The representation used for each element, such as integer or float."
+        ]
+      ],
+      "worked": "Build two rows with np.array and request dtype=float so fractions can be stored. shape reads axis lengths, ndim counts axes, size counts elements, and a[1, 2] selects the second row’s third value.",
+      "practice": "np.asarray converts input to an array and may reuse existing storage. Require two axes with ndim == 2. If the later task promises independent storage, explicitly request a copy."
+    }
+  }
+}

@@ -1,0 +1,389 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-scales",
+  "simple": [
+    "How does the ruler change the impression of 98 and 102?",
+    "Two groups have 98 and 102 orders. The chart below starts its bars at zero so their lengths match the amounts."
+  ],
+  "why": "Changing the numeric ruler can change how large a difference looks, even when the values stay fixed.",
+  "takeaway": "Read the ruler before judging the gap.",
+  "objectives": [
+    "Make an honest zero-baseline comparison of counts 98 and 102.",
+    "Plot strictly positive values on a logarithmic y scale, rejecting nonpositive input."
+  ],
+  "mentalModel": "The bottom labels name groups. The vertical ruler increases in equal number steps. Length from zero carries count; moving the start of that ruler changes visible lengths.",
+  "vocabulary": [
+    [
+      "Contract",
+      "Inputs, outputs and failure behavior promised by a component."
+    ],
+    [
+      "Evidence",
+      "An observation that distinguishes competing explanations."
+    ],
+    [
+      "Boundary",
+      "A condition where an assumption stops holding."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Changing an axis changes the observations.",
+      "correction": "The absolute difference remains four regardless of axis bounds."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A truncated bar baseline exaggerates length comparisons; log scales clarify multiplicative growth but cannot display nonpositive values. Truncated bar lengths imply a larger proportional difference. Restore zero or use labeled points.",
+    "technical": "Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-scales.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [98,102]\nfig, ax = plt.subplots()\nax.bar(['A','B'],data)\nax.set_ylim(0,120)\nax.set(xlabel='Group',ylabel='Orders',title='Same counts, zero baseline')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert ax.get_ylim()==(0,120)\nassert [p.get_height() for p in ax.patches]==[98,102]",
+    "steps": [
+      {
+        "title": "Line 1: import matplotlib.pyplot as plt",
+        "syntax": "import matplotlib.pyplot as plt",
+        "state": "Trace this statement in order; function bodies run only when called. Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Changing an axis changes the observations."
+      },
+      {
+        "title": "Define the observations",
+        "syntax": "A local deterministic dataset is assigned to data.",
+        "state": "data = [98,102]",
+        "returned": "The literal becomes an input value.",
+        "misunderstanding": "These are synthetic teaching data, not a population estimate."
+      },
+      {
+        "title": "Line 2: fig, ax = plt.subplots()",
+        "syntax": "fig, ax = plt.subplots()",
+        "state": "Trace this statement in order; function bodies run only when called. Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Changing an axis changes the observations."
+      },
+      {
+        "title": "Line 3: ax.bar(['A','B'],data)",
+        "syntax": "ax.bar(['A','B'],data)",
+        "state": "Trace this statement in order; function bodies run only when called. Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Changing an axis changes the observations."
+      },
+      {
+        "title": "Line 4: ax.set_ylim(0,120)",
+        "syntax": "ax.set_ylim(0,120)",
+        "state": "Trace this statement in order; function bodies run only when called. Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Changing an axis changes the observations."
+      },
+      {
+        "title": "Line 5: ax.set(xlabel='Group',ylabel='Orders',title=",
+        "syntax": "ax.set(xlabel='Group',ylabel='Orders',title='Same counts, zero baseline')",
+        "state": "Trace this statement in order; function bodies run only when called. Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Changing an axis changes the observations."
+      },
+      {
+        "title": "Line 6: print(\"figure ready\")",
+        "syntax": "print(\"figure ready\")",
+        "state": "Trace this statement in order; function bodies run only when called. Linear spacing compares additive differences; log spacing compares ratios. Bars use length from baseline; points can use a clearly labeled restricted range.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Changing an axis changes the observations."
+      }
+    ],
+    "notice": [
+      "These zero-baseline bars are nearly the same length. Starting at 90 makes the same four-order gap occupy much more of the plotted height.",
+      "A log scale cannot include zero. Log bars in the lab are deliberately a critique example; points or lines are usually clearer when comparing ratios."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Zero-baseline comparison",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "The same 98 and 102 counts with zero baseline. Position labels preserve the small absolute difference.",
+      "yDomain": [
+        0,
+        120
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "If we keep the counts but start the ruler at 90, will B look more different from A?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(102-98)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "4",
+    "options": [
+      "The absolute difference remains four regardless of axis bounds.",
+      "Changing an axis changes the observations."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The absolute difference remains four regardless of axis bounds.",
+      "Revisit the state: The absolute difference remains four regardless of axis bounds."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Make an honest zero-baseline comparison of counts 98 and 102.",
+    "known": [
+      "Keep observations in their original pairs or groups.",
+      "You can define a function and return its result; here the result is a labeled plotting area."
+    ],
+    "before": [
+      "Make an honest zero-baseline comparison of counts 98 and 102.",
+      "First name the values, the visual property carrying them, and a conclusion the chart must not imply."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(0,120)\n    ax.set(xlabel='Group',ylabel='Orders',title='Same counts, zero baseline')\n    return ax",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.get_ylim()==(0,120)\nassert [p.get_height() for p in ax.patches]==[98,102]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert ax.get_ylim()==(0,120)",
+        "meaning": "Checks the promised observable behavior: ax.get_ylim()==(0,120)"
+      },
+      {
+        "code": "assert [p.get_height() for p in ax.patches]==[98,102]",
+        "meaning": "Checks the promised observable behavior: [p.get_height() for p in ax.patches]==[98,102]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Make an honest zero-baseline comparison of counts 98 and 102."
+      },
+      {
+        "title": "Direction",
+        "text": "Create fig, ax with plt.subplots(). Use data coordinates for the requested marks. Label the quantities and units; return ax."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create fig, ax with plt.subplots().\nUse data coordinates for the requested marks.\nLabel the quantities and units; return ax."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Plot strictly positive values on a logarithmic y scale, rejecting nonpositive input.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Plot strictly positive values on a logarithmic y scale, rejecting nonpositive input.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    if any(v<=0 for v in data): raise ValueError('log requires positive values')\n    ax.plot(range(len(data)),data,marker='o')\n    ax.set_yscale('log')\n    ax.set(xlabel='Period',ylabel='Positive value',title='Multiplicative growth')\n    return ax",
+    "tests": "ax=make_plot([1,10,100])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.get_yscale()=='log'\nassert list(ax.lines[0].get_ydata())==[1,10,100]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert ax.get_yscale()=='log'",
+        "meaning": "Checks the promised observable behavior: ax.get_yscale()=='log'"
+      },
+      {
+        "code": "assert list(ax.lines[0].get_ydata())==[1,10,100]",
+        "meaning": "Checks the promised observable behavior: list(ax.lines[0].get_ydata())==[1,10,100]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Plot strictly positive values on a logarithmic y scale, rejecting nonpositive input."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    if any(v<=0 for v in data): raise ValueError('log requires positive values')"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Change only the lower y limit from 0 to 90. Predict the effect and Run. Explain why changing the plotting bounds must not change the original counts.",
+      "code": "import matplotlib.pyplot as plt\ndata = [98,102]\nfig, ax = plt.subplots()\nax.bar(['A','B'],data)\nax.set_ylim(0,120)\nax.set(xlabel='Group',ylabel='Orders',title='Same counts, zero baseline')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert ax.get_ylim()==(0,120)\nassert [p.get_height() for p in ax.patches]==[98,102]"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(90,110)\n    ax.set(xlabel='Group',ylabel='Orders')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(90,110)\n    ax.set(xlabel='Group',ylabel='Orders')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Truncated bar lengths imply a larger proportional difference. Restore zero or use labeled points.",
+    "explanation": "Truncated bar lengths imply a larger proportional difference. Restore zero or use labeled points.",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.get_ylim()==(0,120)\nassert [p.get_height() for p in ax.patches]==[98,102]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Scale choices define how visual distance corresponds to numeric difference or ratio.",
+    "Give a counterexample to: Changing an axis changes the observations.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "The absolute difference remains four regardless of axis bounds.",
+      "Changing an axis changes the observations."
+    ],
+    "correct": 0,
+    "explanation": "The absolute difference remains four regardless of axis bounds."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Plot strictly positive values on a logarithmic y scale, rejecting nonpositive input.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    if any(v<=0 for v in data): raise ValueError('log requires positive values')\n    ax.plot(range(len(data)),data,marker='o')\n    ax.set_yscale('log')\n    ax.set(xlabel='Period',ylabel='Positive value',title='Multiplicative growth')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Axes, scales & transformations",
+  "chartLab": {
+    "kind": "axis",
+    "title": "Axis laboratory",
+    "question": "Keep the linear scale selected. Change only the baseline from zero to truncated (90). Then reset before trying a log scale.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Zero-baseline comparison",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "The same 98 and 102 counts with zero baseline. Position labels preserve the small absolute difference.",
+      "yDomain": [
+        0,
+        120
+      ]
+    },
+    "defaults": {
+      "baseline": "zero",
+      "scale": "linear"
+    },
+    "controls": [
+      {
+        "key": "baseline",
+        "label": "Baseline",
+        "options": [
+          {
+            "value": "zero",
+            "label": "zero"
+          },
+          {
+            "value": "truncated",
+            "label": "truncated"
+          }
+        ]
+      },
+      {
+        "key": "scale",
+        "label": "Y scale",
+        "options": [
+          {
+            "value": "linear",
+            "label": "linear"
+          },
+          {
+            "value": "log",
+            "label": "log"
+          }
+        ]
+      }
+    ],
+    "guidance": "Read the axis bounds after every change. On a log scale zero is impossible, so the lab uses a lower bound of 1 and ignores the baseline choice. These log bars are deliberately for critique; use labeled points when the question concerns ratios.",
+    "predictPrompt": "The difference is four orders. Will it look larger when the baseline starts at 90? What numbers must stay unchanged?",
+    "observePrompt": "Compare the result with your prediction. Cite a visible value or feature, then explain a limitation or useful redesign."
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "How does the ruler change the impression of 98 and 102?",
+    "data": "Two groups have 98 and 102 orders. The chart below starts its bars at zero so their lengths match the amounts.",
+    "bridge": "Compare the actual difference, 102−98=4, before inspecting a different ruler.",
+    "meaning": "The bottom labels name groups. The vertical ruler increases in equal number steps. Length from zero carries count; moving the start of that ruler changes visible lengths.",
+    "terminology": "A scale maps values to positions. On a linear scale equal gaps mean equal additions. A logarithmic scale instead gives equal gaps to equal multiplication, such as 1→10→100.",
+    "observe": "These zero-baseline bars are nearly the same length. Starting at 90 makes the same four-order gap occupy much more of the plotted height.",
+    "limit": "A log scale cannot include zero. Log bars in the lab are deliberately a critique example; points or lines are usually clearer when comparing ratios.",
+    "predict": "If we keep the counts but start the ruler at 90, will B look more different from A?"
+  }
+}

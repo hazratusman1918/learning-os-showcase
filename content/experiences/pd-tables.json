@@ -1,0 +1,661 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-tables",
+  "simple": [
+    "A DataFrame is a table: each column describes something, and each row is one record. A student table can keep names beside scores without forcing every column to have the same data type.",
+    "A Series is one labeled sequence of values. The index supplies row labels. Labels help you find records, but a label is not always a row’s position."
+  ],
+  "why": "NumPy handles uniform numerical arrays well. Pandas adds named columns and labeled rows so you can reason about records, not just coordinates.",
+  "takeaway": "Think of a DataFrame as labeled columns sharing the same row index.",
+  "objectives": [
+    "Distinguish a labeled column from a table and a scalar.",
+    "Return the score Series from a supplied student DataFrame. Preserve labels and leave the table unchanged."
+  ],
+  "mentalModel": "Think of a DataFrame as labeled columns sharing the same row index.",
+  "vocabulary": [
+    [
+      "DataFrame",
+      "A two-dimensional labeled table."
+    ],
+    [
+      "Series",
+      "A one-dimensional labeled sequence."
+    ],
+    [
+      "Index",
+      "Labels attached to rows; they need not be unique."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every column must have the same type.",
+      "correction": "Each DataFrame column has its own dtype."
+    },
+    {
+      "belief": "Index 2 always means the third row.",
+      "correction": "An index is a label. Position and label coincide only in some tables."
+    }
+  ],
+  "depth": {
+    "detailed": "pd.Series([82, 61], index=[\"Ali\", \"Ahmed\"]) creates values with explicit labels. pd.DataFrame accepts a dictionary mapping column names to equally long lists. An integer index is created when none is supplied.",
+    "technical": "Pandas aligns many operations by labels. An index can contain duplicate labels; it is not automatically a database primary key. We use explicit copies when independent editing is required."
+  },
+  "worked": {
+    "filename": "pd-tables.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nscores = df[\"score\"]\nprint(scores.tolist())",
+    "output": "[82, 61, 91, 74, 88]",
+    "tests": "assert isinstance(scores, pd.Series)\nassert df.shape == (5, 2)",
+    "steps": [
+      {
+        "title": "Import Pandas and use pd as its short name.",
+        "syntax": "Import Pandas and use pd as its short name.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Each DataFrame column has its own dtype."
+      },
+      {
+        "title": "Create five records",
+        "syntax": "Create five records. The dictionary keys become column names and equal-length lists supply column values.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "An index is a label. Position and label coincide only in some tables."
+      },
+      {
+        "title": "Select the column named score",
+        "syntax": "Select the column named score. One pair of square brackets around a string returns a Series.",
+        "state": "scores now holds 82, 61, 91, 74, 88 with labels 0–4. Its shape is (5,), whereas df has shape (5, 2).",
+        "returned": "Series",
+        "misunderstanding": "Each DataFrame column has its own dtype.",
+        "before": "The five student records exist in df."
+      },
+      {
+        "title": "Convert the Series values to a Python list for a compact printed result",
+        "syntax": "Convert the Series values to a Python list for a compact printed result. The labels are omitted only in this display.",
+        "state": "Inspect df and scores. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "An index is a label. Position and label coincide only in some tables."
+      }
+    ],
+    "notice": [
+      "scores now holds 82, 61, 91, 74, 88 with labels 0–4. Its shape is (5,), whereas df has shape (5, 2).",
+      "Think of a DataFrame as labeled columns sharing the same row index."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Think of a DataFrame as labeled columns sharing the same row index.",
+      "frames": [
+        {
+          "operation": "Import Pandas and use pd as its short name.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Import Pandas and use pd as its short name."
+        },
+        {
+          "operation": "Create five records",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create five records. The dictionary keys become column names and equal-length lists supply column values."
+        },
+        {
+          "operation": "Select the column named score",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "scores",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "score"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Select the column named score. One pair of square brackets around a string returns a Series."
+        },
+        {
+          "operation": "Convert the Series values to a Python list for a compact printed result",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "scores",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Convert the Series values to a Python list for a compact printed result. The labels are omitted only in this display."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "We select name instead of score. What is printed, and what type is selected?",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nscores = df[\"name\"]\nprint(scores.tolist())",
+    "output": "['Ali', 'Ahmed', 'Sara', 'Usman', 'Noor']",
+    "tests": "assert True",
+    "options": [
+      "A single named column returns a Series; tolist prints its values.",
+      "Selecting a column always returns a DataFrame."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A single named column returns a Series; tolist prints its values.",
+      "A single named column returns a Series; tolist prints its values."
+    ]
+  },
+  "implementation": {
+    "goal": "Return the score Series from a supplied student DataFrame. Preserve labels and leave the table unchanged.",
+    "known": [
+      "Python dictionaries and lists",
+      "NumPy shape and dtype"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return the score Series from a supplied student DataFrame. Preserve labels and leave the table unchanged.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Find the named score column.",
+      "Select that column as a Series.",
+      "Return a copy with its labels."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df[\"score\"].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"A\", \"B\"], \"score\": [7, 9]}, index=[4, 8])\nbefore = df.copy(deep=True)\nresult = solve(df)\nassert isinstance(result, pd.Series)\npd.testing.assert_series_equal(result, df[\"score\"])\nassert df.equals(before)\nassert solve(df.iloc[:0]).empty",
+    "checks": [
+      {
+        "code": "assert isinstance(result, pd.Series)",
+        "meaning": "Return a labeled Series, rather than a list or one-column DataFrame."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]).empty",
+        "meaning": "An input with no rows must return an empty result without failing."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "A DataFrame is a table with labeled rows and columns. Each row below is one student; name and score are column labels."
+      },
+      {
+        "title": "Direction",
+        "text": "Find the named score column."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Find the named score column.\nSelect that column as a Series.\nReturn a copy with its labels."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    scores = df[\"score\"]\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Return a Series, not a plain list. .copy() creates a separate object for later editing while preserving its labels."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return a two-column DataFrame in the exact requested column order, preserving row labels.",
+    "known": [
+      "Python dictionaries and lists",
+      "NumPy shape and dtype"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a two-column DataFrame in the exact requested column order, preserving row labels.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Select all rows and the requested column list.",
+      "Copy the selection and return it."
+    ],
+    "starter": "import pandas as pd\ndef solve(df, columns):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df, columns):\n    return df.loc[:, columns].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"A\"], \"score\": [7]}, index=[9])\nr = solve(df, [\"score\", \"name\"])\nassert r.columns.tolist() == [\"score\", \"name\"]\nassert r.index.tolist() == [9]\nassert df.columns.tolist() == [\"name\", \"score\"]",
+    "checks": [
+      {
+        "code": "assert r.columns.tolist() == [\"score\", \"name\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.index.tolist() == [9]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.columns.tolist() == [\"name\", \"score\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Think of a DataFrame as labeled columns sharing the same row index."
+      },
+      {
+        "title": "Direction",
+        "text": "Select all rows and the requested column list."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Select all rows and the requested column list.\nCopy the selection and return it."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df, columns):\n    return df.loc[:, columns].copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "NumPy handles uniform numerical arrays well. Pandas adds named columns and labeled rows so you can reason about records, not just coordinates. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "One column, still a table",
+      "question": "The list [\"score\"] requests a one-column DataFrame. squeeze(\"columns\") removes that one-column axis and returns a Series. Compare (5, 1) with (5,) before running. The inner list requests a table; squeeze converts the one-column table back to a Series. Inspect their shapes separately.",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nscores = df[[\"score\"]].squeeze(\"columns\")\nprint(scores.tolist())",
+      "tests": "assert df[[\"score\"]].shape == (5, 1)\nassert scores.shape == (5,)"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[[\"score\"]]\ndf = pd.DataFrame({\"score\": [7, 9]})\nprint(type(solve(df)).__name__)",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[[\"score\"]]",
+    "observedOutput": "DataFrame",
+    "prompt": "The task asks for a Series but the result says DataFrame. Which brackets changed the type?",
+    "explanation": "df[[\"score\"]] receives a list of column names, so it preserves a two-dimensional table. df[\"score\"] receives one name and selects a Series."
+  },
+  "reflection": "Explain a DataFrame, a Series and a scalar using a student table.",
+  "reflectionChecks": [
+    "Distinguish a labeled column from a table and a scalar.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement about a DataFrame index is accurate?",
+    "options": [
+      "It must count 0, 1, 2 in order.",
+      "It supplies labels and may contain duplicates.",
+      "It stores column dtypes."
+    ],
+    "correct": 1,
+    "explanation": "It supplies labels and may contain duplicates."
+  },
+  "relatedLesson": "arrays",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/dsintro.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "How could two objects show the same values but have different shapes?",
+    "reference": "A score Series has shape (n,); df[[\"score\"]] has shape (n, 1). Labels and dimensionality are part of the result, not just printed values."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "A teacher has names beside exam scores and wants just the scores without losing which row each score belongs to.",
+      "explanation": [
+        "A DataFrame is a table with labeled rows and columns. Each row below is one student; name and score are column labels.",
+        "Selecting score gives a Series: one labeled, one-dimensional sequence. It keeps the row labels but no longer has a separate column axis."
+      ],
+      "bridge": "Remember dictionaries: a key names a value. Here dictionary keys name columns, and equal-length lists provide their values.",
+      "terms": [
+        [
+          "DataFrame",
+          "A table with labeled rows and columns."
+        ],
+        [
+          "Series",
+          "One labeled, one-dimensional sequence of values."
+        ],
+        [
+          "Index",
+          "The labels used to identify rows; labels need not be unique."
+        ]
+      ],
+      "worked": "Extract exam scores. pd is the short name for the imported pandas library; pd.DataFrame builds our table. df[\"score\"] selects one column as a Series. tolist() prints just its values; it does not remove the labels from scores.",
+      "practice": "Return a Series, not a plain list. .copy() creates a separate object for later editing while preserving its labels.",
+      "tables": [
+        {
+          "title": "A table → one labeled sequence",
+          "explanation": "The index on the left labels each row. Without supplied labels Pandas starts at 0. Shape (3, 2) means three rows and two columns; (3,) means three values along one axis.",
+          "operation": "df[\"score\"]",
+          "result": "A Series still knows which row each score belongs to.",
+          "tables": [
+            {
+              "label": "Before · student table",
+              "columns": [
+                "name",
+                "score"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "focus": [
+                "score"
+              ]
+            },
+            {
+              "label": "After · score Series",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "type": "Series",
+              "shape": [
+                3
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Why use a meaningful index?",
+          "explanation": "A student ID remains useful when the table is sorted. The index identifies rows; it is not automatically unique.",
+          "operation": "df.set_index(\"student_id\")",
+          "result": "The ID labels now identify rows instead of their original 0/1 labels.",
+          "tables": [
+            {
+              "label": "Before",
+              "columns": [
+                "student_id",
+                "name"
+              ],
+              "rows": [
+                [
+                  "S101",
+                  "Ali"
+                ],
+                [
+                  "S102",
+                  "Sara"
+                ]
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ]
+            },
+            {
+              "label": "After · index named student_id",
+              "columns": [
+                "name"
+              ],
+              "rows": [
+                [
+                  "Ali"
+                ],
+                [
+                  "Sara"
+                ]
+              ],
+              "index": [
+                "S101",
+                "S102"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1526 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-lazy-pipeline-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A data pipeline can filter and transform values as they are consumed, without storing every intermediate result.",
+      "explanation": [
+        "A data pipeline can filter and transform values as they are consumed, without storing every intermediate result."
+      ],
+      "bridge": "Combine a generator function that filters readings with a generator expression that transforms accepted values.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Pipeline",
+          "A sequence of stages where one stage’s output becomes the next stage’s input."
+        ],
+        [
+          "Streaming",
+          "Process values incrementally as they arrive or are requested."
+        ],
+        [
+          "Filter",
+          "Keep only values that satisfy a condition."
+        ],
+        [
+          "Transform",
+          "Map each accepted value into a new representation."
+        ],
+        [
+          "list(...)",
+          "Consumes an iterable and stores its resulting values in a list."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A data pipeline can filter readings and transform accepted values as they are consumed.",
+    "This capstone combines a generator function and a generator expression. It shows how a source can pass through a filter and a transformation without an intermediate result list."
+  ],
+  "why": "This capstone combines a generator function and a generator expression. It shows how a source can pass through a filter and a transformation without an intermediate result list.",
+  "takeaway": "A data pipeline can filter readings and transform accepted values as they are consumed.",
+  "objectives": [
+    "generator functions",
+    "filtering",
+    "generator expressions",
+    "stream consumption",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "select_readings yields values at least minimum. A generator expression doubles them lazily. list consumes the pipeline and stores the final values.",
+  "vocabulary": [
+    [
+      "Pipeline",
+      "Stages where one output flows into the next operation."
+    ],
+    [
+      "Streaming",
+      "Process values incrementally as requested."
+    ],
+    [
+      "Filter",
+      "Keep values satisfying a condition."
+    ],
+    [
+      "Materialize",
+      "Consume an iterator and store the results."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The pipeline automatically stores each intermediate list.",
+      "correction": "Generators produce one result at a time; list materializes only the final results here."
+    },
+    {
+      "belief": "The filter transforms readings.",
+      "correction": "The filter selects; the expression doubles."
+    },
+    {
+      "belief": "The consumed generator can be traversed again.",
+      "correction": "It is exhausted; build a new pipeline for another pass."
+    }
+  ],
+  "depth": {
+    "detailed": "A data pipeline can filter readings and transform accepted values as they are consumed. This capstone combines a generator function and a generator expression. It shows how a source can pass through a filter and a transformation without an intermediate result list.",
+    "technical": "Examples use the bundled Python runtime and local values. select_readings yields values at least minimum. A generator expression doubles them lazily. list consumes the pipeline and stores the final values. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-lazy-pipeline-capstone.py",
+    "code": "def select_readings(values, minimum):\n    for value in values:\n        if value >= minimum:\n            yield value\nraw = [6, 12, 15, 8]\ndoubled = (value * 2 for value in select_readings(raw, 10))\nprint(list(doubled))",
+    "output": "[24, 30]",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[24, 30]\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define filter producer",
+        "syntax": "The generator accepts values and a threshold.",
+        "state": "It describes which readings pass.",
+        "returned": "Execution is lazy until consumed.",
+        "misunderstanding": "Calling it creates a generator, not a list."
+      },
+      {
+        "title": "Visit source",
+        "syntax": "The loop requests readings one by one.",
+        "state": "Each item is checked in order.",
+        "returned": "The condition decides whether it passes.",
+        "misunderstanding": "No extra filtered list is required."
+      },
+      {
+        "title": "Check threshold",
+        "syntax": "Values at least minimum pass.",
+        "state": "6 and 8 fail; 12 and 15 pass.",
+        "returned": "Only passing values reach yield.",
+        "misunderstanding": ">= includes the boundary."
+      },
+      {
+        "title": "Yield accepted",
+        "syntax": "The producer emits one accepted value and suspends.",
+        "state": "The downstream expression receives it.",
+        "returned": "Next request resumes the loop.",
+        "misunderstanding": "yield preserves the loop position."
+      },
+      {
+        "title": "Create raw data",
+        "syntax": "The source list stores four input values.",
+        "state": "It remains the original collection.",
+        "returned": "The generator has not consumed it yet.",
+        "misunderstanding": "The source is eager; later stages are lazy."
+      },
+      {
+        "title": "Compose transform",
+        "syntax": "The expression doubles each accepted value on demand.",
+        "state": "doubled is a generator object.",
+        "returned": "No doubled output is calculated yet.",
+        "misunderstanding": "The stages compose without an intermediate list."
+      },
+      {
+        "title": "Consume results",
+        "syntax": "list requests values until the pipeline is exhausted.",
+        "state": "12 and 15 become 24 and 30.",
+        "returned": "Displays [24, 30].",
+        "misunderstanding": "The final output is eager because list explicitly materializes it."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A data pipeline can filter readings and transform accepted values as they are consumed.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define filter producer",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def select_readings(values, minimum):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "values, minimum"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Define producer"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "It describes which readings pass."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "Filter ready"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def select_readings(values, minimum):",
+            "syntax": "The generator accepts values and a threshold.",
+            "state": "It describes which readings pass.",
+            "returned": "Execution is lazy until consumed.",
+            "misunderstanding": "Calling it creates a generator, not a list."
+          }
+        },
+        {
+          "description": "Visit source",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "for value in values:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "source iterator"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Read next"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "Each item is checked in order."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "One value"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    for value in values:",
+            "syntax": "The loop requests readings one by one.",
+            "state": "Each item is checked in order.",
+            "returned": "The condition decides whether it passes.",
+            "misunderstanding": "No extra filtered list is required."
+          }
+        },
+        {
+          "description": "Check threshold",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "if value >= minimum:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "value, minimum"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Filter"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "6 and 8 fail; 12 and 15 pass."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "Keep or skip"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if value >= minimum:",
+            "syntax": "Values at least minimum pass.",
+            "state": "6 and 8 fail; 12 and 15 pass.",
+            "returned": "Only passing values reach yield.",
+            "misunderstanding": ">= includes the boundary."
+          }
+        },
+        {
+          "description": "Yield accepted",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "yield value"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "passing value"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Yield"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "The downstream expression receives it."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "12 then 15"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            yield value",
+            "syntax": "The producer emits one accepted value and suspends.",
+            "state": "The downstream expression receives it.",
+            "returned": "Next request resumes the loop.",
+            "misunderstanding": "yield preserves the loop position."
+          }
+        },
+        {
+          "description": "Create raw data",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "raw = [6, 12, 15, 8]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "6,12,15,8"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Create readings"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "It remains the original collection."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "Source ready"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "raw = [6, 12, 15, 8]",
+            "syntax": "The source list stores four input values.",
+            "state": "It remains the original collection.",
+            "returned": "The generator has not consumed it yet.",
+            "misunderstanding": "The source is eager; later stages are lazy."
+          }
+        },
+        {
+          "description": "Compose transform",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "doubled = (value * 2 for value in",
+                "select_readings(raw, 10))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "accepted reading"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Double lazily"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "doubled is a generator object."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "Iterator pipeline"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "doubled = (value * 2 for value in select_readings(raw, 10))",
+            "syntax": "The expression doubles each accepted value on demand.",
+            "state": "doubled is a generator object.",
+            "returned": "No doubled output is calculated yet.",
+            "misunderstanding": "The stages compose without an intermediate list."
+          }
+        },
+        {
+          "description": "Consume results",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(list(doubled))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Raw readings",
+              "lines": [
+                "doubled iterator"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Generator filter",
+              "lines": [
+                "Consume to list"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transform",
+              "lines": [
+                "12 and 15 become 24 and 30."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Consumed output",
+              "lines": [
+                "[24, 30]"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are streamed into",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only accepted values",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "transforms each request",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "is materialized by list()",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(list(doubled))",
+            "syntax": "list requests values until the pipeline is exhausted.",
+            "state": "12 and 15 become 24 and 30.",
+            "returned": "Displays [24, 30].",
+            "misunderstanding": "The final output is eager because list explicitly materializes it."
+          }
+        }
+      ]
+    },
+    "question": "When does filtering begin relative to constructing the generator?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def keep(values):\n    for value in values:\n        if value > 2:\n            yield value\nresult = (value + 1 for value in keep([1, 3]))\nprint(list(result))",
+    "output": "[4]",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[4]\"], 'Check the output values and order.'",
+    "prompt": "Which source value passes the filter and what result is materialized?",
+    "options": [
+      "[2, 4]",
+      "[4]",
+      "[3]"
+    ],
+    "correct": 1,
+    "feedback": [
+      "1 fails the condition.",
+      "Correct: 3 passes and the next stage adds one.",
+      "3 is the passing source value before transformation."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Filter temperatures and lazily convert accepted readings to Fahrenheit.",
+    "filename": "py-lazy-pipeline-capstone.py",
+    "known": [
+      "A generator can yield selected values.",
+      "A generator expression can transform yielded values.",
+      "list consumes an iterator."
+    ],
+    "before": [
+      "Keep filter and conversion as separate stages.",
+      "Include the threshold boundary.",
+      "Trace which stage owns each calculation."
+    ],
+    "plan": [
+      "Write a generator yielding values >= minimum.",
+      "Build a generator expression for Fahrenheit conversion.",
+      "Consume it once with list."
+    ],
+    "starter": "def warm(values, minimum):\n    # TODO: yield values >= minimum\n    pass\ncelsius = [10, 20, 30]\n# TODO: lazily convert accepted values\nprint(list(fahrenheit))",
+    "solution": "def warm(values, minimum):\n    for value in values:\n        if value >= minimum:\n            yield value\ncelsius = [10, 20, 30]\nfahrenheit = (value * 9 / 5 + 32 for value in warm(celsius, 20))\nprint(list(fahrenheit))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[68.0, 86.0]\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"[68.0, 86.0]\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Filter stage",
+        "text": "Yield readings at least the minimum."
+      },
+      {
+        "title": "Transform stage",
+        "text": "Use F = C * 9 / 5 + 32."
+      },
+      {
+        "title": "Consume",
+        "text": "Materialize with list."
+      },
+      {
+        "title": "Small example",
+        "code": "fahrenheit = (value * 9 / 5 + 32 for value in warm(celsius, 20))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Filter in warm, then convert lazily."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "For a stream of (name, value) pairs, define excess(records, minimum). Keep values at or above minimum, then yield (name, value minus minimum). Preserve duplicates and order. Read only as far as each request needs.",
+    "filename": "independent-py-lazy-pipeline-capstone.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "generator functions",
+      "filtering",
+      "generator expressions"
+    ],
+    "plan": [
+      "generator functions",
+      "filtering",
+      "generator expressions",
+      "stream consumption"
+    ],
+    "starter": "def excess(records, minimum):\n    # TODO\n    pass\nprint(list(excess([('A',12),('B',7),('C',10)],10)))",
+    "solution": "def excess(records, minimum):\n    selected = ((name, value) for name, value in records if value >= minimum)\n    for name, value in selected:\n        yield name, value - minimum\nprint(list(excess([('A',12),('B',7),('C',10)],10)))",
+    "tests": "assert callable(globals().get('excess')), 'Define excess before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [('a', -3), ('b', -1), ('b', 3), ('c', -2)]:\n        _seen.append(_item)\n        yield _item\n_stream = excess(_feed(), -1)\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == ('b', 0) and len(_seen) == 2, 'Read only through the first requested match.'\nassert list(islice(_stream, 3)) == [('b', 4)], 'Preserve the remaining order.'\nassert list(excess([('s',10),('p',20)],11)) == [('p',9)] and list(excess([],0)) == []",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('excess')), 'Define excess before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [('a', -3), ('b', -1), ('b', 3), ('c', -2)]:\n        _seen.append(_item)\n        yield _item\n_stream = excess(_feed(), -1)\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == ('b', 0) and len(_seen) == 2, 'Read only through the first requested match.'\nassert list(islice(_stream, 3)) == [('b', 4)], 'Preserve the remaining order.'\nassert list(excess([('s',10),('p',20)],11)) == [('p',9)] and list(excess([],0)) == []",
+        "meaning": "For a stream of (name, value) pairs, define excess(records, minimum). Keep values at or above minimum, then yield (name, value minus minimum). Preserve duplicates and order. Read only as far as each request needs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Unpack",
+        "text": "Each tuple contains a label and value."
+      },
+      {
+        "title": "Filter",
+        "text": "Compare each value with the caller’s minimum. Include equality."
+      },
+      {
+        "title": "Format",
+        "text": "Compute the excess only after a record passes the filter."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "At a minimum of 5, a reading of 5 contributes a pair with zero excess. A reading of 4 produces no pair. Where does filtering end and transformation begin?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Yield one pair at a time. Let the caller decide when to stop."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Consume one item",
+      "question": "Use next instead of list. Which source values have been requested so far?",
+      "code": "raw = [6, 12, 15, 8]\ndoubled = (value * 2 for value in raw if value >= 10)\nprint(next(doubled))",
+      "output": "24",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"24\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def select_readings(values, minimum):\n    for value in values:\n        if value > minimum:\n            yield value\nprint(list(select_readings([10, 12], 10)))",
+    "starter": "def select_readings(values, minimum):\n    for value in values:\n        if value > minimum:\n            yield value\nprint(list(select_readings([10, 12], 10)))",
+    "observedOutput": "The value equal to the threshold is missing because the condition uses >.",
+    "prompt": "Include values equal to the minimum.",
+    "explanation": "The stated contract includes the minimum. Use >= instead of >.",
+    "tests": "assert list(select_readings([1,2,3,2],2)) == [2,3,2] and list(select_readings([-2,-1],-1)) == [-1]"
+  },
+  "reflection": "Trace one rejected and one accepted reading. Explain when its transformed result is calculated and when the final list is created.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A lazy stream filters for positives and then doubles them. Its source is -2, 0, 5, 8. After one request, what remains unread?",
+    "options": [
+      "0, 5 and 8",
+      "Only 8",
+      "Nothing"
+    ],
+    "correct": 1,
+    "explanation": "The first request skips two values and transforms 5. A lazy stage stops pulling as soon as it can yield 10."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Generators",
+      "url": "https://docs.python.org/3/tutorial/classes.html#generators"
+    },
+    {
+      "title": "Generator Expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#generator-expressions"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Trace one rejected and one accepted reading. Explain when its transformed result is calculated and when the final list is created.",
+    "reference": "select_readings yields values at least minimum. A generator expression doubles them lazily. list consumes the pipeline and stores the final values. A data pipeline can filter readings and transform accepted values as they are consumed.",
+    "transfer": {
+      "goal": "Write alerts(records, limit) over (name, value) pairs. Ignore values at or below limit. Lazily yield \"name!\" for each higher value in order, reading only to the next match.",
+      "tests": "assert callable(globals().get('alerts')), 'Define alerts before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [('cat', 4), ('dog', 5), ('bird', 1), ('dog', 6)]:\n        _seen.append(_item)\n        yield _item\n_stream = alerts(_feed(), 4)\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == 'dog!' and len(_seen) == 2, 'Read only through the first requested match.'\nassert list(islice(_stream, 3)) == ['dog!'], 'Preserve the remaining order.'\nassert list(alerts([('a',0)],-1)) == ['a!'] and list(alerts([],0)) == []"
+    }
+  }
+}

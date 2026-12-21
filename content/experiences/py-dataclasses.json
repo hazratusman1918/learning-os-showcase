@@ -1,0 +1,1888 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-dataclasses",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Many classes store a few related fields and repeat the same initialization and display code.",
+      "explanation": [
+        "Many classes store a few related fields and repeat the same initialization and display code."
+      ],
+      "bridge": "Before the example, review how annotated fields describe a record and how a decorator can generate common methods for it.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Decorator",
+          "A callable applied to a function or class with @ syntax."
+        ],
+        [
+          "Dataclass",
+          "A class decorated to generate common record methods."
+        ],
+        [
+          "Field",
+          "An annotated piece of data declared in a record class."
+        ],
+        [
+          "Value equality",
+          "Compare corresponding field values rather than object identity."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "The dataclass decorator can generate common record methods from annotated fields.",
+    "Small data-focused classes often need a constructor, readable representation and value comparison. Dataclasses generate this routine behavior so the source can emphasize which fields a record contains."
+  ],
+  "why": "Small data-focused classes often need a constructor, readable representation and value comparison. Dataclasses generate this routine behavior so the source can emphasize which fields a record contains.",
+  "takeaway": "The dataclass decorator can generate common record methods from annotated fields.",
+  "objectives": [
+    "dataclass decorator",
+    "generated initializer",
+    "generated representation",
+    "value equality",
+    "immutable records",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "@dataclass tells Python to inspect the annotated fields. Python generates methods such as __init__, __repr__ and __eq__ using those fields. The object still has its own state; the decorator reduces repeated class boilerplate.",
+  "vocabulary": [
+    [
+      "Decorator",
+      "A callable placed with @ syntax that modifies or returns a function or class."
+    ],
+    [
+      "Dataclass",
+      "A class configured by dataclasses.dataclass to generate common record methods."
+    ],
+    [
+      "Field",
+      "An annotated attribute declared in the class body."
+    ],
+    [
+      "Value equality",
+      "Equality based on corresponding field values rather than object identity."
+    ],
+    [
+      "Frozen dataclass",
+      "A dataclass configured to reject ordinary assignment to its fields after initialization."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A dataclass is a different kind of Python object.",
+      "correction": "It is still a class; the decorator generates selected methods for it."
+    },
+    {
+      "belief": "Type annotations validate values at runtime automatically.",
+      "correction": "Annotations document types but do not by themselves enforce them."
+    },
+    {
+      "belief": "Two equal dataclass values are the same object.",
+      "correction": "Value equality and identity are different; equal instances can be distinct."
+    },
+    {
+      "belief": "Every dataclass should be frozen.",
+      "correction": "Choose mutability based on whether the record should change; frozen is a design constraint, not a universal rule."
+    }
+  ],
+  "depth": {
+    "detailed": "The dataclass decorator can generate common record methods from annotated fields. Small data-focused classes often need a constructor, readable representation and value comparison. Dataclasses generate this routine behavior so the source can emphasize which fields a record contains.",
+    "technical": "Examples use the bundled Python runtime and local values. @dataclass tells Python to inspect the annotated fields. Python generates methods such as __init__, __repr__ and __eq__ using those fields. The object still has its own state; the decorator reduces repeated class boilerplate. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-dataclasses.py",
+    "code": "from dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int\npoint = Point(3, 4)\nother = Point(3, 4)\nprint(point)\nprint(point == other)\nprint(point is other)",
+    "output": "Point(x=3, y=4)\nTrue\nFalse",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Point(x=3, y=4)\",\"True\",\"False\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import dataclass",
+        "syntax": "The import makes the decorator available under its module name.",
+        "state": "dataclass is ready to configure a class.",
+        "returned": "Nothing is instantiated.",
+        "misunderstanding": "This uses the standard library; no third-party package is installed."
+      },
+      {
+        "title": "Apply the decorator",
+        "syntax": "@dataclass passes the following class through the dataclass transformation.",
+        "state": "Python will generate common record methods from annotated fields.",
+        "returned": "The decorator runs while the class is created.",
+        "misunderstanding": "The @ line is not an instance method call."
+      },
+      {
+        "title": "Declare the record type",
+        "syntax": "Point names the kind of record being described.",
+        "state": "The class body will list data fields.",
+        "returned": "No Point value exists yet.",
+        "misunderstanding": "A dataclass declaration is still a class definition."
+      },
+      {
+        "title": "Declare x field",
+        "syntax": "The annotation declares a field and its expected type for readers and tools.",
+        "state": "Dataclass uses x as the first record field.",
+        "returned": "The annotation itself does not validate every value at runtime.",
+        "misunderstanding": "Annotations are metadata; they are not automatic runtime checks."
+      },
+      {
+        "title": "Declare y field",
+        "syntax": "A second annotated attribute becomes another field.",
+        "state": "Field order is x then y.",
+        "returned": "Generated initializer will accept both values in that order.",
+        "misunderstanding": "Field order follows declaration order."
+      },
+      {
+        "title": "Construct first Point",
+        "syntax": "The generated __init__ accepts x and y and stores them.",
+        "state": "point has values 3 and 4.",
+        "returned": "The constructor returns a Point instance.",
+        "misunderstanding": "The decorator generated the initializer; the learner did not write one."
+      },
+      {
+        "title": "Construct another equal value",
+        "syntax": "A second call creates a distinct Point with the same field values.",
+        "state": "other and point have equal field values.",
+        "returned": "They are separate objects.",
+        "misunderstanding": "Equal values do not imply shared identity."
+      },
+      {
+        "title": "Display the record",
+        "syntax": "print converts the instance to text using its generated representation.",
+        "state": "Generated __repr__ names the class and fields.",
+        "returned": "Displays Point(x=3, y=4).",
+        "misunderstanding": "Representation is useful for debugging; it is not a serialization format contract."
+      },
+      {
+        "title": "Compare values",
+        "syntax": "Dataclass equality compares corresponding fields by default.",
+        "state": "point and other compare equal.",
+        "returned": "Displays True.",
+        "misunderstanding": "This is value equality, not object identity."
+      },
+      {
+        "title": "Compare identity",
+        "syntax": "is asks whether both names refer to exactly the same object.",
+        "state": "point and other are separate instances.",
+        "returned": "Displays False.",
+        "misunderstanding": "Do not use is for ordinary value equality."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "The dataclass decorator can generate common record methods from annotated fields.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import dataclass",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "from dataclasses import dataclass"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "dataclasses module"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Import decorator"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "dataclass is ready to configure a",
+                "class."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "Name available"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from dataclasses import dataclass",
+            "syntax": "The import makes the decorator available under its module name.",
+            "state": "dataclass is ready to configure a class.",
+            "returned": "Nothing is instantiated.",
+            "misunderstanding": "This uses the standard library; no third-party package is installed."
+          }
+        },
+        {
+          "description": "Apply the decorator",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "@dataclass"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "Upcoming Point class"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Apply class decorator"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "Python will generate common record",
+                "methods from annotated fields."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "Generated methods prepared"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "@dataclass",
+            "syntax": "@dataclass passes the following class through the dataclass transformation.",
+            "state": "Python will generate common record methods from annotated fields.",
+            "returned": "The decorator runs while the class is created.",
+            "misunderstanding": "The @ line is not an instance method call."
+          }
+        },
+        {
+          "description": "Declare the record type",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "class Point:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "Point"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Define class"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "The class body will list data fields."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "Record type"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Point:",
+            "syntax": "Point names the kind of record being described.",
+            "state": "The class body will list data fields.",
+            "returned": "No Point value exists yet.",
+            "misunderstanding": "A dataclass declaration is still a class definition."
+          }
+        },
+        {
+          "description": "Declare x field",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "x: int"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "Field x: int"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Record field"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "Dataclass uses x as the first record",
+                "field."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "x field declared"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    x: int",
+            "syntax": "The annotation declares a field and its expected type for readers and tools.",
+            "state": "Dataclass uses x as the first record field.",
+            "returned": "The annotation itself does not validate every value at runtime.",
+            "misunderstanding": "Annotations are metadata; they are not automatic runtime checks."
+          }
+        },
+        {
+          "description": "Declare y field",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "y: int"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "Field y: int"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Record field"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "Field order is x then y."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "y field declared"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    y: int",
+            "syntax": "A second annotated attribute becomes another field.",
+            "state": "Field order is x then y.",
+            "returned": "Generated initializer will accept both values in that order.",
+            "misunderstanding": "Field order follows declaration order."
+          }
+        },
+        {
+          "description": "Construct first Point",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "point = Point(3, 4)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "3, 4"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Initialize record"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "point has values 3 and 4."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "point = (3, 4)"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "point = Point(3, 4)",
+            "syntax": "The generated __init__ accepts x and y and stores them.",
+            "state": "point has values 3 and 4.",
+            "returned": "The constructor returns a Point instance.",
+            "misunderstanding": "The decorator generated the initializer; the learner did not write one."
+          }
+        },
+        {
+          "description": "Construct another equal value",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "other = Point(3, 4)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "3, 4"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Construct second record"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "other and point have equal field",
+                "values."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "other distinct from point"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "other = Point(3, 4)",
+            "syntax": "A second call creates a distinct Point with the same field values.",
+            "state": "other and point have equal field values.",
+            "returned": "They are separate objects.",
+            "misunderstanding": "Equal values do not imply shared identity."
+          }
+        },
+        {
+          "description": "Display the record",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(point)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "point fields"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Use generated repr"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "Generated __repr__ names the class and",
+                "fields."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "Readable record"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(point)",
+            "syntax": "print converts the instance to text using its generated representation.",
+            "state": "Generated __repr__ names the class and fields.",
+            "returned": "Displays Point(x=3, y=4).",
+            "misunderstanding": "Representation is useful for debugging; it is not a serialization format contract."
+          }
+        },
+        {
+          "description": "Compare values",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(point == other)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "point vs other"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Use generated __eq__"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "point and other compare equal."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "True"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(point == other)",
+            "syntax": "Dataclass equality compares corresponding fields by default.",
+            "state": "point and other compare equal.",
+            "returned": "Displays True.",
+            "misunderstanding": "This is value equality, not object identity."
+          }
+        },
+        {
+          "description": "Compare identity",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(point is other)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Annotated fields",
+              "lines": [
+                "two references"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "@dataclass decorator",
+              "lines": [
+                "Check identity"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Generated record methods",
+              "lines": [
+                "point and other are separate",
+                "instances."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / identity result",
+              "lines": [
+                "False"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "are inspected by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "generates from fields",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "supports construction and display",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(point is other)",
+            "syntax": "is asks whether both names refer to exactly the same object.",
+            "state": "point and other are separate instances.",
+            "returned": "Displays False.",
+            "misunderstanding": "Do not use is for ordinary value equality."
+          }
+        }
+      ]
+    },
+    "question": "How can two points compare equal while being different objects?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "from dataclasses import dataclass\n@dataclass\nclass Size:\n    width: int\n    height: int\na = Size(2, 5)\nb = Size(2, 5)\nprint(a == b)",
+    "output": "True",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\"], 'Check the output values and order.'",
+    "prompt": "Both Size objects have the same field values. What does the generated equality method report?",
+    "options": [
+      "True",
+      "False",
+      "TypeError"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. Dataclasses generate field-based equality by default.",
+      "False would be identity-like behavior; dataclass equality compares fields.",
+      "The values match the declared fields, so construction and equality are valid."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Use a dataclass to represent a measurement and compare two values by their fields.",
+    "filename": "py-dataclasses.py",
+    "known": [
+      "Classes group related data.",
+      "Annotations can describe expected field types.",
+      "Equality can compare values rather than object identity."
+    ],
+    "before": [
+      "List the fields that define one measurement.",
+      "Keep annotation expectations distinct from runtime validation.",
+      "Predict the generated representation and equality result."
+    ],
+    "plan": [
+      "Import dataclass.",
+      "Decorate Measurement.",
+      "Declare label and value fields.",
+      "Create two measurements and display one plus the equality result."
+    ],
+    "starter": "# TODO: import dataclass\n# TODO: define a dataclass Measurement with label: str and value: float\n# TODO: create two equal values and print one and their equality",
+    "solution": "from dataclasses import dataclass\n@dataclass\nclass Measurement:\n    label: str\n    value: float\nfirst = Measurement(\"temperature\", 21.5)\nsecond = Measurement(\"temperature\", 21.5)\nprint(first)\nprint(first == second)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Measurement(label='temperature', value=21.5)\",\"True\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Measurement(label='temperature', value=21.5)\",\"True\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Record design",
+        "text": "Choose the fields that make two measurements equal."
+      },
+      {
+        "title": "Decorator",
+        "text": "Write @dataclass directly above the class."
+      },
+      {
+        "title": "Fields",
+        "text": "Declare annotated fields in the class body without assigning instance values."
+      },
+      {
+        "title": "Small example",
+        "code": "@dataclass\nclass Measurement:\n    label: str\n    value: float"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Construct two measurements with the same field values and compare them."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define a frozen dataclass Conversion(source, factor) with those two fields. Compare by both values. Its result() returns their product, including zero and fractional factors.",
+    "filename": "independent-py-dataclasses.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "dataclass decorator",
+      "generated initializer",
+      "generated representation"
+    ],
+    "plan": [
+      "dataclass decorator",
+      "generated initializer",
+      "generated representation",
+      "value equality"
+    ],
+    "starter": "# Define a frozen dataclass Conversion with source and factor fields.\n# Add a method that returns source multiplied by factor.\n# Create two equal conversions, print one, compare them, and print a converted value.",
+    "solution": "from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Conversion:\n    source: float\n    factor: float\n    def result(self):\n        return self.source * self.factor\nfirst = Conversion(12, 2.5)\nsecond = Conversion(12, 2.5)\nprint(first)\nprint(first == second)\nprint(first.result())",
+    "tests": "assert callable(globals().get('Conversion')), 'Define Conversion before checking.'\n_c = Conversion(8, .25)\nassert (_c.source, _c.factor, _c.result()) == (8, .25, 2)\nassert _c == Conversion(8,.25) and _c != Conversion(8,1) and _c != Conversion(7,.25)\nassert Conversion(-3,2).result() == -6 and Conversion(9,0).result() == 0\nfrom dataclasses import is_dataclass, FrozenInstanceError\nassert is_dataclass(_c) and _c.__dataclass_params__.frozen, 'Use a frozen dataclass.'\ntry:\n    _c.factor = 99\nexcept FrozenInstanceError:\n    pass\nelse:\n    raise AssertionError('Field reassignment must fail.')",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Conversion')), 'Define Conversion before checking.'\n_c = Conversion(8, .25)\nassert (_c.source, _c.factor, _c.result()) == (8, .25, 2)\nassert _c == Conversion(8,.25) and _c != Conversion(8,1) and _c != Conversion(7,.25)\nassert Conversion(-3,2).result() == -6 and Conversion(9,0).result() == 0\nfrom dataclasses import is_dataclass, FrozenInstanceError\nassert is_dataclass(_c) and _c.__dataclass_params__.frozen, 'Use a frozen dataclass.'\ntry:\n    _c.factor = 99\nexcept FrozenInstanceError:\n    pass\nelse:\n    raise AssertionError('Field reassignment must fail.')",
+        "meaning": "Define a frozen dataclass Conversion(source, factor) with those two fields. Compare by both values. Its result() returns their product, including zero and fractional factors."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Immutability",
+        "text": "Pass frozen=True to the decorator."
+      },
+      {
+        "title": "Record values",
+        "text": "Declare the source and conversion factor as fields."
+      },
+      {
+        "title": "Derived result",
+        "text": "A method can calculate from fields without changing them."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Two conversions can both produce 12 using different factors. Which fields should participate in equality, and which value can be derived?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Build two equal conversions and display the generated representation, equality and derived value."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Observe field-based equality",
+      "question": "Change one field in second. Which output changes: the representation, value equality, or identity?",
+      "code": "from dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int\nfirst = Point(3, 4)\nsecond = Point(3, 5)\nprint(first == second)\nprint(first is second)",
+      "output": "False\nFalse",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\",\"False\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "from dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int\npoint = Point(3, 4)\npoint.z = 5\nprint(point)",
+    "starter": "from dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int\npoint = Point(3, 4)\npoint.z = 5\nprint(point)",
+    "observedOutput": "The program runs and adds an undeclared attribute z; the dataclass declaration does not restrict fields by default.",
+    "prompt": "Make the record immutable so an accidental field assignment is rejected. Preserve the declared x and y values. Remove the accidental z assignment or handle its rejection. Keep point = Point(3, 4).",
+    "explanation": "The ordinary dataclass is mutable. Use @dataclass(frozen=True) when this record should not allow normal field reassignment. Frozen dataclasses are a shallow immutability feature, not a deep freeze of referenced objects.",
+    "tests": "assert (point.x, point.y) == (3, 4) and not hasattr(point, 'z')\nfrom dataclasses import is_dataclass, FrozenInstanceError\nassert is_dataclass(point) and point.__dataclass_params__.frozen, 'Use a frozen dataclass.'\ntry:\n    point.x = 99\nexcept FrozenInstanceError:\n    pass\nelse:\n    raise AssertionError('Field reassignment must fail.')"
+  },
+  "reflection": "What methods did dataclass generate in this example? Explain why point == other can be True while point is other is False.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A frozen dataclass holds a list in .tags. What happens on obj.tags.append(\"new\")?",
+    "options": [
+      "The list gains an item.",
+      "The list becomes a tuple.",
+      "A frozen field always rejects append."
+    ],
+    "correct": 0,
+    "explanation": "Freezing blocks assigning a field. Calling append mutates the existing list without assigning the field."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python dataclasses documentation",
+      "url": "https://docs.python.org/3/library/dataclasses.html"
+    },
+    {
+      "title": "Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What methods did dataclass generate in this example? Explain why point == other can be True while point is other is False.",
+    "reference": "@dataclass tells Python to inspect the annotated fields. Python generates methods such as __init__, __repr__ and __eq__ using those fields. The object still has its own state; the decorator reduces repeated class boilerplate. The dataclass decorator can generate common record methods from annotated fields.",
+    "transfer": {
+      "goal": "Define a frozen dataclass Interval(start, end). For end at or beyond start, width() returns the difference. Compare by both fields.",
+      "tests": "assert callable(globals().get('Interval')), 'Define Interval before checking.'\n_i = Interval(-4, 3)\nassert _i.width() == 7 and Interval(2,2).width() == 0\nassert _i == Interval(-4,3) and _i != Interval(-4,4) and _i != Interval(-3,3)\nfrom dataclasses import is_dataclass, FrozenInstanceError\nassert is_dataclass(_i) and _i.__dataclass_params__.frozen, 'Use a frozen dataclass.'\ntry:\n    _i.start = 99\nexcept FrozenInstanceError:\n    pass\nelse:\n    raise AssertionError('Field reassignment must fail.')"
+    }
+  }
+}

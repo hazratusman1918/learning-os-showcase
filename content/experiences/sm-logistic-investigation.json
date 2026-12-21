@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-logistic-investigation",
+  "why": "Can measurements tell us how likely a component is to fail before we choose an inspection decision?",
+  "simple": [
+    "Combine available features into a score; turn it into an estimated class probability; apply a separate decision threshold.",
+    "Changing a decision policy does not change what the model estimates."
+  ],
+  "mentalModel": "Features → score → sigmoid → estimated probability → threshold → class.",
+  "takeaway": "Fitting determines estimated probabilities; a threshold converts those estimates into decisions with consequences.",
+  "objectives": [
+    "Trace a component through signed contributions, score, sigmoid, probability and class.",
+    "Compare coefficients and intercept changes with threshold-only changes.",
+    "Explain log loss through probability assigned to the actual class.",
+    "Diagnose missed failures, false alarms and overlapping features.",
+    "Implement the forward calculation, connect it to offline sklearn, and investigate a changed decision context."
+  ],
+  "vocabulary": [
+    [
+      "Estimated probability",
+      "A model output for a class, not guaranteed certainty."
+    ],
+    [
+      "Threshold",
+      "A decision cutoff applied after estimating probabilities."
+    ]
+  ],
+  "sources": [
+    "Original synthetic datasets and authored teaching activities.",
+    "Locally bundled scikit-learn 1.6.1 LogisticRegression implementation and executable API checks."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Retrieve score, sigmoid, threshold and mistake consequences in changed contexts.",
+    "reference": "Separate probability estimation from class decision policy. Overlap cannot be fixed by a threshold alone."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-logistic-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-logistic-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-logistic-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-logistic-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-logistic-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "logistic",
+    "status": "canonical",
+    "lessonNumber": 3,
+    "logisticPrimer": true,
+    "question": "How can measurements become an estimated failure probability, and how does that estimate become a decision?",
+    "stages": {
+      "question": {
+        "title": "Estimate first. Decide second.",
+        "text": "Start with components whose inspection outcomes are not always obvious from their measurements. The probability estimate and the final class answer different questions."
+      },
+      "mechanism": {
+        "title": "Follow one observation from contributions to class",
+        "text": "Read the selected component’s contributions before the notation. Explore the S-shaped score conversion, then distinguish the probability from its thresholded decision."
+      },
+      "experiment": {
+        "title": "Probability & Decision Boundary Laboratory",
+        "text": "Predict, prepare a change, then reveal it. Compare one coefficient, the intercept and the threshold in separate experiments. Point selection and the sigmoid probe are ungated practice; free exploration is also available."
+      },
+      "diagnosis": {
+        "title": "Which mistakes does this policy create?",
+        "text": "Two distinct problems: a screening policy misses failures, and overlapping features prevent perfect separation. Explain which intervention can help each problem."
+      },
+      "code": {
+        "title": "Build the forward calculation",
+        "text": "Implement score, numerically safe sigmoid, estimated probability and thresholded label. The actual inspection result is not an input. You do not need to build an optimizer."
+      },
+      "library": {
+        "title": "Recognize the mechanism inside LogisticRegression",
+        "text": "After passing the forward-mechanism checks, fit training rows with the locally bundled library. Inspect the raw score, probability columns and default versus chosen policy decisions."
+      },
+      "independent": {
+        "title": "New components, different direction, scarce review capacity",
+        "text": "Now x₁ is seal strength and x₂ is load, measured before inspection on fixed 0–4 indices. Labels come later. Failures are less common. Extra inspections consume limited capacity: on these development rows, detect at least two failures with at most one false alarm. Inspect directions, fit training data, compare policies and explain what remains uncertain. The guided relationship need not transfer. No untouched final-test estimate is provided."
+      },
+      "retrieval": {
+        "title": "Retrieve the probability–decision distinction",
+        "text": "Use these changed examples from memory. Existing scheduling and delayed independent evidence rules govern Retained status. Immediate guided success remains practice."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "In the screening example, a lower threshold catches more actual failures but adds false alarms. What changed?",
+        "options": [
+          "The probability model was retrained",
+          "The decision policy changed; probabilities stayed fixed",
+          "The recorded actual labels changed"
+        ],
+        "correct": 1,
+        "explanation": "Thresholding changes the label assigned to an existing probability."
+      },
+      {
+        "prompt": "Which action can help the two components with identical features and opposite labels?",
+        "options": [
+          "Choose a perfect threshold",
+          "Inspect missing information and label quality; acknowledge overlap",
+          "Increase every coefficient until all labels are correct"
+        ],
+        "correct": 1,
+        "explanation": "Identical inputs receive identical predictions; different labels expose limits of the available information."
+      },
+      {
+        "prompt": "How should the inspection team choose a threshold?",
+        "options": [
+          "Always use 0.5",
+          "Always minimize false alarms regardless of missed failures",
+          "Compare error consequences on development data, then evaluate the final policy on untouched data"
+        ],
+        "correct": 2,
+        "explanation": "The decision context matters. Repeated threshold selection consumes development data."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "What evidence should guide the sign of a coefficient in this changed case?",
+        "options": [
+          "Reuse the positive heat coefficient from the guided case",
+          "Inspect how labels vary with that feature while considering the other feature, then compare fitted probabilities",
+          "Read the validation labels as prediction inputs"
+        ],
+        "correct": 1,
+        "explanation": "Feature meanings and relationships changed; inspect before choosing."
+      },
+      {
+        "prompt": "The library predicts probabilities different from the saved teaching model. Which comparison is valid?",
+        "options": [
+          "Apply a chosen policy to each model’s own probabilities and recount mistakes",
+          "Assume the teaching threshold guarantees the same counts for every model",
+          "Overwrite the target labels to match the model"
+        ],
+        "correct": 0,
+        "explanation": "Different fitting choices can give different probabilities. Recheck consequences for the model being used."
+      },
+      {
+        "prompt": "What does meeting this small development-set policy establish?",
+        "options": [
+          "Universal certainty and calibrated probabilities",
+          "A useful candidate policy for this case, still requiring an untouched estimate and broader evidence",
+          "That future components cannot overlap"
+        ],
+        "correct": 1,
+        "explanation": "Small fixed data and repeated policy choices limit the claim."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "A new score rises from +2 to +7. What happens to the positive-class probability?",
+        "options": [
+          "It approaches 1",
+          "It becomes negative",
+          "It remains 0.5"
+        ],
+        "correct": 0,
+        "explanation": "The sigmoid increases and approaches 1 for strongly positive scores."
+      },
+      {
+        "prompt": "A coefficient is −0.8. Increasing its feature by 2, holding all else fixed, does what?",
+        "options": [
+          "Adds 1.6 to the score",
+          "Subtracts 1.6 from the score and lowers the positive-class probability",
+          "Changes only the threshold"
+        ],
+        "correct": 1,
+        "explanation": "The contribution changes by −0.8 × 2."
+      },
+      {
+        "prompt": "After fitting, the policy threshold rises from 0.45 to 0.75. Does predict_proba change?",
+        "options": [
+          "Yes, it subtracts 0.30",
+          "No; fewer estimates may be labeled positive",
+          "Yes, fit runs again automatically"
+        ],
+        "correct": 1,
+        "explanation": "A threshold is applied after the probability computation."
+      },
+      {
+        "prompt": "With threshold 0.6, which estimate is nearest the decision cutoff?",
+        "options": [
+          "0.12",
+          "0.59",
+          "0.94"
+        ],
+        "correct": 1,
+        "explanation": "0.59 is only 0.01 from the cutoff."
+      },
+      {
+        "prompt": "In a medical referral example, missing cases is costly. Why consider a lower threshold?",
+        "options": [
+          "It can catch more positive cases, with potentially more false alarms",
+          "It guarantees that every probability is correct",
+          "It improves the fitted coefficients without training"
+        ],
+        "correct": 0,
+        "explanation": "A policy trades kinds of mistakes; it cannot guarantee outcomes."
+      },
+      {
+        "prompt": "An estimated probability is 0.68 and the policy threshold is 0.8. What is the decision?",
+        "options": [
+          "Class 1 because probability exceeds 0.5",
+          "Class 0; the probability is still 0.68",
+          "The probability becomes 0.8"
+        ],
+        "correct": 1,
+        "explanation": "The current policy, not a universal 0.5 rule, chooses the class."
+      },
+      {
+        "prompt": "Two identical feature rows have different actual labels. What follows?",
+        "options": [
+          "Every threshold can classify both correctly",
+          "The same deterministic feature-only rule cannot distinguish them",
+          "One can use their actual labels as inputs"
+        ],
+        "correct": 1,
+        "explanation": "No difference is available for the model to act on."
+      },
+      {
+        "prompt": "Actual class is 0, but the model assigns probability 0.97 to class 1. What does log loss do?",
+        "options": [
+          "Rewards the confident output",
+          "Gives a large penalty because only 0.03 was assigned to the actual class",
+          "Ignores the probability and checks only the threshold"
+        ],
+        "correct": 1,
+        "explanation": "Confidently wrong probabilities receive a large penalty."
+      }
+    ],
+    "hints": [
+      "Separate two questions: did a parameter change the score, or did a threshold change only the decision?",
+      "For one row, multiply each feature by its coefficient, add the intercept, and locate that score on the sigmoid curve.",
+      "Pin a model before changing only its threshold. Compare the exact probability and the false-positive/false-negative counts.",
+      "For safe Python sigmoid, use exp(-z) when z is nonnegative; otherwise exp(z)/(1+exp(z)). Inspect the changed case rather than copying the guided signs."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement linear_score, safe sigmoid, probability and classify for two finite features. Preserve inputs. Use p >= threshold, including equality. Test extreme scores without overflow.",
+        "starter": "import math\n\n# Two finite input features, two coefficients, one intercept.\n# Input -> multiply each feature by its weight -> add intercept -> score.\ndef linear_score(features, weights, intercept):\n    return 0.0  # Replace with the weighted sum.\n\ndef sigmoid(z):\n    # Use exp(-z) when z >= 0; use exp(z)/(1+exp(z)) otherwise.\n    # The branches are algebraically equal, but avoid overflow.\n    return 0.5\n\ndef probability(features, weights, intercept):\n    return 0.5  # Pass the calculated score into sigmoid.\n\ndef classify(features, weights, intercept, threshold):\n    return 0  # Compare the probability; equality goes to class 1 here.\n\nprint('Selected inputs:', selected['x'], selected['z'])\n",
+        "solution": "import math\n\ndef linear_score(features, weights, intercept):\n    return intercept + sum(w*x for w, x in zip(weights, features))\n\ndef sigmoid(z):\n    # Both exponent arguments are nonpositive: no exp(1000) overflow.\n    if z >= 0:\n        return 1 / (1 + math.exp(-z))\n    e = math.exp(z)\n    return e / (1 + e)\n\ndef probability(features, weights, intercept):\n    return sigmoid(linear_score(features, weights, intercept))\n\ndef classify(features, weights, intercept, threshold):\n    return int(probability(features, weights, intercept) >= threshold)\n\nfeatures = [selected['x'], selected['z']]\nweights = [settings['b1'], settings['b2']]\nprint('Score:', linear_score(features, weights, settings['intercept']))\nprint('Estimated p(FAIL):', probability(features, weights, settings['intercept']))\nprint('Class:', classify(features, weights, settings['intercept'], settings['threshold']))\n",
+        "tests": "import math, copy\nassert math.isclose(linear_score([2,3], [.4,-.6], 1), 0, abs_tol=1e-12), 'Add both signed contributions and the intercept.'\nassert math.isclose(linear_score([4,1], [2,-1], -.5), 6.5)\nfor z in [-1000,-4,0,4,1000]:\n    expected = 1/(1+math.exp(-z)) if z>=0 else math.exp(z)/(1+math.exp(z))\n    assert math.isclose(sigmoid(z), expected, abs_tol=1e-12), 'Use a numerically safe sigmoid.'\nassert sigmoid(-1000)==0 and sigmoid(1000)==1\nx=[1,2]; w=[-2,1]; before=copy.deepcopy((x,w))\nassert probability(x,w,0)==.5 and (x,w)==before\nassert classify(x,w,0,.5)==1, 'Teaching policy includes the exact threshold.'\nassert classify(x,w,0,.7)==0 and classify(x,w,0,.3)==1\nassert math.isclose(probability([2,1],[.4,.2],-.3), sigmoid(.7))\nassert classify([2,1],[.4,.2],-.3,.65)==1\nassert classify([2,1],[.4,.2],-.3,.7)==0\n"
+      },
+      "library": {
+        "goal": "Fit training rows only. Connect coefficients, raw scores, positive-class probabilities, default predictions and a custom threshold policy. The supplied program is executable; inspect the printed calculations.",
+        "starter": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# Only training examples influence fitted parameters.\ntrain = [r for r in rows if r['split'] == 'train']\nvalidation = [r for r in rows if r['split'] == 'validation']\nX_train = [[r['x'], r['z']] for r in train]\ny_train = [r['y'] for r in train]\nmodel = LogisticRegression(max_iter=1000, random_state=0)\nmodel.fit(X_train, y_train)\nX_validation = [[r['x'], r['z']] for r in validation]\nscores = model.decision_function(X_validation)\npositive_column = list(model.classes_).index(1)\nprobabilities = model.predict_proba(X_validation)[:, positive_column]\ndefault_labels = model.predict(X_validation)\npolicy_labels = (probabilities >= settings['threshold']).astype(int)\nprint('Coefficients:', model.coef_, 'Intercept:', model.intercept_)\nfor row, z, p, default, chosen in zip(validation, scores, probabilities, default_labels, policy_labels):\n    print(row['id'], 'score', round(float(z),3), 'p(FAIL)', round(float(p),3),\n          'default', int(default), 'policy', int(chosen), 'actual', row['y'])\nprint('Fitting used', len(train), 'training rows. Threshold:', settings['threshold'])\n",
+        "solution": "import numpy as np\nfrom sklearn.linear_model import LogisticRegression\n\n# Only training examples influence fitted parameters.\ntrain = [r for r in rows if r['split'] == 'train']\nvalidation = [r for r in rows if r['split'] == 'validation']\nX_train = [[r['x'], r['z']] for r in train]\ny_train = [r['y'] for r in train]\nmodel = LogisticRegression(max_iter=1000, random_state=0)\nmodel.fit(X_train, y_train)\nX_validation = [[r['x'], r['z']] for r in validation]\nscores = model.decision_function(X_validation)\npositive_column = list(model.classes_).index(1)\nprobabilities = model.predict_proba(X_validation)[:, positive_column]\ndefault_labels = model.predict(X_validation)\npolicy_labels = (probabilities >= settings['threshold']).astype(int)\nprint('Coefficients:', model.coef_, 'Intercept:', model.intercept_)\nfor row, z, p, default, chosen in zip(validation, scores, probabilities, default_labels, policy_labels):\n    print(row['id'], 'score', round(float(z),3), 'p(FAIL)', round(float(p),3),\n          'default', int(default), 'policy', int(chosen), 'actual', row['y'])\nprint('Fitting used', len(train), 'training rows. Threshold:', settings['threshold'])\n",
+        "tests": "from sklearn.linear_model import LogisticRegression as _LR\nimport numpy as np\n_train=[r for r in rows if r['split']=='train']\n_v=[r for r in rows if r['split']=='validation']\n_ref=_LR(max_iter=1000,random_state=0).fit([[r['x'],r['z']] for r in _train],[r['y'] for r in _train])\nassert np.allclose(model.coef_,_ref.coef_) and np.allclose(model.intercept_,_ref.intercept_), 'Fit training rows only.'\n_X=np.array([[r['x'],r['z']] for r in _v])\n_s=_X@model.coef_[0]+model.intercept_[0]\nassert np.allclose(scores,_s), 'decision_function exposes the raw weighted score.'\nassert np.allclose(probabilities,1/(1+np.exp(-_s))), 'Read the probability column for class 1.'\nassert np.array_equal(default_labels,(_s>0).astype(int)), 'sklearn uses a positive-score rule for binary classes [0,1].'\nassert np.array_equal(policy_labels,(probabilities>=settings['threshold']).astype(int))\n# Test exact tie separately; a naturally fitted row need not land at zero.\nimport copy\n_tie=copy.deepcopy(model); _tie.coef_[:]=0; _tie.intercept_[:]=0\nassert _tie.predict([[0,0]])[0]==0 and _tie.predict_proba([[0,0]])[0,1]==.5\n"
+      },
+      "independent": {
+        "goal": "Implement fit_training(rows) using only training rows and forward(rows, weights, intercept, threshold) without label inputs. Return ordered probability and decision lists with safe extremes and no mutation. Choose policy_threshold in your code after inspecting the library probabilities; meet the same capacity requirement for this fitted model (at least two failures detected, at most one false alarm). A workspace threshold is only a starting hypothesis.",
+        "starter": "import math\nfrom sklearn.linear_model import LogisticRegression\n\n# Return a model fitted only on training rows, columns [x,z].\n# Use max_iter=1000 and random_state=0 for reproducible checks.\ndef fit_training(rows):\n    raise NotImplementedError('Choose the data allowed to influence fitting')\n\n# Implement the forward calculation yourself. Do not call model.predict here.\n# Return (list_of_probabilities, list_of_labels), preserving row order.\n# Do not use row['y'] to compute a probability. Use a safe sigmoid.\ndef forward(rows, weights, intercept, threshold):\n    raise NotImplementedError('Measurements -> score -> probability -> decision')\n\nmodel = fit_training(rows)\nvalidation = [r for r in rows if r['split']=='validation']\n# This is a starting hypothesis, not an answer. Inspect probabilities and\n# choose a policy for this fitted model and the stated inspection capacity.\npolicy_threshold = settings['threshold']\nprobabilities, labels = forward(validation, model.coef_[0], model.intercept_[0], policy_threshold)\nprint('Coefficients:', model.coef_, 'Intercept:', model.intercept_)\nprint('Probabilities:', probabilities, 'Decisions:', labels)\n# Inspect actual labels to count mistakes. Compare a policy for the stated capacity.\n",
+        "solution": "import math\nfrom sklearn.linear_model import LogisticRegression\n\ndef fit_training(rows):\n    train = [r for r in rows if r['split'] == 'train']\n    return LogisticRegression(max_iter=1000, random_state=0).fit(\n        [[r['x'], r['z']] for r in train], [r['y'] for r in train])\n\ndef forward(rows, weights, intercept, threshold):\n    probabilities, labels = [], []\n    for r in rows:\n        z = intercept + weights[0]*r['x'] + weights[1]*r['z']\n        if z >= 0:\n            p = 1/(1+math.exp(-z))\n        else:\n            e = math.exp(z)\n            p = e/(1+e)\n        probabilities.append(p)\n        labels.append(int(p >= threshold))\n    return probabilities, labels\n\nmodel = fit_training(rows)\nvalidation = [r for r in rows if r['split'] == 'validation']\n# Reassess the decision policy for THIS fitted model's probabilities.\npolicy_threshold = 0.6\nprobabilities, labels = forward(validation, model.coef_[0], model.intercept_[0], policy_threshold)\nprint('Independent coefficients:', model.coef_, model.intercept_)\nprint('Threshold policy:', policy_threshold)\nfor r,p,y in zip(validation, probabilities, labels):\n    print(r['id'], 'estimated p(FAIL)', round(p,3), 'decision', y, 'actual', r['y'])\nprint('False alarms:', sum(y==1 and r['y']==0 for r,y in zip(validation,labels)))\nprint('Missed failures:', sum(y==0 and r['y']==1 for r,y in zip(validation,labels)))\n",
+        "tests": "import copy, math, numpy as np\nfrom sklearn.linear_model import LogisticRegression as _LR\n_train=[r for r in rows if r['split']=='train']\n_expected=_LR(max_iter=1000,random_state=0).fit([[r['x'],r['z']] for r in _train],[r['y'] for r in _train])\nassert np.allclose(model.coef_,_expected.coef_) and np.allclose(model.intercept_,_expected.intercept_)\n_changed=copy.deepcopy(rows)\nfor r in _changed:\n    if r['split']=='validation': r.update(x=999,z=-999,y=1-r['y'])\n_m=fit_training(_changed)\nassert np.allclose(_m.coef_,_expected.coef_) and np.allclose(_m.intercept_,_expected.intercept_), 'Held-aside rows must not influence fitting.'\n_r=[{'x':2,'z':1},{'x':0,'z':0},{'x':-1000,'z':0},{'x':1000,'z':0}]\n_before=copy.deepcopy(_r)\n_p,_y=forward(_r,[1,-2],0,.5)\nassert _r==_before and np.allclose(_p,[.5,.5,0,1]) and list(_y)==[1,1,0,1]\n_p2,_y2=forward(_r,[1,-2],0,.7)\nassert np.allclose(_p,_p2) and list(_y2)==[0,0,0,1], 'Threshold changes labels, not probabilities.'\n_p3,_y3=forward([{'x':3,'z':1,'y':1}],[-1,2],.5,.4)\nassert math.isclose(_p3[0],1/(1+math.exp(.5)),abs_tol=1e-12) and list(_y3)==[0]\nassert forward([],[-1,2],0,.5)==([],[])\nassert .05 <= policy_threshold <= .95\n_val=[r for r in rows if r['split']=='validation']\n_expected_p=_expected.predict_proba([[r['x'],r['z']] for r in _val])[:,list(_expected.classes_).index(1)]\nassert np.allclose(probabilities,_expected_p), 'Report probabilities from your fitted training-only model.'\nassert np.array_equal(labels,(_expected_p>=policy_threshold).astype(int))\n_tp=sum(y==1 and r['y']==1 for y,r in zip(labels,_val))\n_fp=sum(y==1 and r['y']==0 for y,r in zip(labels,_val))\nassert _tp>=2 and _fp<=1, 'Reconsider the library model policy: detect at least two failures with at most one false alarm. Inspect its own probabilities, not the teaching model counts.'\n"
+      }
+    }
+  }
+}

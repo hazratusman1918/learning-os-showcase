@@ -1,0 +1,695 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-eda",
+  "simple": [
+    "Exploratory data analysis is a conversation with a dataset. Start with a question, inspect what the rows represent, and then look for evidence that could answer it.",
+    "A useful finding includes the population, the measured quantity and a limitation. A table of describe results is a tool, not a conclusion."
+  ],
+  "why": "A neat average can be misleading if records are missing, duplicated, out of range or drawn from a narrow period.",
+  "takeaway": "Question → audit → summarize → challenge → explain.",
+  "objectives": [
+    "Build an inspection-led analysis with a coverage statement.",
+    "Return an audit dictionary: rows, missing_amount, negative_amount and distinct_customers. Do not clean before reporting."
+  ],
+  "mentalModel": "Question → audit → summarize → challenge → explain.",
+  "vocabulary": [
+    [
+      "Distribution",
+      "How values are spread across possible magnitudes."
+    ],
+    [
+      "Coverage",
+      "Which intended records have usable measurements."
+    ],
+    [
+      "Limitation",
+      "A reason the conclusion should not be generalized further."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "describe is a complete EDA workflow.",
+      "correction": "It omits the domain question, many data-quality issues and interpretation."
+    },
+    {
+      "belief": "A pattern proves a cause.",
+      "correction": "Observed associations do not establish causation or future behavior."
+    }
+  ],
+  "depth": {
+    "detailed": "Ask what one row represents and which period it covers. Inspect head/tail, shape, dtypes, missing counts and key uniqueness. Examine numeric ranges and category frequencies; inspect suspicious records. Summarize only after stating which rows qualify.",
+    "technical": "Synthetic practice data have designed patterns, not evidence about actual customers. Avoid overgeneralizing. Averages should be reported with counts and relevant variation; subgroup comparisons may reflect different coverage or mix."
+  },
+  "worked": {
+    "filename": "pd-eda.py",
+    "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/sales.csv\")\namount = df[\"amount\"]\nsummary = amount.agg([\"count\", \"min\", \"max\"])\nprint(summary.to_dict())",
+    "output": "{'count': 60, 'min': 100, 'max': 900}",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "It omits the domain question, many data-quality issues and interpretation."
+      },
+      {
+        "title": "Load sixty fictional order records",
+        "syntax": "Load sixty fictional order records. Our question is the amount range and observed coverage.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Observed associations do not establish causation or future behavior."
+      },
+      {
+        "title": "Select the measurement before summarizing it.",
+        "syntax": "Select the measurement before summarizing it.",
+        "state": "Inspect df and amount. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "Observed associations do not establish causation or future behavior."
+      },
+      {
+        "title": "Report observed coverage and extremes as the first evidence for the question.",
+        "syntax": "Report observed coverage and extremes as the first evidence for the question.",
+        "state": "summary labels answers count, min and max. The preview shows only a few rows; calculation uses the full Series.",
+        "returned": "Series",
+        "misunderstanding": "It omits the domain question, many data-quality issues and interpretation.",
+        "before": "amount contains values from the sales file."
+      },
+      {
+        "title": "Read the three different quantities, without treating them as a complete conclusion.",
+        "syntax": "Read the three different quantities, without treating them as a complete conclusion.",
+        "state": "Inspect summary. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Observed associations do not establish causation or future behavior."
+      }
+    ],
+    "notice": [
+      "summary labels answers count, min and max. The preview shows only a few rows; calculation uses the full Series.",
+      "Question → audit → summarize → challenge → explain."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Question → audit → summarize → challenge → explain.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Load sixty fictional order records",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                60,
+                5
+              ],
+              "columns": [
+                "order_id",
+                "customer_id",
+                "product_id",
+                "amount",
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  "P1",
+                  100,
+                  "2025-01-01"
+                ],
+                [
+                  2,
+                  2,
+                  "P2",
+                  200,
+                  "2025-01-02"
+                ],
+                [
+                  3,
+                  3,
+                  "P3",
+                  300,
+                  "2025-01-03"
+                ],
+                [
+                  4,
+                  4,
+                  "P4",
+                  400,
+                  "2025-01-04"
+                ],
+                [
+                  5,
+                  5,
+                  "P5",
+                  500,
+                  "2025-01-05"
+                ],
+                [
+                  6,
+                  1,
+                  "P1",
+                  600,
+                  "2025-01-06"
+                ],
+                [
+                  7,
+                  2,
+                  "P2",
+                  700,
+                  "2025-01-07"
+                ],
+                [
+                  8,
+                  3,
+                  "P3",
+                  800,
+                  "2025-01-08"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load sixty fictional order records. Our question is the amount range and observed coverage."
+        },
+        {
+          "operation": "Select the measurement before summarizing it.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                60,
+                5
+              ],
+              "columns": [
+                "order_id",
+                "customer_id",
+                "product_id",
+                "amount",
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  "P1",
+                  100,
+                  "2025-01-01"
+                ],
+                [
+                  2,
+                  2,
+                  "P2",
+                  200,
+                  "2025-01-02"
+                ],
+                [
+                  3,
+                  3,
+                  "P3",
+                  300,
+                  "2025-01-03"
+                ],
+                [
+                  4,
+                  4,
+                  "P4",
+                  400,
+                  "2025-01-04"
+                ],
+                [
+                  5,
+                  5,
+                  "P5",
+                  500,
+                  "2025-01-05"
+                ],
+                [
+                  6,
+                  1,
+                  "P1",
+                  600,
+                  "2025-01-06"
+                ],
+                [
+                  7,
+                  2,
+                  "P2",
+                  700,
+                  "2025-01-07"
+                ],
+                [
+                  8,
+                  3,
+                  "P3",
+                  800,
+                  "2025-01-08"
+                ]
+              ]
+            },
+            {
+              "label": "amount",
+              "type": "Series",
+              "shape": [
+                60
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  300
+                ],
+                [
+                  400
+                ],
+                [
+                  500
+                ],
+                [
+                  600
+                ],
+                [
+                  700
+                ],
+                [
+                  800
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Select the measurement before summarizing it."
+        },
+        {
+          "operation": "Report observed coverage and extremes as the first evidence for the question.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                3
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "count",
+                "min",
+                "max"
+              ],
+              "rows": [
+                [
+                  60
+                ],
+                [
+                  100
+                ],
+                [
+                  900
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Report observed coverage and extremes as the first evidence for the question."
+        },
+        {
+          "operation": "Read the three different quantities, without treating them as a complete conclusion.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                3
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "count",
+                "min",
+                "max"
+              ],
+              "rows": [
+                [
+                  60
+                ],
+                [
+                  100
+                ],
+                [
+                  900
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read the three different quantities, without treating them as a complete conclusion."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the report if coverage is omitted. What information is lost?",
+    "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/sales.csv\")\namount = df[\"amount\"]\nsummary = amount.agg([\"min\", \"max\"])\nprint(summary.to_dict())",
+    "output": "{'min': 100, 'max': 900}",
+    "tests": "assert True",
+    "options": [
+      "The range stays the same, but the report no longer says how many observations support it.",
+      "Dropping count changes the observed range."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The range stays the same, but the report no longer says how many observations support it.",
+      "The range stays the same, but the report no longer says how many observations support it."
+    ]
+  },
+  "implementation": {
+    "goal": "Return an audit dictionary: rows, missing_amount, negative_amount and distinct_customers. Do not clean before reporting.",
+    "known": [
+      "Inspection, missingness and grouping",
+      "Local CSVs"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return an audit dictionary: rows, missing_amount, negative_amount and distinct_customers. Do not clean before reporting.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Measure coverage and suspicious values before filtering.",
+      "Count distinct customers separately from rows.",
+      "Return the observations as an audit."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return {\"rows\": len(df), \"missing_amount\": int(df[\"amount\"].isna().sum()), \"negative_amount\": int((df[\"amount\"] < 0).sum()), \"distinct_customers\": int(df[\"customer_id\"].nunique())}",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [10., None, -5.], \"customer_id\": [1, 1, 2]})\nbefore = df.copy()\nassert solve(df) == {\"rows\": 3, \"missing_amount\": 1, \"negative_amount\": 1, \"distinct_customers\": 2}\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df) == {\"rows\": 3, \"missing_amount\": 1, \"negative_amount\": 1, \"distinct_customers\": 2}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Exploratory data analysis starts with a question, inspects relevant records and compares summaries to find issues and patterns."
+      },
+      {
+        "title": "Direction",
+        "text": "Measure coverage and suspicious values before filtering."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Measure coverage and suspicious values before filtering.\nCount distinct customers separately from rows.\nReturn the observations as an audit."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    amount = df[\"amount\"]\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "State the question and population first. Check columns, missingness and grouped totals before interpreting them. Correlation means values vary together; it does not establish a cause."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return per-product order count, amount median and amount total from the sales table. Preserve the source.",
+    "known": [
+      "Inspection, missingness and grouping",
+      "Local CSVs"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return per-product order count, amount median and amount total from the sales table. Preserve the source.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Group by product, not by the measured amount.",
+      "Report support, a typical amount and a total together."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.groupby(\"product_id\")[\"amount\"].agg([\"count\", \"median\", \"sum\"])",
+    "tests": "import pandas as pd\ndf = pd.read_csv(\"/datasets/sales.csv\")\nbefore = df.copy()\nr = solve(df)\nassert r[\"count\"].sum() == 60\nassert r[\"sum\"].sum() == df[\"amount\"].sum()\nassert len(r) == 5\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert r[\"count\"].sum() == 60",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"sum\"].sum() == df[\"amount\"].sum()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(r) == 5",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Question → audit → summarize → challenge → explain."
+      },
+      {
+        "title": "Direction",
+        "text": "Group by product, not by the measured amount."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Group by product, not by the measured amount.\nReport support, a typical amount and a total together."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    return df.groupby(\"product_id\")[\"amount\"].agg([\"count\", \"median\", \"sum\"])\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "A neat average can be misleading if records are missing, duplicated, out of range or drawn from a narrow period. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Challenge a neat summary",
+      "question": "This experiment deliberately inserts an extreme amount using .loc[row label, column label]. The comparison > 10000 marks a review threshold, not proof of error. Sum counts flagged records. Is the extreme value an error? What source information would you request before deleting it?",
+      "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/sales.csv\")\ndf.loc[0, \"amount\"] = 999999\nprint(int(df[\"amount\"].max()))\nprint(int((df[\"amount\"] > 10000).sum()))",
+      "tests": "assert (df[\"amount\"] > 10000).sum() == 1"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    clean = df.dropna()\n    return {\"rows\": len(clean), \"missing_amount\": 0, \"negative_amount\": 0, \"distinct_customers\": len(clean)}\ndf = pd.DataFrame({\"amount\": [10., None, -5.], \"customer_id\": [1, 1, 2]})\nprint(solve(df))",
+    "starter": "import pandas as pd\ndef solve(df):\n    clean = df.dropna()\n    return {\"rows\": len(clean), \"missing_amount\": 0, \"negative_amount\": 0, \"distinct_customers\": len(clean)}",
+    "observedOutput": "{'rows': 2, 'missing_amount': 0, 'negative_amount': 0, 'distinct_customers': 2}",
+    "prompt": "The audit reports no missing values because they were deleted first. Why is this circular?",
+    "explanation": "Auditing cleaned data hides exclusions. Measure raw-data quality first, then report the cleaning decisions and their effects separately."
+  },
+  "reflection": "Write a three-sentence finding: question, numerical evidence, and a limitation. Avoid causal claims.",
+  "reflectionChecks": [
+    "Build an inspection-led analysis with a coverage statement.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "A useful EDA finding should include…",
+    "options": [
+      "Only a describe table.",
+      "A question, evidence with coverage, and a limitation.",
+      "Every available method output."
+    ],
+    "correct": 1,
+    "explanation": "A question, evidence with coverage, and a limitation."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/basics.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "What should happen before drawing a conclusion from group means?",
+    "reference": "Check record grain, missingness, outliers, group counts and the relevant population; then consider alternative explanations."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Before reporting sales, ask how many amounts are observed and how large or small they are.",
+      "explanation": [
+        "Exploratory data analysis starts with a question, inspects relevant records and compares summaries to find issues and patterns.",
+        "A minimum or maximum is a clue, not an explanation. Check records and coverage before claiming why a pattern happened."
+      ],
+      "bridge": "Remember aggregation: count, min and max answer different questions about the same values.",
+      "terms": [
+        [
+          "EDA",
+          "Exploratory data analysis: investigate with questions and checks."
+        ],
+        [
+          "Coverage",
+          "How much relevant data is available."
+        ],
+        [
+          "Extreme value",
+          "A low or high value needing investigation."
+        ]
+      ],
+      "worked": "Load the bundled sales file. .agg([\"count\", \"min\", \"max\"]) compares coverage and range in amount without changing records.",
+      "practice": "State the question and population first. Check columns, missingness and grouped totals before interpreting them. Correlation means values vary together; it does not establish a cause.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "amount contains values from the sales file.",
+          "operation": "summary = amount.agg([\"count\", \"min\", \"max\"])",
+          "result": "summary labels answers count, min and max. The preview shows only a few rows; calculation uses the full Series.",
+          "tables": [
+            {
+              "label": "amount",
+              "type": "Series",
+              "shape": [
+                60
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  300
+                ],
+                [
+                  400
+                ],
+                [
+                  500
+                ]
+              ]
+            },
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                3
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "count",
+                "min",
+                "max"
+              ],
+              "rows": [
+                [
+                  60
+                ],
+                [
+                  100
+                ],
+                [
+                  900
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,2086 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-text-files",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A text-file workflow must choose where to write, how to encode text and when the file handle should close.",
+      "explanation": [
+        "A text-file workflow must choose where to write, how to encode text and when the file handle should close."
+      ],
+      "bridge": "Follow the path into a temporary workspace, then trace replacement, append mode and the managed read block.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "UTF-8",
+          "A common text encoding specified when opening a file."
+        ],
+        [
+          "write_text",
+          "Creates or replaces complete text contents."
+        ],
+        [
+          "Append mode",
+          "Mode a adds text after the existing contents."
+        ],
+        [
+          "with",
+          "Scopes a resource and closes it when the block ends."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Text files store encoded characters. A with block manages an open file and closes it on exit; write_text replaces contents, append mode adds to them, and explicit UTF-8 keeps text handling predictable.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "Reading and writing files is a common program boundary. Correct resource cleanup, encoding and write mode protect data and avoid leaked file handles.",
+  "takeaway": "Text files store encoded characters. A with block manages an open file and closes it on exit; write_text replaces contents, append mode adds to them, and explicit UTF-8 keeps text handling predictable.",
+  "objectives": [
+    "UTF-8 text",
+    "read and write modes",
+    "append versus replace",
+    "with and resource cleanup",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "Open a resource for one indented block, move characters into or out of it, then let the context manager close it.",
+  "vocabulary": [
+    [
+      "UTF-8",
+      "A widely used encoding that converts text to bytes and back."
+    ],
+    [
+      "File object",
+      "An open handle used to read or write a file."
+    ],
+    [
+      "Context manager",
+      "An object that starts and cleans up a managed operation."
+    ],
+    [
+      "with",
+      "A statement that bounds a resource’s lifetime."
+    ],
+    [
+      "Append mode",
+      "Open mode \"a\" that writes after existing content."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "write_text always appends.",
+      "correction": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+    },
+    {
+      "belief": "A file stays open after leaving with.",
+      "correction": "The context manager closes it when execution leaves the block."
+    },
+    {
+      "belief": "strip() is required to read lines.",
+      "correction": "strip() changes whitespace; choose it only when removing that whitespace is intended."
+    },
+    {
+      "belief": "Text encoding can be left to machine defaults.",
+      "correction": "Use encoding=\"utf-8\" consistently for portable text."
+    }
+  ],
+  "depth": {
+    "detailed": "Text files store encoded characters. A with block manages an open file and closes it on exit; write_text replaces contents, append mode adds to them, and explicit UTF-8 keeps text handling predictable. Reading and writing files is a common program boundary. Correct resource cleanup, encoding and write mode protect data and avoid leaked file handles.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-text-files.py",
+    "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"log.txt\"\n    path.write_text(\"Started\\n\", encoding=\"utf-8\")\n    with path.open(\"a\", encoding=\"utf-8\") as file:\n        file.write(\"Finished\\n\")\n    with path.open(encoding=\"utf-8\") as file:\n        lines = file.read().splitlines()\n    print(lines[0])\n    print(lines[1])",
+    "output": "Started\nFinished",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Started\",\"Finished\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Import path support",
+        "syntax": "Path composes the temporary folder and filename.",
+        "state": "A file path can be built without manual separators.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Import a safe workspace",
+        "syntax": "TemporaryDirectory gives this example a disposable folder.",
+        "state": "Practice will not overwrite an ordinary file.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Begin workspace lifetime",
+        "syntax": "with guarantees the temporary folder is removed on exit.",
+        "state": "folder contains the isolated example location.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Name the text file",
+        "syntax": "The path is inside the temporary folder.",
+        "state": "path points to log.txt.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Write initial UTF-8 text",
+        "syntax": "write_text creates or replaces the complete contents.",
+        "state": "The file contains Started and its newline.",
+        "returned": "Text is written to the named path using the selected encoding.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Open for append",
+        "syntax": "Mode a moves the write position to the end.",
+        "state": "Existing content remains in place.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Add a second line",
+        "syntax": "write stores the supplied characters, including the newline.",
+        "state": "Finished follows Started.",
+        "returned": "The next line can use this state or continue the current file workflow.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Open for reading",
+        "syntax": "The append handle has closed; a fresh read handle opens.",
+        "state": "The file can now be read as UTF-8 text.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Read and separate lines",
+        "syntax": "read() returns all text; splitlines() removes line separators.",
+        "state": "lines contains two ordinary strings.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Display the first saved value",
+        "syntax": "The file is closed, but a list of strings remains available.",
+        "state": "Started is printed.",
+        "returned": "Displayed output includes: Started",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      },
+      {
+        "title": "Display the next value",
+        "syntax": "The second stored string is still available.",
+        "state": "Finished is printed.",
+        "returned": "Displayed output includes: Finished",
+        "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "One file, three managed operations",
+      "caption": "A safe temporary path is written, appended to, read, then automatically cleaned up.",
+      "frames": [
+        {
+          "description": "Import path support",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "Path composes the temporary folder and",
+                "filename."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Import path support"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "A file path can be built without",
+                "manual separators."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Path composes the temporary folder and filename.",
+            "state": "A file path can be built without manual separators.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Import a safe workspace",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "TemporaryDirectory gives this example",
+                "a disposable folder."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Import a safe workspace"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "Practice will not overwrite an",
+                "ordinary file."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "TemporaryDirectory gives this example a disposable folder.",
+            "state": "Practice will not overwrite an ordinary file.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Begin workspace lifetime",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "with guarantees the temporary folder",
+                "is removed on exit."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Begin workspace lifetime"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "folder contains the isolated example",
+                "location."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "with guarantees the temporary folder is removed on exit.",
+            "state": "folder contains the isolated example location.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Name the text file",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "path = Path(folder) / \"log.txt\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "The path is inside the temporary",
+                "folder."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Name the text file"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "path points to log.txt."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    path = Path(folder) / \"log.txt\"",
+            "syntax": "The path is inside the temporary folder.",
+            "state": "path points to log.txt.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Write initial UTF-8 text",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "path.write_text(\"Started\\n\",",
+                "encoding=\"utf-8\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "write_text creates or replaces the",
+                "complete contents."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Write initial UTF-8 text"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "The file contains Started and its",
+                "newline."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "Text is written to the named path",
+                "using the selected encoding."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    path.write_text(\"Started\\n\", encoding=\"utf-8\")",
+            "syntax": "write_text creates or replaces the complete contents.",
+            "state": "The file contains Started and its newline.",
+            "returned": "Text is written to the named path using the selected encoding.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Open for append",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "with path.open(\"a\", encoding=\"utf-8\")",
+                "as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "Mode a moves the write position to the",
+                "end."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Open for append"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "Existing content remains in place."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with path.open(\"a\", encoding=\"utf-8\") as file:",
+            "syntax": "Mode a moves the write position to the end.",
+            "state": "Existing content remains in place.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Add a second line",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "file.write(\"Finished\\n\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "write stores the supplied characters,",
+                "including the newline."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Add a second line"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "Finished follows Started."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "The next line can use this state or",
+                "continue the current file workflow."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        file.write(\"Finished\\n\")",
+            "syntax": "write stores the supplied characters, including the newline.",
+            "state": "Finished follows Started.",
+            "returned": "The next line can use this state or continue the current file workflow.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Open for reading",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "with path.open(encoding=\"utf-8\") as",
+                "file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "The append handle has closed; a fresh",
+                "read handle opens."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Open for reading"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "The file can now be read as UTF-8",
+                "text."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with path.open(encoding=\"utf-8\") as file:",
+            "syntax": "The append handle has closed; a fresh read handle opens.",
+            "state": "The file can now be read as UTF-8 text.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Read and separate lines",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "lines = file.read().splitlines()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "read() returns all text; splitlines()",
+                "removes line separators."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Read and separate lines"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "lines contains two ordinary strings."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        lines = file.read().splitlines()",
+            "syntax": "read() returns all text; splitlines() removes line separators.",
+            "state": "lines contains two ordinary strings.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Display the first saved value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(lines[0])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "The file is closed, but a list of",
+                "strings remains available."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Display the first saved value"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "Started is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "Displayed output includes: Started"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(lines[0])",
+            "syntax": "The file is closed, but a list of strings remains available.",
+            "state": "Started is printed.",
+            "returned": "Displayed output includes: Started",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        },
+        {
+          "description": "Display the next value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "print(lines[1])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Path / workspace",
+              "lines": [
+                "The second stored string is still",
+                "available."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "File operation",
+              "lines": [
+                "Display the next value"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current file state",
+              "lines": [
+                "Finished is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Effect / next file step",
+              "lines": [
+                "Displayed output includes: Finished"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "names the file",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "opens inside with",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read or written",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(lines[1])",
+            "syntax": "The second stored string is still available.",
+            "state": "Finished is printed.",
+            "returned": "Displayed output includes: Finished",
+            "misunderstanding": "write_text replaces the existing contents; use mode \"a\" when old text must remain."
+          }
+        }
+      ]
+    },
+    "question": "When is the file closed, and can Python still read the list afterwards?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"note.txt\"\n    path.write_text(\"old\\n\", encoding=\"utf-8\")\n    with path.open(\"a\", encoding=\"utf-8\") as file:\n        file.write(\"new\\n\")\n    print(path.read_text(encoding=\"utf-8\").strip().replace(\"\\n\", \" / \"))",
+    "output": "old / new",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"old / new\"], \"Check each displayed line and its order.\"",
+    "prompt": "Does append mode preserve the first line?",
+    "options": [
+      "It keeps old and adds new.",
+      "It replaces old with new.",
+      "It deletes the file before writing."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: append mode writes after existing characters.",
+      "That is replacement behavior, not append.",
+      "Append mode preserves existing contents."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "In a temporary folder, write draft, append reviewed on a new line, then display both lines with a vertical bar between them.",
+    "filename": "py-text-files.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Create a path, write, append and display the file",
+    "solution": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"status.txt\"\n    path.write_text(\"draft\\n\", encoding=\"utf-8\")\n    with path.open(\"a\", encoding=\"utf-8\") as file:\n        file.write(\"reviewed\\n\")\n    text = path.read_text(encoding=\"utf-8\")\n    print(text.strip().replace(\"\\n\", \" | \"))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"draft | reviewed\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"draft | reviewed\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Keep the practice file inside TemporaryDirectory."
+      },
+      {
+        "title": "Inputs",
+        "text": "write_text creates the initial line."
+      },
+      {
+        "title": "Plan",
+        "text": "Open with mode \"a\" to preserve existing content."
+      },
+      {
+        "title": "Small example",
+        "text": "Read the text, then replace newlines only for display.",
+        "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"status.txt\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution shows safe create, append and read steps."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "In a TemporaryDirectory write alpha and a newline to sequence.txt in UTF-8, then append beta and a newline. Read back the complete string as text. Print its line count, then its character count including both newlines.",
+    "filename": "py-text-files-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Preserve line endings while measuring the text",
+    "solution": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"sequence.txt\"\n    path.write_text(\"alpha\\n\", encoding=\"utf-8\")\n    with path.open(\"a\", encoding=\"utf-8\") as file:\n        file.write(\"beta\\n\")\n    text = path.read_text(encoding=\"utf-8\")\nprint(len(text.splitlines()))\nprint(len(text))",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['2', '11'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    env,lines,files=observe(literals={\"beta\\n\":\"caféine\\n\",\"beta\":\"caféine\"})\n    assert files.get(\"sequence.txt\")==env.get(\"text\")==\"alpha\\ncaféine\\n\", \"Preserve both lines in the UTF-8 file and read them back.\"\n    assert lines==[\"2\",\"14\"], \"Count characters including both newlines.\"\n    assert any(isinstance(n,ast.Call) and any(isinstance(v,ast.Constant) and v.value in (\"a\",\"at\",\"a+\",\"a+t\",\"at+\") for v in [*n.args,*(k.value for k in n.keywords)]) for n in ast.walk(ast.parse(__learning_source__))), \"Open in append mode for the second write.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['2', '11'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    env,lines,files=observe(literals={\"beta\\n\":\"caféine\\n\",\"beta\":\"caféine\"})\n    assert files.get(\"sequence.txt\")==env.get(\"text\")==\"alpha\\ncaféine\\n\", \"Preserve both lines in the UTF-8 file and read them back.\"\n    assert lines==[\"2\",\"14\"], \"Count characters including both newlines.\"\n    assert any(isinstance(n,ast.Call) and any(isinstance(v,ast.Constant) and v.value in (\"a\",\"at\",\"a+\",\"a+t\",\"at+\") for v in [*n.args,*(k.value for k in n.keywords)]) for n in ast.walk(ast.parse(__learning_source__))), \"Open in append mode for the second write.\"\n_verify_learning_task()",
+        "meaning": "The file and text must agree. A longer second line with a non-ASCII character changes the character count."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Keep the final newline in the saved string."
+      },
+      {
+        "title": "Inputs",
+        "text": "Append beta plus its newline."
+      },
+      {
+        "title": "Plan",
+        "text": "splitlines() counts lines; len(text) counts characters."
+      },
+      {
+        "title": "Small example",
+        "text": "Do not strip the string before measuring it.",
+        "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"sequence.txt\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution preserves and measures the exact stored text."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Preserve a quoted comma",
+      "question": "Write a phrase containing a comma and read it back unchanged.",
+      "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"phrase.txt\"\n    path.write_text(\"read, then check\", encoding=\"utf-8\")\n    print(path.read_text(encoding=\"utf-8\"))",
+      "output": "read, then check",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"read, then check\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Count lines and characters",
+      "question": "Compare logical line count with the stored character count.",
+      "code": "text = \"one\\ntwo\\n\"\nprint(len(text.splitlines()))\nprint(len(text))",
+      "output": "2\n8",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"8\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Confirm closure",
+      "question": "Inspect the file.closed value before and after a managed block.",
+      "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"closed.txt\"\n    path.write_text(\"ready\", encoding=\"utf-8\")\n    with path.open(encoding=\"utf-8\") as file:\n        print(file.closed)\n    print(file.closed)",
+      "output": "False\nTrue",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\",\"True\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"log.txt\"\n    path.write_text(\"Started\\n\", encoding=\"utf-8\")\n    path.write_text(\"Finished\\n\", encoding=\"utf-8\")\n    print(path.read_text(encoding=\"utf-8\").strip())",
+    "starter": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"log.txt\"\n    path.write_text(\"Started\\n\", encoding=\"utf-8\")\n    path.write_text(\"Finished\\n\", encoding=\"utf-8\")\n    print(path.read_text(encoding=\"utf-8\").strip())",
+    "observedOutput": "Finished",
+    "prompt": "Keep Started, then append Finished on a new line. Print the two lines in order from log.txt.",
+    "explanation": "write_text replaces the whole file. Open with \"a\" and write the second line so the original remains.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Started', 'Finished'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    assert observe()[2].get(\"log.txt\")==\"Started\\nFinished\\n\", \"Check the saved lines, including the final newline.\"\n_verify_learning_task()"
+  },
+  "reflection": "When does write_text replace data, and when should you choose append mode? What does with guarantee for the file handle?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "The file contains \"cat\" with no newline. You append \"dog\\n\". How many lines does splitlines() return?",
+    "options": [
+      "One",
+      "Two",
+      "Three"
+    ],
+    "correct": 0,
+    "explanation": "Appending starts at the current end of the file. The only line break follows dog."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    },
+    {
+      "title": "Python Standard Library: io",
+      "url": "https://docs.python.org/3/library/io.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Rebuild a temporary UTF-8 text workflow that writes, appends, reads, then reports its line count.",
+    "reference": "Open a resource for one indented block, move characters into or out of it, then let the context manager close it. Text files store encoded characters. A with block manages an open file and closes it on exit; write_text replaces contents, append mode adds to them, and explicit UTF-8 keeps text handling predictable.",
+    "transfer": {
+      "goal": "Define log_event(path, event). Given a pathlib Path and a one-line string, append it as a UTF-8 line, creating the file if needed. Return the total number of lines after the update.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('log_event')\n    assert callable(f), \"Define the requested log_event function.\"\n    from pathlib import Path\n    from tempfile import TemporaryDirectory\n    with TemporaryDirectory() as root:\n        p=Path(root)/\"events.txt\"\n        assert f(p,\"café\")==1 and p.read_text(encoding=\"utf-8\")==\"café\\n\", \"Create a complete first line.\"\n        p.write_text(\"one\\ntwo\\n\",encoding=\"utf-8\")\n        assert f(p,\"三\")==3 and p.read_text(encoding=\"utf-8\")==\"one\\ntwo\\n三\\n\", \"Keep existing lines and count the new one.\"\n_verify_learning_task()"
+    }
+  }
+}

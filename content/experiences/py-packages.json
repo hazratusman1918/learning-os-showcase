@@ -1,0 +1,2577 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-packages",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A package groups related Python modules inside a named folder.",
+      "explanation": [
+        "A package groups related Python modules inside a named folder."
+      ],
+      "bridge": "Before the example, distinguish the package directory, its initializer, a submodule and the function callers import.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Package",
+          "A directory that groups importable modules."
+        ],
+        [
+          "Submodule",
+          "One module inside a package, such as study_tools.labels."
+        ],
+        [
+          "__init__.py",
+          "An initializer that can expose selected package names."
+        ],
+        [
+          "Relative import",
+          "An import such as from .labels import label within a package."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A package groups related modules under one importable project name.",
+    "No previous programming is required for the new idea. Read the names below, then trace the worked lines before running the example in the local Python runtime."
+  ],
+  "why": "As a project grows, one file can become crowded. A package gives related modules a folder and lets its initializer expose a small, deliberate public interface.",
+  "takeaway": "A package groups related modules under one importable project name.",
+  "objectives": [
+    "package directories",
+    "__init__.py",
+    "submodules",
+    "relative imports",
+    "public API",
+    "Predict and explain a changed case",
+    "Build a small reusable or repeatable workflow independently"
+  ],
+  "mentalModel": "A package is a directory of modules. __init__.py can expose selected names; a submodule stores a focused responsibility, and imports connect them.",
+  "vocabulary": [
+    [
+      "Package",
+      "A folder grouping importable modules under a package name."
+    ],
+    [
+      "Submodule",
+      "A module stored within a package, such as study_tools.labels."
+    ],
+    [
+      "__init__.py",
+      "A package initialization file that may expose selected names."
+    ],
+    [
+      "Relative import",
+      "An import such as from .labels import label, resolved from the current package."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every function belongs in __init__.py.",
+      "correction": "Keep implementations in focused submodules; expose a small API when useful."
+    },
+    {
+      "belief": "A package and a module are the same file shape.",
+      "correction": "A module is one file; a package groups modules under a directory name."
+    },
+    {
+      "belief": "Relative imports work from every context.",
+      "correction": "Relative imports are for code running as part of a package; use a clear entry point for an application."
+    }
+  ],
+  "depth": {
+    "detailed": "A package groups related modules under one importable project name. As a project grows, one file can become crowded. A package gives related modules a folder and lets its initializer expose a small, deliberate public interface.",
+    "technical": "Examples use the bundled Python runtime and small isolated inputs. Terminal commands are project setup guidance; the browser lesson runner does not install packages or change the learner’s machine. Imports, metadata and environment behavior are explained separately so setup assumptions stay visible."
+  },
+  "worked": {
+    "filename": "py-packages.py",
+    "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"study_tools\"\n    package.mkdir()\n    (package / \"__init__.py\").write_text(\"from .labels import label\\n\", encoding=\"utf-8\")\n    (package / \"labels.py\").write_text(\"def label(topic):\\n    return 'Study: ' + topic\\n\", encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    from study_tools import label\n    print(label(\"Python\"))\n    sys.path.remove(folder)\n    sys.modules.pop(\"study_tools\", None)\n    sys.modules.pop(\"study_tools.labels\", None)",
+    "output": "Study: Python",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Study: Python\"], \"Check the output and its order.\"",
+    "steps": [
+      {
+        "title": "Load import support",
+        "syntax": "Load the sys module and bind it as sys.",
+        "state": "sys is available in the current module namespace.",
+        "returned": "The module name sys can now qualify its public tools.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Import path tools",
+        "syntax": "Select Path from pathlib; selected names enter this module directly.",
+        "state": "Path is available without a module prefix.",
+        "returned": "The import binds Path from pathlib.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Create an isolated workspace",
+        "syntax": "Select TemporaryDirectory from tempfile; selected names enter this module directly.",
+        "state": "TemporaryDirectory is available without a module prefix.",
+        "returned": "The import binds TemporaryDirectory from tempfile.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Open a temporary project",
+        "syntax": "Enter TemporaryDirectory() as folder; its cleanup runs when the indented block exits.",
+        "state": "folder is bound for the managed block.",
+        "returned": "The resource stays open only inside its with block.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Choose the package directory",
+        "syntax": "Evaluate Path(folder) / \"study_tools\" first, then bind package.",
+        "state": "package now records Path(folder) / \"study_tools\".",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Create its folder",
+        "syntax": "Create its folder: package.mkdir()",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Expose a public name",
+        "syntax": "Expose a public name: (package / \"__init__.py\").write_text(\"from .labels import label\\n\", encoding=\"utf-8\")",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Define the submodule",
+        "syntax": "Define the submodule: (package / \"labels.py\").write_text(\"def label(topic):\\n    return 'Study: ' + topic\\n\", encoding=\"utf-8\")",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Add the project root to search",
+        "syntax": "Add the project root to search: sys.path.insert(0, folder)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Import the public function",
+        "syntax": "Select label from study_tools; selected names enter this module directly.",
+        "state": "label is available without a module prefix.",
+        "returned": "The import binds label from study_tools.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Call the function",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "This display happens when the containing function or loop runs.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Restore the search path",
+        "syntax": "Restore the search path: sys.path.remove(folder)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Clear package cache",
+        "syntax": "Clear package cache: sys.modules.pop(\"study_tools\", None)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      },
+      {
+        "title": "Clear submodule cache",
+        "syntax": "Clear submodule cache: sys.modules.pop(\"study_tools.labels\", None)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+      }
+    ],
+    "notice": [
+      "Follow each imported name or project file into the result it enables.",
+      "Distinguish lesson Python code from commands that belong in a project terminal."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A package connects focused modules",
+      "caption": "Follow the package folder into a submodule, then trace an exported function to its caller.",
+      "frames": [
+        {
+          "description": "Load import support",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import sys"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: module · sys → module sys"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Load the sys module and bind it as",
+                "sys."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "sys is available in the current module",
+                "namespace."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The module name sys can now qualify",
+                "its public tools."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import sys",
+            "syntax": "Load the sys module and bind it as sys.",
+            "state": "sys is available in the current module namespace.",
+            "returned": "The module name sys can now qualify its public tools.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Import path tools",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: module · sys → module sys ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Select Path from pathlib; selected",
+                "names enter this module directly."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Path is available without a module",
+                "prefix."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The import binds Path from pathlib."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Select Path from pathlib; selected names enter this module directly.",
+            "state": "Path is available without a module prefix.",
+            "returned": "The import binds Path from pathlib.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Create an isolated workspace",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: module · sys → module sys ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Select TemporaryDirectory from",
+                "tempfile; selected names enter this"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "TemporaryDirectory is available",
+                "without a module prefix."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The import binds TemporaryDirectory",
+                "from tempfile."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "Select TemporaryDirectory from tempfile; selected names enter this module directly.",
+            "state": "TemporaryDirectory is available without a module prefix.",
+            "returned": "The import binds TemporaryDirectory from tempfile.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Open a temporary project",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: module · Path → pathlib.Path"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Enter TemporaryDirectory() as folder;",
+                "its cleanup runs when the indented"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "folder is bound for the managed block."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The resource stays open only inside",
+                "its with block."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "Enter TemporaryDirectory() as folder; its cleanup runs when the indented block exits.",
+            "state": "folder is bound for the managed block.",
+            "returned": "The resource stays open only inside its with block.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Choose the package directory",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "package = Path(folder) / \"study_tools\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Evaluate Path(folder) / \"study_tools\"",
+                "first, then bind package."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "package now records Path(folder) /",
+                "\"study_tools\"."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    package = Path(folder) / \"study_tools\"",
+            "syntax": "Evaluate Path(folder) / \"study_tools\" first, then bind package.",
+            "state": "package now records Path(folder) / \"study_tools\".",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Create its folder",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "package.mkdir()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Create its folder: package.mkdir()"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    package.mkdir()",
+            "syntax": "Create its folder: package.mkdir()",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Expose a public name",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "(package /",
+                "\"__init__.py\").write_text(\"from"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Expose a public name: (package /",
+                "\"__init__.py\").write_text(\"from"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    (package / \"__init__.py\").write_text(\"from .labels import label\\n\", encoding=\"utf-8\")",
+            "syntax": "Expose a public name: (package / \"__init__.py\").write_text(\"from .labels import label\\n\", encoding=\"utf-8\")",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Define the submodule",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "(package /",
+                "\"labels.py\").write_text(\"def"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Define the submodule: (package /",
+                "\"labels.py\").write_text(\"def"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    (package / \"labels.py\").write_text(\"def label(topic):\\n    return 'Study: ' + topic\\n\", encoding=\"utf-8\")",
+            "syntax": "Define the submodule: (package / \"labels.py\").write_text(\"def label(topic):\\n    return 'Study: ' + topic\\n\", encoding=\"utf-8\")",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Add the project root to search",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "sys.path.insert(0, folder)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Add the project root to search:",
+                "sys.path.insert(0, folder)"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.path.insert(0, folder)",
+            "syntax": "Add the project root to search: sys.path.insert(0, folder)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Import the public function",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "from study_tools import label"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block · folder →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Select label from study_tools;",
+                "selected names enter this module"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "label is available without a module",
+                "prefix."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The import binds label from",
+                "study_tools."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    from study_tools import label",
+            "syntax": "Select label from study_tools; selected names enter this module directly.",
+            "state": "label is available without a module prefix.",
+            "returned": "The import binds label from study_tools.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Call the function",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "print(label(\"Python\"))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block · folder →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "This display happens when the",
+                "containing function or loop runs."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(label(\"Python\"))",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "This display happens when the containing function or loop runs.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Restore the search path",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "sys.path.remove(folder)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block · folder →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Restore the search path:",
+                "sys.path.remove(folder)"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.path.remove(folder)",
+            "syntax": "Restore the search path: sys.path.remove(folder)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Clear package cache",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "sys.modules.pop(\"study_tools\", None)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block · folder →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Clear package cache:",
+                "sys.modules.pop(\"study_tools\", None)"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.modules.pop(\"study_tools\", None)",
+            "syntax": "Clear package cache: sys.modules.pop(\"study_tools\", None)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        },
+        {
+          "description": "Clear submodule cache",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "sys.modules.pop(\"study_tools.labels\",",
+                "None)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Package context",
+              "lines": [
+                "Package folder, initializer and module",
+                "· Scope: indented block · folder →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Current file / import",
+              "lines": [
+                "Clear submodule cache:",
+                "sys.modules.pop(\"study_tools.labels\","
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Names and submodules",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller-visible behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "exposes or documents",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds focused code used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.modules.pop(\"study_tools.labels\", None)",
+            "syntax": "Clear submodule cache: sys.modules.pop(\"study_tools.labels\", None)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Keep implementations in focused submodules; expose a small API when useful."
+          }
+        }
+      ]
+    },
+    "question": "Where is the boundary between the package and the module inside it?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "from pathlib import Path\nprint((Path(\"study_tools\") / \"labels.py\").as_posix())",
+    "output": "study_tools/labels.py",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"study_tools/labels.py\"], \"Check the output and its order.\"",
+    "prompt": "What path does joining the package folder and submodule filename describe?",
+    "options": [
+      "A module inside the package",
+      "A new Python interpreter",
+      "Only the package name"
+    ],
+    "correct": 0,
+    "feedback": [
+      "The joined path points to labels.py inside study_tools.",
+      "A path join does not start an interpreter.",
+      "The result contains both the directory and filename."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create a package with one submodule and import a selected public function.",
+    "filename": "py-packages.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "A package groups related modules under one importable project name."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"greeting_tools\"\n    package.mkdir()\n    # TODO: write __init__.py and greetings.py\n    # TODO: add folder to sys.path and import greeting\n    # TODO: print greeting(\"Mina\") and clean up",
+    "solution": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"greeting_tools\"\n    package.mkdir()\n    (package / \"__init__.py\").write_text(\"from .greetings import greeting\\n\", encoding=\"utf-8\")\n    (package / \"greetings.py\").write_text(\"def greeting(name):\\n    return 'Hello, ' + name\\n\", encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    from greeting_tools import greeting\n    print(greeting(\"Mina\"))\n    sys.path.remove(folder)\n    sys.modules.pop(\"greeting_tools\", None)\n    sys.modules.pop(\"greeting_tools.greetings\", None)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Hello, Mina\"], \"Check the output and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Hello, Mina\"], \"Check the output and its order.\"",
+        "meaning": "The checks verify the requested behavior and exact output."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Create the regular package text_tools with an empty __init__.py and a words.py submodule. Import count_words from that submodule and print the count for \"small packages stay clear\". Count whitespace-separated words. Keep the helper available and remove the temporary search path and both module cache entries.",
+    "filename": "py-packages-advanced.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "A package groups related modules under one importable project name."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"text_tools\"\n    package.mkdir()\n    # TODO: create __init__.py and words.py with count_words\n    # TODO: import count_words and print its result",
+    "solution": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"text_tools\"\n    package.mkdir()\n    (package / \"__init__.py\").write_text(\"\", encoding=\"utf-8\")\n    (package / \"words.py\").write_text(\"def count_words(text):\\n    return len(text.split())\\n\", encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    from text_tools.words import count_words\n    print(count_words(\"small packages stay clear\"))\n    sys.path.remove(folder)\n    sys.modules.pop(\"text_tools\", None)\n    sys.modules.pop(\"text_tools.words\", None)",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['4'], \"Check the displayed lines and their order.\"\n    f=globals().get('count_words')\n    assert callable(f), \"Define the requested count_words function.\"\n    import sys\n    from pathlib import Path\n    assert f.__module__==\"text_tools.words\" and Path(f.__code__.co_filename).name==\"words.py\", \"Import the helper from the requested submodule.\"\n    assert not {\"text_tools\",\"text_tools.words\"}.intersection(sys.modules) and str(Path(f.__code__.co_filename).parent.parent) not in sys.path, \"Clean up the search path and module cache.\"\n    for text,want in [(\"\",0),(\"a\\tb c\\n\",3),(\" solo \",1)]:\n        assert f(text)==want, \"Count complete words across whitespace.\"\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    env,lines=replay(literals={\"small packages stay clear\":\"one more\"})\n    assert lines==[\"2\"], \"Call the helper on the supplied phrase.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['4'], \"Check the displayed lines and their order.\"\n    f=globals().get('count_words')\n    assert callable(f), \"Define the requested count_words function.\"\n    import sys\n    from pathlib import Path\n    assert f.__module__==\"text_tools.words\" and Path(f.__code__.co_filename).name==\"words.py\", \"Import the helper from the requested submodule.\"\n    assert not {\"text_tools\",\"text_tools.words\"}.intersection(sys.modules) and str(Path(f.__code__.co_filename).parent.parent) not in sys.path, \"Clean up the search path and module cache.\"\n    for text,want in [(\"\",0),(\"a\\tb c\\n\",3),(\" solo \",1)]:\n        assert f(text)==want, \"Count complete words across whitespace.\"\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    env,lines=replay(literals={\"small packages stay clear\":\"one more\"})\n    assert lines==[\"2\"], \"Call the helper on the supplied phrase.\"\n_verify_learning_task()",
+        "meaning": "The imported helper must originate in text_tools.words, handle whitespace and remain callable after cleanup."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Import a submodule helper",
+      "question": "Select a function directly from a package submodule.",
+      "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"count_tools\"\n    package.mkdir()\n    (package / \"__init__.py\").write_text(\"\", encoding=\"utf-8\")\n    (package / \"numbers.py\").write_text(\"def total(values):\\n    return sum(values)\\n\", encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    from count_tools.numbers import total\n    print(total([2, 3, 5]))\n    sys.path.remove(folder)\n    sys.modules.pop(\"count_tools\", None)\n    sys.modules.pop(\"count_tools.numbers\", None)",
+      "output": "10",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"10\"], \"Check the output and its order.\""
+    },
+    {
+      "title": "Expose a small API",
+      "question": "Read the names that an initializer makes public.",
+      "code": "public_names = [\"clean\", \"total\"]\nfor name in public_names:\n    print(name)",
+      "output": "clean\ntotal",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"clean\",\"total\"], \"Check the output and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import types; study_tools = types.ModuleType('study_tools'); study_tools.label = lambda topic: topic; print(study_tools.make_label('Python'))",
+    "starter": "import types; study_tools = types.ModuleType('study_tools'); study_tools.label = lambda topic: topic; print(study_tools.make_label('Python'))",
+    "observedOutput": "AttributeError: the package exports label, not make_label.",
+    "expectedError": "AttributeError",
+    "prompt": "Call the public label helper on the supplied study_tools object. Display the result for Python.",
+    "explanation": "The initializer imports label from .labels. Call study_tools.label(...) or import label directly; make_label is not defined.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Python'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay(literals={\"Python\":\"Math\"})[1]==[\"Math\"], \"Pass the topic through the exported helper.\"\n_verify_learning_task()"
+  },
+  "reflection": "Describe the roles of the package folder, __init__.py, submodule and selected public name.",
+  "reflectionChecks": [
+    "Can I explain where each imported name or dependency comes from?",
+    "Did I distinguish a module from a package or environment tool?",
+    "Could another developer follow the declared setup?",
+    "Did I keep generated local files out of the source package?",
+    "Return later and rebuild the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "If text_tools.words defines count_words and __init__.py is empty, which import directly binds the function?",
+    "options": [
+      "import text_tools",
+      "from text_tools.words import count_words",
+      "import text_tools.words"
+    ],
+    "correct": 1,
+    "explanation": "Importing a module does not bind each function to a separate name in the caller."
+  },
+  "connections": [
+    "Unit 06 builds on reusable functions, files, collections and error handling from Units 01–05.",
+    "Unit 07 will use modules and packages to organize classes and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Modules",
+      "url": "https://docs.python.org/3/tutorial/modules.html"
+    },
+    {
+      "title": "Python: The import system",
+      "url": "https://docs.python.org/3/reference/import.html"
+    },
+    {
+      "title": "Python: The __main__ top-level environment",
+      "url": "https://docs.python.org/3/library/__main__.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "What does from .labels import label mean inside a package initializer?",
+    "reference": "A package is a directory of modules. __init__.py can expose selected names; a submodule stores a focused responsibility, and imports connect them. A package groups related modules under one importable project name.",
+    "transfer": {
+      "goal": "Write initializer() returning Python source text for a package initializer. Re-export the normalize function from the sibling module clean as tidy using a relative import. The caller should receive the same function object.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('initializer')\n    assert callable(f), \"Define the requested initializer function.\"\n    import sys,types\n    for name in (\"reports\",\"notes\"):\n        package=types.ModuleType(name)\n        sub=types.ModuleType(name+\".clean\")\n        sub.normalize=lambda s:s.strip()\n        package.__package__=name\n        package.__path__=[]\n        prior={key:sys.modules.get(key) for key in [name,sub.__name__]}\n        try:\n            sys.modules[name]=package\n            sys.modules[sub.__name__]=sub\n            exec(f(),package.__dict__)\n            assert getattr(package,\"tidy\",None) is sub.normalize, \"Expose the function from this package's own sibling module.\"\n        finally:\n            for key,v in prior.items():\n                if v is None: sys.modules.pop(key,None)\n                else: sys.modules[key]=v\n_verify_learning_task()"
+    }
+  }
+}

@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-reshape",
+  "simple": [
+    "A wide table puts repeated measurement types in separate columns, such as Jan and Feb. A long table stores the measurement name in a column and one measurement per row.",
+    "melt turns measurement columns into rows. pivot reverses a unique mapping; pivot_table also aggregates when several records belong to the same output cell."
+  ],
+  "why": "Long form often makes grouping and plotting easier. Reshaping should preserve the measurements unless an explicit aggregation is part of the task.",
+  "takeaway": "Identify the record key, the measurement name and the measurement value.",
+  "objectives": [
+    "Reshape measurements without confusing layout changes with aggregation.",
+    "Melt Jan and Feb sales into store, month and sales columns without changing the source."
+  ],
+  "mentalModel": "Identify the record key, the measurement name and the measurement value.",
+  "vocabulary": [
+    [
+      "Wide",
+      "Measurement types spread across columns."
+    ],
+    [
+      "Long",
+      "Measurement type stored as a value in a column."
+    ],
+    [
+      "Pivot",
+      "Place key combinations into a grid of values."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "pivot resolves duplicate cells automatically.",
+      "correction": "pivot requires unique index/column pairs; duplicates raise an error."
+    },
+    {
+      "belief": "pivot_table only changes layout.",
+      "correction": "It can aggregate several measurements into one cell; choose aggfunc deliberately."
+    }
+  ],
+  "depth": {
+    "detailed": "melt(id_vars=[\"store\"], var_name=\"month\", value_name=\"sales\") preserves store identity and stacks the other columns. pivot(index=\"store\", columns=\"month\", values=\"sales\") needs one value per store/month. pivot_table with aggfunc=\"sum\" combines duplicates deliberately.",
+    "technical": "stack/unstack move levels between a hierarchical index and columns; they are optional extensions after ordinary pivot/melt are clear. Validate row counts and totals when reshaping. Missing combinations may create new missing cells."
+  },
+  "worked": {
+    "filename": "pd-reshape.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"B\"], \"Jan\": [10, 20], \"Feb\": [15, 25]})\nlong = df.melt(id_vars=[\"store\"], var_name=\"month\", value_name=\"sales\")\nprint(long[\"sales\"].tolist())",
+    "output": "[10, 20, 15, 25]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "pivot requires unique index/column pairs; duplicates raise an error."
+      },
+      {
+        "title": "Create a wide table with two stores and two measurement columns.",
+        "syntax": "Create a wide table with two stores and two measurement columns.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "It can aggregate several measurements into one cell; choose aggfunc deliberately."
+      },
+      {
+        "title": "Keep store labels and turn each month column into labeled measurement rows.",
+        "syntax": "Keep store labels and turn each month column into labeled measurement rows.",
+        "state": "long has four store-month records with sales 10, 20, 15, 25. No measurement was added or lost.",
+        "returned": "DataFrame",
+        "misunderstanding": "pivot requires unique index/column pairs; duplicates raise an error.",
+        "before": "df has two stores and Jan/Feb columns."
+      },
+      {
+        "title": "Inspect the four measurements in melt order.",
+        "syntax": "Inspect the four measurements in melt order.",
+        "state": "Inspect df and long. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "It can aggregate several measurements into one cell; choose aggfunc deliberately."
+      }
+    ],
+    "notice": [
+      "long has four store-month records with sales 10, 20, 15, 25. No measurement was added or lost.",
+      "Identify the record key, the measurement name and the measurement value.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Identify the record key, the measurement name and the measurement value.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create a wide table with two stores and two measurement columns.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "store",
+                "Jan",
+                "Feb"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "A",
+                  10,
+                  15
+                ],
+                [
+                  "B",
+                  20,
+                  25
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create a wide table with two stores and two measurement columns."
+        },
+        {
+          "operation": "Keep store labels and turn each month column into labeled measurement rows.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "store",
+                "Jan",
+                "Feb"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "A",
+                  10,
+                  15
+                ],
+                [
+                  "B",
+                  20,
+                  25
+                ]
+              ]
+            },
+            {
+              "label": "long",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ],
+              "columns": [
+                "store",
+                "month",
+                "sales"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "Jan",
+                  10
+                ],
+                [
+                  "B",
+                  "Jan",
+                  20
+                ],
+                [
+                  "A",
+                  "Feb",
+                  15
+                ],
+                [
+                  "B",
+                  "Feb",
+                  25
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Keep store labels and turn each month column into labeled measurement rows."
+        },
+        {
+          "operation": "Inspect the four measurements in melt order.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "store",
+                "Jan",
+                "Feb"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "A",
+                  10,
+                  15
+                ],
+                [
+                  "B",
+                  20,
+                  25
+                ]
+              ]
+            },
+            {
+              "label": "long",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ],
+              "columns": [
+                "store",
+                "month",
+                "sales"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "Jan",
+                  10
+                ],
+                [
+                  "B",
+                  "Jan",
+                  20
+                ],
+                [
+                  "A",
+                  "Feb",
+                  15
+                ],
+                [
+                  "B",
+                  "Feb",
+                  25
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Inspect the four measurements in melt order."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the long sales values after changing February to zero.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"B\"], \"Jan\": [10, 20], \"Feb\": [0, 0]})\nlong = df.melt(id_vars=[\"store\"], var_name=\"month\", value_name=\"sales\")\nprint(long[\"sales\"].tolist())",
+    "output": "[10, 20, 0, 0]",
+    "tests": "assert True",
+    "options": [
+      "Melt changes layout and retains all four measurements, including zeros.",
+      "Melt drops zero-valued measurements."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Melt changes layout and retains all four measurements, including zeros.",
+      "Melt changes layout and retains all four measurements, including zeros."
+    ]
+  },
+  "implementation": {
+    "goal": "Melt Jan and Feb sales into store, month and sales columns without changing the source.",
+    "known": [
+      "Row grain",
+      "GroupBy aggregation"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Melt Jan and Feb sales into store, month and sales columns without changing the source.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Keep store as the identifier.",
+      "Stack only Jan and Feb into measurement rows.",
+      "Name the measurement label month and its value sales."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.melt(id_vars=[\"store\"], value_vars=[\"Jan\", \"Feb\"], var_name=\"month\", value_name=\"sales\")",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"B\"], \"Jan\": [10, 20], \"Feb\": [15, 25]})\nbefore = df.copy()\nr = solve(df)\nassert r.columns.tolist() == [\"store\", \"month\", \"sales\"]\nassert len(r) == 4\nassert r[\"sales\"].sum() == 70\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert r.columns.tolist() == [\"store\", \"month\", \"sales\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(r) == 4",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert r[\"sales\"].sum() == 70",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "A wide table stores months in column names. A long table stores month names as values, repeating the store label for each measurement."
+      },
+      {
+        "title": "Direction",
+        "text": "Keep store as the identifier."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Keep store as the identifier.\nStack only Jan and Feb into measurement rows.\nName the measurement label month and its value sales."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    identifiers = [\"store\"]\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "pivot reverses arrangement using identifiers and measurement labels as coordinates. Each coordinate must identify one value. pivot_table also aggregates duplicates, so choose its calculation deliberately."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Create a store-by-month table that sums repeated measurements for each pair.",
+    "known": [
+      "Row grain",
+      "GroupBy aggregation"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Create a store-by-month table that sums repeated measurements for each pair.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Choose store rows and month columns.",
+      "Explicitly sum repeated measurements."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.pivot_table(index=\"store\", columns=\"month\", values=\"sales\", aggfunc=\"sum\")",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"A\", \"B\"], \"month\": [\"Jan\", \"Jan\", \"Jan\"], \"sales\": [10, 5, 20]})\nr = solve(df)\nassert r.loc[\"A\", \"Jan\"] == 15\nassert r.loc[\"B\", \"Jan\"] == 20",
+    "checks": [
+      {
+        "code": "assert r.loc[\"A\", \"Jan\"] == 15",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.loc[\"B\", \"Jan\"] == 20",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Identify the record key, the measurement name and the measurement value."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose store rows and month columns."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose store rows and month columns.\nExplicitly sum repeated measurements."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    return df.pivot_table(index=\"store\", columns=\"month\", values=\"sales\", aggfunc=\"sum\")\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Long form often makes grouping and plotting easier. Reshaping should preserve the measurements unless an explicit aggregation is part of the task. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Round trip with pivot",
+      "question": "pivot uses store and month as coordinates and sales as the cell value. A coordinate must have one value; duplicate A/Jan rows make ordinary pivot ambiguous, even if the amounts agree. What would happen if you duplicated the A/Jan long row before pivot?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"store\": [\"A\", \"B\"], \"Jan\": [10, 20], \"Feb\": [15, 25]})\nlong = df.melt(id_vars=\"store\", var_name=\"month\", value_name=\"sales\")\nwide = long.pivot(index=\"store\", columns=\"month\", values=\"sales\")\nprint(wide.loc[\"A\", \"Jan\"])",
+      "tests": "assert wide.loc[\"B\", \"Feb\"] == 25\ntry:\n    pd.concat([long, long.iloc[:1]]).pivot(index=\"store\", columns=\"month\", values=\"sales\")\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"Duplicate pivot cell accepted\")"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df.melt(id_vars=[\"store\"], value_vars=[\"Jan\"], var_name=\"month\", value_name=\"sales\")\ndf = pd.DataFrame({\"store\": [\"A\"], \"Jan\": [10], \"Feb\": [15]})\nprint(solve(df)[\"month\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df.melt(id_vars=[\"store\"], value_vars=[\"Jan\"], var_name=\"month\", value_name=\"sales\")",
+    "observedOutput": "['Jan']",
+    "prompt": "Half the measurements disappeared. Inspect value_vars rather than the grouping keys.",
+    "explanation": "The melt selected only Jan. Include both intended measurement columns; check output row count and total to catch lost data."
+  },
+  "reflection": "Draw wide and long versions of the same two-store dataset and state when aggregation occurs.",
+  "reflectionChecks": [
+    "Reshape measurements without confusing layout changes with aggregation.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Which operation deliberately aggregates duplicate pivot cells?",
+    "options": [
+      "pivot without an aggregation.",
+      "pivot_table with an explicit aggfunc.",
+      "melt with fewer columns."
+    ],
+    "correct": 1,
+    "explanation": "pivot_table with an explicit aggfunc."
+  },
+  "relatedLesson": "reshape",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/reshaping.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why compare totals before and after a reshape?",
+    "reference": "A pure layout change should retain intended measurements. Unexpected total changes reveal dropped, duplicated or aggregated values."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "January and February sales are separate columns. You want one month column for grouping or plotting.",
+      "explanation": [
+        "A wide table stores months in column names. A long table stores month names as values, repeating the store label for each measurement.",
+        "Reshaping changes arrangement, not measured amounts. Two stores with two months become four long-format rows."
+      ],
+      "bridge": "Remember NumPy reshape changes arrangement. Pandas melt also moves meaning from column labels into cell values.",
+      "terms": [
+        [
+          "Wide format",
+          "Measurements such as months occupy separate columns."
+        ],
+        [
+          "Long format",
+          "One measurement per row with its kind in another column."
+        ],
+        [
+          "Identifier",
+          "A value such as store attached to each measurement."
+        ]
+      ],
+      "worked": "melt keeps store through id_vars. var_name names the month column; value_name names sales. Trace store A’s Jan 10 and Feb 15 into separate rows.",
+      "practice": "pivot reverses arrangement using identifiers and measurement labels as coordinates. Each coordinate must identify one value. pivot_table also aggregates duplicates, so choose its calculation deliberately.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "df has two stores and Jan/Feb columns.",
+          "operation": "long = df.melt(id_vars=[\"store\"], var_name=\"month\", value_name=\"sales\")",
+          "result": "long has four store-month records with sales 10, 20, 15, 25. No measurement was added or lost.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                3
+              ],
+              "columns": [
+                "store",
+                "Jan",
+                "Feb"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  "A",
+                  10,
+                  15
+                ],
+                [
+                  "B",
+                  20,
+                  25
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "long",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ],
+              "columns": [
+                "store",
+                "month",
+                "sales"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "Jan",
+                  10
+                ],
+                [
+                  "B",
+                  "Jan",
+                  20
+                ],
+                [
+                  "A",
+                  "Feb",
+                  15
+                ],
+                [
+                  "B",
+                  "Feb",
+                  25
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

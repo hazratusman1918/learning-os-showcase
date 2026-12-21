@@ -1,0 +1,583 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-structure",
+  "simple": [
+    "Clean structure means giving each part of a program a clear responsibility and a predictable boundary. Learn how data enters, changes and leaves a component before deciding how many files or classes to create.",
+    "A program can read a file, parse its contents, validate rows, calculate metrics and format a report. If every step lives in one large function, testing a total may require a real file and a console. A small function receiving rows can be checked directly using a short list of dictionaries.",
+    "The worked total function receives prepared rows and returns one number. The outer print is responsible for display. That separation lets a caller use the number in another calculation without scraping printed text. It is a useful boundary even before the program is split into modules."
+  ],
+  "why": "Hidden I/O in analysis helpers makes tests slow and results dependent on the machine.",
+  "takeaway": "Separate pure transformation from file access and orchestration; names should expose intent.",
+  "objectives": [
+    "Explain responsibility, interface, separation of concerns, pure computation before using them.",
+    "Implement summarize(rows): return count and total amount, reject negative amounts, preserve rows.",
+    "Implement group_totals(rows): map category to summed amount without assuming ordered input or changing records."
+  ],
+  "mentalModel": "Start with this small boundary. More files or more classes do not automatically make a program clearer.",
+  "vocabulary": [
+    [
+      "Responsibility",
+      "The job a component owns, such as reading text, validating a record or calculating a total. Clear responsibilities make changes easier to reason about."
+    ],
+    [
+      "Interface",
+      "The way callers interact with a component: its name, accepted inputs, returned outputs and errors."
+    ],
+    [
+      "Separation of concerns",
+      "Keeping different responsibilities distinguishable so changing one does not require rewriting unrelated behavior."
+    ],
+    [
+      "Pure computation",
+      "A calculation whose result depends on its inputs and which has no externally visible side effects. This makes isolated tests easier."
+    ],
+    [
+      "Side effect",
+      "An observable change outside the returned result, such as writing a file, printing text or modifying the caller’s list."
+    ],
+    [
+      "Record and field",
+      "A record describes one item; a field is one named attribute within it. Here a dictionary is a record and amount is a field."
+    ],
+    [
+      "Validation",
+      "Checking that an input satisfies a stated contract before relying on it. It is different from silently repairing an invalid input."
+    ],
+    [
+      "Aggregation",
+      "Combining many values into a summary, such as count or total. The choice of what is combined determines the meaning."
+    ],
+    [
+      "Grouping key",
+      "A field used to collect related records, such as category. Equal keys contribute to the same group."
+    ],
+    [
+      "Accumulator",
+      "A value updated while processing inputs, such as a running total or dictionary of category totals."
+    ],
+    [
+      "src and tests",
+      "Conventional project directories for source code and automated checks. Names help organization but do not enforce good design by themselves."
+    ],
+    [
+      "README",
+      "A document explaining purpose and how to set up, run and test a project. A clear interface should be described there when relevant."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Putting tests beside data makes them data files.",
+      "correction": "Tests document behavior separately from runtime logic."
+    },
+    {
+      "belief": "Why keep print outside a function that computes a total?",
+      "correction": "Returning the number makes it reusable by other computations and easy to test. Display is a separate responsibility."
+    }
+  ],
+  "depth": {
+    "detailed": "The exercise returns a dictionary with count and total. It rejects negative amounts and leaves rows unchanged. Its inputs are already structured records with numeric amount fields; the check for negativity is not a complete parser for arbitrary unknown JSON. Distinguish a stated input precondition from a validation guarantee. An empty collection has count zero and total zero. A negative amount is rejected because the contract disallows it, not because Python cannot add negatives. These choices should be stated before implementation so callers and tests agree about the meaning of the result.",
+    "technical": "In the advanced task, read each row’s category, retrieve its current total or zero, and add the amount. The same category may appear again much later. A dictionary accumulator combines those contributions without assuming equal categories are adjacent. Names such as rows, category and totals expose the role of each value. Extract a helper when it expresses a reusable responsibility, not simply to make a function shorter. Good structure makes the data contract and transformation easier to explain; more files alone do not guarantee that."
+  },
+  "worked": {
+    "filename": "dev-structure.py",
+    "code": "def total(rows): return sum(r['amount'] for r in rows)\nprint(total([{'amount':2},{'amount':3}]))",
+    "output": "5",
+    "tests": "assert total([])==0",
+    "steps": [
+      {
+        "title": "Define the calculation",
+        "syntax": "def creates total with parameter rows; the generator will read each amount when the function is called.",
+        "state": "total is defined. No input has been processed yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. Each category’s running total is stored by key and can be updated whenever that category reappears."
+      },
+      {
+        "title": "Call, return and display",
+        "syntax": "Pass two records, sum 2 and 3 inside total, return 5 and pass that value to print.",
+        "state": "The screen shows 5. The records are not modified.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 5. The records are not modified.",
+        "misunderstanding": "Returning the number makes it reusable by other computations and easy to test. Display is a separate responsibility."
+      }
+    ],
+    "notice": [
+      "Separate pure transformation from file access and orchestration; names should expose intent.",
+      "Boundary layer loads data; pure core transforms records; entry point composes them.",
+      "The function depends on the first row and fails on empty input. Aggregate all records inside a pure boundary."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Calculate first; display at the caller",
+      "caption": "The function owns the calculation; its caller owns display.",
+      "frames": [
+        {
+          "description": "Calculate first; display at the caller",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Input rows",
+              "lines": [
+                "waiting for a call"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "total(rows)",
+              "lines": [
+                "function defined"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Caller",
+              "lines": [
+                "no result yet"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "pass rows",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "return",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Calculate first; display at the caller",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Input rows",
+              "lines": [
+                "amounts: 2, 3"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "total(rows)",
+              "lines": [
+                "2 + 3"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Caller",
+              "lines": [
+                "receives 5 → prints 5"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "pass rows",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "return",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print({'src':'logic','tests':'contracts','data':'inputs'}['tests'])",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "contracts",
+    "options": [
+      "Tests document behavior separately from runtime logic.",
+      "Putting tests beside data makes them data files."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Tests document behavior separately from runtime logic.",
+      "Revisit the state: Tests document behavior separately from runtime logic."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement summarize(rows): return count and total amount, reject negative amounts, preserve rows.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "r['amount']: Read the amount field from one row dictionary. A missing field raises KeyError unless the contract or validation handles it.",
+      "sum(r['amount'] for r in rows): For each row, produce its amount and add those amounts. The generator expression supplies values on demand.",
+      "len(rows): Count records, not the numeric amounts inside them.",
+      "any(condition for row in rows): Return True as soon as a row satisfies the condition, such as containing a negative amount.",
+      "totals.get(category, 0) + amount: Use the category’s previous total, or zero on first occurrence, then add the current contribution."
+    ],
+    "before": [
+      "Implement summarize(rows): return count and total amount, reject negative amounts, preserve rows.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def summarize(rows):\n    pass",
+    "solution": "def summarize(rows):\n    if any(r['amount']<0 for r in rows): raise ValueError('negative amount')\n    return {'count':len(rows),'total':sum(r['amount'] for r in rows)}",
+    "tests": "rows=[{'amount':2},{'amount':3}]\nassert summarize(rows)=={'count':2,'total':5}\nassert rows==[{'amount':2},{'amount':3}]\nassert summarize([])=={'count':0,'total':0}\ntry: summarize([{'amount':-1}])\nexcept ValueError: pass\nelse: raise AssertionError('negative')",
+    "checks": [
+      {
+        "code": "assert summarize(rows)=={'count':2,'total':5}",
+        "meaning": "Checks the promised observable behavior: summarize(rows)=={'count':2,'total':5}"
+      },
+      {
+        "code": "assert rows==[{'amount':2},{'amount':3}]",
+        "meaning": "Checks the promised observable behavior: rows==[{'amount':2},{'amount':3}]"
+      },
+      {
+        "code": "assert summarize([])=={'count':0,'total':0}",
+        "meaning": "Checks the promised observable behavior: summarize([])=={'count':0,'total':0}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement summarize(rows): return count and total amount, reject negative amounts, preserve rows."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def summarize(rows):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement group_totals(rows): map category to summed amount without assuming ordered input or changing records.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement group_totals(rows): map category to summed amount without assuming ordered input or changing records.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def group_totals(rows):\n    pass",
+    "solution": "def group_totals(rows):\n    totals={}\n    for row in rows: totals[row['category']]=totals.get(row['category'],0)+row['amount']\n    return totals",
+    "tests": "assert group_totals([{'category':'a','amount':2},{'category':'b','amount':1},{'category':'a','amount':3}])=={'a':5,'b':1}\nassert group_totals([])=={}",
+    "checks": [
+      {
+        "code": "assert group_totals([{'category':'a','amount':2},{'category':'b','amount':1},{'category':'a','amount':3}])=={'a':5,'b':1}",
+        "meaning": "Checks the promised observable behavior: group_totals([{'category':'a','amount':2},{'category':'b','amount':1},{'category':'a','amount':3}])=={'a':5,'b':1}"
+      },
+      {
+        "code": "assert group_totals([])=={}",
+        "meaning": "Checks the promised observable behavior: group_totals([])=={}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement group_totals(rows): map category to summed amount without assuming ordered input or changing records."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def group_totals(rows):\n    totals={}"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "def total(rows): return sum(r['amount'] for r in rows)\nprint(total([{'amount':2},{'amount':3}]))",
+      "tests": "assert total([])==0"
+    }
+  ],
+  "debug": {
+    "code": "def summarize(rows):\n    return {'count':len(rows),'total':rows[0]['amount']}",
+    "starter": "def summarize(rows):\n    return {'count':len(rows),'total':rows[0]['amount']}",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The function depends on the first row and fails on empty input. Aggregate all records inside a pure boundary.",
+    "explanation": "The function depends on the first row and fails on empty input. Aggregate all records inside a pure boundary.",
+    "tests": "rows=[{'amount':2},{'amount':3}]\nassert summarize(rows)=={'count':2,'total':5}\nassert rows==[{'amount':2},{'amount':3}]\nassert summarize([])=={'count':0,'total':0}\ntry: summarize([{'amount':-1}])\nexcept ValueError: pass\nelse: raise AssertionError('negative')"
+  },
+  "reflection": "Explain clean code & project structure to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Separate pure transformation from file access and orchestration; names should expose intent.",
+    "Give a counterexample to: Putting tests beside data makes them data files.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Tests document behavior separately from runtime logic.",
+      "Putting tests beside data makes them data files."
+    ],
+    "correct": 0,
+    "explanation": "Tests document behavior separately from runtime logic."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement group_totals(rows): map category to summed amount without assuming ordered input or changing records.",
+    "reference": "def group_totals(rows):\n    totals={}\n    for row in rows: totals[row['category']]=totals.get(row['category'],0)+row['amount']\n    return totals"
+  },
+  "sources": [
+    "https://peps.python.org/pep-0008/",
+    "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "Clean structure means giving each part of a program a clear responsibility and a predictable boundary. Learn how data enters, changes and leaves a component before deciding how many files or classes to create.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Separate reading from calculating",
+        "paragraphs": [
+          "A program can read a file, parse its contents, validate rows, calculate metrics and format a report. If every step lives in one large function, testing a total may require a real file and a console. A small function receiving rows can be checked directly using a short list of dictionaries.",
+          "The worked total function receives prepared rows and returns one number. The outer print is responsible for display. That separation lets a caller use the number in another calculation without scraping printed text. It is a useful boundary even before the program is split into modules."
+        ]
+      },
+      {
+        "title": "State what summarize promises",
+        "paragraphs": [
+          "The exercise returns a dictionary with count and total. It rejects negative amounts and leaves rows unchanged. Its inputs are already structured records with numeric amount fields; the check for negativity is not a complete parser for arbitrary unknown JSON. Distinguish a stated input precondition from a validation guarantee.",
+          "An empty collection has count zero and total zero. A negative amount is rejected because the contract disallows it, not because Python cannot add negatives. These choices should be stated before implementation so callers and tests agree about the meaning of the result."
+        ]
+      },
+      {
+        "title": "Build groups without depending on input order",
+        "paragraphs": [
+          "In the advanced task, read each row’s category, retrieve its current total or zero, and add the amount. The same category may appear again much later. A dictionary accumulator combines those contributions without assuming equal categories are adjacent.",
+          "Names such as rows, category and totals expose the role of each value. Extract a helper when it expresses a reusable responsibility, not simply to make a function shorter. Good structure makes the data contract and transformation easier to explain; more files alone do not guarantee that."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "r['amount']",
+        "Read the amount field from one row dictionary. A missing field raises KeyError unless the contract or validation handles it."
+      ],
+      [
+        "sum(r['amount'] for r in rows)",
+        "For each row, produce its amount and add those amounts. The generator expression supplies values on demand."
+      ],
+      [
+        "len(rows)",
+        "Count records, not the numeric amounts inside them."
+      ],
+      [
+        "any(condition for row in rows)",
+        "Return True as soon as a row satisfies the condition, such as containing a negative amount."
+      ],
+      [
+        "totals.get(category, 0) + amount",
+        "Use the category’s previous total, or zero on first occurrence, then add the current contribution."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why keep print outside a function that computes a total?",
+        "answer": "Returning the number makes it reusable by other computations and easy to test. Display is a separate responsibility."
+      },
+      {
+        "question": "Must records be sorted by category before this dictionary aggregation?",
+        "answer": "No. Each category’s running total is stored by key and can be updated whenever that category reappears."
+      }
+    ],
+    "focus": {
+      "problem": "You want to reuse a report’s total in a chart. That is awkward if the calculation only prints text while also opening files.",
+      "explanation": [
+        "Give each part a clear responsibility: read data, calculate a result, or display it. A calculation that accepts rows and returns a number is easy to reuse and test.",
+        "Start with this small boundary. More files or more classes do not automatically make a program clearer."
+      ],
+      "bridge": "Remember: a row dictionary stores an amount under the key amount. A list of rows represents several observations.",
+      "terms": [
+        [
+          "Responsibility",
+          "The job one part of a program owns."
+        ],
+        [
+          "Interface",
+          "How callers supply inputs and receive results."
+        ],
+        [
+          "Side effect",
+          "A change beyond returning a value, such as printing or editing input."
+        ]
+      ],
+      "worked": "Pass two prepared rows to total. It adds their amounts and returns 5; the caller handles printing. No file-reading code is needed to test this calculation.",
+      "practice": "Return count and total without changing the supplied rows. Reject negative amounts under this task’s contract. In the advanced grouping task, an accumulator is simply the running total stored for each category."
+    }
+  }
+}

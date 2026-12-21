@@ -1,0 +1,1427 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-exceptions-tracebacks",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Python reports the exception type and source location when an operation fails.",
+      "explanation": [
+        "Python reports the exception type and source location when an operation fails."
+      ],
+      "bridge": "Read the final error name, then follow the traceback to the conversion line that raised it.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Exception",
+          "A runtime failure or rejected condition."
+        ],
+        [
+          "Traceback",
+          "A report of the path and line that led to an error."
+        ],
+        [
+          "ValueError",
+          "A value has an unsuitable form or range for an operation."
+        ],
+        [
+          "FileNotFoundError",
+          "The requested file path cannot be found."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "When an operation cannot complete, Python raises an exception and may show a traceback. The final line names the exception; the traceback shows where the failing operation occurred.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "File reads and conversions can fail for ordinary reasons. Naming the specific failure makes a repair precise instead of a guess.",
+  "takeaway": "When an operation cannot complete, Python raises an exception and may show a traceback. The final line names the exception; the traceback shows where the failing operation occurred.",
+  "objectives": [
+    "traceback location",
+    "syntax versus runtime errors",
+    "common exception types",
+    "error messages",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "A traceback is a route from the failing operation back through the calls that led to it; the exception type names the class of failure.",
+  "vocabulary": [
+    [
+      "Exception",
+      "An object representing a runtime problem or rejected condition."
+    ],
+    [
+      "Traceback",
+      "A report showing the call path and source location of an unhandled exception."
+    ],
+    [
+      "ValueError",
+      "A value has an unsuitable form or range for an operation."
+    ],
+    [
+      "FileNotFoundError",
+      "A requested file path does not name an accessible file."
+    ],
+    [
+      "KeyError",
+      "A dictionary lookup requested a missing key."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every error is a syntax error.",
+      "correction": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+    },
+    {
+      "belief": "The final traceback line identifies the code line.",
+      "correction": "It normally gives the exception type and message; read upward for source location."
+    },
+    {
+      "belief": "A traceback means the runtime is unpredictable.",
+      "correction": "It reports a specific failing operation that can be investigated."
+    }
+  ],
+  "depth": {
+    "detailed": "When an operation cannot complete, Python raises an exception and may show a traceback. The final line names the exception; the traceback shows where the failing operation occurred. File reads and conversions can fail for ordinary reasons. Naming the specific failure makes a repair precise instead of a guess.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-exceptions-tracebacks.py",
+    "code": "raw = \"42\"\ntry:\n    quantity = int(raw)\nexcept ValueError as error:\n    print(type(error).__name__)\nelse:\n    print(quantity)",
+    "output": "42",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"42\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Store incoming text",
+        "syntax": "The value could have come from a file or input.",
+        "state": "raw is a string, not yet an integer.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      },
+      {
+        "title": "Start the guarded operation",
+        "syntax": "try marks a small operation whose expected failure can be handled.",
+        "state": "Conversion may succeed or raise ValueError.",
+        "returned": "The next line can use this state or continue the current file workflow.",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      },
+      {
+        "title": "Convert whole-number text",
+        "syntax": "int converts suitable digit text.",
+        "state": "quantity becomes integer 42.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      },
+      {
+        "title": "Handle the named exception",
+        "syntax": "Only ValueError is routed to this handler.",
+        "state": "For this sample, the handler is skipped.",
+        "returned": "A matching expected exception is routed into the handler.",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      },
+      {
+        "title": "Name a possible error",
+        "syntax": "The exception type can be shown when conversion fails.",
+        "state": "Invalid text would report ValueError.",
+        "returned": "Displayed output includes: 42",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      },
+      {
+        "title": "Continue only on success",
+        "syntax": "else runs after the full try block succeeds.",
+        "state": "quantity is available for normal work.",
+        "returned": "The next line can use this state or continue the current file workflow.",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      },
+      {
+        "title": "Display the converted value",
+        "syntax": "The integer is printed only on the successful path.",
+        "state": "42 is displayed.",
+        "returned": "This line adds a result to the displayed output.",
+        "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Trace the failing operation and its exception",
+      "caption": "Conversion either creates an integer or raises ValueError; the traceback points to int(raw).",
+      "frames": [
+        {
+          "description": "Store incoming text",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "raw = \"42\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "The value could have come from a file",
+                "or input."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Store incoming text"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "raw is a string, not yet an integer."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "raw = \"42\"",
+            "syntax": "The value could have come from a file or input.",
+            "state": "raw is a string, not yet an integer.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        },
+        {
+          "description": "Start the guarded operation",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "try:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "try marks a small operation whose",
+                "expected failure can be handled."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Start the guarded operation"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "Conversion may succeed or raise",
+                "ValueError."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "The next line can use this state or",
+                "continue the current file workflow."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "try:",
+            "syntax": "try marks a small operation whose expected failure can be handled.",
+            "state": "Conversion may succeed or raise ValueError.",
+            "returned": "The next line can use this state or continue the current file workflow.",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        },
+        {
+          "description": "Convert whole-number text",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "quantity = int(raw)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "int converts suitable digit text."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Convert whole-number text"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "quantity becomes integer 42."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    quantity = int(raw)",
+            "syntax": "int converts suitable digit text.",
+            "state": "quantity becomes integer 42.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        },
+        {
+          "description": "Handle the named exception",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "except ValueError as error:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "Only ValueError is routed to this",
+                "handler."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Handle the named exception"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "For this sample, the handler is",
+                "skipped."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "A matching expected exception is",
+                "routed into the handler."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "except ValueError as error:",
+            "syntax": "Only ValueError is routed to this handler.",
+            "state": "For this sample, the handler is skipped.",
+            "returned": "A matching expected exception is routed into the handler.",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        },
+        {
+          "description": "Name a possible error",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(type(error).__name__)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "The exception type can be shown when",
+                "conversion fails."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Name a possible error"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "Invalid text would report ValueError."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "Displayed output includes: 42"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(type(error).__name__)",
+            "syntax": "The exception type can be shown when conversion fails.",
+            "state": "Invalid text would report ValueError.",
+            "returned": "Displayed output includes: 42",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        },
+        {
+          "description": "Continue only on success",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "else:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "else runs after the full try block",
+                "succeeds."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Continue only on success"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "quantity is available for normal work."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "The next line can use this state or",
+                "continue the current file workflow."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "else:",
+            "syntax": "else runs after the full try block succeeds.",
+            "state": "quantity is available for normal work.",
+            "returned": "The next line can use this state or continue the current file workflow.",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        },
+        {
+          "description": "Display the converted value",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(quantity)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input value",
+              "lines": [
+                "The integer is printed only on the",
+                "successful path."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guarded operation",
+              "lines": [
+                "Display the converted value"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value / state",
+              "lines": [
+                "42 is displayed."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Error / traceback route",
+              "lines": [
+                "This line adds a result to the",
+                "displayed output."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters try",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "attempts conversion",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "continues normally",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(quantity)",
+            "syntax": "The integer is printed only on the successful path.",
+            "state": "42 is displayed.",
+            "returned": "This line adds a result to the displayed output.",
+            "misunderstanding": "Syntax errors stop parsing; exceptions occur while valid syntax runs."
+          }
+        }
+      ]
+    },
+    "question": "After conversion fails, which block receives control?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "raw = \"3.5\"\ntry:\n    amount = int(raw)\nexcept ValueError as error:\n    print(type(error).__name__)\nelse:\n    print(amount)",
+    "output": "ValueError",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"ValueError\"], \"Check each displayed line and its order.\"",
+    "prompt": "Which branch runs when int cannot convert decimal text to an integer?",
+    "options": [
+      "The ValueError handler",
+      "The success else branch",
+      "Neither; Python skips try"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: int(\"3.5\") raises ValueError and the matching handler runs.",
+      "else is only for a successful try block.",
+      "The matching except handles this conversion failure."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Convert one valid and one invalid text quantity to integers. Print the value on success and the exception type when conversion fails.",
+    "filename": "py-exceptions-tracebacks.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Guard int conversion and distinguish success",
+    "solution": "for raw in [\"12\", \"many\"]:\n    try:\n        quantity = int(raw)\n    except ValueError as error:\n        print(type(error).__name__)\n    else:\n        print(quantity)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"12\",\"ValueError\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"12\",\"ValueError\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Loop over a valid string and an invalid one."
+      },
+      {
+        "title": "Inputs",
+        "text": "Put the conversion in try."
+      },
+      {
+        "title": "Plan",
+        "text": "Catch ValueError and show its type."
+      },
+      {
+        "title": "Small example",
+        "text": "Print the number only in else.",
+        "code": "for raw in [\"12\", \"many\"]:\n    try:\n        quantity = int(raw)\n    except ValueError as error:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution displays both control-flow outcomes."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Keep record as the input. Read count and convert integer text. Print Missing count when absent, Invalid count on malformed text, or Count: followed by the converted number. Catch only specific exceptions.",
+    "filename": "py-exceptions-tracebacks-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "record = {\"count\": \"many\"}\n# Separate lookup, conversion and successful display.",
+    "solution": "record = {\"count\": \"many\"}\ntry:\n    count = int(record[\"count\"])\nexcept KeyError:\n    print(\"Missing count\")\nexcept ValueError:\n    print(\"Invalid count\")\nelse:\n    print(f\"Count: {count}\")",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Invalid count'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    for row,line in [({},\"Missing count\"),({\"count\":\"0.5\"},\"Invalid count\"),({\"count\":\" -03 \"},\"Count: -3\"),({\"count\":\"0\"},\"Count: 0\")]:\n        assert replay({\"record\":row})[1]==[line], \"Distinguish lookup errors from conversion errors.\"\n    handlers=[h for h in ast.walk(ast.parse(__learning_source__)) if isinstance(h,ast.ExceptHandler)]\n    assert handlers and all(h.type and not any(isinstance(t,ast.Name) and t.id in (\"BaseException\",\"Exception\") for t in ast.walk(h.type)) for h in handlers), \"Handle only the expected exceptions.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Invalid count'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    for row,line in [({},\"Missing count\"),({\"count\":\"0.5\"},\"Invalid count\"),({\"count\":\" -03 \"},\"Count: -3\"),({\"count\":\"0\"},\"Count: 0\")]:\n        assert replay({\"record\":row})[1]==[line], \"Distinguish lookup errors from conversion errors.\"\n    handlers=[h for h in ast.walk(ast.parse(__learning_source__)) if isinstance(h,ast.ExceptHandler)]\n    assert handlers and all(h.type and not any(isinstance(t,ast.Name) and t.id in (\"BaseException\",\"Exception\") for t in ast.walk(h.type)) for h in handlers), \"Handle only the expected exceptions.\"\n_verify_learning_task()",
+        "meaning": "Missing keys, decimal text and signed whole numbers must reach the right branches."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "The lookup can fail before conversion."
+      },
+      {
+        "title": "Inputs",
+        "text": "KeyError means the field is absent."
+      },
+      {
+        "title": "Plan",
+        "text": "ValueError means conversion rejected its contents."
+      },
+      {
+        "title": "Small example",
+        "text": "Use separate except branches for those cases.",
+        "code": "try:\n    first = items[0]\nexcept IndexError:\n    print(\"Empty\")"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution keeps failure meanings distinct."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Identify a conversion error",
+      "question": "Catch and name ValueError from int.",
+      "code": "try:\n    int(\"3.5\")\nexcept ValueError as error:\n    print(type(error).__name__)",
+      "output": "ValueError",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"ValueError\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Identify a missing key",
+      "question": "Catch the exact error from a missing dictionary key.",
+      "code": "record = {\"name\": \"Ari\"}\ntry:\n    print(record[\"score\"])\nexcept KeyError as error:\n    print(type(error).__name__)",
+      "output": "KeyError",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"KeyError\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Keep valid syntax",
+      "question": "Run a valid statement that raises only at runtime.",
+      "code": "try:\n    float(\"warm\")\nexcept ValueError:\n    print(\"Value rejected\")",
+      "output": "Value rejected",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"Value rejected\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "raw = \"twelve\"\nquantity = int(raw)\nprint(quantity)",
+    "starter": "raw = \"twelve\"\nquantity = int(raw)\nprint(quantity)",
+    "observedOutput": "ValueError",
+    "prompt": "Change raw to the numeric text for twelve. Keep the conversion to quantity and print it.",
+    "explanation": "int accepts suitable whole-number text such as \"12\", not the word \"twelve\". The traceback identifies the failing int(raw) line.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['12'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    env,lines=replay({\"raw\":\"8\"})\n    assert globals().get(\"raw\")==\"12\" and env.get(\"quantity\")==8 and lines==[\"8\"], \"Convert raw rather than printing a fixed number.\"\n_verify_learning_task()"
+  },
+  "reflection": "How do the final traceback line and the source location help in different ways? Name one syntax error and one runtime exception.",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "The last line of a traceback is KeyError: \"age\" for int(row[\"age\"]). What happened first?",
+    "options": [
+      "The lookup failed before conversion",
+      "The text had a decimal point",
+      "The integer was too small"
+    ],
+    "correct": 0,
+    "explanation": "Python must evaluate the subscript before calling int. The missing key prevents the call."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python Built-in Exceptions",
+      "url": "https://docs.python.org/3/library/exceptions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Trace an invalid conversion from the failing line to its exception type and explain a likely repair.",
+    "reference": "A traceback is a route from the failing operation back through the calls that led to it; the exception type names the class of failure. When an operation cannot complete, Python raises an exception and may show a traceback. The final line names the exception; the traceback shows where the failing operation occurred.",
+    "transfer": {
+      "goal": "Write first_number(parts) for a list of strings. Convert its first element to an integer. Return \"empty\" if no first element exists or \"invalid\" if conversion fails. Let unexpected TypeError propagate.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('first_number')\n    assert callable(f), \"Define the requested first_number function.\"\n    for parts,want in [([],\"empty\"),([\"one\",\"1\"],\"invalid\"),([\"-3\",\"x\"],-3),([\"0\"],0)]:\n        assert f(parts)==want, \"Identify which operation failed.\"\n    try: f([None])\n    except TypeError: pass\n    else: raise AssertionError(\"Do not hide unrelated type errors.\")\n_verify_learning_task()"
+    }
+  }
+}

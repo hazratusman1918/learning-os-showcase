@@ -1,0 +1,594 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-encodings",
+  "simple": [
+    "Which category has the most, and by how much?",
+    "Three categories, numbered 0, 1 and 2, have counts 20, 40 and 60. Compare their values before choosing a way to draw them."
+  ],
+  "why": "A number can become a height, a length or a circle area. The choice affects which comparisons are easy to make.",
+  "takeaway": "Say which visible property carries the number.",
+  "objectives": [
+    "Represent counts using common-scale position in a scatter plot; return labeled ax.",
+    "Encode count through marker area, proportional to values, while position is constant. Explain why radius must not be proportional to count."
+  ],
+  "mentalModel": "Read the category along the bottom, then the count on the vertical ruler. All three dots are the same size: higher means more.",
+  "vocabulary": [
+    [
+      "Encoding",
+      "A rule mapping data to a visual property, such as count → height."
+    ],
+    [
+      "Mark",
+      "A visible dot, line or bar representing data."
+    ],
+    [
+      "Common scale",
+      "The same numeric ruler used for every mark being compared."
+    ],
+    [
+      "Area",
+      "The surface inside a mark; doubling radius makes circle area four times larger."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Twice the radius always represents twice the amount.",
+      "correction": "Doubling radius quadruples area."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A circle with twice the radius has four times the area and can overstate a twofold quantity. Squared positions change the values rather than just their encoding.",
+    "technical": "Map values to position, length, angle, area, color, size or shape deliberately. Ordering reduces lookup; color and shape distinguish categories rather than manufacture numeric distance. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-encodings.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [20,40,60]\nfig, ax = plt.subplots()\nax.scatter(range(len(data)),data,s=60)\nax.set(xlabel='Ordered category',ylabel='Count',title='Compare positions')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert list(ax.collections[0].get_offsets()[:,1])==[20,40,60]",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Changing y to y*y would change the represented data. Changing s changes marker area, not y position."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [20,40,60] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [20,40,60]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "Changing y to y*y would change the represented data. Changing s changes marker area, not y position."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Changing y to y*y would change the represented data. Changing s changes marker area, not y position."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.scatter(range(len(data)),data,s=60) — Map values to visible marks.",
+        "state": "The call adds three equal-area markers at (0,20), (1,40), (2,60). The argument s=60 is marker area, not the count values.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Changing y to y*y would change the represented data. Changing s changes marker area, not y position."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Ordered category',ylabel='Count',title='Compare positions') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Changing y to y*y would change the represented data. Changing s changes marker area, not y position."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "Changing y to y*y would change the represented data. Changing s changes marker area, not y position."
+      }
+    ],
+    "notice": [
+      "The vertical gaps are both 20. Category 2 has 40 more than category 0. A larger dot would be unnecessary for this comparison.",
+      "These counts do not tell us why the categories differ, or whether another sample would have the same counts.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "scatter",
+      "title": "Equal-size dots, different heights",
+      "xLabel": "Ordered category",
+      "yLabel": "Count",
+      "series": [
+        {
+          "name": "Original counts",
+          "points": [
+            {
+              "x": 0,
+              "y": 20
+            },
+            {
+              "x": 1,
+              "y": 40
+            },
+            {
+              "x": 2,
+              "y": 60
+            }
+          ]
+        }
+      ],
+      "caption": "The same [20,40,60] as the code. Dot height carries count; all dots have equal size. This is the completed figure, not an animation of each line.",
+      "xTicks": [
+        0,
+        1,
+        2
+      ],
+      "yTicks": [
+        0,
+        20,
+        40,
+        60,
+        80
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Will the gap from 20 to 40 look the same as the gap from 40 to 60?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print((2*3)**2 / 3**2)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "4.0",
+    "options": [
+      "Doubling radius quadruples area.",
+      "Twice the radius always represents twice the amount."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Doubling radius quadruples area.",
+      "Revisit the state: Doubling radius quadruples area."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Represent counts using common-scale position in a scatter plot; return labeled ax.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Represent counts using common-scale position in a scatter plot; return labeled ax.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter(range(len(data)),data,s=60)\n    ax.set(xlabel='Ordered category',ylabel='Count',title='Compare positions')\n    return ax",
+    "tests": "ax=make_plot([20,40,60])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_offsets()[:,1])==[20,40,60]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_offsets()[:,1])==[20,40,60]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_offsets()[:,1])==[20,40,60]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Predict one mark",
+        "text": "For 20, 40 and 60, should the gaps between dot heights be equal? Should the dot for 60 be larger?"
+      },
+      {
+        "title": "Choose the mapping",
+        "text": "Pass the original count values as y. Use category positions 0,1,2 as x and keep s constant; label both axes."
+      },
+      {
+        "title": "Verify before styling",
+        "code": "Create fig, ax\nMap the original observations to marks\nLabel quantities and units\nCheck coordinates, counts and scale\nReturn ax"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Encode count through marker area, proportional to values, while position is constant. Explain why radius must not be proportional to count.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Encode count through marker area, proportional to values, while position is constant. Explain why radius must not be proportional to count.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter(range(len(data)),[1]*len(data),s=[v*10 for v in data])\n    ax.set(xlabel='Category',ylabel='Constant position',title='Area encodes count')\n    return ax",
+    "tests": "ax=make_plot([20,40,60])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_sizes())==[200,400,600]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_sizes())==[200,400,600]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_sizes())==[200,400,600]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Encode count through marker area, proportional to values, while position is constant. Explain why radius must not be proportional to count."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Change s=60 to s=120 without changing data. Predict whether the dots get higher or only larger. Run, then explain which property still carries count.",
+      "code": "import matplotlib.pyplot as plt\ndata = [20,40,60]\nfig, ax = plt.subplots()\nax.scatter(range(len(data)),data,s=60)\nax.set(xlabel='Ordered category',ylabel='Count',title='Compare positions')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert list(ax.collections[0].get_offsets()[:,1])==[20,40,60]"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter(range(len(data)),[v*v for v in data])\n    ax.set(xlabel='Category',ylabel='Count')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter(range(len(data)),[v*v for v in data])\n    ax.set(xlabel='Category',ylabel='Count')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Squared positions change the values rather than just their encoding.",
+    "explanation": "Squared positions change the values rather than just their encoding.",
+    "tests": "ax=make_plot([20,40,60])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_offsets()[:,1])==[20,40,60]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Position and length support precise comparisons; area and angle demand more estimation.",
+    "Give a counterexample to: Twice the radius always represents twice the amount.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Doubling radius quadruples area.",
+      "Twice the radius always represents twice the amount."
+    ],
+    "correct": 0,
+    "explanation": "Doubling radius quadruples area."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Encode count through marker area, proportional to values, while position is constant. Explain why radius must not be proportional to count.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter(range(len(data)),[1]*len(data),s=[v*10 for v in data])\n    ax.set(xlabel='Category',ylabel='Constant position',title='Area encodes count')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Visual encodings",
+  "chartLab": {
+    "kind": "comparison",
+    "title": "Encoding comparison",
+    "question": "For Web 48, Store 35 and Phone 17 orders, how much larger is Web than Store? Compare bars with slices using exactly the same counts.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Orders by channel",
+      "xLabel": "Channel",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 0,
+              "y": 48,
+              "label": "Web"
+            },
+            {
+              "x": 1,
+              "y": 35,
+              "label": "Store"
+            },
+            {
+              "x": 2,
+              "y": 17,
+              "label": "Phone"
+            }
+          ]
+        }
+      ],
+      "caption": "Counts from 100 synthetic orders. A zero baseline lets bar length encode quantity honestly."
+    },
+    "variants": [
+      {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Orders by channel",
+        "xLabel": "Channel",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 48,
+                "label": "Web"
+              },
+              {
+                "x": 1,
+                "y": 35,
+                "label": "Store"
+              },
+              {
+                "x": 2,
+                "y": 17,
+                "label": "Phone"
+              }
+            ]
+          }
+        ],
+        "caption": "Counts from 100 synthetic orders. A zero baseline lets bar length encode quantity honestly."
+      },
+      {
+        "type": "data-chart",
+        "kind": "pie",
+        "title": "Angle and area comparison",
+        "xLabel": "Channel",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 48,
+                "label": "Web"
+              },
+              {
+                "x": 1,
+                "y": 35,
+                "label": "Store"
+              },
+              {
+                "x": 2,
+                "y": 17,
+                "label": "Phone"
+              }
+            ]
+          }
+        ],
+        "caption": "Same 48/35/17 values. Compare slices with common-baseline lengths; exact labels still matter."
+      }
+    ],
+    "defaults": {
+      "view": "0"
+    },
+    "controls": [
+      {
+        "key": "view",
+        "label": "Representation",
+        "options": [
+          {
+            "value": "0",
+            "label": "Orders by channel"
+          },
+          {
+            "value": "1",
+            "label": "Angle and area comparison"
+          }
+        ]
+      }
+    ],
+    "guidance": "Read Web minus Store: 48−35=13. Bar ends share a ruler; slices require comparing angles. Both show parts of the same 100 orders, but they do not support every comparison equally well. Explain your choice for this question.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "Will the 13-order difference be easier to judge with bar lengths or slice angles? What must stay unchanged?"
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "Which category has the most, and by how much?",
+    "data": "Three categories, numbered 0, 1 and 2, have counts 20, 40 and 60. Compare their values before choosing a way to draw them.",
+    "bridge": "A list preserves the three counts. Here the list position identifies the category; it is not a measurement of time.",
+    "meaning": "Read the category along the bottom, then the count on the vertical ruler. All three dots are the same size: higher means more.",
+    "terminology": "This rule is called an encoding: a number becomes a visible property. Here it becomes height. A bar can instead show the number through length from zero.",
+    "observe": "The vertical gaps are both 20. Category 2 has 40 more than category 0. A larger dot would be unnecessary for this comparison.",
+    "limit": "These counts do not tell us why the categories differ, or whether another sample would have the same counts.",
+    "predict": "Will the gap from 20 to 40 look the same as the gap from 40 to 60?"
+  },
+  "extensions": [
+    {
+      "title": "Compare: height or circle area?",
+      "explanation": "The same counts 20,40,60 can be mapped in different ways. Predict which display makes the equal differences easiest to judge.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "Equal-size dots, different heights",
+        "xLabel": "Ordered category",
+        "yLabel": "Count",
+        "series": [
+          {
+            "name": "Original counts",
+            "points": [
+              {
+                "x": 0,
+                "y": 20
+              },
+              {
+                "x": 1,
+                "y": 40
+              },
+              {
+                "x": 2,
+                "y": 60
+              }
+            ]
+          }
+        ],
+        "caption": "The same [20,40,60] as the code. Dot height carries count; all dots have equal size. This is the completed figure, not an animation of each line.",
+        "xTicks": [
+          0,
+          1,
+          2
+        ],
+        "yTicks": [
+          0,
+          20,
+          40,
+          60,
+          80
+        ]
+      },
+      "optional": true,
+      "comparison": {
+        "explanation": "Now count controls area instead of height. The numbers are unchanged, but exact differences are harder to estimate from circles. Avoid mapping count directly to radius: that squares the area change.",
+        "visual": {
+          "type": "data-chart",
+          "kind": "bubble",
+          "title": "Same counts carried by circle area",
+          "xLabel": "Ordered category",
+          "yLabel": "Fixed row (not count)",
+          "series": [
+            {
+              "name": "Counts shown by area and labels",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 1,
+                  "size": 20,
+                  "label": "20"
+                },
+                {
+                  "x": 1,
+                  "y": 1,
+                  "size": 40,
+                  "label": "40"
+                },
+                {
+                  "x": 2,
+                  "y": 1,
+                  "size": 60,
+                  "label": "60"
+                }
+              ]
+            }
+          ],
+          "caption": "Counts 20,40,60 are unchanged. All centers have the same height; circle areas are proportional to count. Use the labels for exact comparison: the circle for 40 has twice the area, not twice the radius, of the circle for 20.",
+          "xTicks": [
+            0,
+            1,
+            2
+          ],
+          "yTicks": [
+            1
+          ],
+          "yDomain": [
+            0,
+            2
+          ],
+          "pointLabels": true
+        }
+      }
+    },
+    {
+      "title": "Compare: what can color and shape tell us?",
+      "explanation": "These separate counts are A=12, B=15, C=24. Names, color and shape can distinguish categories; none adds a new numeric measurement. Read the count from height.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "Names, colors and shapes identify groups",
+        "xLabel": "Category index",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "A",
+            "points": [
+              {
+                "x": 0,
+                "y": 12,
+                "label": "A"
+              }
+            ]
+          },
+          {
+            "name": "B",
+            "points": [
+              {
+                "x": 1,
+                "y": 15,
+                "label": "B"
+              }
+            ],
+            "marker": "square"
+          },
+          {
+            "name": "C",
+            "points": [
+              {
+                "x": 2,
+                "y": 24,
+                "label": "C"
+              }
+            ]
+          }
+        ],
+        "caption": "A and C use circles; B uses a square. Names identify all three categories. Shapes distinguish kinds; a square does not mean more than a circle. Height still carries 12,15,24 orders.",
+        "xTicks": [
+          0,
+          1,
+          2
+        ],
+        "pointLabels": true,
+        "yDomain": [
+          10,
+          25
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "optional": true
+    }
+  ]
+}

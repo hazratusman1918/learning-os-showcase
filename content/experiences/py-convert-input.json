@@ -1,0 +1,509 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-convert-input",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A parcel counter receives 12 from a keypad. Three parcels arrive. Why can the same digits give you a total, repeated text or an error?",
+      "explanation": [
+        "input() returns text. The characters in \"12\" look like a number, but Python still treats them as a string.",
+        "Use int for whole-number text or float for decimal text. Conversion gives you another value to calculate with. The original characters are still available."
+      ],
+      "bridge": "You used input() for a name. A count arrives in exactly the same form.",
+      "worked": "Find the first line that needs a whole number.",
+      "practice": "Use a whole number for counting. Then try a quantity that can have a fractional part.",
+      "terms": [
+        [
+          "str",
+          "Text, including a reply made entirely of digits."
+        ],
+        [
+          "int(text)",
+          "Read whole-number text such as \"-4\" as an integer."
+        ],
+        [
+          "float(text)",
+          "Read numeric text such as \"2.5\" as a number that can have a fractional part."
+        ],
+        [
+          "ValueError",
+          "Python understood the operation but the value was unsuitable."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "input() returns text. The characters in \"12\" look like a number, but Python still treats them as a string.",
+    "Use int for whole-number text or float for decimal text. Conversion gives you another value to calculate with. The original characters are still available."
+  ],
+  "why": "A keypad can send a parcel count or a tracking code. Keep a code like 007 as text when the zeros matter.",
+  "takeaway": "Choose the conversion for the calculation you need.",
+  "objectives": [
+    "types",
+    "input strings",
+    "Predict and explain a changed example",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Follow the value through two questions. What type is it now? What type does the next operation need?",
+  "vocabulary": [
+    [
+      "str",
+      "Text, including a reply made entirely of digits."
+    ],
+    [
+      "int(text)",
+      "Read whole-number text such as \"-4\" as an integer."
+    ],
+    [
+      "float(text)",
+      "Read numeric text such as \"2.5\" as a number that can have a fractional part."
+    ],
+    [
+      "ValueError",
+      "Python understood the operation but the value was unsuitable."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The words inside input(...) are the reply.",
+      "correction": "They ask a question. The sample response field supplies the reply here."
+    },
+    {
+      "belief": "Converting a value changes the original text.",
+      "correction": "If you save the result under another name, you can still inspect both values."
+    }
+  ],
+  "depth": {
+    "detailed": "The text \"2.0\" describes a whole amount but contains a decimal point. int(\"2.0\") fails. float(\"2.0\") produces 2.0.",
+    "technical": "A conversion can stop a program before the assignment finishes. Read the last line of the error, then look up the operation that received the unsuitable value."
+  },
+  "worked": {
+    "filename": "py-convert-input.py",
+    "code": "raw = input(\"Parcels? \")\ncount = int(raw)\ntotal = count + 3\nprint(total)",
+    "output": "15",
+    "tests": "def _check_number():\n    import contextlib, io, math\n    global _learning_input_values\n    def verify(text, printed):\n        lines = printed.splitlines()\n        assert len(lines)==1, \"Print just one number on one line.\"\n        try:\n            result = float(lines[0])\n        except ValueError:\n            raise AssertionError(\"Print a number without a label.\") from None\n        number = int(text)\n        assert math.isclose(result, number + 3, rel_tol=1e-10, abs_tol=1e-10), f\"Check the calculation for {text!r}. Convert before doing arithmetic.\"\n    verify(__learning_inputs__[0], __learning_stdout__)\n    assert not list(_learning_input_values), \"Read the supplied response with input().\"\n    for text in ['17', '0', '-3']:\n        _learning_input_values = iter([text])\n        captured = io.StringIO()\n        with contextlib.redirect_stdout(captured):\n            exec(__learning_source__, {})\n        assert not list(_learning_input_values), \"Use the response on every run.\"\n        verify(text, captured.getvalue())\n_check_number()",
+    "question": "Can the counter finish?",
+    "predict": "Predict the output or the first line that fails. Give a reason.",
+    "steps": [
+      {
+        "title": "Read",
+        "syntax": "input returns a string.",
+        "state": "raw refers to \"12\".",
+        "returned": "No printed result.",
+        "misunderstanding": "The prompt is separate from the reply."
+      },
+      {
+        "title": "Convert",
+        "syntax": "Read the characters as an integer.",
+        "state": "count refers to 12. raw still refers to \"12\".",
+        "returned": "No printed result.",
+        "misunderstanding": "A decimal point would stop int here."
+      },
+      {
+        "title": "Add",
+        "syntax": "Use the number in arithmetic.",
+        "state": "total refers to 15.",
+        "returned": "No printed result.",
+        "misunderstanding": "Calculating does not print."
+      },
+      {
+        "title": "Report",
+        "syntax": "Display total.",
+        "state": "total is 15.",
+        "returned": "15",
+        "misunderstanding": "Only this line prints."
+      }
+    ],
+    "notice": [
+      "The prompt is separate from the reply.",
+      "A decimal point would stop int here.",
+      "Calculating does not print.",
+      "Only this line prints."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Can the counter finish?",
+      "caption": "Fixed example. Choose the conversion for the calculation you need.",
+      "frames": [
+        {
+          "description": "raw refers to \"12\".",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "reply",
+              "lines": [
+                "12"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "raw · str",
+              "lines": [
+                "\"12\""
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "input",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "count refers to 12. raw still refers to \"12\".",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "raw · str",
+              "lines": [
+                "\"12\""
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "count · int",
+              "lines": [
+                "12"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "convert",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "total refers to 15.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "count · int",
+              "lines": [
+                "12"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "total · int",
+              "lines": [
+                "15"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "add 3",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "total is 15.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "total",
+              "lines": [
+                "15"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "output",
+              "lines": [
+                "15"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "print",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "code": "tag = input(\"Tag? \")\nprint(tag * 2)\nprint(int(tag) * 2)",
+    "prompt": "Fixed reply “07”. What appears on the two lines?",
+    "output": "0707\n14",
+    "options": [
+      "Both lines do arithmetic.",
+      "Both lines repeat characters.",
+      "The first repeats text. The second doubles a number."
+    ],
+    "correct": 2,
+    "feedback": [
+      "input gives text even when it looks numeric.",
+      "int produces a number before the second multiplication.",
+      "Repetition keeps both zeros. The integer value is seven."
+    ],
+    "format": "text",
+    "tests": "assert __learning_stdout__.strip()=='0707\\n14'"
+  },
+  "implementation": {
+    "goal": "Use a whole-number response. Read it, add four and print just the new number.",
+    "filename": "py-convert-input.py",
+    "known": [
+      "input returns text."
+    ],
+    "before": [
+      "Does the response drive the result?",
+      "Does a zero response still work?"
+    ],
+    "plan": [
+      "Read once.",
+      "Convert the count.",
+      "Add and print."
+    ],
+    "starter": "raw = input(\"How many? \")\n# Add four and report the total",
+    "solution": "raw = input(\"How many? \")\nprint(int(raw) + 4)",
+    "tests": "def _check_number():\n    import contextlib, io, math\n    global _learning_input_values\n    def verify(text, printed):\n        lines = printed.splitlines()\n        assert len(lines)==1, \"Print just one number on one line.\"\n        try:\n            result = float(lines[0])\n        except ValueError:\n            raise AssertionError(\"Print a number without a label.\") from None\n        number = int(text)\n        assert math.isclose(result, number + 4, rel_tol=1e-10, abs_tol=1e-10), f\"Check the calculation for {text!r}. Convert before doing arithmetic.\"\n    verify(__learning_inputs__[0], __learning_stdout__)\n    assert not list(_learning_input_values), \"Read the supplied response with input().\"\n    for text in ['17', '0', '-4']:\n        _learning_input_values = iter([text])\n        captured = io.StringIO()\n        with contextlib.redirect_stdout(captured):\n            exec(__learning_source__, {})\n        assert not list(_learning_input_values), \"Use the response on every run.\"\n        verify(text, captured.getvalue())\n_check_number()",
+    "checks": [
+      {
+        "code": "Check 1",
+        "meaning": "Does the response drive the result?"
+      },
+      {
+        "code": "Check 2",
+        "meaning": "Does a zero response still work?"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Meaning",
+        "text": "You need a count."
+      },
+      {
+        "title": "Trace",
+        "text": "Check the type before adding."
+      },
+      {
+        "title": "Operation",
+        "text": "Use int for whole-number text."
+      },
+      {
+        "title": "Structure",
+        "text": "Try count = int(raw) before adding."
+      },
+      {
+        "title": "Solution",
+        "text": "Compare the reference with your last attempt. Then close it and explain the difference."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Read one decimal response and print only twice its numeric value. Use a finite number such as 2.5 in the sample field. Your program should also work for zero, negative values and other fractions.",
+    "filename": "py-convert-input-advanced.py",
+    "known": [
+      "Read one response per run."
+    ],
+    "before": [
+      "Do changed replies change the result?",
+      "Is the output a single number even for a signed fraction?"
+    ],
+    "plan": [
+      "Choose a test case where repetition and arithmetic disagree.",
+      "Check a negative quantity."
+    ],
+    "starter": "# Write your program here",
+    "solution": "length = float(input(\"Length? \"))\nprint(length * 2)",
+    "tests": "def _check_number():\n    import contextlib, io, math\n    global _learning_input_values\n    def verify(text, printed):\n        lines = printed.splitlines()\n        assert len(lines)==1, \"Print just one number on one line.\"\n        try:\n            result = float(lines[0])\n        except ValueError:\n            raise AssertionError(\"Print a number without a label.\") from None\n        number = float(text)\n        assert math.isclose(result, number * 2, rel_tol=1e-10, abs_tol=1e-10), f\"Check the calculation for {text!r}. Convert before doing arithmetic.\"\n    verify(__learning_inputs__[0], __learning_stdout__)\n    assert not list(_learning_input_values), \"Read the supplied response with input().\"\n    for text in ['2.5', '0', '-3.75', ' 0.125 ', '11.2']:\n        _learning_input_values = iter([text])\n        captured = io.StringIO()\n        with contextlib.redirect_stdout(captured):\n            exec(__learning_source__, {})\n        assert not list(_learning_input_values), \"Use the response on every run.\"\n        verify(text, captured.getvalue())\n_check_number()",
+    "checks": [
+      {
+        "code": "Check 1",
+        "meaning": "Do changed replies change the result?"
+      },
+      {
+        "code": "Check 2",
+        "meaning": "Is the output a single number even for a signed fraction?"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Meaning",
+        "text": "A length can have a fractional part."
+      },
+      {
+        "title": "Trace",
+        "text": "Try doubling half a metre on paper."
+      },
+      {
+        "title": "Operation",
+        "text": "Choose a conversion that accepts a decimal point."
+      },
+      {
+        "title": "Structure",
+        "text": "Try storing float(input()) before calculating."
+      },
+      {
+        "title": "Solution",
+        "text": "Compare the reference with your last attempt. Then close it and explain the difference."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Keep the zeros",
+      "question": "Set the sample response to 007. Which print preserves the zeros?",
+      "code": "raw = input()\nprint(raw)\nprint(int(raw))",
+      "tests": "assert __learning_stdout__.splitlines()==[__learning_inputs__[0],str(int(__learning_inputs__[0]))]"
+    },
+    {
+      "title": "Find the stopping point",
+      "question": "Try 2.5. Predict which print will run. Then change int to float.",
+      "code": "raw = input()\nprint(raw)\nprint(int(raw) + 1)",
+      "tests": "assert __learning_stdout__.splitlines()==[__learning_inputs__[0],str(int(__learning_inputs__[0])+1)]"
+    }
+  ],
+  "debug": {
+    "code": "packs = input(\"Packs? \")\nprint(packs * 3)",
+    "starter": "packs = input(\"Packs? \")\nprint(packs * 3)",
+    "observedOutput": "121212",
+    "prompt": "Try 12 and then 4. Why is the output the wrong size even though the program finishes? Read one whole count and print three times its numeric value.",
+    "explanation": "Multiplying text repeats its characters. Check the type of packs just before multiplication.",
+    "tests": "def _check_number():\n    import contextlib, io, math\n    global _learning_input_values\n    def verify(text, printed):\n        lines = printed.splitlines()\n        assert len(lines)==1, \"Print just one number on one line.\"\n        try:\n            result = float(lines[0])\n        except ValueError:\n            raise AssertionError(\"Print a number without a label.\") from None\n        number = int(text)\n        assert math.isclose(result, number * 3, rel_tol=1e-10, abs_tol=1e-10), f\"Check the calculation for {text!r}. Convert before doing arithmetic.\"\n    verify(__learning_inputs__[0], __learning_stdout__)\n    assert not list(_learning_input_values), \"Read the supplied response with input().\"\n    for text in ['4', '0', '12', '-2']:\n        _learning_input_values = iter([text])\n        captured = io.StringIO()\n        with contextlib.redirect_stdout(captured):\n            exec(__learning_source__, {})\n        assert not list(_learning_input_values), \"Use the response on every run.\"\n        verify(text, captured.getvalue())\n_check_number()"
+  },
+  "reflection": "Explain the difference between typing 2.5 and typing 2 when the next step is int. Give a new example in which you would keep the text instead.",
+  "reflectionChecks": [
+    "Have I followed the names and values in my own example?",
+    "What changes if I change one value?",
+    "Where would my explanation stop working?"
+  ],
+  "checkpoint": {
+    "prompt": "A scale sends \"3.0\". The program calls int on that text and then prints a receipt. What happens?",
+    "options": [
+      "The conversion raises ValueError before the receipt prints.",
+      "Python drops the point and prints the receipt.",
+      "The input step rejects the reply."
+    ],
+    "correct": 0,
+    "explanation": "input accepts the characters. int cannot read a decimal point in a string, even if the fractional digits are zero."
+  },
+  "connections": [
+    "Use text for a label and numbers for calculations in your next small program."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Why would multiplying the reply \"-1.25\" by two before conversion give a different result from multiplying its numeric value?",
+    "reference": "Repeating characters keeps each minus sign and decimal point. Numeric multiplication uses the signed quantity.",
+    "transfer": {
+      "goal": "A thermometer needs a correction of +0.5 degrees. Read one signed decimal and print only the corrected temperature. Try a negative reply first.",
+      "sample": "-1.25",
+      "tests": "def _check_number():\n    import contextlib, io, math\n    global _learning_input_values\n    def verify(text, printed):\n        lines = printed.splitlines()\n        assert len(lines)==1, \"Print just one number on one line.\"\n        try:\n            result = float(lines[0])\n        except ValueError:\n            raise AssertionError(\"Print a number without a label.\") from None\n        number = float(text)\n        assert math.isclose(result, number + 0.5, rel_tol=1e-10, abs_tol=1e-10), f\"Check the calculation for {text!r}. Convert before doing arithmetic.\"\n    verify(__learning_inputs__[0], __learning_stdout__)\n    assert not list(_learning_input_values), \"Read the supplied response with input().\"\n    for text in ['-4.75', '0', ' 3.25 ', '-0.5']:\n        _learning_input_values = iter([text])\n        captured = io.StringIO()\n        with contextlib.redirect_stdout(captured):\n            exec(__learning_source__, {})\n        assert not list(_learning_input_values), \"Use the response on every run.\"\n        verify(text, captured.getvalue())\n_check_number()"
+    }
+  },
+  "input": {
+    "label": "Sample number for input()",
+    "value": "12"
+  },
+  "trace": "conversion"
+}

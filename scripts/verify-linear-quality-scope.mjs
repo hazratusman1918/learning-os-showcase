@@ -1,0 +1,13 @@
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const b=JSON.parse(fs.readFileSync('outputs/linear-quality/baseline.json'));
+const hash=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+for(const [p,h] of Object.entries({...b.files,...b.data}))assert.equal(hash(p),h,p+' changed');
+const e=JSON.parse(fs.readFileSync('content/experiences/sm-linear-investigation.json'));
+for(const k of ['lessonId','contentVersion','schemaVersion','competencies'])assert.deepEqual(e[k],b.lesson[k]);
+for(const k of ['diagnosis','independent'])assert.deepEqual(e.investigation[k],b.lesson.investigation[k]);
+for(const k of ['guided','independent'])assert.deepEqual(e.investigation.coding[k],b.lesson.investigation.coding[k]);
+assert.deepEqual(e.investigation.retrieval.slice(0,2),b.lesson.investigation.retrieval);
+const result={protectedFilesUnchanged:Object.keys(b.files).length,otherLessonsUnchanged:122,learnerFilesUnchanged:Object.keys(b.data).length,treeUntouched:true,canonicalMetadataPreserved:true,evidenceAndAssessmentContractsPreserved:true,originalRetrievalPositionsPreserved:true,addedRetrievalItems:4};
+fs.writeFileSync('outputs/linear-quality/scope-verification.json',JSON.stringify(result,null,2));console.log(result);

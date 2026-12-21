@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-shift",
+  "why": "We learned from days around 10–30°C. Can we assume the same performance on future days around 35–45°C?",
+  "simple": [
+    "Compare the input situations before interpreting any accuracy claim. A warmer future may need new evidence even if the earlier evaluation was honest.",
+    "A histogram or distribution comparison describes where observations occur; it does not alone measure prediction errors."
+  ],
+  "mentalModel": "Distribution shift means the data now comes from a different situation than before. Input frequencies, outcome frequencies, or relationships can change. Name the observed change before claiming which mechanism caused it.",
+  "takeaway": "Distribution shift means the data now comes from a different situation than before. Input frequencies, outcome frequencies, or relationships can change. Name the observed change before claiming which mechanism caused it.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "shift",
+      "Distribution shift means the data now comes from a different situation than before. Input frequencies, outcome frequencies, or relationships can change. Name the observed change before claiming which mechanism caused it."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "Training contains urban hospitals only, deployment adds rural sites. Is a random historical row test enough to certify the new sites? Answer yes or no.",
+    "reference": "It lacks evidence about the shifted population."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-shift:prediction",
+        "data-shift:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-shift:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-shift:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-shift:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-shift:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "shift",
+    "labQuestion": "This separate lab uses unitless synthetic input densities with equal variance, not the temperature records above. The horizontal coordinate is input value and curve area represents probability. Shift moves the future mean while holding spread fixed. Predict the overlap change, reveal, then state what the picture cannot tell you about outcome error. No model accuracy is computed here.",
+    "worked": [
+      {
+        "title": "Compare what is observed",
+        "text": "The learning forecasts cover 10–30°C and future forecasts 35–45°C. This is evidence of input change, not yet outcome error."
+      },
+      {
+        "title": "Separate two questions",
+        "text": "P(x) is shorthand for how inputs are distributed. P(y|x) describes outcomes for a given input. Changing the first does not logically establish a change in the second."
+      },
+      {
+        "title": "Check coverage and consequences",
+        "text": "Track unfamiliar input regions, delayed labels and error slices. A model can fail outside learning support, but the alarm alone is not a failure measurement."
+      },
+      {
+        "title": "Design a response",
+        "text": "Collect relevant future outcomes, compare errors using the same definitions, and justify monitoring, refitting or limiting use from the evidence. A random old-row test cannot certify a new site or climate."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "If only the mean changes from 0 to 1, does that prove P(y|x) changed? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Any input shift implies concept change.",
+            "Marginal and conditional changes are different."
+          ],
+          "correct": 1,
+          "explanation": "Marginal and conditional changes are different.",
+          "hints": [
+            "Distinguish a change in observed inputs from a demonstrated change in outcome relationships or useful performance.",
+            "Method cue: Marginal and conditional changes are different.",
+            "Reasoning check: Marginal and conditional changes are different. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Training feature mean 0, future mean 2: mean displacement?",
+          "answer": {
+            "type": "number",
+            "value": 2
+          },
+          "options": [
+            "Difference in means describes one feature change.",
+            "It directly measures error increase."
+          ],
+          "correct": 0,
+          "explanation": "Difference in means describes one feature change.",
+          "hints": [
+            "Distinguish a change in observed inputs from a demonstrated change in outcome relationships or useful performance.",
+            "Method cue: Difference in means describes one feature change.",
+            "Reasoning check: Difference in means describes one feature change. Expected answer: 2. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner sees a changed input distribution and declares harmful predictions proven. Does the alert alone prove that: yes or no? Identify the outcome evidence still missing.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Outcome and decision evidence are needed.",
+            "Any distribution difference is unacceptable error."
+          ],
+          "correct": 0,
+          "explanation": "Outcome and decision evidence are needed.",
+          "hints": [
+            "Distinguish a change in observed inputs from a demonstrated change in outcome relationships or useful performance.",
+            "Method cue: Outcome and decision evidence are needed.",
+            "Reasoning check: Outcome and decision evidence are needed. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Should delayed labels and subgroup coverage be tracked? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "They help connect input shifts with practical performance.",
+            "Inputs alone answer every monitoring question."
+          ],
+          "correct": 0,
+          "explanation": "They help connect input shifts with practical performance.",
+          "hints": [
+            "Distinguish a change in observed inputs from a demonstrated change in outcome relationships or useful performance.",
+            "Method cue: They help connect input shifts with practical performance.",
+            "Reasoning check: They help connect input shifts with practical performance. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Can a model fail where future inputs lie outside training support? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Training accuracy certifies every input.",
+            "Extrapolation may be poorly constrained."
+          ],
+          "correct": 1,
+          "explanation": "Extrapolation may be poorly constrained.",
+          "hints": [
+            "Distinguish a change in observed inputs from a demonstrated change in outcome relationships or useful performance.",
+            "Method cue: Extrapolation may be poorly constrained.",
+            "Reasoning check: Extrapolation may be poorly constrained. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "Training contains urban hospitals only, deployment adds rural sites. Is a random historical row test enough to certify the new sites? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "More random historical rows fix coverage.",
+            "It lacks evidence about the shifted population."
+          ],
+          "correct": 1,
+          "explanation": "It lacks evidence about the shifted population.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: It lacks evidence about the shifted population.",
+            "Reasoning check: It lacks evidence about the shifted population. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "A category is replaced by its average outcome (target encoding), calculated using the complete dataset before splitting. Is that safe? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Held-out labels influence feature values.",
+            "Aggregating hides label leakage."
+          ],
+          "correct": 0,
+          "explanation": "Held-out labels influence feature values.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Held-out labels influence feature values.",
+            "Reasoning check: Held-out labels influence feature values. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One service-day with a temperature available before opening.",
+        "Morning forecast temperature and later demand.",
+        "The issued morning forecast, not the final observed maximum, is available at the decision.",
+        "Demand during that day.",
+        "Demand is confirmed at close; forecast error can also be checked later.",
+        "Replacing a morning forecast with the observed daily maximum introduces future information."
+      ],
+      "table": {
+        "label": "Illustrative forecast temperatures",
+        "type": "Teaching table",
+        "columns": [
+          "Period",
+          "Forecast °C",
+          "Demand visibility"
+        ],
+        "rows": [
+          [
+            "Learning",
+            10,
+            "Later measured"
+          ],
+          [
+            "Learning",
+            20,
+            "Later measured"
+          ],
+          [
+            "Learning",
+            30,
+            "Later measured"
+          ],
+          [
+            "Future",
+            35,
+            "Not yet known"
+          ],
+          [
+            "Future",
+            40,
+            "Not yet known"
+          ],
+          [
+            "Future",
+            45,
+            "Not yet known"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "shape": [
+          6,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one illustrative forecast. The period column distinguishes earlier learning cases from future ones.",
+      "prediction": "Which future temperatures lack close learning examples? Does that difference alone prove that predictions are harmful?",
+      "experiment": "Plot each period’s available inputs before future targets arrive. Mark the unsupported warmer region, then list the later errors or subgroup evidence needed to evaluate its practical impact.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "scatter",
+          "title": "Future inputs occupy a warmer region",
+          "xLabel": "Forecast temperature °C",
+          "yLabel": "Period row",
+          "caption": "Each dot is one service-day forecast; vertical position separates the periods, not temperature magnitude. Future demand is not supplied.",
+          "series": [
+            {
+              "name": "Learning",
+              "points": [
+                {
+                  "x": 10,
+                  "y": 1
+                },
+                {
+                  "x": 20,
+                  "y": 1
+                },
+                {
+                  "x": 30,
+                  "y": 1
+                }
+              ]
+            },
+            {
+              "name": "Future",
+              "points": [
+                {
+                  "x": 35,
+                  "y": 2
+                },
+                {
+                  "x": 40,
+                  "y": 2
+                },
+                {
+                  "x": 45,
+                  "y": 2
+                }
+              ]
+            }
+          ],
+          "xDomain": [
+            5,
+            50
+          ],
+          "yDomain": [
+            0,
+            3
+          ],
+          "yTicks": [
+            1,
+            2
+          ],
+          "xTicks": [
+            10,
+            20,
+            30,
+            40,
+            50
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "The future inputs occupy a region barely represented in learning data. This makes extrapolation a concern. It does not prove the temperature-to-demand relationship changed or that predictions have already failed; outcomes are needed for those claims.",
+      "meaning": "Distribution shift means the data now comes from a different situation than before. Input frequencies, outcome frequencies, or relationships can change. Name the observed change before claiming which mechanism caused it.",
+      "deeper": [
+        "Covariate is another word for an input variable. Covariate shift refers to an input-distribution change; real deployments can also change targets, measurement definitions and conditional relationships."
+      ]
+    }
+  }
+}

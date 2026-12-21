@@ -1,0 +1,66 @@
+# Developer Foundations + Visual Reasoning — 2 October 2026
+
+Canonical installation: `<repo-root>`. This expansion implements exactly the existing developer and visualization roots. Other planned subjects, Expeditions and mobile support remain unimplemented. It is an explicitly authorized curriculum expansion, not implementation of the unrelated Phase 8 platform roadmap.
+
+## Implemented content
+
+Developer Foundations has 16 full experiences: Terminal & filesystem; Paths, files & OS thinking; Python modules, packages & imports; Virtual environments & dependency management; Git mental model; Git branches, commits & recovery; GitHub & collaborative workflow; Systematic debugging; Testing & assertions; Clean code & project structure; HTTP, APIs & JSON; SQL & relational data; Data structures for developers; Algorithms & complexity intuition; Reproducible Python projects; Developer Foundations capstone.
+
+Visual Reasoning has 18 full experiences: Why visualization works; Visual encodings; Choosing the right chart; Matplotlib foundations; Distributions & histogram laboratory; Comparisons & grouped data; Relationships & correlation laboratory; Time series laboratory; Multivariable data; Axes, scales & transformations; Color, annotation & emphasis; Uncertainty & variation; Misleading visualizations; Exploratory vs explanatory graphics; Storytelling with data; Accessible visualization; Recreate & critique a visualization; Visual Reasoning capstone.
+
+Every experience uses the existing schema-2 lesson lifecycle: explanations/mental model, executable worked example, prediction with output and mechanism feedback, beginner and independent advanced programs, five-level hints, editable experiment, checked debugging repair, self-reviewed explanation, checkpoint and coding retrieval. These are full activities, not catalogue-only placeholders. No existing NumPy/Pandas experience was rewritten. Original lesson bytes are checked against the initial hashes in outputs/expansion/original-content.json.
+
+## Canonical integration
+
+The existing module IDs developer and visualization become available and gain subjectTitle Developer Foundations / Visual Reasoning. Stable dev-/vr- manifest entries contain order, prerequisites, recommended previous lesson, duration, difficulty, concepts and review tags. Both subjects retain their existing root prerequisite relationships. No new parallel curriculum or route system is added. build-catalogue derives lessons.json, catalogue.json and search-index.json from the manifest/experiences. Current Path discovers both subjects from canonical module relationships and shows completion counts separately from mastery. There are still 35 modules and 14 existing project briefs; the two new capstones live in their subjects.
+
+## Real visual infrastructure
+
+public/data-charts.mjs adds a numeric data-chart renderer to the existing visual registry. Its reusable primitives include labeled axes, linear/log coordinates, marks, reference lines, annotations, legends, descriptions, accessible data tables and theme styling. Implemented views cover bars, grouped bars, lines, paired scatter, histograms, boxes, density, ECDF, uncertainty/error intervals and area-sized bubbles. A pie comparison explicitly teaches angle/area limitations. All geometry comes from authored numeric observations or defined deterministic functions; there are no fake chart placeholders.
+
+public/chart-labs.mjs binds controls through the same lesson lifecycle and string drafts. The initial lesson prediction uses the existing grader/evidence task. Each parameter change then requires a new written prediction before revealing. Laboratory predictions record guided practice, not deterministic judgments of prose. Critique asks the five requested questions; saved prose is self-reviewed. Histogram controls change bin count (and therefore width), sample size and seeded normal/bimodal/skewed distributions. Scatter controls change slope, noise, sample size and an outlier, displaying Pearson r and disclosing non-causal interpretation. Axis controls compare zero/truncated bounds and linear/log scales. Time controls compare raw data, trailing observation windows, aggregation intervals and omitted periods. Missing periods never become invented zeros.
+
+Comparison views teach chart selection, length/angle/area encodings, group variation, misleading baselines/cherry-picked periods, exploratory/explanatory purposes and critique/redesign. Lessons also discuss position, shape, color, ordering, aspect ratio, clutter, category overload, aggregation, dual-axis misuse, uncertainty and correlation versus causation.
+
+## Coding and capstones
+
+The original CodeMirror adapter, Run/Check separation, progressive hints, experimentation and retrieval editor remain. Matplotlib 3.8.4 loads through the existing Pyodide worker allowlist; SQLite is local and in-memory. The worker uses Agg, applies light/dark defaults and captures up to six open figures as PNGs through the private result channel. showConsole displays images with title/axis descriptions using DOM text and validated data images. Plotting checks inspect artist coordinates, heights, collection counts, labels, scales, intervals and transformations rather than matching source code.
+
+Developer capstone: parse/validate structured sales data, extract an executable metrics module, create regression tests that also reject a broken totals implementation, pin dependencies, record input SHA-256, write setup/run/test documentation and reason about safe shared Git recovery. Four cumulative workshop stages preserve one program. The project is a disposable Python project-bundle exercise; it does not create a host repository or install environments.
+
+Visual capstone: inspect a bundled 72-row synthetic delivery CSV (one row per delivery, 12 days), choose questions, explore relationships and distributions, critique a weak graphic, create at least three labeled final axes/figures, state uncertainty semantics, explain decisions and limitations. Its example uses relationship, route distribution and mean/standard-error figures, but checks do not prescribe these exact charts. Later advanced/retrieval work uses a separate less-scaffolded route sample. The four guided stages and written analysis remain practice/self-review.
+
+## Evidence and data ownership
+
+New beginner code checks explicitly carry guided assistance, including whole tasks. Workshop step checks continue to record practice through the original workshop engine. Laboratory observations cannot fill mapped reasoning or implementation requirements. Unassisted advanced checks retain deterministic, assistance=none provenance. Hints/solutions continue to affect independence according to the existing 24-hour assistance rules. Demonstrated and delayed Retained evaluation, scheduling, scoring, completion and recovery contracts are unchanged. Capstones additionally require their separate track assessment; ordinary checkpoints cannot substitute for it.
+
+All state additions use existing drafts/workshops/evidence. No SQLite schema, backup-version or learner migration was introduced. Browser tests launch separate servers with explicit temporary LEARNING_DATA_DIR directories and check server identity. The installed data directory is never an exercise/test database. Before/after file hashes, rather than learner content, verify that installed data stayed unchanged.
+
+## Verification and artifacts
+
+Final results: **84/84 unit tests**, validation for **67 experiences / 35 modules / 14 existing project briefs**, **34/34 new lessons** verified in bundled Python (136 worked/prediction/beginner/advanced contracts, 34 experiments and 102 rejected starter/faulty programs), **5/5 lifecycle scenarios**, and **12/12 existing desktop regression scenarios**. All 68 runtime/checksum entries and the unchanged editor bundle verify. Browser runs reported zero external requests and no page exceptions. The 33 original experience hashes and installed learner-file hashes are unchanged. Per-lesson checkpoints retain results from targeted runs; browser subject reports assemble those checkpoints rather than implying every targeted repair required another full run.
+
+Representative screenshots: [histogram light](../outputs/expansion/vr-distributions-light.png), [scatter dark](../outputs/expansion/vr-relationships-dark.png), [time-series light](../outputs/expansion/vr-time-light.png), [misleading graphics](../outputs/expansion/vr-misleading-dark.png), [developer workshop](../outputs/expansion/dev-capstone-workshop.png), [actual capstone Matplotlib figures](../outputs/expansion/visual-capstone-python-figures.png). [Machine-readable verification summary](../outputs/expansion/verification-summary.json) records every new lesson and local timing.
+
+See outputs/expansion for per-lesson executable results, browser-developer.json, browser-visual.json, lifecycle-results.json, regression/browser-results.json, representative dark/light screenshots, capstone workshop screenshots and actual Python-generated figures. Tests cover schema/order/subject hierarchy, real graph geometry, numeric lab changes, prediction gating, editor activities, help, independent versus guided evidence, capstone checks, local persistence, reload, themes and zero external requests. Desktop sizes are 1600×1050 and 1440×1050/1000; no mobile runs or captures were performed.
+
+Commands: npm test; npm run validate; node scripts/check-vendor.mjs; npm run check:editor; node tests/expansion-browser.mjs (EXPANSION_SUBJECT=developer or visual); node tests/expansion-lifecycle-browser.mjs; node tests/desktop-regression.mjs. Use the installed Playwright/Chrome paths documented in README. Browser suites use different test ports; their temporary databases are never source artifacts. Author source regeneration is node scripts/install-expansion.mjs --visual followed by node scripts/build-catalogue.mjs. Experiences remain the runtime canonical teaching content; regenerate only when intentionally updating the reviewed author sources.
+
+## Performance and limits
+
+The plotting/SQLite dependency additions total 9,695,388 compressed bytes (about 9.25 MiB), with lockfile SHA-256 verification and retained upstream notices. No remote runtime service is used. Chart infrastructure is small native JavaScript/CSS and operates on at most 500 points per series; only the selected lab graph rerenders. Plotting packages load only for plotting code; ordinary curriculum startup does not load Matplotlib. Each execution still starts a fresh isolated worker, including its plotting/font initialization. Plotting therefore has a 60-second timeout; ordinary runs retain 20 seconds. Measured browser execution timings are in per-lesson reports and describe this local machine, not a universal benchmark.
+
+The chart/lab JavaScript and CSS total 16,798 bytes. Visual verification batches ranged from 11.4 to 20.1 seconds (median 13.6 seconds), including multiple positive/negative programs, figure rendering and applicable lab/reload checks. These timings are not a single learner Run benchmark.
+
+Shell/Git/GitHub are honest restricted simulations; HTTP uses offline status/body fixtures. No host Git repository is modified by an exercise. Virtual environments and installation are reasoned about rather than executed on the host. Graph data and capstone observations are synthetic; statistical examples do not establish real operational or causal facts. Text checks establish presence, not correctness of critique, README quality, questions or scientific conclusions. Numerical checks establish their stated behavioral contracts, not secure examination or comprehensive visual-quality grading. Screen-reader certification, autocomplete/LSP, remote APIs, a full project IDE and unrelated platform work remain outside scope.
+
+## Files introduced or changed by this run
+
+- 34 new content/experiences/dev-*.json and vr-*.json; content/datasets/visual-investigation.csv.
+- Canonical content/curriculum.json and lesson-manifest.json; generated lessons.json, catalogue.json and search-index.json.
+- New public/data-charts.mjs, chart-labs.mjs and data-charts.css. Integration changes in lesson-content.mjs, lesson-components.mjs, lesson-controller.mjs, runtime-dependencies.mjs, worker.mjs, runner.mjs, console.mjs, app.mjs, index.html and server.mjs.
+- Reviewed author sources/scripts: expansion-common.mjs, developer-lessons.mjs, visual-lessons.mjs, install-expansion.mjs, bundle-plotting.mjs, extract-plotting-notices.py and check-expansion-python.py.
+- New expansion.test.mjs, expansion-browser.mjs and expansion-lifecycle-browser.mjs; existing authoring/curriculum/migration/sidebar/performance tests adjusted for the new canonical content, and desktop-regression explicitly retains its ten foundation scenarios.
+- Bundled matching plotting/SQLite wheels and legal notices; vendor-checksums.json and docs/PLOTTING-BUNDLE.json. README, THIRD_PARTY, architecture audit and this handoff. Outputs are synthetic test artifacts.
+
+The working tree already contained substantial uncommitted work before this run. No commit, reset, release archive or learner-data export was made; Git diff against its old initial commit also contains those earlier changes.

@@ -1,0 +1,1436 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-regular-expressions",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A short text pattern can locate or validate a consistently formatted identifier.",
+      "explanation": [
+        "A short text pattern can locate or validate a consistently formatted identifier."
+      ],
+      "bridge": "Review raw pattern strings, the difference between search and fullmatch, and the groups that capture parts of a match.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Regular expression",
+          "A compact rule describing matching text."
+        ],
+        [
+          "search",
+          "Finds a matching substring anywhere in the text."
+        ],
+        [
+          "fullmatch",
+          "Requires the whole candidate to match."
+        ],
+        [
+          "Capture group",
+          "Parenthesized pattern text retrieved from a match."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A regular expression describes a text pattern. Python’s re module can search for a matching part, require a whole value to match and capture useful groups.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "Patterns can locate consistently shaped text such as short identifiers. They are useful for focused matching, but they do not replace parsers for nested formats.",
+  "takeaway": "A regular expression describes a text pattern. Python’s re module can search for a matching part, require a whole value to match and capture useful groups.",
+  "objectives": [
+    "raw regex strings",
+    "search and fullmatch",
+    "character classes",
+    "quantifiers and groups",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "A pattern is a small rule; re applies it to text and returns a match object with the matching span and any captured groups.",
+  "vocabulary": [
+    [
+      "Regular expression",
+      "A compact pattern describing a family of strings."
+    ],
+    [
+      "Raw string",
+      "A string such as r\"...\" that leaves backslashes available for regex syntax."
+    ],
+    [
+      "Character class",
+      "A bracket expression such as [A-Z] matching one character from a set."
+    ],
+    [
+      "Quantifier",
+      "A marker such as {3} controlling how many repeats are accepted."
+    ],
+    [
+      "Capture group",
+      "Parenthesized pattern text retrieved from a match object."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "re.match searches anywhere.",
+      "correction": "match starts at the beginning; search scans for a matching substring."
+    },
+    {
+      "belief": "A regex proves all input is valid.",
+      "correction": "A pattern checks only the format you wrote; define its limits."
+    },
+    {
+      "belief": "Regex should parse JSON or HTML nesting.",
+      "correction": "Use a structured parser for nested formats and regex for focused text patterns."
+    }
+  ],
+  "depth": {
+    "detailed": "A regular expression describes a text pattern. Python’s re module can search for a matching part, require a whole value to match and capture useful groups. Patterns can locate consistently shaped text such as short identifiers. They are useful for focused matching, but they do not replace parsers for nested formats.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-regular-expressions.py",
+    "code": "import re\nline = \"Order A-204 is ready\"\nmatch = re.search(r\"([A-Z])-(\\d{3})\", line)\nprint(match.group(0))\nprint(match.group(1))\nprint(match.group(2))\nprint(bool(re.fullmatch(r\"[A-Z]\\d{3}\", \"A204\")))",
+    "output": "A-204\nA\n204\nTrue",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A-204\",\"A\",\"204\",\"True\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Import pattern tools",
+        "syntax": "re provides substring search and whole-value matching.",
+        "state": "Python can locate and validate a small text pattern.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      },
+      {
+        "title": "Store a sentence",
+        "syntax": "The identifier appears after other words.",
+        "state": "line contains a code inside a larger message.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      },
+      {
+        "title": "Search and capture pieces",
+        "syntax": "search scans for an uppercase letter, hyphen and three digits.",
+        "state": "The match stores one full span and two groups.",
+        "returned": "The pattern returns a match object or None, with captured groups when present.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      },
+      {
+        "title": "Read the full span",
+        "syntax": "group(0) returns all matched characters.",
+        "state": "A-204 is displayed.",
+        "returned": "The selected captured text is returned from the match.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      },
+      {
+        "title": "Read group one",
+        "syntax": "The first parentheses capture the letter.",
+        "state": "A is displayed.",
+        "returned": "The selected captured text is returned from the match.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      },
+      {
+        "title": "Read group two",
+        "syntax": "The second group captures digit text.",
+        "state": "204 is displayed as text.",
+        "returned": "The selected captured text is returned from the match.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      },
+      {
+        "title": "Require the entire candidate",
+        "syntax": "fullmatch rejects any extra characters around the code.",
+        "state": "A204 fits exactly, so True is displayed.",
+        "returned": "The pattern returns a match object or None, with captured groups when present.",
+        "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A match object reveals the whole code and its parts",
+      "caption": "search finds a code inside a sentence; groups expose parts; fullmatch checks a complete field.",
+      "frames": [
+        {
+          "description": "Import pattern tools",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import re"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "re provides substring search and",
+                "whole-value matching."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Import pattern tools"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "Python can locate and validate a small",
+                "text pattern."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import re",
+            "syntax": "re provides substring search and whole-value matching.",
+            "state": "Python can locate and validate a small text pattern.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        },
+        {
+          "description": "Store a sentence",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "line = \"Order A-204 is ready\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "The identifier appears after other",
+                "words."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Store a sentence"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "line contains a code inside a larger",
+                "message."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "line = \"Order A-204 is ready\"",
+            "syntax": "The identifier appears after other words.",
+            "state": "line contains a code inside a larger message.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        },
+        {
+          "description": "Search and capture pieces",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "match = re.search(r\"([A-Z])-(\\d{3})\",",
+                "line)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "search scans for an uppercase letter,",
+                "hyphen and three digits."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Search and capture pieces"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "The match stores one full span and two",
+                "groups."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "The pattern returns a match object or",
+                "None, with captured groups when"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "match = re.search(r\"([A-Z])-(\\d{3})\", line)",
+            "syntax": "search scans for an uppercase letter, hyphen and three digits.",
+            "state": "The match stores one full span and two groups.",
+            "returned": "The pattern returns a match object or None, with captured groups when present.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        },
+        {
+          "description": "Read the full span",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "print(match.group(0))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "group(0) returns all matched",
+                "characters."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Read the full span"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "A-204 is displayed."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "The selected captured text is returned",
+                "from the match."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(match.group(0))",
+            "syntax": "group(0) returns all matched characters.",
+            "state": "A-204 is displayed.",
+            "returned": "The selected captured text is returned from the match.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        },
+        {
+          "description": "Read group one",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(match.group(1))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "The first parentheses capture the",
+                "letter."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Read group one"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "A is displayed."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "The selected captured text is returned",
+                "from the match."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(match.group(1))",
+            "syntax": "The first parentheses capture the letter.",
+            "state": "A is displayed.",
+            "returned": "The selected captured text is returned from the match.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        },
+        {
+          "description": "Read group two",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(match.group(2))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "The second group captures digit text."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Read group two"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "204 is displayed as text."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "The selected captured text is returned",
+                "from the match."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(match.group(2))",
+            "syntax": "The second group captures digit text.",
+            "state": "204 is displayed as text.",
+            "returned": "The selected captured text is returned from the match.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        },
+        {
+          "description": "Require the entire candidate",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(bool(re.fullmatch(r\"[A-Z]\\d{3}\",",
+                "\"A204\")))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source text",
+              "lines": [
+                "fullmatch rejects any extra characters",
+                "around the code."
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Pattern rule",
+              "lines": [
+                "Require the entire candidate"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Match object / groups",
+              "lines": [
+                "A204 fits exactly, so True is",
+                "displayed."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Validated or extracted text",
+              "lines": [
+                "The pattern returns a match object or",
+                "None, with captured groups when"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is searched by",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "locates a span",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "holds groups from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(bool(re.fullmatch(r\"[A-Z]\\d{3}\", \"A204\")))",
+            "syntax": "fullmatch rejects any extra characters around the code.",
+            "state": "A204 fits exactly, so True is displayed.",
+            "returned": "The pattern returns a match object or None, with captured groups when present.",
+            "misunderstanding": "match starts at the beginning; search scans for a matching substring."
+          }
+        }
+      ]
+    },
+    "question": "Which characters belong to each captured group?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import re\ntext = \"Ticket B317 ready\"\nmatch = re.search(r\"([A-Z])(\\d{3})\", text)\nprint(match.group(0))\nprint(bool(re.fullmatch(r\"[A-Z]\\d{3}\", \"B317x\")))",
+    "output": "B317\nFalse",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"B317\",\"False\"], \"Check each displayed line and its order.\"",
+    "prompt": "Does search find the code inside the sentence, and can the whole value B317x match?",
+    "options": [
+      "B317; False",
+      "None; True",
+      "B317; True"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: search finds a substring, while fullmatch rejects the extra x.",
+      "The code appears after the prefix, and the extra character fails fullmatch.",
+      "fullmatch requires every character to fit the pattern."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Find two uppercase letters followed by exactly two digits inside a sentence. Print the full match and captured parts, or Not found if it is absent.",
+    "filename": "py-regular-expressions.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Use re.search and guard the optional match object",
+    "solution": "import re\ntext = \"Batch AB42 is ready\"\nmatch = re.search(r\"([A-Z]{2})(\\d{2})\", text)\nif match:\n    print(match.group(0))\n    print(match.group(1))\n    print(match.group(2))\nelse:\n    print(\"Not found\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"AB42\",\"AB\",\"42\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"AB42\",\"AB\",\"42\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Describe two uppercase letters followed by two digits."
+      },
+      {
+        "title": "Inputs",
+        "text": "Use groups around the changing parts."
+      },
+      {
+        "title": "Plan",
+        "text": "Use search because the code is inside a sentence."
+      },
+      {
+        "title": "Small example",
+        "text": "Check match before calling group.",
+        "code": "import re\ntext = \"Batch AB42 is ready\"\nmatch = re.search(r\"([A-Z]{2})(\\d{2})\", text)\nif match:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution includes a safe no-match path."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Use a whole-string regular expression to validate codes. Require two uppercase English letters, a hyphen and four digits. For each entry in codes print its digits, preserving leading zeros, or Invalid.",
+    "filename": "py-regular-expressions-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "codes = [\"ZX-2048\", \"ZX-2048x\"]\n# Validate each code.",
+    "solution": "import re\npattern = r\"([A-Z]{2})-(\\d{4})\"\ncodes = [\"ZX-2048\", \"ZX-2048x\"]\nfor code in codes:\n    match = re.fullmatch(pattern, code)\n    if match:\n        print(match.group(2))\n    else:\n        print(\"Invalid\")",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['2048', 'Invalid'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay({\"codes\":[\"AB-0012\",\"aB-1234\",\"QZ-9876\",\"AA:0000\",\"X-****\",\"AB-123\",\"AA-1234x\",\"!BB-0011\"]})[1]==[\"0012\",\"Invalid\",\"9876\",\"Invalid\",\"Invalid\",\"Invalid\",\"Invalid\",\"Invalid\"], \"Validate the entire code and extract only its digits.\"\n    assert any(isinstance(n,ast.ImportFrom) and n.module==\"re\" or isinstance(n,ast.Import) and any(x.name==\"re\" for x in n.names) for n in ast.walk(ast.parse(__learning_source__))), \"Use the regular expression module.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['2048', 'Invalid'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay({\"codes\":[\"AB-0012\",\"aB-1234\",\"QZ-9876\",\"AA:0000\",\"X-****\",\"AB-123\",\"AA-1234x\",\"!BB-0011\"]})[1]==[\"0012\",\"Invalid\",\"9876\",\"Invalid\",\"Invalid\",\"Invalid\",\"Invalid\",\"Invalid\"], \"Validate the entire code and extract only its digits.\"\n    assert any(isinstance(n,ast.ImportFrom) and n.module==\"re\" or isinstance(n,ast.Import) and any(x.name==\"re\" for x in n.names) for n in ast.walk(ast.parse(__learning_source__))), \"Use the regular expression module.\"\n_verify_learning_task()",
+        "meaning": "Cases include lowercase text, an extra character, leading zeros, missing digits and misplaced separators."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Use {2} and {4} for exact repetition counts."
+      },
+      {
+        "title": "Inputs",
+        "text": "Choose fullmatch for a complete input field."
+      },
+      {
+        "title": "Plan",
+        "text": "Check the match before reading a group."
+      },
+      {
+        "title": "Small example",
+        "text": "An extra character should be rejected.",
+        "code": "import re\nmatch = re.fullmatch(r\"([a-z]+):(\\d+)\", \"part:12\")"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution validates the whole code before extracting digits."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare search and fullmatch",
+      "question": "A code substring can match even when the whole string contains more text.",
+      "code": "import re\nprint(bool(re.search(r\"[A-Z]\\d{3}\", \"ID A204 end\")))\nprint(bool(re.fullmatch(r\"[A-Z]\\d{3}\", \"ID A204 end\")))",
+      "output": "True\nFalse",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\",\"False\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Capture a numeric suffix",
+      "question": "Read digit text from a matched item code.",
+      "code": "import re\nmatch = re.search(r\"item-(\\d+)\", \"item-582\")\nprint(match.group(1))",
+      "output": "582",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"582\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Use the structured parser",
+      "question": "Read JSON that contains punctuation inside a text field.",
+      "code": "import json\ndata = json.loads('{\"items\": [{\"name\": \"A,B\"}]}')\nprint(data[\"items\"][0][\"name\"])",
+      "output": "A,B",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"A,B\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import re\ntext = \"Ticket B317 ready\"\nmatch = re.match(r\"([A-Z])(\\d{3})\", text)\nprint(match.group(0))",
+    "starter": "import re\ntext = \"Ticket B317 ready\"\nmatch = re.match(r\"([A-Z])(\\d{3})\", text)\nprint(match.group(0))",
+    "observedOutput": "AttributeError",
+    "prompt": "Find the first uppercase letter followed by three digits anywhere in text. Print the code, or nothing if absent.",
+    "explanation": "Use re.search to find a later substring, then check the returned match before calling group().",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['B317'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay({\"text\":\"Held Z019!\"})[1]==[\"Z019\"] and not replay({\"text\":\"No ticket\"})[1], \"Guard a failed search.\"\n_verify_learning_task()"
+  },
+  "reflection": "When should you choose search versus fullmatch? What does a capture group return, and which formats should use a parser instead?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "With pattern ([A-Z]+)-(\\d+), which text does group(1) return for a full match on AB-004?",
+    "options": [
+      "AB-004",
+      "AB",
+      "004"
+    ],
+    "correct": 1,
+    "explanation": "Group zero contains the complete match. Captures are numbered from the opening parentheses."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: re",
+      "url": "https://docs.python.org/3/library/re.html"
+    },
+    {
+      "title": "Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python Built-in Exceptions",
+      "url": "https://docs.python.org/3/library/exceptions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Write a two-group pattern, search a longer sentence, and explain what your pattern does not validate.",
+    "reference": "A pattern is a small rule; re applies it to text and returns a match object with the matching span and any captured groups. A regular expression describes a text pattern. Python’s re module can search for a matching part, require a whole value to match and capture useful groups.",
+    "transfer": {
+      "goal": "Define find_batch(text) with a regular expression. Return the first two-digit string immediately after batch= anywhere in the text, or None if absent. Do not take the first two digits of a longer number.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('find_batch')\n    assert callable(f), \"Define the requested find_batch function.\"\n    for s,want in [(\"prefix batch=07 ok\",\"07\"),(\"batch=999 batch=21\",\"21\"),(\"batch=7\",None),(\"batch=22 batch=33\",\"22\"),(\"\",None)]:\n        assert f(s)==want, \"Check the boundary after the two digits.\"\n_verify_learning_task()"
+    }
+  }
+}

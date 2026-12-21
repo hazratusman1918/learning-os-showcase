@@ -1,0 +1,1563 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-iterators-next",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A loop can consume a sequence one value at a time through Python’s iterator protocol.",
+      "explanation": [
+        "A loop can consume a sequence one value at a time through Python’s iterator protocol."
+      ],
+      "bridge": "Before the example, distinguish an iterable that can provide an iterator from the iterator that remembers which value comes next.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Iterable",
+          "An object from which Python can obtain an iterator."
+        ],
+        [
+          "Iterator",
+          "An object that returns the next value and remembers its current position."
+        ],
+        [
+          "iter(...)",
+          "Requests an iterator from an iterable."
+        ],
+        [
+          "next(...)",
+          "Requests one item from an iterator."
+        ],
+        [
+          "StopIteration",
+          "The signal that an iterator has no values left."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "An iterator remembers its position and supplies one value each time next() asks.",
+    "Iterator behavior is shared by loops, generators and streaming pipelines. It explains how one loop can consume many kinds of data sources."
+  ],
+  "why": "Iterator behavior is shared by loops, generators and streaming pipelines. It explains how one loop can consume many kinds of data sources.",
+  "takeaway": "An iterator remembers its position and supplies one value each time next() asks.",
+  "objectives": [
+    "iterables",
+    "iterators",
+    "iter()",
+    "next()",
+    "StopIteration",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "iter(values) returns a cursor. Each next(cursor) advances it. When no value remains, the iterator raises StopIteration; for loops handle that signal automatically.",
+  "vocabulary": [
+    [
+      "Iterable",
+      "An object that can provide an iterator."
+    ],
+    [
+      "Iterator",
+      "An object that supplies the next value and remembers position."
+    ],
+    [
+      "iter()",
+      "Requests an iterator from an iterable."
+    ],
+    [
+      "next()",
+      "Requests one item from an iterator."
+    ],
+    [
+      "StopIteration",
+      "Signals that the iterator has no remaining values."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "iter(list) consumes all values.",
+      "correction": "It creates a cursor; next() consumes values."
+    },
+    {
+      "belief": "An exhausted iterator restarts automatically.",
+      "correction": "Create a fresh iterator to traverse again."
+    },
+    {
+      "belief": "StopIteration is always an error.",
+      "correction": "It is the normal end signal handled by a for loop."
+    }
+  ],
+  "depth": {
+    "detailed": "An iterator remembers its position and supplies one value each time next() asks. Iterator behavior is shared by loops, generators and streaming pipelines. It explains how one loop can consume many kinds of data sources.",
+    "technical": "Examples use the bundled Python runtime and local values. iter(values) returns a cursor. Each next(cursor) advances it. When no value remains, the iterator raises StopIteration; for loops handle that signal automatically. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-iterators-next.py",
+    "code": "values = [4, 7]\ncursor = iter(values)\nprint(next(cursor))\nprint(next(cursor))\ntry:\n    print(next(cursor))\nexcept StopIteration:\n    print(\"finished\")",
+    "output": "4\n7\nfinished",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"4\",\"7\",\"finished\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Create source",
+        "syntax": "The list is iterable and stores two ordered values.",
+        "state": "Both values remain in the list.",
+        "returned": "An iterator can read them in order.",
+        "misunderstanding": "Iterable and iterator are different roles."
+      },
+      {
+        "title": "Create cursor",
+        "syntax": "iter(values) creates a stateful iterator.",
+        "state": "cursor is before the first item.",
+        "returned": "The source list is unchanged.",
+        "misunderstanding": "A cursor advances when next requests a value."
+      },
+      {
+        "title": "Request first",
+        "syntax": "next advances to the first available value.",
+        "state": "Cursor moves past 4.",
+        "returned": "Displays 4.",
+        "misunderstanding": "This consumes one iterator value."
+      },
+      {
+        "title": "Request second",
+        "syntax": "The same cursor continues from its stored position.",
+        "state": "Cursor moves past 7.",
+        "returned": "Displays 7.",
+        "misunderstanding": "Do not recreate the cursor between requests."
+      },
+      {
+        "title": "Guard final request",
+        "syntax": "The next call may raise the expected exhaustion signal.",
+        "state": "Execution tries one more request.",
+        "returned": "The except block handles the end.",
+        "misunderstanding": "Exhaustion is part of iterator control flow."
+      },
+      {
+        "title": "Request beyond end",
+        "syntax": "No item remains, so next raises StopIteration.",
+        "state": "The try suite exits.",
+        "returned": "Control moves to except.",
+        "misunderstanding": "No value is returned on exhaustion."
+      },
+      {
+        "title": "Catch end signal",
+        "syntax": "The handler catches the iterator’s normal completion signal.",
+        "state": "Execution continues in the handler.",
+        "returned": "A completion message can be displayed.",
+        "misunderstanding": "Use the specific exception for this boundary."
+      },
+      {
+        "title": "Display completion",
+        "syntax": "This line runs after the cursor is exhausted and handled.",
+        "state": "Both values were consumed.",
+        "returned": "Displays finished.",
+        "misunderstanding": "The iterator remains exhausted."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "An iterator remembers its position and supplies one value each time next() asks.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Create source",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "values = [4, 7]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "[4, 7]"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Create source"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "Both values remain in the list."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "Two values"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "values = [4, 7]",
+            "syntax": "The list is iterable and stores two ordered values.",
+            "state": "Both values remain in the list.",
+            "returned": "An iterator can read them in order.",
+            "misunderstanding": "Iterable and iterator are different roles."
+          }
+        },
+        {
+          "description": "Create cursor",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "cursor = iter(values)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "values"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Call iter"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "cursor is before the first item."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "Cursor ready"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "cursor = iter(values)",
+            "syntax": "iter(values) creates a stateful iterator.",
+            "state": "cursor is before the first item.",
+            "returned": "The source list is unchanged.",
+            "misunderstanding": "A cursor advances when next requests a value."
+          }
+        },
+        {
+          "description": "Request first",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "print(next(cursor))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "Cursor at start"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Call next"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "Cursor moves past 4."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "4"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(next(cursor))",
+            "syntax": "next advances to the first available value.",
+            "state": "Cursor moves past 4.",
+            "returned": "Displays 4.",
+            "misunderstanding": "This consumes one iterator value."
+          }
+        },
+        {
+          "description": "Request second",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "print(next(cursor))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "Cursor after first"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Call next"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "Cursor moves past 7."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "7"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(next(cursor))",
+            "syntax": "The same cursor continues from its stored position.",
+            "state": "Cursor moves past 7.",
+            "returned": "Displays 7.",
+            "misunderstanding": "Do not recreate the cursor between requests."
+          }
+        },
+        {
+          "description": "Guard final request",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "try:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "Cursor exhausted"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Try another next"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "Execution tries one more request."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "May stop"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "try:",
+            "syntax": "The next call may raise the expected exhaustion signal.",
+            "state": "Execution tries one more request.",
+            "returned": "The except block handles the end.",
+            "misunderstanding": "Exhaustion is part of iterator control flow."
+          }
+        },
+        {
+          "description": "Request beyond end",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(next(cursor))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "No remaining values"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Call next"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "The try suite exits."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "StopIteration"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(next(cursor))",
+            "syntax": "No item remains, so next raises StopIteration.",
+            "state": "The try suite exits.",
+            "returned": "Control moves to except.",
+            "misunderstanding": "No value is returned on exhaustion."
+          }
+        },
+        {
+          "description": "Catch end signal",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "except StopIteration:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "StopIteration"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Handle completion"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "Execution continues in the handler."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "Handler runs"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "except StopIteration:",
+            "syntax": "The handler catches the iterator’s normal completion signal.",
+            "state": "Execution continues in the handler.",
+            "returned": "A completion message can be displayed.",
+            "misunderstanding": "Use the specific exception for this boundary."
+          }
+        },
+        {
+          "description": "Display completion",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(\"finished\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterable values",
+              "lines": [
+                "Handled signal"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Iterator cursor",
+              "lines": [
+                "Print status"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current next request",
+              "lines": [
+                "Both values were consumed."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value / exhaustion signal",
+              "lines": [
+                "finished"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides an iterator to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "remembers position in",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "asks for one value from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(\"finished\")",
+            "syntax": "This line runs after the cursor is exhausted and handled.",
+            "state": "Both values were consumed.",
+            "returned": "Displays finished.",
+            "misunderstanding": "The iterator remains exhausted."
+          }
+        }
+      ]
+    },
+    "question": "What signal arrives after the final item is consumed?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "cursor = iter([9, 2])\nfirst = next(cursor)\nsecond = next(cursor)\nprint(first + second)",
+    "output": "11",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"11\"], 'Check the output values and order.'",
+    "prompt": "What total is printed after the iterator supplies both values?",
+    "options": [
+      "9",
+      "11",
+      "2"
+    ],
+    "correct": 1,
+    "feedback": [
+      "9 is only the first value.",
+      "Correct: 9 + 2 is 11.",
+      "2 is the second value, not the total."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Consume two iterator values and handle a final request safely.",
+    "filename": "py-iterators-next.py",
+    "known": [
+      "Lists are iterable.",
+      "A for loop automatically consumes values.",
+      "try/except can handle a specific exception."
+    ],
+    "before": [
+      "Create one iterator and reuse it.",
+      "Count how each next advances the cursor.",
+      "Handle the expected exhaustion."
+    ],
+    "plan": [
+      "Call iter once.",
+      "Request both values.",
+      "Catch StopIteration on one extra request."
+    ],
+    "starter": "cursor = iter([3, 8])\n# TODO: display both values\n# TODO: safely handle one extra request",
+    "solution": "cursor = iter([3, 8])\nprint(next(cursor))\nprint(next(cursor))\ntry:\n    next(cursor)\nexcept StopIteration:\n    print(\"done\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"3\",\"8\",\"done\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"3\",\"8\",\"done\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Cursor",
+        "text": "Call iter once and save the result."
+      },
+      {
+        "title": "Progress",
+        "text": "Each next(cursor) advances that same iterator."
+      },
+      {
+        "title": "End",
+        "text": "Catch StopIteration after the two values."
+      },
+      {
+        "title": "Small example",
+        "code": "cursor = iter([3, 8])\nprint(next(cursor))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Request both values, then handle exhaustion."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define restart(values) for a reusable iterable. Return a pair of iterators. Advance the first by one item when possible and leave the second at the start. Empty inputs produce two exhausted iterators.",
+    "filename": "independent-py-iterators-next.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "iterables",
+      "iterators",
+      "iter()"
+    ],
+    "plan": [
+      "iterables",
+      "iterators",
+      "iter()",
+      "next()"
+    ],
+    "starter": "def restart(values):\n    # TODO\n    pass\nfirst, again = restart([5, 6, 7])\nprint(list(first), list(again))",
+    "solution": "def restart(values):\n    cursor = iter(values)\n    next(cursor, None)\n    return cursor, iter(values)\nfirst, again = restart([5, 6, 7])\nprint(list(first), list(again))",
+    "tests": "assert callable(globals().get('restart')), 'Define restart before checking.'\nfor _xs in ([8,2,4], [], ['a'], range(5)):\n    _first, _again = restart(_xs)\n    assert iter(_first) is _first and iter(_again) is _again and _first is not _again, 'Keep two independent cursors.'\n    assert list(_first) == list(_xs)[1:] and list(_again) == list(_xs), 'Advance only the first cursor.'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('restart')), 'Define restart before checking.'\nfor _xs in ([8,2,4], [], ['a'], range(5)):\n    _first, _again = restart(_xs)\n    assert iter(_first) is _first and iter(_again) is _again and _first is not _again, 'Keep two independent cursors.'\n    assert list(_first) == list(_xs)[1:] and list(_again) == list(_xs), 'Advance only the first cursor.'",
+        "meaning": "Define restart(values) for a reusable iterable. Return a pair of iterators. Advance the first by one item when possible and leave the second at the start. Empty inputs produce two exhausted iterators."
+      }
+    ],
+    "hints": [
+      {
+        "title": "State",
+        "text": "The first cursor has advanced."
+      },
+      {
+        "title": "Fresh traversal",
+        "text": "Create a second cursor from the list."
+      },
+      {
+        "title": "Compare",
+        "text": "A fresh cursor begins at the first item."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Draw two arrows before the first letter of ABC. Move only the first past A. What should the next request on each arrow produce?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Return both cursors without consuming the fresh one."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Use a default at exhaustion",
+      "question": "Replace try/except with next(cursor, \"end\"). How does that change the control flow?",
+      "code": "cursor = iter([4])\nprint(next(cursor))\nprint(next(cursor, \"end\"))",
+      "output": "4\nend",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"4\",\"end\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "cursor = iter([4, 7])\nprint(next(cursor))\nprint(next(cursor))\nprint(next(cursor))",
+    "starter": "cursor = iter([4, 7])\nprint(next(cursor))\nprint(next(cursor))\nprint(next(cursor))",
+    "observedOutput": "The third request raises StopIteration because the iterator had two values.",
+    "prompt": "Keep the two values and make the final request finish safely. Print finished on the third request and leave cursor exhausted. Read the supplied cursor even if its values change.",
+    "explanation": "An iterator does not restart. Catch StopIteration or supply a default to next().",
+    "tests": "assert __learning_stdout__.strip().splitlines() == ['4','7','finished'] and next(cursor,'done') == 'done'\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='cursor')\n    stmt.value=ast.parse('iter([3,9])',mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert lines==['3','9','finished'] and next(g['cursor'],None) is None, 'Keep the same behavior after changing cursor.'\n_variant()"
+  },
+  "reflection": "Explain what changes inside cursor after each next(cursor), and what StopIteration means.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A list iterator has just provided its first item. What does iter(cursor) do?",
+    "options": [
+      "Rewinds to item one",
+      "Returns the same iterator at its current position",
+      "Copies the remaining items into a list"
+    ],
+    "correct": 1,
+    "explanation": "An iterator supplies itself when asked for an iterator. Request another from the original list to restart."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Built-in Functions: iter and next",
+      "url": "https://docs.python.org/3/library/functions.html#iter"
+    },
+    {
+      "title": "Iterator Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html#iterator-types"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain what changes inside cursor after each next(cursor), and what StopIteration means.",
+    "reference": "iter(values) returns a cursor. Each next(cursor) advances it. When no value remains, the iterator raises StopIteration; for loops handle that signal automatically. An iterator remembers its position and supplies one value each time next() asks.",
+    "transfer": {
+      "goal": "Define take_pair(cursor) to consume at most two values from a supplied iterator. Return them as a tuple, padding missing positions with None. Leave later values for the next call.",
+      "tests": "assert callable(globals().get('take_pair')), 'Define take_pair before checking.'\n_it = iter([0,'a',4])\nassert take_pair(_it) == (0,'a') and take_pair(_it) == (4,None) and take_pair(_it) == (None,None)\nassert take_pair(iter([None,1])) == (None,1)"
+    }
+  }
+}

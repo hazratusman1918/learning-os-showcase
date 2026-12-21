@@ -1,0 +1,3937 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-package-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A small report package can separate input checks from summary calculations.",
+      "explanation": [
+        "A small report package can separate input checks from summary calculations."
+      ],
+      "bridge": "Before the example, trace one score through package imports, validation, a summary function and the final output.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Separation of concerns",
+          "Giving different responsibilities focused modules."
+        ],
+        [
+          "Public API",
+          "The small set of package names intended for callers."
+        ],
+        [
+          "Capstone",
+          "One task combining ideas from earlier lessons."
+        ],
+        [
+          "Reproducible setup",
+          "A project description and environment process others can repeat."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A small package separates score cleaning from reporting and exposes a clear public interface.",
+    "No previous programming is required for the new idea. Read the names below, then trace the worked lines before running the example in the local Python runtime."
+  ],
+  "why": "The capstone combines imports, modules, packages, reusable functions and dependency thinking. The same responsibilities can later become real files in a project environment.",
+  "takeaway": "A small package separates score cleaning from reporting and exposes a clear public interface.",
+  "objectives": [
+    "package layout",
+    "public API",
+    "submodules",
+    "validation",
+    "reusable functions",
+    "project workflow",
+    "Predict and explain a changed case",
+    "Build a small reusable or repeatable workflow independently"
+  ],
+  "mentalModel": "Keep input cleanup in one module and summary calculations in another. Expose only the functions callers need, import through the package, and check an end-to-end result.",
+  "vocabulary": [
+    [
+      "Separation of concerns",
+      "Keeping different responsibilities in focused modules."
+    ],
+    [
+      "Public API",
+      "The small set of names a package intends callers to use."
+    ],
+    [
+      "Capstone",
+      "A combined task bringing earlier ideas into one workflow."
+    ],
+    [
+      "Reproducible setup",
+      "A project description and process that teammates can repeat."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every function in a capstone belongs in one file.",
+      "correction": "Separate responsibilities when it makes the project easier to understand and reuse."
+    },
+    {
+      "belief": "An initializer should contain all business logic.",
+      "correction": "Keep implementation in modules and let __init__.py expose selected names."
+    },
+    {
+      "belief": "A working import proves input data are valid.",
+      "correction": "Validate inputs before calculating and check the requested behavior."
+    }
+  ],
+  "depth": {
+    "detailed": "A small package separates score cleaning from reporting and exposes a clear public interface. The capstone combines imports, modules, packages, reusable functions and dependency thinking. The same responsibilities can later become real files in a project environment.",
+    "technical": "Examples use the bundled Python runtime and small isolated inputs. Terminal commands are project setup guidance; the browser lesson runner does not install packages or change the learner’s machine. Imports, metadata and environment behavior are explained separately so setup assumptions stay visible."
+  },
+  "worked": {
+    "filename": "py-package-capstone.py",
+    "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nscores_source = \"def clean(values):\\n    return [value for value in values if isinstance(value, int) and value >= 0]\\n\"\nsummary_source = \"def total(values):\\n    return sum(values)\\n\"\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"study_report\"\n    package.mkdir()\n    (package / \"__init__.py\").write_text(\"from .scores import clean\\nfrom .summary import total\\n\", encoding=\"utf-8\")\n    (package / \"scores.py\").write_text(scores_source, encoding=\"utf-8\")\n    (package / \"summary.py\").write_text(summary_source, encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    from study_report import clean, total\n    valid = clean([25, -1, 30])\n    print(len(valid))\n    print(total(valid))\n    sys.path.remove(folder)\n    sys.modules.pop(\"study_report\", None)\n    sys.modules.pop(\"study_report.scores\", None)\n    sys.modules.pop(\"study_report.summary\", None)",
+    "output": "2\n55",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"55\"], \"Check the output and its order.\"",
+    "steps": [
+      {
+        "title": "Import runtime support",
+        "syntax": "Load the sys module and bind it as sys.",
+        "state": "sys is available in the current module namespace.",
+        "returned": "The module name sys can now qualify its public tools.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Import path tools",
+        "syntax": "Select Path from pathlib; selected names enter this module directly.",
+        "state": "Path is available without a module prefix.",
+        "returned": "The import binds Path from pathlib.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Create an isolated workspace",
+        "syntax": "Select TemporaryDirectory from tempfile; selected names enter this module directly.",
+        "state": "TemporaryDirectory is available without a module prefix.",
+        "returned": "The import binds TemporaryDirectory from tempfile.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Open isolated project",
+        "syntax": "Evaluate \"def clean(values):\\n    return [value for value in values if isinstance(value, int) and value >= 0]\\n\" first, then bind scores_source.",
+        "state": "scores_source now records \"def clean(values):\\n    return [value for value in values if isinstance(value, int) and value >= 0]\\n\".",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Define validation behavior",
+        "syntax": "Evaluate \"def total(values):\\n    return sum(values)\\n\" first, then bind summary_source.",
+        "state": "summary_source now records \"def total(values):\\n    return sum(values)\\n\".",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Define summary behavior",
+        "syntax": "Enter TemporaryDirectory() as folder; its cleanup runs when the indented block exits.",
+        "state": "folder is bound for the managed block.",
+        "returned": "The resource stays open only inside its with block.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Create the package folder",
+        "syntax": "Evaluate Path(folder) / \"study_report\" first, then bind package.",
+        "state": "package now records Path(folder) / \"study_report\".",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Create package directory",
+        "syntax": "Create package directory: package.mkdir()",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Expose selected functions",
+        "syntax": "Expose selected functions: (package / \"__init__.py\").write_text(\"from .scores import clean\\nfrom .summary import total\\n\", encoding=\"utf-8\")",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Write the validation module",
+        "syntax": "Write the validation module: (package / \"scores.py\").write_text(scores_source, encoding=\"utf-8\")",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Write the summary module",
+        "syntax": "Write the summary module: (package / \"summary.py\").write_text(summary_source, encoding=\"utf-8\")",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Add the project search path",
+        "syntax": "Add the project search path: sys.path.insert(0, folder)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Import the public API",
+        "syntax": "Select clean, total from study_report; selected names enter this module directly.",
+        "state": "clean, total is available without a module prefix.",
+        "returned": "The import binds clean, total from study_report.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Validate sample data",
+        "syntax": "Evaluate clean([25, -1, 30]) first, then bind valid.",
+        "state": "valid now records clean([25, -1, 30]).",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Count accepted scores",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "This display happens when the containing function or loop runs.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Summarize accepted scores",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "This display happens when the containing function or loop runs.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Restore the search path",
+        "syntax": "Restore the search path: sys.path.remove(folder)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Clear the package cache",
+        "syntax": "Clear the package cache: sys.modules.pop(\"study_report\", None)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Clear validation module cache",
+        "syntax": "Clear validation module cache: sys.modules.pop(\"study_report.scores\", None)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      },
+      {
+        "title": "Clear summary module cache",
+        "syntax": "Clear summary module cache: sys.modules.pop(\"study_report.summary\", None)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+      }
+    ],
+    "notice": [
+      "Follow each imported name or project file into the result it enables.",
+      "Distinguish lesson Python code from commands that belong in a project terminal."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A package turns inputs into a report",
+      "caption": "Follow sample scores through focused modules, the package API and the final summary.",
+      "frames": [
+        {
+          "description": "Import runtime support",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import sys"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: module · sys → module"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Load the sys module and bind it as",
+                "sys."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "sys is available in the current module",
+                "namespace."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The module name sys can now qualify",
+                "its public tools."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import sys",
+            "syntax": "Load the sys module and bind it as sys.",
+            "state": "sys is available in the current module namespace.",
+            "returned": "The module name sys can now qualify its public tools.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Import path tools",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: module · sys → module"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Select Path from pathlib; selected",
+                "names enter this module directly."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Path is available without a module",
+                "prefix."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The import binds Path from pathlib."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Select Path from pathlib; selected names enter this module directly.",
+            "state": "Path is available without a module prefix.",
+            "returned": "The import binds Path from pathlib.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Create an isolated workspace",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: module · sys → module"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Select TemporaryDirectory from",
+                "tempfile; selected names enter this"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "TemporaryDirectory is available",
+                "without a module prefix."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The import binds TemporaryDirectory",
+                "from tempfile."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "Select TemporaryDirectory from tempfile; selected names enter this module directly.",
+            "state": "TemporaryDirectory is available without a module prefix.",
+            "returned": "The import binds TemporaryDirectory from tempfile.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Open isolated project",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "scores_source = \"def clean(values):\\n",
+                "return [value for value in values if"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: module · Path →"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Evaluate \"def clean(values):\\n return",
+                "[value for value in values if"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "scores_source now records \"def",
+                "clean(values):\\n return [value for"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "scores_source = \"def clean(values):\\n    return [value for value in values if isinstance(value, int) and value >= 0]\\n\"",
+            "syntax": "Evaluate \"def clean(values):\\n    return [value for value in values if isinstance(value, int) and value >= 0]\\n\" first, then bind scores_source.",
+            "state": "scores_source now records \"def clean(values):\\n    return [value for value in values if isinstance(value, int) and value >= 0]\\n\".",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Define validation behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "summary_source = \"def total(values):\\n",
+                "return sum(values)\\n\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: module ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Evaluate \"def total(values):\\n return",
+                "sum(values)\\n\" first, then bind"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "summary_source now records \"def",
+                "total(values):\\n return"
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "summary_source = \"def total(values):\\n    return sum(values)\\n\"",
+            "syntax": "Evaluate \"def total(values):\\n    return sum(values)\\n\" first, then bind summary_source.",
+            "state": "summary_source now records \"def total(values):\\n    return sum(values)\\n\".",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Define summary behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: module ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Enter TemporaryDirectory() as folder;",
+                "its cleanup runs when the indented"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "folder is bound for the managed block."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The resource stays open only inside",
+                "its with block."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "Enter TemporaryDirectory() as folder; its cleanup runs when the indented block exits.",
+            "state": "folder is bound for the managed block.",
+            "returned": "The resource stays open only inside its with block.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Create the package folder",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "package = Path(folder) /",
+                "\"study_report\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Evaluate Path(folder) / \"study_report\"",
+                "first, then bind package."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "package now records Path(folder) /",
+                "\"study_report\"."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    package = Path(folder) / \"study_report\"",
+            "syntax": "Evaluate Path(folder) / \"study_report\" first, then bind package.",
+            "state": "package now records Path(folder) / \"study_report\".",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Create package directory",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "package.mkdir()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Create package directory:",
+                "package.mkdir()"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    package.mkdir()",
+            "syntax": "Create package directory: package.mkdir()",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Expose selected functions",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "(package /",
+                "\"__init__.py\").write_text(\"from"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Expose selected functions: (package /",
+                "\"__init__.py\").write_text(\"from"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    (package / \"__init__.py\").write_text(\"from .scores import clean\\nfrom .summary import total\\n\", encoding=\"utf-8\")",
+            "syntax": "Expose selected functions: (package / \"__init__.py\").write_text(\"from .scores import clean\\nfrom .summary import total\\n\", encoding=\"utf-8\")",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Write the validation module",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "(package /",
+                "\"scores.py\").write_text(scores_source,"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Write the validation module: (package",
+                "/"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    (package / \"scores.py\").write_text(scores_source, encoding=\"utf-8\")",
+            "syntax": "Write the validation module: (package / \"scores.py\").write_text(scores_source, encoding=\"utf-8\")",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Write the summary module",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "(package /",
+                "\"summary.py\").write_text(summary_sourc"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Write the summary module: (package /",
+                "\"summary.py\").write_text(summary_sourc"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    (package / \"summary.py\").write_text(summary_source, encoding=\"utf-8\")",
+            "syntax": "Write the summary module: (package / \"summary.py\").write_text(summary_source, encoding=\"utf-8\")",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Add the project search path",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "sys.path.insert(0, folder)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Add the project search path:",
+                "sys.path.insert(0, folder)"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.path.insert(0, folder)",
+            "syntax": "Add the project search path: sys.path.insert(0, folder)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Import the public API",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "from study_report import clean, total"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Select clean, total from study_report;",
+                "selected names enter this module"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "clean, total is available without a",
+                "module prefix."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The import binds clean, total from",
+                "study_report."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    from study_report import clean, total",
+            "syntax": "Select clean, total from study_report; selected names enter this module directly.",
+            "state": "clean, total is available without a module prefix.",
+            "returned": "The import binds clean, total from study_report.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Validate sample data",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "valid = clean([25, -1, 30])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Evaluate clean([25, -1, 30]) first,",
+                "then bind valid."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "valid now records clean([25, -1, 30])."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    valid = clean([25, -1, 30])",
+            "syntax": "Evaluate clean([25, -1, 30]) first, then bind valid.",
+            "state": "valid now records clean([25, -1, 30]).",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Count accepted scores",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 15",
+              "lines": [
+                "print(len(valid))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "This display happens when the",
+                "containing function or loop runs."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(len(valid))",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "This display happens when the containing function or loop runs.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Summarize accepted scores",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 16",
+              "lines": [
+                "print(total(valid))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "This display happens when the",
+                "containing function or loop runs."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(total(valid))",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "This display happens when the containing function or loop runs.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Restore the search path",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 17",
+              "lines": [
+                "sys.path.remove(folder)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Restore the search path:",
+                "sys.path.remove(folder)"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.path.remove(folder)",
+            "syntax": "Restore the search path: sys.path.remove(folder)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Clear the package cache",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 18",
+              "lines": [
+                "sys.modules.pop(\"study_report\", None)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Clear the package cache:",
+                "sys.modules.pop(\"study_report\", None)"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.modules.pop(\"study_report\", None)",
+            "syntax": "Clear the package cache: sys.modules.pop(\"study_report\", None)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Clear validation module cache",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 19",
+              "lines": [
+                "sys.modules.pop(\"study_report.scores\",",
+                "None)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Clear validation module cache:",
+                "sys.modules.pop(\"study_report.scores\","
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.modules.pop(\"study_report.scores\", None)",
+            "syntax": "Clear validation module cache: sys.modules.pop(\"study_report.scores\", None)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        },
+        {
+          "description": "Clear summary module cache",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 20",
+              "lines": [
+                "sys.modules.pop(\"study_report.summary\"",
+                ", None)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Current project state",
+              "lines": [
+                "Sample study scores and package",
+                "modules · Scope: indented block ·"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Workflow action",
+              "lines": [
+                "Clear summary module cache:",
+                "sys.modules.pop(\"study_report.summary\""
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Data after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reusable result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is organized as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "exports tested behavior",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns a clear report",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "lets a caller run the workflow",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.modules.pop(\"study_report.summary\", None)",
+            "syntax": "Clear summary module cache: sys.modules.pop(\"study_report.summary\", None)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Separate responsibilities when it makes the project easier to understand and reuse."
+          }
+        }
+      ]
+    },
+    "question": "Which module owns the calculation and which one formats the report?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "scores = [25, -1, 30]\nvalid = [value for value in scores if value >= 0]\nprint(len(valid))\nprint(sum(valid))",
+    "output": "2\n55",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"55\"], \"Check the output and its order.\"",
+    "prompt": "After removing the negative score, how many scores remain and what is their total?",
+    "options": [
+      "2 and 55",
+      "3 and 54",
+      "2 and 54"
+    ],
+    "correct": 0,
+    "feedback": [
+      "25 and 30 remain, so two values total 55.",
+      "The negative score is removed before counting.",
+      "The two accepted scores add to 55."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Build a package with a validator and reporting function, then import its public API.",
+    "filename": "py-package-capstone.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "A small package separates score cleaning from reporting and exposes a clear public interface."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nclean_source = \"def clean(values):\\n    return [value for value in values if value >= 0]\\n\"\nreport_source = \"def average(values):\\n    return sum(values) / len(values)\\n\"\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"score_report\"\n    package.mkdir()\n    # TODO: write __init__.py, clean.py and report.py\n    # TODO: import both functions and process [10, -2, 20]\n    # TODO: print valid count and mean, then clean up",
+    "solution": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nclean_source = \"def clean(values):\\n    return [value for value in values if value >= 0]\\n\"\nreport_source = \"def average(values):\\n    return sum(values) / len(values)\\n\"\nwith TemporaryDirectory() as folder:\n    package = Path(folder) / \"score_report\"\n    package.mkdir()\n    (package / \"__init__.py\").write_text(\"from .clean import clean\\nfrom .report import average\\n\", encoding=\"utf-8\")\n    (package / \"clean.py\").write_text(clean_source, encoding=\"utf-8\")\n    (package / \"report.py\").write_text(report_source, encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    from score_report import clean, average\n    valid = clean([10, -2, 20])\n    print(len(valid))\n    print(average(valid))\n    sys.path.remove(folder)\n    sys.modules.pop(\"score_report\", None)\n    sys.modules.pop(\"score_report.clean\", None)\n    sys.modules.pop(\"score_report.report\", None)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"15.0\"], \"Check the output and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"15.0\"], \"Check the output and its order.\"",
+        "meaning": "The checks verify the requested behavior and exact output."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nclean_source = \"def clean(values):\\n    return [value for value in values if value >= 0]\\n\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Design two helpers for a score package. clean(values) returns a new list of nonnegative integers in order, excluding Booleans, floats and strings. summarize(values) calls clean and returns (valid count, sum). Preserve the input. Print the summary tuple for the supplied values.",
+    "filename": "py-package-capstone-advanced.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "A small package separates score cleaning from reporting and exposes a clear public interface."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "values = [8, -3, \"bad\", 12]\n# Define clean and summarize. Display the resulting tuple.",
+    "solution": "def clean(values):\n    return [v for v in values if type(v) is int and v>=0]\ndef summarize(values):\n    valid=clean(values)\n    return len(valid),sum(valid)\nvalues=[8,-3,\"bad\",12]\nprint(summarize(values))",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['(2, 20)'], \"Check the displayed lines and their order.\"\n    f=globals().get('clean')\n    assert callable(f), \"Define the requested clean function.\"\n    g=globals().get(\"summarize\")\n    assert callable(g), \"Expose summarize as a reusable function.\"\n    for data,want in [([],[]),([True,False,\"8\",3.5,-1],[]),([0,9,9,-8],[0,9,9]),([12,7],[12,7])]:\n        before=data.copy()\n        cleaned=f(data)\n        assert cleaned==want and cleaned is not data and all(type(n) is int for n in cleaned), \"Keep integers only, including zero.\"\n        assert g(data)==(len(want),sum(want)) and data==before, \"Preserve the original list and summarize valid values.\"\n    space=g.__globals__\n    original=space.get(\"clean\")\n    assert original is f, \"Use the clean helper for validation.\"\n    try:\n        space[\"clean\"]=lambda values:[5,8]\n        assert g([1])==(2,13), \"Summarize the result of clean.\"\n    finally:\n        space[\"clean\"]=original\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['(2, 20)'], \"Check the displayed lines and their order.\"\n    f=globals().get('clean')\n    assert callable(f), \"Define the requested clean function.\"\n    g=globals().get(\"summarize\")\n    assert callable(g), \"Expose summarize as a reusable function.\"\n    for data,want in [([],[]),([True,False,\"8\",3.5,-1],[]),([0,9,9,-8],[0,9,9]),([12,7],[12,7])]:\n        before=data.copy()\n        cleaned=f(data)\n        assert cleaned==want and cleaned is not data and all(type(n) is int for n in cleaned), \"Keep integers only, including zero.\"\n        assert g(data)==(len(want),sum(want)) and data==before, \"Preserve the original list and summarize valid values.\"\n    space=g.__globals__\n    original=space.get(\"clean\")\n    assert original is f, \"Use the clean helper for validation.\"\n    try:\n        space[\"clean\"]=lambda values:[5,8]\n        assert g([1])==(2,13), \"Summarize the result of clean.\"\n    finally:\n        space[\"clean\"]=original\n_verify_learning_task()",
+        "meaning": "Checks call the public helpers on changed and empty data, test zero and repeated scores, and verify that the summary uses the cleaner."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "def count_words(text):\n    return len(text.split())\nprint(count_words(\"practice only\"))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change accepted scores",
+      "question": "Keep zero as a valid nonnegative value.",
+      "code": "values = [0, 4, -1]\nvalid = [value for value in values if value >= 0]\nprint(valid)\nprint(sum(valid))",
+      "output": "[0, 4]\n4",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"[0, 4]\",\"4\"], \"Check the output and its order.\""
+    },
+    {
+      "title": "Expose a focused API",
+      "question": "List functions an initializer may intentionally expose.",
+      "code": "public_names = [\"clean\", \"total\"]\nfor name in public_names:\n    print(name)",
+      "output": "clean\ntotal",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"clean\",\"total\"], \"Check the output and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import types, sys\npackage = types.ModuleType(\"study_report\")\npackage.summarize = lambda values: (len(values), sum(values))\nsys.modules[\"study_report\"] = package\nimport study_reporrt\nprint(study_report.summarize([4, 6]))",
+    "starter": "import types, sys\npackage = types.ModuleType(\"study_report\")\npackage.summarize = lambda values: (len(values), sum(values))\nsys.modules[\"study_report\"] = package\nimport study_reporrt\nprint(study_report.summarize([4, 6]))",
+    "observedOutput": "ModuleNotFoundError: Python cannot find the misspelled package name study_reporrt.",
+    "expectedError": "ModuleNotFoundError",
+    "prompt": "The fixture exposes study_report with a public summarize function. Correct the package import, call its helper on [4, 6] and display the returned tuple.",
+    "explanation": "Python resolves package imports by name. The directory is study_report, so study_reporrt fails before a public function can be used.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['(2, 10)'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import sys\n    try:\n        assert replay(literals={6:8})[1]==[\"(2, 12)\"], \"Call the public helper with the score list.\"\n    finally:\n        sys.modules.pop(\"study_report\",None)\n_verify_learning_task()"
+  },
+  "reflection": "Trace one score through validation, package imports and summary. Explain how a real project records Python support and dependencies.",
+  "reflectionChecks": [
+    "Can I explain where each imported name or dependency comes from?",
+    "Did I distinguish a module from a package or environment tool?",
+    "Could another developer follow the declared setup?",
+    "Did I keep generated local files out of the source package?",
+    "Return later and rebuild the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "The package exports summarize through __init__.py. Its implementation moves from stats.py to reports.py. What preserves callers that use from study_report import summarize?",
+    "options": [
+      "Rename the package directory",
+      "Update the re-export while keeping the public name and behavior",
+      "Require callers to import both submodules"
+    ],
+    "correct": 1,
+    "explanation": "The initializer provides a stable public entry point even when the implementation moves."
+  },
+  "connections": [
+    "Unit 06 builds on reusable functions, files, collections and error handling from Units 01–05.",
+    "Unit 07 will use modules and packages to organize classes and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Modules",
+      "url": "https://docs.python.org/3/tutorial/modules.html"
+    },
+    {
+      "title": "Python: The import system",
+      "url": "https://docs.python.org/3/reference/import.html"
+    },
+    {
+      "title": "Python: The __main__ top-level environment",
+      "url": "https://docs.python.org/3/library/__main__.html"
+    },
+    {
+      "title": "Python Packaging User Guide: Writing pyproject.toml",
+      "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+    },
+    {
+      "title": "uv: Working on projects",
+      "url": "https://docs.astral.sh/uv/guides/projects/"
+    },
+    {
+      "title": "Poetry: Basic usage",
+      "url": "https://python-poetry.org/docs/basic-usage/"
+    },
+    {
+      "title": "Conda: Managing environments",
+      "url": "https://docs.conda.io/projects/conda/en/stable/user-guide/tasks/manage-environments.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "What responsibilities belong in validation and summary modules, and what should __init__.py expose?",
+    "reference": "Keep input cleanup in one module and summary calculations in another. Expose only the functions callers need, import through the package, and check an end-to-end result. A small package separates score cleaning from reporting and exposes a clear public interface.",
+    "transfer": {
+      "goal": "Write report(api, groups). Each group is a list of raw values. Call the supplied package’s public api.summarize(group) once per group. It returns (count, total). Combine those pairs into one (count, total) tuple. For no groups return (0, 0).",
+      "tests": "def _verify_learning_task():\n    f=globals().get('report')\n    assert callable(f), \"Define the requested report function.\"\n    from types import SimpleNamespace\n    for groups in [[],[[4,5],[-2],[]],[[1]]]:\n        calls=[]\n        def summarize(group):\n            calls.append(group)\n            return 1,len(group)+2\n        got=f(SimpleNamespace(summarize=summarize),groups)\n        assert calls==groups and got==(len(groups),sum(len(g)+2 for g in groups)), \"Delegate each group once and combine the package results.\"\n_verify_learning_task()"
+    }
+  }
+}

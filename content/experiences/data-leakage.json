@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-leakage",
+  "why": "A failure predictor is correct on all 100 historical cases. What should we inspect before trusting it?",
+  "simple": [
+    "Its strongest column is filled in only after technicians inspect a failure. A perfect score can come from reading an answer rather than predicting it.",
+    "A column in a historical file was not necessarily available at the earlier decision time."
+  ],
+  "mentalModel": "Data leakage is information entering fitting or evaluation in a way that would not be permitted for the intended prediction. Timing, target-derived fields and shared records can all create shortcuts.",
+  "takeaway": "Data leakage is information entering fitting or evaluation in a way that would not be permitted for the intended prediction. Timing, target-derived fields and shared records can all create shortcuts.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "leakage",
+      "Data leakage is information entering fitting or evaluation in a way that would not be permitted for the intended prediction. Timing, target-derived fields and shared records can all create shortcuts."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A fraud chargeback date predicts fraud at purchase time. Usable as a feature? Answer yes or no.",
+    "reference": "The chargeback occurs after purchase and is unavailable then."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-leakage:prediction",
+        "data-leakage:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-leakage:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-leakage:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-leakage:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-leakage:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "leakage",
+    "labQuestion": "This deterministic lab contains 100 historical cases, 70 non-failures and 30 failures. The post-event feature equals the target. Propose switching it off, predict historical and decision-time correct counts, then reveal. The no-shortcut comparison is a fixed majority baseline, not a retrained predictive model. Explain why the lost score is evidence of an invalid shortcut, not proof that useful prediction is impossible.",
+    "worked": [
+      {
+        "title": "Set the clock",
+        "text": "Decision: this morning. Label: next-day failure, confirmed later. Audit source timestamps rather than trusting a descriptive column name."
+      },
+      {
+        "title": "Reproduce the suspicious score",
+        "text": "Copying a target-derived field gives 100/100=1. The available majority rule gives 70/100=.7. The gap identifies a shortcut to investigate, not a reason to deploy."
+      },
+      {
+        "title": "Trace other boundaries",
+        "text": "Computing a mean or choosing features from all rows lets validation/test information affect training. Fit these only on training, then freeze and apply."
+      },
+      {
+        "title": "Check identities and chronology",
+        "text": "Duplicate tickets or records of the same patient across train/test can reveal shared answers for a new-patient task. Training on future records to predict the past reverses the deployment clock."
+      },
+      {
+        "title": "Repair the experiment",
+        "text": "Remove post-outcome fields and proxies, group related records, split chronologically where needed, refit within training, and evaluate again. Keep the invalid run in the audit log to explain why its score was rejected."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Majority baseline correctly labels 70 of 100. Accuracy?",
+          "answer": {
+            "type": "number",
+            "value": 0.7
+          },
+          "options": [
+            "Use only positive rows.",
+            "Count correct outcomes over all outcomes."
+          ],
+          "correct": 1,
+          "explanation": "Count correct outcomes over all outcomes.",
+          "hints": [
+            "Locate the decision time or partition boundary, then trace the source of the suspicious information.",
+            "Method cue: Count correct outcomes over all outcomes.",
+            "Reasoning check: Count correct outcomes over all outcomes. Expected answer: 0.7. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "The leaked target field correctly labels 100 of 100 historical rows. Accuracy?",
+          "answer": {
+            "type": "number",
+            "value": 1
+          },
+          "options": [
+            "It reads the answer, so this arithmetic score is perfect but invalid for the task.",
+            "A perfect arithmetic score proves a useful predictor."
+          ],
+          "correct": 0,
+          "explanation": "It reads the answer, so this arithmetic score is perfect but invalid for the task.",
+          "hints": [
+            "Locate the decision time or partition boundary, then trace the source of the suspicious information.",
+            "Method cue: It reads the answer, so this arithmetic score is perfect but invalid for the task.",
+            "Reasoning check: It reads the answer, so this arithmetic score is perfect but invalid for the task. Expected answer: 1. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A team keeps the post-failure target column but randomizes which rows go into train and test. Does the random split fix the leak: yes or no? Explain why timing still makes the column unusable.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Any split removes leakage automatically.",
+            "The invalid feature is still present in both partitions."
+          ],
+          "correct": 1,
+          "explanation": "The invalid feature is still present in both partitions.",
+          "hints": [
+            "Locate the decision time or partition boundary, then trace the source of the suspicious information.",
+            "Method cue: The invalid feature is still present in both partitions.",
+            "Reasoning check: The invalid feature is still present in both partitions. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "May training-only preprocessing use validation labels to select features? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Only the final estimator can leak.",
+            "Label-informed selection is part of fitting and crosses the boundary."
+          ],
+          "correct": 1,
+          "explanation": "Label-informed selection is part of fitting and crosses the boundary.",
+          "hints": [
+            "Locate the decision time or partition boundary, then trace the source of the suspicious information.",
+            "Method cue: Label-informed selection is part of fitting and crosses the boundary.",
+            "Reasoning check: Label-informed selection is part of fitting and crosses the boundary. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "A discharge summary is used to predict illness at admission. Is this a timing leak? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "The summary contains information produced after the decision.",
+            "It is valid because it exists somewhere in the dataset."
+          ],
+          "correct": 0,
+          "explanation": "The summary contains information produced after the decision.",
+          "hints": [
+            "Locate the decision time or partition boundary, then trace the source of the suspicious information.",
+            "Method cue: The summary contains information produced after the decision.",
+            "Reasoning check: The summary contains information produced after the decision. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A fraud chargeback date predicts fraud at purchase time. Usable as a feature? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Correlation makes it legitimate.",
+            "The chargeback occurs after purchase and is unavailable then."
+          ],
+          "correct": 1,
+          "explanation": "The chargeback occurs after purchase and is unavailable then.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The chargeback occurs after purchase and is unavailable then.",
+            "Reasoning check: The chargeback occurs after purchase and is unavailable then. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Is feature selection from labels a training operation? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Only coefficient optimization counts as training.",
+            "It learns choices from observed outcomes."
+          ],
+          "correct": 1,
+          "explanation": "It learns choices from observed outcomes.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: It learns choices from observed outcomes.",
+            "Reasoning check: It learns choices from observed outcomes. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One machine-day with a next-day failure decision.",
+        "Yesterday’s vibration and the next day’s inspected failure outcome.",
+        "Yesterday’s vibration is available at the morning decision.",
+        "Whether the machine fails during the next day.",
+        "outcome_recorded is populated after the failure window and equals the target.",
+        "An input copied from the target, or populated afterward, carries the answer across the time boundary."
+      ],
+      "table": {
+        "label": "Historical export: audit when fields appeared",
+        "type": "Teaching table",
+        "columns": [
+          "Vibration before",
+          "Failure next day",
+          "Recorded afterward"
+        ],
+        "rows": [
+          [
+            2,
+            "No",
+            "No"
+          ],
+          [
+            8,
+            "Yes",
+            "Yes"
+          ],
+          [
+            5,
+            "No",
+            "No"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one historical machine-day. The last two columns arrived after the morning prediction.",
+      "prediction": "What historical score would copying the last column give? Could you run the same rule tomorrow morning?",
+      "experiment": "Copy the recorded-afterward column to predict failure; it matches every row by construction. Now cover all fields unavailable in the morning. The shortcut disappears. Compare this with a 70/100 majority baseline on the stated larger synthetic batch.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "bar",
+          "title": "Historical shortcut versus an available baseline",
+          "xLabel": "Case",
+          "yLabel": "Correct out of 100",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Correct out of 100",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 100,
+                  "label": "Answer lookup"
+                },
+                {
+                  "x": 1,
+                  "y": 70,
+                  "label": "Majority rule"
+                }
+              ]
+            }
+          ],
+          "yDomain": [
+            0,
+            100
+          ],
+          "yTicks": [
+            0,
+            25,
+            50,
+            75,
+            100
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "mechanism",
+          "title": "Find the information that crossed the clock",
+          "caption": "Arrows show the stated sequence or allowed information flow; compare them with the accompanying records and timing rules.",
+          "frames": [
+            {
+              "description": "Find the information that crossed the clock",
+              "height": 400,
+              "nodes": [
+                {
+                  "id": "n0_0",
+                  "kind": "table",
+                  "label": "Morning decision",
+                  "lines": [
+                    "Vibration: available"
+                  ],
+                  "x": 20,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_1",
+                  "kind": "state",
+                  "label": "Predict next day",
+                  "lines": [
+                    "Must act now"
+                  ],
+                  "x": 20,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_2",
+                  "kind": "state",
+                  "label": "Later inspection",
+                  "lines": [
+                    "Outcome becomes known"
+                  ],
+                  "x": 20,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_0",
+                  "kind": "table",
+                  "label": "Historical shortcut",
+                  "lines": [
+                    "Reads later outcome"
+                  ],
+                  "x": 320,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_1",
+                  "kind": "state",
+                  "label": "Invalid 100% score",
+                  "lines": [
+                    "Answer crossed clock"
+                  ],
+                  "x": 320,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_2",
+                  "kind": "state",
+                  "label": "Repair and retest",
+                  "lines": [
+                    "Remove late fields"
+                  ],
+                  "x": 320,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                }
+              ],
+              "edges": [
+                {
+                  "from": "n0_0",
+                  "to": "n0_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      105
+                    ],
+                    [
+                      160,
+                      145
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 130
+                },
+                {
+                  "from": "n0_1",
+                  "to": "n0_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      240
+                    ],
+                    [
+                      160,
+                      280
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 265
+                },
+                {
+                  "from": "n1_0",
+                  "to": "n1_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      105
+                    ],
+                    [
+                      460,
+                      145
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 130
+                },
+                {
+                  "from": "n1_1",
+                  "to": "n1_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      240
+                    ],
+                    [
+                      460,
+                      280
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 265
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "observation": "The extra 30 historical correct answers do not demonstrate usable skill: the perfect predictor requires a field missing when the decision must be made. A random split cannot make tomorrow’s answer available today.",
+      "meaning": "Data leakage is information entering fitting or evaluation in a way that would not be permitted for the intended prediction. Timing, target-derived fields and shared records can all create shortcuts.",
+      "deeper": [
+        "A future-looking rolling window, a complete-dataset target average, all-data preprocessing, duplicate entities and later-dated training rows are different routes to the same boundary violation. A high score warrants inspection but is not by itself proof of leakage."
+      ]
+    }
+  }
+}

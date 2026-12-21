@@ -1,0 +1,835 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-messy",
+  "simple": [
+    "Real extracts rarely arrive with a tidy list of problems. Begin by reading the schema and inspecting records. Treat your first hypotheses as questions to test.",
+    "Keep raw data, cleaning decisions and rejected records separate. That makes the workflow reversible and lets another person review what was excluded."
+  ],
+  "why": "A cleaning pipeline can produce plausible results while quietly losing data. An audit trail makes those losses visible.",
+  "takeaway": "Keep evidence of what you changed and reconcile every input row.",
+  "objectives": [
+    "Audit an unfamiliar dataset, quarantine suspect records and reconcile counts.",
+    "Remove exact repeated rows; parse amounts; return accepted, rejected and counts. Reject nonnumeric/missing amounts only at this stage, not negative or unusually large valid numbers."
+  ],
+  "mentalModel": "Keep evidence of what you changed and reconcile every input row.",
+  "vocabulary": [
+    [
+      "Quarantine",
+      "Keep suspicious records aside for review rather than deleting them silently."
+    ],
+    [
+      "Reconciliation",
+      "Account for input rows through every output category."
+    ],
+    [
+      "Policy",
+      "A documented decision rule, not an automatic truth."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The shortest clean dataset is the best one.",
+      "correction": "More deletions can mean more information lost. Judge the policy against the question."
+    },
+    {
+      "belief": "Outliers are always errors.",
+      "correction": "Unusual values need investigation. A practice threshold is a review rule, not proof of an error."
+    }
+  ],
+  "depth": {
+    "detailed": "Open /datasets/messy-orders.csv and investigate it before opening hints. Ask about record identity, numeric amounts, date validity, category spellings and lookup coverage. Start with an audit of raw data. Then propose policies and validate their effects on representative records.",
+    "technical": "For this exercise only, exact duplicate rows are repeated imports; nonnumeric amounts are quarantined. The capstone adds date and range policies. Do not generalize those rules to arbitrary business data. Preserve original identifiers and a count reconciliation."
+  },
+  "worked": {
+    "filename": "pd-messy.py",
+    "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\namount = pd.to_numeric(df[\"amount\"], errors=\"coerce\")\nsuspect = df[amount.isna()]\nprint(suspect[\"order_id\"].tolist())",
+    "output": "[5, 9]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "More deletions can mean more information lost. Judge the policy against the question."
+      },
+      {
+        "title": "Load an unfamiliar synthetic extract",
+        "syntax": "Load an unfamiliar synthetic extract. The preview is only the first eight rows, not a full audit.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Unusual values need investigation. A practice threshold is a review rule, not proof of an error."
+      },
+      {
+        "title": "Parse a separate numeric Series without overwriting raw text.",
+        "syntax": "Parse a separate numeric Series without overwriting raw text.",
+        "state": "Inspect df and amount. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "Unusual values need investigation. A practice threshold is a review rule, not proof of an error."
+      },
+      {
+        "title": "Collect records whose amount cannot currently support numeric analysis.",
+        "syntax": "Collect records whose amount cannot currently support numeric analysis.",
+        "state": "suspect contains only rows where conversion left no number. This is a diagnostic subset, not the finished clean dataset.",
+        "returned": "DataFrame",
+        "misunderstanding": "More deletions can mean more information lost. Judge the policy against the question.",
+        "before": "Original amount text remains in df; amount contains the attempted numeric conversion."
+      },
+      {
+        "title": "Identify the records for follow-up rather than silently removing them.",
+        "syntax": "Identify the records for follow-up rather than silently removing them.",
+        "state": "Inspect suspect. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Unusual values need investigation. A practice threshold is a review rule, not proof of an error."
+      }
+    ],
+    "notice": [
+      "suspect contains only rows where conversion left no number. This is a diagnostic subset, not the finished clean dataset.",
+      "Keep evidence of what you changed and reconcile every input row."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Keep evidence of what you changed and reconcile every input row.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Load an unfamiliar synthetic extract",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                122,
+                6
+              ],
+              "columns": [
+                "order_id",
+                "customer_id",
+                "city",
+                "amount",
+                "date",
+                "unused"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  " Lahore ",
+                  "100",
+                  "2025-02-01",
+                  "legacy"
+                ],
+                [
+                  2,
+                  2,
+                  "lahore",
+                  "200",
+                  "2025-02-02",
+                  "legacy"
+                ],
+                [
+                  3,
+                  3,
+                  "LAHORE",
+                  "300",
+                  "2025-02-03",
+                  "legacy"
+                ],
+                [
+                  4,
+                  4,
+                  "Karachi",
+                  "400",
+                  "2025-02-04",
+                  "legacy"
+                ],
+                [
+                  5,
+                  5,
+                  " Lahore ",
+                  "unknown",
+                  "2025-02-05",
+                  "legacy"
+                ],
+                [
+                  6,
+                  1,
+                  "lahore",
+                  "600",
+                  "2025-02-06",
+                  "legacy"
+                ],
+                [
+                  7,
+                  2,
+                  "LAHORE",
+                  "700",
+                  "2025-02-07",
+                  "legacy"
+                ],
+                [
+                  8,
+                  3,
+                  "Karachi",
+                  "800",
+                  "2025-02-08",
+                  "legacy"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load an unfamiliar synthetic extract. The preview is only the first eight rows, not a full audit."
+        },
+        {
+          "operation": "Parse a separate numeric Series without overwriting raw text.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                122,
+                6
+              ],
+              "columns": [
+                "order_id",
+                "customer_id",
+                "city",
+                "amount",
+                "date",
+                "unused"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "rows": [
+                [
+                  1,
+                  1,
+                  " Lahore ",
+                  "100",
+                  "2025-02-01",
+                  "legacy"
+                ],
+                [
+                  2,
+                  2,
+                  "lahore",
+                  "200",
+                  "2025-02-02",
+                  "legacy"
+                ],
+                [
+                  3,
+                  3,
+                  "LAHORE",
+                  "300",
+                  "2025-02-03",
+                  "legacy"
+                ],
+                [
+                  4,
+                  4,
+                  "Karachi",
+                  "400",
+                  "2025-02-04",
+                  "legacy"
+                ],
+                [
+                  5,
+                  5,
+                  " Lahore ",
+                  "unknown",
+                  "2025-02-05",
+                  "legacy"
+                ],
+                [
+                  6,
+                  1,
+                  "lahore",
+                  "600",
+                  "2025-02-06",
+                  "legacy"
+                ],
+                [
+                  7,
+                  2,
+                  "LAHORE",
+                  "700",
+                  "2025-02-07",
+                  "legacy"
+                ],
+                [
+                  8,
+                  3,
+                  "Karachi",
+                  "800",
+                  "2025-02-08",
+                  "legacy"
+                ]
+              ]
+            },
+            {
+              "label": "amount",
+              "type": "Series",
+              "shape": [
+                122
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  300
+                ],
+                [
+                  400
+                ],
+                [
+                  null
+                ],
+                [
+                  600
+                ],
+                [
+                  700
+                ],
+                [
+                  800
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Parse a separate numeric Series without overwriting raw text."
+        },
+        {
+          "operation": "Collect records whose amount cannot currently support numeric analysis.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "suspect",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                6
+              ],
+              "columns": [
+                "order_id",
+                "customer_id",
+                "city",
+                "amount",
+                "date",
+                "unused"
+              ],
+              "index": [
+                "4",
+                "8"
+              ],
+              "rows": [
+                [
+                  5,
+                  5,
+                  " Lahore ",
+                  "unknown",
+                  "2025-02-05",
+                  "legacy"
+                ],
+                [
+                  9,
+                  4,
+                  " Lahore ",
+                  null,
+                  "2025-02-09",
+                  "legacy"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Collect records whose amount cannot currently support numeric analysis."
+        },
+        {
+          "operation": "Identify the records for follow-up rather than silently removing them.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "suspect",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                6
+              ],
+              "columns": [
+                "order_id",
+                "customer_id",
+                "city",
+                "amount",
+                "date",
+                "unused"
+              ],
+              "index": [
+                "4",
+                "8"
+              ],
+              "rows": [
+                [
+                  5,
+                  5,
+                  " Lahore ",
+                  "unknown",
+                  "2025-02-05",
+                  "legacy"
+                ],
+                [
+                  9,
+                  4,
+                  " Lahore ",
+                  null,
+                  "2025-02-09",
+                  "legacy"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Identify the records for follow-up rather than silently removing them."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Which order ID has a negative amount in this extract?",
+    "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\namount = pd.to_numeric(df[\"amount\"], errors=\"coerce\")\nsuspect = df[amount < 0]\nprint(suspect[\"order_id\"].tolist())",
+    "output": "[17]",
+    "tests": "assert True",
+    "options": [
+      "Only order 17 has a parsed amount below zero; missing values do not satisfy the comparison.",
+      "Every unparseable amount is treated as negative."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Only order 17 has a parsed amount below zero; missing values do not satisfy the comparison.",
+      "Only order 17 has a parsed amount below zero; missing values do not satisfy the comparison."
+    ]
+  },
+  "implementation": {
+    "goal": "Remove exact repeated rows; parse amounts; return accepted, rejected and counts. Reject nonnumeric/missing amounts only at this stage, not negative or unusually large valid numbers.",
+    "known": [
+      "All prior Pandas operations",
+      "Inspection-driven debugging"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Remove exact repeated rows; parse amounts; return accepted, rejected and counts. Reject nonnumeric/missing amounts only at this stage, not negative or unusually large valid numbers.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Remove only exact repeated imports.",
+      "Parse amount on the separate working table.",
+      "Split numeric and unavailable amounts.",
+      "Return both partitions and reconciled counts."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    amount = pd.to_numeric(unique[\"amount\"], errors=\"coerce\")\n    unique[\"amount\"] = amount\n    accepted = unique[amount.notna()].copy()\n    rejected = unique[amount.isna()].copy()\n    counts = {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(accepted), \"rejected\": len(rejected)}\n    return accepted, rejected, counts",
+    "tests": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\nbefore = df.copy()\na, r, counts = solve(df)\nassert counts == {\"input\": 122, \"duplicates\": 2, \"accepted\": 118, \"rejected\": 2}\nassert r[\"order_id\"].tolist() == [5, 9]\nassert len(a) + len(r) + counts[\"duplicates\"] == len(df)\nassert (a[\"amount\"] < 0).any()\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert counts == {\"input\": 122, \"duplicates\": 2, \"accepted\": 118, \"rejected\": 2}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"order_id\"].tolist() == [5, 9]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(a) + len(r) + counts[\"duplicates\"] == len(df)",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert (a[\"amount\"] < 0).any()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Keep raw values. Convert a working column, mark failed or unavailable amounts, and inspect those records before deciding whether to repair or exclude them."
+      },
+      {
+        "title": "Direction",
+        "text": "Remove only exact repeated imports."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Remove only exact repeated imports.\nParse amount on the separate working table.\nSplit numeric and unavailable amounts.\nReturn both partitions and reconciled counts."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    unique = df.drop_duplicates().copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "This lesson accepts every successfully parsed amount, including negative or unusually large numbers. Separate only nonnumeric or missing amounts after removing exact repeats. The capstone later adds date and range policies."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "pd-messy-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Clean orders with an audit trail",
+      "objective": "Remove exact repeated rows; parse amounts; return accepted, rejected and counts. Reject nonnumeric/missing amounts only at this stage, not negative or unusually large valid numbers.",
+      "steps": [
+        {
+          "id": "partition",
+          "title": "Return accepted and rejected partitions",
+          "instruction": "Implement solve(df) returning (accepted, rejected, counts). Remove exact duplicates, parse amounts and partition by whether conversion succeeded. Counts may be filled in the next step.",
+          "concept": "Cleaning with retained exclusions",
+          "why": "Bad amounts must remain auditable instead of becoming zeros.",
+          "expected": "Two malformed-amount orders are rejected; valid negative numbers remain accepted.",
+          "checks": [
+            {
+              "label": "Partitions retain the right records",
+              "code": "import pandas as pd\nsource=pd.read_csv('/datasets/messy-orders.csv')\na,r,counts=solve(source)\nassert r['order_id'].tolist()==[5,9]\nassert len(a)==118\nassert (a['amount']<0).any()",
+              "feedback": "Use numeric conversion with coercion, then complementary masks; do not apply capstone range policy here."
+            }
+          ],
+          "hints": [
+            "Missing numeric values are different from known zeros.",
+            "Use successful conversion as the acceptance rule for this lesson.",
+            "Deduplicate; convert; split valid and invalid values; return both.",
+            "Keep rejected records instead of dropping them without a trace.",
+            "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    amount = pd.to_numeric(unique[\"amount\"], errors=\"coerce\")\n    unique[\"amount\"] = amount\n    accepted = unique[amount.notna()].copy()\n    rejected = unique[amount.isna()].copy()\n    counts = {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(accepted), \"rejected\": len(rejected)}\n    return accepted, rejected, counts"
+          ]
+        },
+        {
+          "id": "audit",
+          "title": "Reconcile the counts",
+          "instruction": "Populate counts with input, duplicates, accepted and rejected totals from the actual data.",
+          "concept": "Accounting for exclusions",
+          "why": "Every source row must be explainable as duplicate, accepted or rejected.",
+          "expected": "Counts reconcile to the original input size.",
+          "checks": [
+            {
+              "label": "Audit reconciliation",
+              "code": "import pandas as pd\nsource=pd.read_csv('/datasets/messy-orders.csv')\na,r,c=solve(source)\nassert c=={'input':122,'duplicates':2,'accepted':118,'rejected':2}\nassert len(a)+len(r)+c['duplicates']==len(source)",
+              "feedback": "Compute counts at the relevant stages rather than hardcoding this file’s totals."
+            }
+          ],
+          "hints": [
+            "Input count is measured before duplicate removal.",
+            "Duplicate count is the difference between original and deduplicated lengths.",
+            "Measure each partition and build the four-key dictionary.",
+            "Check accepted + rejected + duplicates against input.",
+            "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    amount = pd.to_numeric(unique[\"amount\"], errors=\"coerce\")\n    unique[\"amount\"] = amount\n    accepted = unique[amount.notna()].copy()\n    rejected = unique[amount.isna()].copy()\n    counts = {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(accepted), \"rejected\": len(rejected)}\n    return accepted, rejected, counts"
+          ]
+        },
+        {
+          "id": "preserve",
+          "title": "Keep raw data reproducible",
+          "instruction": "Finish the complete contract while leaving df unchanged.",
+          "concept": "Non-mutating transformations",
+          "why": "A repeatable audit needs the original data for comparison.",
+          "expected": "The original lesson tests pass.",
+          "checks": [
+            {
+              "label": "Full cleaning contract",
+              "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\nbefore = df.copy()\na, r, counts = solve(df)\nassert counts == {\"input\": 122, \"duplicates\": 2, \"accepted\": 118, \"rejected\": 2}\nassert r[\"order_id\"].tolist() == [5, 9]\nassert len(a) + len(r) + counts[\"duplicates\"] == len(df)\nassert (a[\"amount\"] < 0).any()\nassert df.equals(before)",
+              "feedback": "Work on a copy before replacing the amount column."
+            }
+          ],
+          "hints": [
+            "Column assignment can change an input object if it is shared.",
+            "Copy the deduplicated table before assigning converted values.",
+            "Keep raw df; derive work; return partitions and counts.",
+            "Compare df with a deep copy after your function returns.",
+            "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    amount = pd.to_numeric(unique[\"amount\"], errors=\"coerce\")\n    unique[\"amount\"] = amount\n    accepted = unique[amount.notna()].copy()\n    rejected = unique[amount.isna()].copy()\n    counts = {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(accepted), \"rejected\": len(rejected)}\n    return accepted, rejected, counts"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Return a quality audit with exact_duplicates, bad_dates and normalized_cities. Do not remove any rows.",
+    "known": [
+      "All prior Pandas operations",
+      "Inspection-driven debugging"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a quality audit with exact_duplicates, bad_dates and normalized_cities. Do not remove any rows.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Audit repeated rows and date conversion separately.",
+      "Normalize categories for counting without overwriting raw evidence."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    dates = pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    cities = df[\"city\"].str.strip().str.lower()\n    return {\"exact_duplicates\": int(df.duplicated().sum()), \"bad_dates\": int(dates.isna().sum()), \"normalized_cities\": int(cities.nunique())}",
+    "tests": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\nassert solve(df) == {\"exact_duplicates\": 2, \"bad_dates\": 1, \"normalized_cities\": 2}\nassert len(df) == 122",
+    "checks": [
+      {
+        "code": "assert solve(df) == {\"exact_duplicates\": 2, \"bad_dates\": 1, \"normalized_cities\": 2}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(df) == 122",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Keep evidence of what you changed and reconcile every input row."
+      },
+      {
+        "title": "Direction",
+        "text": "Audit repeated rows and date conversion separately."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Audit repeated rows and date conversion separately.\nNormalize categories for counting without overwriting raw evidence."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    dates = pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "A cleaning pipeline can produce plausible results while quietly losing data. An audit trail makes those losses visible. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Inspect the tail as well",
+      "question": "tail(2) previews the final two rows. duplicated() marks later exact copies; sum counts them. A clean-looking first page does not establish that the end of the file is clean. Why might looking only at head miss a repeated import at the end?",
+      "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/messy-orders.csv\")\nprint(df.tail(2)[\"order_id\"].tolist())\nprint(int(df.duplicated().sum()))",
+      "tests": "assert df.tail(2)[\"order_id\"].tolist() == [1, 2]\nassert df.duplicated().sum() == 2"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    unique[\"amount\"] = pd.to_numeric(unique[\"amount\"], errors=\"coerce\").fillna(0)\n    return unique, unique.iloc[:0], {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(unique), \"rejected\": 0}\ndf = pd.DataFrame({\"order_id\": [1, 2], \"amount\": [\"10\", \"bad\"]})\nprint(solve(df)[2])",
+    "starter": "import pandas as pd\ndef solve(df):\n    unique = df.drop_duplicates().copy()\n    unique[\"amount\"] = pd.to_numeric(unique[\"amount\"], errors=\"coerce\").fillna(0)\n    return unique, unique.iloc[:0], {\"input\": len(df), \"duplicates\": len(df)-len(unique), \"accepted\": len(unique), \"rejected\": 0}",
+    "observedOutput": "{'input': 2, 'duplicates': 0, 'accepted': 2, 'rejected': 0}",
+    "prompt": "The audit claims every row is accepted. Which operation disguised the invalid amount?",
+    "explanation": "fillna(0) turns unavailable amounts into apparently valid zeros. Quarantine the unavailable values and retain their source evidence."
+  },
+  "reflection": "Write a cleaning decision log with evidence, policy, affected count, and a limitation. Do not claim every suspect value is an error.",
+  "reflectionChecks": [
+    "Audit an unfamiliar dataset, quarantine suspect records and reconcile counts.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What makes a cleaning workflow auditable?",
+    "options": [
+      "Only retaining its final table.",
+      "Preserving raw data, rejected records, policies and count reconciliation.",
+      "Ignoring failed conversions."
+    ],
+    "correct": 1,
+    "explanation": "Preserving raw data, rejected records, policies and count reconciliation."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/missing_data.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "How can you test that no rows disappeared silently?",
+    "reference": "Reconcile accepted plus rejected plus documented duplicates against input count, and inspect identifiers in each partition."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "An order extract contains amounts written as text. Before reporting revenue, find entries that cannot be read as numbers.",
+      "explanation": [
+        "Keep raw values. Convert a working column, mark failed or unavailable amounts, and inspect those records before deciding whether to repair or exclude them.",
+        "A reproducible cleaning pipeline saves the decisions in order: inspect → identify suspect rows → decide how to handle missing values → transform → validate. Do not delete difficult records simply to make a calculation run."
+      ],
+      "bridge": "Remember errors=\"coerce\" turns conversion failures into missing markers. Compare raw text with converted values to distinguish bad values from existing gaps.",
+      "terms": [
+        [
+          "Raw data",
+          "The original records before cleaning."
+        ],
+        [
+          "Quarantine",
+          "Keep suspect records separately for investigation."
+        ],
+        [
+          "Validation",
+          "Checks that the result obeys the intended rules."
+        ]
+      ],
+      "worked": "Locate orders with no usable amount after conversion. read_csv loads the bundled extract; to_numeric attempts to read amounts as numbers; .isna() marks gaps and df[mask] preserves the full suspect records.",
+      "practice": "This lesson accepts every successfully parsed amount, including negative or unusually large numbers. Separate only nonnumeric or missing amounts after removing exact repeats. The capstone later adds date and range policies.",
+      "tables": [
+        {
+          "title": "Find suspect amounts in a small extract",
+          "explanation": "These are three selected records from the real practice file, showing only order_id and amount. Keep the full rows when investigating.",
+          "operation": "Parse amounts → mark missing results → select suspect rows",
+          "result": "Order 1 parses successfully. Order 5 has invalid text and order 9 already has a gap; both require follow-up.",
+          "tables": [
+            {
+              "label": "Before · selected raw records",
+              "columns": [
+                "order_id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  1,
+                  "100"
+                ],
+                [
+                  5,
+                  "unknown"
+                ],
+                [
+                  9,
+                  null
+                ]
+              ],
+              "index": [
+                "0",
+                "4",
+                "8"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ]
+            },
+            {
+              "label": "After · suspect records",
+              "columns": [
+                "order_id",
+                "amount"
+              ],
+              "rows": [
+                [
+                  5,
+                  "unknown"
+                ],
+                [
+                  9,
+                  null
+                ]
+              ],
+              "index": [
+                "4",
+                "8"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ]
+            }
+          ]
+        }
+      ],
+      "pipeline": [
+        [
+          "Raw extract",
+          "Keep an unchanged copy of the original records."
+        ],
+        [
+          "Inspect",
+          "Check columns, both ends of the file and exact repeats."
+        ],
+        [
+          "Filter exact reimports",
+          "Record how many repeated rows were removed."
+        ],
+        [
+          "Parse and decide on gaps",
+          "Separate unavailable amounts; retain valid negative numbers here."
+        ],
+        [
+          "Validate result",
+          "Accepted + rejected + duplicates = input rows."
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-dates",
+  "simple": [
+    "Date text becomes useful for calendar questions after conversion. A datetime Series supports .dt.year, .dt.month and .dt.day.",
+    "Malformed dates should remain visible in an audit. Sorting text is not a substitute for parsing, especially when date formats differ."
+  ],
+  "why": "An invalid date can move a record outside the analysis window or silently disappear from a time summary.",
+  "takeaway": "Parse the calendar meaning before ordering or extracting parts.",
+  "objectives": [
+    "Parse, inspect and filter dates with an explicit format.",
+    "Return a datetime Series parsed as YYYY-MM-DD; malformed values become NaT and the source stays unchanged."
+  ],
+  "mentalModel": "Parse the calendar meaning before ordering or extracting parts.",
+  "vocabulary": [
+    [
+      "Datetime",
+      "A typed date/time value."
+    ],
+    [
+      "NaT",
+      "A missing datetime marker."
+    ],
+    [
+      "Resampling",
+      "Grouping time-indexed records into time intervals."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "All date strings sort chronologically.",
+      "correction": "Only some consistent formats do. Parse and validate before relying on ordering."
+    },
+    {
+      "belief": "Ambiguous dates have one obvious meaning.",
+      "correction": "01/02 can mean different dates. Specify the expected format and source convention."
+    }
+  ],
+  "depth": {
+    "detailed": "pd.to_datetime(raw, format=\"%Y-%m-%d\", errors=\"coerce\") expects year-month-day. dates.dt.year extracts calendar years. Sort a parsed date column with sort_values. between(\"2025-01-01\", \"2025-01-31\") includes both supplied bounds; with timestamps, consider whether the final day’s times are included.",
+    "technical": "A robust timestamp range often uses start <= time < next_period_start. Time zones and daylight-saving transitions need separate policies. This foundation uses date-only values without time zones. Resampling requires a datetime index or an explicit datetime key."
+  },
+  "worked": {
+    "filename": "pd-dates.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"date\": [\"2025-01-02\", \"bad\", \"2025-02-01\", \"2025-01-01\", \"2024-12-31\"]})\ndates = pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\njanuary = dates.between(\"2025-01-01\", \"2025-01-31\")\nprint(df[january].index.tolist())",
+    "output": "[0, 3]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Only some consistent formats do. Parse and validate before relying on ordering."
+      },
+      {
+        "title": "Create date text including a malformed entry.",
+        "syntax": "Create date text including a malformed entry.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "01/02 can mean different dates. Specify the expected format and source convention."
+      },
+      {
+        "title": "Parse the stated format; a malformed entry becomes NaT.",
+        "syntax": "Parse the stated format; a malformed entry becomes NaT.",
+        "state": "Inspect df and dates. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "01/02 can mean different dates. Specify the expected format and source convention."
+      },
+      {
+        "title": "Mark dates in this date-only January interval",
+        "syntax": "Mark dates in this date-only January interval. Missing dates do not match.",
+        "state": "january is True at labels 0 and 3: January 2 and January 1. The invalid entry is not selected.",
+        "returned": "Series",
+        "misunderstanding": "Only some consistent formats do. Parse and validate before relying on ordering.",
+        "before": "dates holds four valid dates and one NaT."
+      },
+      {
+        "title": "Show the row labels for January observations.",
+        "syntax": "Show the row labels for January observations.",
+        "state": "Inspect df and january. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "01/02 can mean different dates. Specify the expected format and source convention."
+      }
+    ],
+    "notice": [
+      "january is True at labels 0 and 3: January 2 and January 1. The invalid entry is not selected.",
+      "Parse the calendar meaning before ordering or extracting parts."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Parse the calendar meaning before ordering or extracting parts.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create date text including a malformed entry.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "2025-01-02"
+                ],
+                [
+                  "bad"
+                ],
+                [
+                  "2025-02-01"
+                ],
+                [
+                  "2025-01-01"
+                ],
+                [
+                  "2024-12-31"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create date text including a malformed entry."
+        },
+        {
+          "operation": "Parse the stated format; a malformed entry becomes NaT.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "2025-01-02"
+                ],
+                [
+                  "bad"
+                ],
+                [
+                  "2025-02-01"
+                ],
+                [
+                  "2025-01-01"
+                ],
+                [
+                  "2024-12-31"
+                ]
+              ]
+            },
+            {
+              "label": "dates",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "2025-01-02 00:00:00"
+                ],
+                [
+                  null
+                ],
+                [
+                  "2025-02-01 00:00:00"
+                ],
+                [
+                  "2025-01-01 00:00:00"
+                ],
+                [
+                  "2024-12-31 00:00:00"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Parse the stated format; a malformed entry becomes NaT."
+        },
+        {
+          "operation": "Mark dates in this date-only January interval",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "dates",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "2025-01-02 00:00:00"
+                ],
+                [
+                  null
+                ],
+                [
+                  "2025-02-01 00:00:00"
+                ],
+                [
+                  "2025-01-01 00:00:00"
+                ],
+                [
+                  "2024-12-31 00:00:00"
+                ]
+              ]
+            },
+            {
+              "label": "january",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Mark dates in this date-only January interval. Missing dates do not match."
+        },
+        {
+          "operation": "Show the row labels for January observations.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "2025-01-02"
+                ],
+                [
+                  "bad"
+                ],
+                [
+                  "2025-02-01"
+                ],
+                [
+                  "2025-01-01"
+                ],
+                [
+                  "2024-12-31"
+                ]
+              ]
+            },
+            {
+              "label": "january",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Show the row labels for January observations."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict selected row labels for February.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"date\": [\"2025-01-02\", \"bad\", \"2025-02-01\", \"2025-01-01\", \"2024-12-31\"]})\ndates = pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\njanuary = dates.between(\"2025-02-01\", \"2025-02-28\")\nprint(df[january].index.tolist())",
+    "output": "[2]",
+    "tests": "assert True",
+    "options": [
+      "Only row label 2 is a valid February date.",
+      "The malformed date belongs to every range."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Only row label 2 is a valid February date.",
+      "Only row label 2 is a valid February date."
+    ]
+  },
+  "implementation": {
+    "goal": "Return a datetime Series parsed as YYYY-MM-DD; malformed values become NaT and the source stays unchanged.",
+    "known": [
+      "Numeric conversion failures",
+      "Boolean masks"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a datetime Series parsed as YYYY-MM-DD; malformed values become NaT and the source stays unchanged.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Declare the source format.",
+      "Parse while retaining failure as NaT."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return pd.to_datetime(df[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"date\": [\"2025-01-02\", \"bad\", None]})\nbefore = df.copy()\nr = solve(df)\nassert r.iloc[0] == pd.Timestamp(\"2025-01-02\")\nassert r.isna().sum() == 2\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert r.iloc[0] == pd.Timestamp(\"2025-01-02\")",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.isna().sum() == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Convert known-format text to date values before asking calendar questions. Date values support date comparisons; text only supports text comparisons."
+      },
+      {
+        "title": "Direction",
+        "text": "Declare the source format."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Declare the source format.\nParse while retaining failure as NaT."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    raw = df[\"date\"]\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Use parsed dates for comparisons. .dt exposes calendar parts such as month. Check missing dates separately to make exclusions visible."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return daily total amounts after parsing and sorting dates; drop invalid dates from this explicitly dated report.",
+    "known": [
+      "Numeric conversion failures",
+      "Boolean masks"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return daily total amounts after parsing and sorting dates; drop invalid dates from this explicitly dated report.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Parse dates and account for excluded invalid records.",
+      "Sort and set the datetime index.",
+      "Aggregate daily observed amounts."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    result = df.copy()\n    result[\"date\"] = pd.to_datetime(result[\"date\"], errors=\"coerce\")\n    result = result.dropna(subset=[\"date\"]).sort_values(\"date\")\n    return result.set_index(\"date\")[\"amount\"].resample(\"D\").sum(min_count=1)",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"date\": [\"2025-01-02\", \"bad\", \"2025-01-02\", \"2025-01-01\"], \"amount\": [10, 99, 20, 5]})\nr = solve(df)\nassert r.tolist() == [5, 30]\nassert r.index.is_monotonic_increasing",
+    "checks": [
+      {
+        "code": "assert r.tolist() == [5, 30]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.index.is_monotonic_increasing",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Parse the calendar meaning before ordering or extracting parts."
+      },
+      {
+        "title": "Direction",
+        "text": "Parse dates and account for excluded invalid records."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Parse dates and account for excluded invalid records.\nSort and set the datetime index.\nAggregate daily observed amounts."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    result = df.copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "An invalid date can move a record outside the analysis window or silently disappear from a time summary. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Calendar accessors",
+      "question": "The .dt accessor exposes calendar parts of date values. year, month and day each return a Series with the same row labels. They extract components rather than changing the dates. What do the three accessors extract from the same values?",
+      "code": "import pandas as pd\ndates = pd.to_datetime(pd.Series([\"2025-01-02\", \"2025-02-03\"]))\nprint(dates.dt.year.tolist())\nprint(dates.dt.month.tolist())\nprint(dates.dt.day.tolist())",
+      "tests": "assert dates.dt.month.tolist() == [1, 2]"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[\"date\"]\ndf = pd.DataFrame({\"date\": [\"2025-01-02\", \"bad\"]})\nprint(str(solve(df).dtype))",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[\"date\"]",
+    "observedOutput": "object",
+    "prompt": "The supposed parsed result has object dtype. Which conversion never happened?",
+    "explanation": "The helper returns raw strings. Use to_datetime and inspect both dtype and conversion failures."
+  },
+  "reflection": "Explain how you would audit a date column with mixed valid and malformed records.",
+  "reflectionChecks": [
+    "Parse, inspect and filter dates with an explicit format.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Which marker represents a missing datetime?",
+    "options": [
+      "A guaranteed zero timestamp.",
+      "NaT.",
+      "The word None stored as ordinary text."
+    ],
+    "correct": 1,
+    "explanation": "NaT."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/timeseries.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why use an exclusive next-period endpoint for timestamps?",
+    "reference": "It includes every time on the final day without guessing the last representable timestamp."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Find January records in date text that also contains the invalid entry \"bad\".",
+      "explanation": [
+        "Convert known-format text to date values before asking calendar questions. Date values support date comparisons; text only supports text comparisons.",
+        "A failed conversion becomes NaT, the missing-date marker. Investigate failures rather than treating them as dates outside the reporting period."
+      ],
+      "bridge": "Remember numeric parsing: parse → inspect failures → select. Dates follow the same pattern.",
+      "terms": [
+        [
+          "Parsing",
+          "Interpret written text as a typed value."
+        ],
+        [
+          "Date format",
+          "The expected order of year, month and day."
+        ],
+        [
+          "NaT",
+          "Pandas’ missing date/time marker."
+        ]
+      ],
+      "worked": "to_datetime uses %Y-%m-%d: four-digit year, month, day. errors=\"coerce\" marks \"bad\" as missing. between creates an inclusive January mask.",
+      "practice": "Use parsed dates for comparisons. .dt exposes calendar parts such as month. Check missing dates separately to make exclusions visible.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "dates holds four valid dates and one NaT.",
+          "operation": "january = dates.between(\"2025-01-01\", \"2025-01-31\")",
+          "result": "january is True at labels 0 and 3: January 2 and January 1. The invalid entry is not selected.",
+          "tables": [
+            {
+              "label": "dates",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "2025-01-02 00:00:00"
+                ],
+                [
+                  null
+                ],
+                [
+                  "2025-02-01 00:00:00"
+                ],
+                [
+                  "2025-01-01 00:00:00"
+                ],
+                [
+                  "2024-12-31 00:00:00"
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "january",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "date"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

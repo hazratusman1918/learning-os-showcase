@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-structures",
+  "simple": [
+    "A data structure is a way of organizing values so particular operations are convenient. Choose it by the relationships and behavior you need: order, lookup, uniqueness, counts or a queue of pending work.",
+    "The worked example counts a, b, a. A list retains all three positions, a set retains just the distinct values, and Counter records a twice and b once. These representations answer different questions. Choosing one can discard information that another task requires.",
+    "For unique_order, you need both efficient membership checking and a promised output order. Keep a seen set to remember values and a result list to retain their first appearances. A set alone does not express the output ordering contract, and sorting would replace first-occurrence order with a different rule."
+  ],
+  "why": "Replacing a list with a set may speed membership while losing meaningful order and multiplicity.",
+  "takeaway": "Choose a structure by operations and invariants: order, duplicates, membership and lookup.",
+  "objectives": [
+    "Explain data structure, list, tuple, dictionary before using them.",
+    "Implement unique_order(values): first occurrence of each hashable value, preserving order.",
+    "Implement bfs(graph,start): breadth-first order, visiting each reachable node once; preserve neighbor order."
+  ],
+  "mentalModel": "Choose the container for the question rather than converting data automatically. Removing duplicates can also remove information you still need.",
+  "vocabulary": [
+    [
+      "Data structure",
+      "An organization of values together with supported operations, such as a list for ordered positions or a dictionary for key lookup."
+    ],
+    [
+      "List",
+      "An ordered mutable sequence. It preserves repeated values and supports indexing, appending and iteration."
+    ],
+    [
+      "Tuple",
+      "An ordered sequence whose elements cannot be reassigned. A tuple can be hashable if all its elements are hashable."
+    ],
+    [
+      "Dictionary",
+      "A mapping from unique keys to values. Python preserves insertion order, but looking up a key is different from selecting a numeric list position."
+    ],
+    [
+      "Set",
+      "A collection of distinct hashable values, useful for membership checks. It does not promise the input order required by this lesson."
+    ],
+    [
+      "Hashable",
+      "Having a stable hash value and compatible equality behavior for use as a dictionary key or set member. Integers and strings are common examples; mutable lists are not hashable."
+    ],
+    [
+      "Counter",
+      "A dictionary-like standard-library collection recording how many times each value appears. A missing count reads as zero."
+    ],
+    [
+      "Deduplication",
+      "Removing repeated occurrences. The contract must say whether to preserve the first occurrence, last occurrence, sorting or another order."
+    ],
+    [
+      "Queue and FIFO",
+      "A queue processes pending items first in, first out: the earliest enqueued item is removed first."
+    ],
+    [
+      "deque",
+      "A double-ended queue with efficient operations at both ends. append and popleft provide a convenient FIFO queue."
+    ],
+    [
+      "Graph, node and edge",
+      "A graph represents objects called nodes and connections called edges. An adjacency mapping gives each node’s neighboring nodes."
+    ],
+    [
+      "Breadth-first search (BFS)",
+      "Traversal that explores reachable nodes in layers of connection distance from a start. A queue manages the next nodes and a seen set prevents repeated visits."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A set preserves duplicate observations.",
+      "correction": "A set keeps unique membership, not repeated events."
+    },
+    {
+      "belief": "Why use both a list and a set for ordered deduplication?",
+      "correction": "The set answers whether a value has appeared. The list records the first-occurrence order required in the output."
+    }
+  ],
+  "depth": {
+    "detailed": "For each value, ask whether it is already in seen. If not, add it to seen and append it to result. Later equal occurrences are skipped. The two structures have complementary roles: one remembers membership, the other records ordered output. Neither requires changing the input collection. The contract says hashable values because seen is a set. A list as an input value would not fit that contract. Equality also matters: values considered equal by Python may represent the same set member even if their types differ. Do not promise identity-based deduplication when the implementation uses equality.",
+    "technical": "For BFS, begin with the start node in both queue and seen. Remove the oldest queued node, add it to output, and consider its neighbors in their supplied order. Add unseen neighbors to seen when enqueuing them, so two parents cannot queue the same node twice. Cycles are common in graphs: A may lead to B, which leads back to A. The seen set makes traversal terminate on a finite graph. Only reachable nodes are returned; a disconnected node is not an error. The exercise preserves neighbor order, so two equivalent graphs with different adjacency ordering can yield different valid layer orders."
+  },
+  "worked": {
+    "filename": "dev-structures.py",
+    "code": "from collections import Counter\ncounts=Counter(['a','b','a'])\nprint(counts['a'])",
+    "output": "2",
+    "tests": "assert counts[\"b\"]==1",
+    "steps": [
+      {
+        "title": "Import a counting collection",
+        "syntax": "Bind Counter from the collections module.",
+        "state": "Counter is available; no counts exist yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "Several already-visited nodes might point to it. Marking it immediately prevents adding the same pending node multiple times."
+      },
+      {
+        "title": "Count the input values",
+        "syntax": "Construct a Counter from three strings, incrementing one count per occurrence.",
+        "state": "counts maps a to 2 and b to 1.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "Several already-visited nodes might point to it. Marking it immediately prevents adding the same pending node multiple times."
+      },
+      {
+        "title": "Look up one frequency",
+        "syntax": "Read the count for a and pass it to print.",
+        "state": "The screen shows 2, the number of occurrences rather than a list index.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 2, the number of occurrences rather than a list index.",
+        "misunderstanding": "The set answers whether a value has appeared. The list records the first-occurrence order required in the output."
+      }
+    ],
+    "notice": [
+      "Choose a structure by operations and invariants: order, duplicates, membership and lookup.",
+      "A list is a sequence; a set represents unique membership; a dictionary maps keys; a deque serves FIFO work.",
+      "Sorting changes first-seen order. Track membership separately from result order."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Collect equal values into counts",
+      "caption": "Two occurrences of a accumulate under one key; selecting a reads that frequency.",
+      "frames": [
+        {
+          "description": "Collect equal values into counts",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Input",
+              "lines": [
+                "Counter imported"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Counts",
+              "lines": [
+                "not counted yet"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "counts['a']",
+              "lines": [
+                "not read yet"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "count",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "look up",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Collect equal values into counts",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Input",
+              "lines": [
+                "a, b, a"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Counts",
+              "lines": [
+                "a → 2; b → 1"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "counts['a']",
+              "lines": [
+                "not read yet"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "count",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "look up",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Collect equal values into counts",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Input",
+              "lines": [
+                "a, b, a"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Counts",
+              "lines": [
+                "a → 2; b → 1"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "counts['a']",
+              "lines": [
+                "2"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "count",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "look up",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(len(set(['a','a','b'])))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "2",
+    "options": [
+      "A set keeps unique membership, not repeated events.",
+      "A set preserves duplicate observations."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A set keeps unique membership, not repeated events.",
+      "Revisit the state: A set keeps unique membership, not repeated events."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement unique_order(values): first occurrence of each hashable value, preserving order.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "from collections import Counter: Import a frequency-counting collection from Python’s standard library.",
+      "Counter(['a', 'b', 'a']): Consume the sequence and count equal values: a has count 2 and b has count 1.",
+      "seen.add(v), result.append(v): Record membership in a set and append the same first-seen value to an ordered list.",
+      "deque([start]), queue.popleft(): Initialize a queue containing the start node, then remove the oldest queued node from the left end.",
+      "graph.get(node, []): Read a node’s neighbor list; in this contract a missing entry is treated as having no outgoing neighbors."
+    ],
+    "before": [
+      "Implement unique_order(values): first occurrence of each hashable value, preserving order.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def unique_order(values):\n    pass",
+    "solution": "def unique_order(values):\n    seen=set(); result=[]\n    for v in values:\n        if v not in seen: seen.add(v); result.append(v)\n    return result",
+    "tests": "assert unique_order(['b','a','b'])==['b','a']\nassert unique_order([])==[]\nassert unique_order([1,1,2])==[1,2]",
+    "checks": [
+      {
+        "code": "assert unique_order(['b','a','b'])==['b','a']",
+        "meaning": "Checks the promised observable behavior: unique_order(['b','a','b'])==['b','a']"
+      },
+      {
+        "code": "assert unique_order([])==[]",
+        "meaning": "Checks the promised observable behavior: unique_order([])==[]"
+      },
+      {
+        "code": "assert unique_order([1,1,2])==[1,2]",
+        "meaning": "Checks the promised observable behavior: unique_order([1,1,2])==[1,2]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement unique_order(values): first occurrence of each hashable value, preserving order."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def unique_order(values):\n    seen=set(); result=[]"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement bfs(graph,start): breadth-first order, visiting each reachable node once; preserve neighbor order.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement bfs(graph,start): breadth-first order, visiting each reachable node once; preserve neighbor order.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def bfs(graph,start):\n    pass",
+    "solution": "from collections import deque\ndef bfs(graph,start):\n    queue=deque([start]); seen={start}; order=[]\n    while queue:\n        node=queue.popleft(); order.append(node)\n        for nxt in graph.get(node,[]):\n            if nxt not in seen: seen.add(nxt); queue.append(nxt)\n    return order",
+    "tests": "assert bfs({'a':['b','c'],'b':['a','d']},'a')==['a','b','c','d']\nassert bfs({},'x')==['x']",
+    "checks": [
+      {
+        "code": "assert bfs({'a':['b','c'],'b':['a','d']},'a')==['a','b','c','d']",
+        "meaning": "Checks the promised observable behavior: bfs({'a':['b','c'],'b':['a','d']},'a')==['a','b','c','d']"
+      },
+      {
+        "code": "assert bfs({},'x')==['x']",
+        "meaning": "Checks the promised observable behavior: bfs({},'x')==['x']"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement bfs(graph,start): breadth-first order, visiting each reachable node once; preserve neighbor order."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "from collections import deque\ndef bfs(graph,start):\n    queue=deque([start]); seen={start}; order=[]\n    while queue:"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "from collections import Counter\ncounts=Counter(['a','b','a'])\nprint(counts['a'])",
+      "tests": "assert counts[\"b\"]==1"
+    }
+  ],
+  "debug": {
+    "code": "def unique_order(values):\n    return sorted(set(values))",
+    "starter": "def unique_order(values):\n    return sorted(set(values))",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Sorting changes first-seen order. Track membership separately from result order.",
+    "explanation": "Sorting changes first-seen order. Track membership separately from result order.",
+    "tests": "assert unique_order(['b','a','b'])==['b','a']\nassert unique_order([])==[]\nassert unique_order([1,1,2])==[1,2]"
+  },
+  "reflection": "Explain data structures for developers to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Choose a structure by operations and invariants: order, duplicates, membership and lookup.",
+    "Give a counterexample to: A set preserves duplicate observations.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "A set keeps unique membership, not repeated events.",
+      "A set preserves duplicate observations."
+    ],
+    "correct": 0,
+    "explanation": "A set keeps unique membership, not repeated events."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement bfs(graph,start): breadth-first order, visiting each reachable node once; preserve neighbor order.",
+    "reference": "from collections import deque\ndef bfs(graph,start):\n    queue=deque([start]); seen={start}; order=[]\n    while queue:\n        node=queue.popleft(); order.append(node)\n        for nxt in graph.get(node,[]):\n            if nxt not in seen: seen.add(nxt); queue.append(nxt)\n    return order"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/tutorial/datastructures.html",
+    "https://docs.python.org/3.12/library/collections.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "A data structure is a way of organizing values so particular operations are convenient. Choose it by the relationships and behavior you need: order, lookup, uniqueness, counts or a queue of pending work.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Match the container to the question",
+        "paragraphs": [
+          "The worked example counts a, b, a. A list retains all three positions, a set retains just the distinct values, and Counter records a twice and b once. These representations answer different questions. Choosing one can discard information that another task requires.",
+          "For unique_order, you need both efficient membership checking and a promised output order. Keep a seen set to remember values and a result list to retain their first appearances. A set alone does not express the output ordering contract, and sorting would replace first-occurrence order with a different rule."
+        ]
+      },
+      {
+        "title": "Track first occurrence explicitly",
+        "paragraphs": [
+          "For each value, ask whether it is already in seen. If not, add it to seen and append it to result. Later equal occurrences are skipped. The two structures have complementary roles: one remembers membership, the other records ordered output. Neither requires changing the input collection.",
+          "The contract says hashable values because seen is a set. A list as an input value would not fit that contract. Equality also matters: values considered equal by Python may represent the same set member even if their types differ. Do not promise identity-based deduplication when the implementation uses equality."
+        ]
+      },
+      {
+        "title": "Use a queue to explore a graph in layers",
+        "paragraphs": [
+          "For BFS, begin with the start node in both queue and seen. Remove the oldest queued node, add it to output, and consider its neighbors in their supplied order. Add unseen neighbors to seen when enqueuing them, so two parents cannot queue the same node twice.",
+          "Cycles are common in graphs: A may lead to B, which leads back to A. The seen set makes traversal terminate on a finite graph. Only reachable nodes are returned; a disconnected node is not an error. The exercise preserves neighbor order, so two equivalent graphs with different adjacency ordering can yield different valid layer orders."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "from collections import Counter",
+        "Import a frequency-counting collection from Python’s standard library."
+      ],
+      [
+        "Counter(['a', 'b', 'a'])",
+        "Consume the sequence and count equal values: a has count 2 and b has count 1."
+      ],
+      [
+        "seen.add(v), result.append(v)",
+        "Record membership in a set and append the same first-seen value to an ordered list."
+      ],
+      [
+        "deque([start]), queue.popleft()",
+        "Initialize a queue containing the start node, then remove the oldest queued node from the left end."
+      ],
+      [
+        "graph.get(node, [])",
+        "Read a node’s neighbor list; in this contract a missing entry is treated as having no outgoing neighbors."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why use both a list and a set for ordered deduplication?",
+        "answer": "The set answers whether a value has appeared. The list records the first-occurrence order required in the output."
+      },
+      {
+        "question": "Why mark a BFS node seen when it is enqueued?",
+        "answer": "Several already-visited nodes might point to it. Marking it immediately prevents adding the same pending node multiple times."
+      }
+    ],
+    "focus": {
+      "problem": "You have names a, b, a. Do you want their original order, the distinct names, or a count of each? Different containers answer different questions.",
+      "explanation": [
+        "A list keeps ordered items, including repeats. A set remembers distinct values. A Counter records how often each value occurs.",
+        "Choose the container for the question rather than converting data automatically. Removing duplicates can also remove information you still need."
+      ],
+      "bridge": "Remember: a dictionary maps keys to values. A Counter is dictionary-like, with each value mapped to its frequency.",
+      "terms": [
+        [
+          "Data structure",
+          "A way of organizing values for particular operations."
+        ],
+        [
+          "Set",
+          "A collection of distinct values used for membership checks."
+        ],
+        [
+          "Counter",
+          "A collection recording how often each value appears."
+        ]
+      ],
+      "worked": "Count a, b, a, then read counts['a']. The result 2 is a frequency, not a position in the original list.",
+      "practice": "To keep first-occurrence order, use a set to remember what appeared and a list to record output order. Values must be hashable: suitable for set membership, like strings or integers. The independent graph task introduces a queue for pending neighbors."
+    }
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-cross-validation",
+  "why": "What if our validation result depends heavily on one lucky split?",
+  "simple": [
+    "Reuse development data in several planned roles, fitting afresh each time. Keep the final confirmation data outside this process.",
+    "Each held-out group must be excluded from every fitted transformation in the round where it is checked."
+  ],
+  "mentalModel": "Cross-validation repeats train/validation roles within development data. It helps compare choices when one split is unreliable, while still requiring group, time and preprocessing boundaries.",
+  "takeaway": "Cross-validation repeats train/validation roles within development data. It helps compare choices when one split is unreliable, while still requiring group, time and preprocessing boundaries.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "cross validation",
+      "Cross-validation repeats train/validation roles within development data. It helps compare choices when one split is unreliable, while still requiring group, time and preprocessing boundaries."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "Next-month forecasting: is training on future folds to predict past folds deployment-aligned? Answer yes or no.",
+    "reference": "Chronological availability is reversed."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-cross-validation:prediction",
+        "data-cross-validation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-cross-validation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-cross-validation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-cross-validation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-cross-validation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "Define the folds",
+        "text": "Five equal groups from 100 eligible development rows contain 20 each. A round trains on the other four: 4×20=80."
+      },
+      {
+        "title": "Refit all learned steps",
+        "text": "Fit scaling, missing-value filling, feature selection and the predictor only on the current training groups. A global fitted transform has already read held-out information."
+      },
+      {
+        "title": "Match deployment",
+        "text": "For new-patient prediction, keep each patient’s records in one role per round. For future forecasting, train on earlier periods and validate on later ones rather than train on future folds."
+      },
+      {
+        "title": "Compare without overstating",
+        "text": "Report fold results and their variation, choose development settings, and preserve final confirmation evidence. Overlapping training sets do not create independent new studies."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Training rows per fold?",
+          "answer": {
+            "type": "number",
+            "value": 80
+          },
+          "options": [
+            "All 100 fit before scoring.",
+            "Four folds fit the pipeline."
+          ],
+          "correct": 1,
+          "explanation": "Four folds fit the pipeline.",
+          "hints": [
+            "Trace one held-out group through every fitted step of its evaluation round.",
+            "Method cue: Four folds fit the pipeline.",
+            "Reasoning check: Four folds fit the pipeline. Expected answer: 80. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Five equal folds from 100 rows: held-out rows per fold?",
+          "answer": {
+            "type": "number",
+            "value": 20
+          },
+          "options": [
+            "Each fold is half the data.",
+            "Each fold contains one fifth of development data."
+          ],
+          "correct": 1,
+          "explanation": "Each fold contains one fifth of development data.",
+          "hints": [
+            "Trace one held-out group through every fitted step of its evaluation round.",
+            "Method cue: Each fold contains one fifth of development data.",
+            "Reasoning check: Each fold contains one fifth of development data. Expected answer: 20. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner selects features using all development labels before making folds. Are the validation folds isolated: yes or no? Identify which global decision already used their labels.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Only estimator fitting belongs inside folds.",
+            "Validation labels can affect globally selected features."
+          ],
+          "correct": 1,
+          "explanation": "Validation labels can affect globally selected features.",
+          "hints": [
+            "Trace one held-out group through every fitted step of its evaluation round.",
+            "Method cue: Validation labels can affect globally selected features.",
+            "Reasoning check: Validation labels can affect globally selected features. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Does CV create five independent new datasets from one dataset? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Folds reuse overlapping training observations.",
+            "Fold scores are independent samples by construction."
+          ],
+          "correct": 0,
+          "explanation": "Folds reuse overlapping training observations.",
+          "hints": [
+            "Trace one held-out group through every fitted step of its evaluation round.",
+            "Method cue: Folds reuse overlapping training observations.",
+            "Reasoning check: Folds reuse overlapping training observations. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Can patient records cross train/validation within grouped CV intended for new patients? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Random rows always suffice.",
+            "Keep each patient within one fold role."
+          ],
+          "correct": 1,
+          "explanation": "Keep each patient within one fold role.",
+          "hints": [
+            "Trace one held-out group through every fitted step of its evaluation round.",
+            "Method cue: Keep each patient within one fold role.",
+            "Reasoning check: Keep each patient within one fold role. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "Next-month forecasting: is training on future folds to predict past folds deployment-aligned? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Any fold rotation is valid.",
+            "Chronological availability is reversed."
+          ],
+          "correct": 1,
+          "explanation": "Chronological availability is reversed.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Chronological availability is reversed.",
+            "Reasoning check: Chronological availability is reversed. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "All-data mean of 0,2,8,10?",
+          "answer": {
+            "type": "number",
+            "value": 5
+          },
+          "options": [
+            "All four values average to 5, showing the leaked influence.",
+            "Fitting an unsupervised transform cannot use held-out information."
+          ],
+          "correct": 0,
+          "explanation": "All four values average to 5, showing the leaked influence.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: All four values average to 5, showing the leaked influence.",
+            "Reasoning check: All four values average to 5, showing the leaked influence. Expected answer: 5. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One development observation; for patient tasks several records may belong to the same patient.",
+        "Available inputs and later measured outcomes for development cases.",
+        "Only permitted features at the actual decision time.",
+        "The later outcome; the displayed table summarizes evaluation rounds, not individual patients.",
+        "Validation outcomes are used after each round’s fit to compare choices.",
+        "Global feature selection, shared patients across roles, or using future folds to predict past ones can cross the intended boundary."
+      ],
+      "table": {
+        "label": "Five folds A–E, 20 observations each",
+        "type": "Teaching table",
+        "columns": [
+          "Round",
+          "Held out",
+          "Used to fit"
+        ],
+        "rows": [
+          [
+            1,
+            "A",
+            "B C D E"
+          ],
+          [
+            2,
+            "B",
+            "A C D E"
+          ],
+          [
+            3,
+            "C",
+            "A B D E"
+          ],
+          [
+            4,
+            "D",
+            "A B C E"
+          ],
+          [
+            5,
+            "E",
+            "A B C D"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "shape": [
+          5,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is an evaluation round. A–E name non-overlapping development groups, each containing 20 underlying observations.",
+      "prediction": "Does each observation get checked once? Does the procedure create five independent new datasets?",
+      "experiment": "Trace group A down the table: it is held out in round 1 and used for fitting in the other rounds. Repeat for B. In every round, fit preprocessing and the rule using only that row’s four training groups.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "scatter",
+          "title": "Different development folds can give different errors",
+          "xLabel": "Held-out fold",
+          "yLabel": "Illustrative error",
+          "caption": "Supplied illustrative scores show split sensitivity, not five statistically independent experiments.",
+          "series": [
+            {
+              "name": "Fold error",
+              "points": [
+                {
+                  "x": 1,
+                  "y": 0.2
+                },
+                {
+                  "x": 2,
+                  "y": 0.3
+                },
+                {
+                  "x": 3,
+                  "y": 0.25
+                },
+                {
+                  "x": 4,
+                  "y": 0.4
+                },
+                {
+                  "x": 5,
+                  "y": 0.35
+                }
+              ]
+            }
+          ],
+          "xTicks": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "yDomain": [
+            0,
+            0.5
+          ],
+          "yTicks": [
+            0,
+            0.1,
+            0.2,
+            0.3,
+            0.4,
+            0.5
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "With 100 development rows in five equal folds, each round holds out 20 and fits on 80. Every observation is checked once, but training sets overlap. Scores reveal variation across these role assignments, not five independent fresh datasets.",
+      "meaning": "Cross-validation repeats train/validation roles within development data. It helps compare choices when one split is unreliable, while still requiring group, time and preprocessing boundaries.",
+      "deeper": [
+        "Unequal fold sizes distinguish pooled observation-level metrics from an unweighted average of fold metrics. Library class names are not needed to understand the boundary or choose a deployment-aligned design."
+      ]
+    }
+  }
+}

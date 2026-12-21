@@ -1,0 +1,1718 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-testing-unittest",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A test checks a stated behavior and makes a failure easy to locate.",
+      "explanation": [
+        "A test checks a stated behavior and makes a failure easy to locate."
+      ],
+      "bridge": "Distinguish the code under test, the input case and the expected result.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Test case",
+          "A named scenario with input, action and expected behavior."
+        ],
+        [
+          "Assertion",
+          "A condition that raises a failure when false."
+        ],
+        [
+          "unittest",
+          "Python standard-library framework for organized tests."
+        ],
+        [
+          "Regression",
+          "Previously working behavior breaking after a change."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A test expresses expected behavior as an assertion that fails when the contract is broken.",
+    "Tests make examples repeatable and help catch regressions after a code change. unittest is included in Python and organizes assertions into discoverable test cases."
+  ],
+  "why": "Tests make examples repeatable and help catch regressions after a code change. unittest is included in Python and organizes assertions into discoverable test cases.",
+  "takeaway": "A test expresses expected behavior as an assertion that fails when the contract is broken.",
+  "objectives": [
+    "test cases",
+    "assertions",
+    "unittest",
+    "regression tests",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The target function cleans a name. The TestCase method calls it with one input and asserts the expected result. A project normally runs discovered tests with python -m unittest; this short lesson calls the test method directly so the local runner can show the assertion behavior.",
+  "vocabulary": [
+    [
+      "Test case",
+      "A scenario with input, action and expected behavior."
+    ],
+    [
+      "Assertion",
+      "A condition that raises a test failure when false."
+    ],
+    [
+      "unittest.TestCase",
+      "Base class for organized standard-library tests."
+    ],
+    [
+      "Regression",
+      "Previously working behavior breaking after a change."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A test that runs successfully proves all inputs work.",
+      "correction": "A test covers only the cases it exercises."
+    },
+    {
+      "belief": "Assertions are only for tests.",
+      "correction": "Assertions can check internal assumptions, but public input validation should use explicit exceptions."
+    },
+    {
+      "belief": "One large test is easier to diagnose.",
+      "correction": "Focused tests identify the behavior and failure more clearly."
+    }
+  ],
+  "depth": {
+    "detailed": "A test expresses expected behavior as an assertion that fails when the contract is broken. Tests make examples repeatable and help catch regressions after a code change. unittest is included in Python and organizes assertions into discoverable test cases.",
+    "technical": "Examples use the bundled Python runtime and local values. The target function cleans a name. The TestCase method calls it with one input and asserts the expected result. A project normally runs discovered tests with python -m unittest; this short lesson calls the test method directly so the local runner can show the assertion behavior. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-testing-unittest.py",
+    "code": "import unittest\ndef clean_name(text):\n    return text.strip().title()\nclass TestCleanName(unittest.TestCase):\n    def test_trims_and_title_cases(self):\n        self.assertEqual(clean_name(\"  mina \"), \"Mina\")\ntest = TestCleanName(\"test_trims_and_title_cases\")\ntest.test_trims_and_title_cases()\nprint(\"passed\")",
+    "output": "passed",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"passed\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import framework",
+        "syntax": "unittest supplies the TestCase base and assertion methods.",
+        "state": "The test framework is available.",
+        "returned": "No tests are run yet.",
+        "misunderstanding": "The standard library needs no third-party install."
+      },
+      {
+        "title": "Define target",
+        "syntax": "clean_name is the behavior under test.",
+        "state": "It accepts text and returns normalized text.",
+        "returned": "No call occurs at definition.",
+        "misunderstanding": "Keep a test target small and focused."
+      },
+      {
+        "title": "Implement behavior",
+        "syntax": "strip removes outer spaces; title changes case.",
+        "state": "The function returns Mina for the chosen input.",
+        "returned": "The caller receives a string.",
+        "misunderstanding": "The test will check a specific contract example."
+      },
+      {
+        "title": "Define test class",
+        "syntax": "TestCleanName groups focused tests and inherits assertion behavior.",
+        "state": "The framework can recognize its methods.",
+        "returned": "Discovery normally finds test methods beginning test_.",
+        "misunderstanding": "A test class organizes related cases."
+      },
+      {
+        "title": "Define case",
+        "syntax": "The method name describes one behavior.",
+        "state": "It will test trimming and title casing together.",
+        "returned": "The body runs when the runner executes it.",
+        "misunderstanding": "Separate cases when failure diagnosis needs finer detail."
+      },
+      {
+        "title": "Assert expected result",
+        "syntax": "assertEqual compares actual and expected values.",
+        "state": "A mismatch raises a test failure.",
+        "returned": "A match completes normally.",
+        "misunderstanding": "Assertions should state the contract, not mirror implementation details."
+      },
+      {
+        "title": "Create test object",
+        "syntax": "The test object names the case method to run.",
+        "state": "test refers to one unittest case.",
+        "returned": "The method can be invoked for this demonstration.",
+        "misunderstanding": "A real project runner discovers test cases automatically."
+      },
+      {
+        "title": "Run one case",
+        "syntax": "The assertion executes.",
+        "state": "No exception means this assertion passed.",
+        "returned": "Control continues.",
+        "misunderstanding": "Direct invocation is a compact demo; normal workflow uses a test runner."
+      },
+      {
+        "title": "Report status",
+        "syntax": "This line shows the demonstration reached the end.",
+        "state": "The assertion did not fail.",
+        "returned": "Displays passed.",
+        "misunderstanding": "This print is not a substitute for a runner’s test report."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A test expresses expected behavior as an assertion that fails when the contract is broken.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import framework",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import unittest"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "unittest"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Import"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "The test framework is available."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Test tools"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import unittest",
+            "syntax": "unittest supplies the TestCase base and assertion methods.",
+            "state": "The test framework is available.",
+            "returned": "No tests are run yet.",
+            "misunderstanding": "The standard library needs no third-party install."
+          }
+        },
+        {
+          "description": "Define target",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def clean_name(text):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "text input"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Define function"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "It accepts text and returns normalized",
+                "text."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Behavior available"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def clean_name(text):",
+            "syntax": "clean_name is the behavior under test.",
+            "state": "It accepts text and returns normalized text.",
+            "returned": "No call occurs at definition.",
+            "misunderstanding": "Keep a test target small and focused."
+          }
+        },
+        {
+          "description": "Implement behavior",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "return text.strip().title()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "\" mina \""
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Normalize"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "The function returns Mina for the",
+                "chosen input."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Mina"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return text.strip().title()",
+            "syntax": "strip removes outer spaces; title changes case.",
+            "state": "The function returns Mina for the chosen input.",
+            "returned": "The caller receives a string.",
+            "misunderstanding": "The test will check a specific contract example."
+          }
+        },
+        {
+          "description": "Define test class",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "class",
+                "TestCleanName(unittest.TestCase):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "TestCase base"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Define suite"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "The framework can recognize its",
+                "methods."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Test group"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class TestCleanName(unittest.TestCase):",
+            "syntax": "TestCleanName groups focused tests and inherits assertion behavior.",
+            "state": "The framework can recognize its methods.",
+            "returned": "Discovery normally finds test methods beginning test_.",
+            "misunderstanding": "A test class organizes related cases."
+          }
+        },
+        {
+          "description": "Define case",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "def test_trims_and_title_cases(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "one behavior"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Define test method"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "It will test trimming and title casing",
+                "together."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Test case"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def test_trims_and_title_cases(self):",
+            "syntax": "The method name describes one behavior.",
+            "state": "It will test trimming and title casing together.",
+            "returned": "The body runs when the runner executes it.",
+            "misunderstanding": "Separate cases when failure diagnosis needs finer detail."
+          }
+        },
+        {
+          "description": "Assert expected result",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "self.assertEqual(clean_name(\" mina \"),",
+                "\"Mina\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "input and expected"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Compare"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "A mismatch raises a test failure."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Pass or fail"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.assertEqual(clean_name(\"  mina \"), \"Mina\")",
+            "syntax": "assertEqual compares actual and expected values.",
+            "state": "A mismatch raises a test failure.",
+            "returned": "A match completes normally.",
+            "misunderstanding": "Assertions should state the contract, not mirror implementation details."
+          }
+        },
+        {
+          "description": "Create test object",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "test =",
+                "TestCleanName(\"test_trims_and_title_ca"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "method name"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Instantiate TestCase"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "test refers to one unittest case."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Ready"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "test = TestCleanName(\"test_trims_and_title_cases\")",
+            "syntax": "The test object names the case method to run.",
+            "state": "test refers to one unittest case.",
+            "returned": "The method can be invoked for this demonstration.",
+            "misunderstanding": "A real project runner discovers test cases automatically."
+          }
+        },
+        {
+          "description": "Run one case",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "test.test_trims_and_title_cases()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "test instance"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Execute method"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "No exception means this assertion",
+                "passed."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "Passed"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "test.test_trims_and_title_cases()",
+            "syntax": "The assertion executes.",
+            "state": "No exception means this assertion passed.",
+            "returned": "Control continues.",
+            "misunderstanding": "Direct invocation is a compact demo; normal workflow uses a test runner."
+          }
+        },
+        {
+          "description": "Report status",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(\"passed\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Test input",
+              "lines": [
+                "control flow"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Expected contract",
+              "lines": [
+                "Print"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Assertion result",
+              "lines": [
+                "The assertion did not fail."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Failure location",
+              "lines": [
+                "passed"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is run through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is compared with",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "passes or fails",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(\"passed\")",
+            "syntax": "This line shows the demonstration reached the end.",
+            "state": "The assertion did not fail.",
+            "returned": "Displays passed.",
+            "misunderstanding": "This print is not a substitute for a runner’s test report."
+          }
+        }
+      ]
+    },
+    "question": "What has to succeed before the final passed line can run?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import unittest\nclass Check(unittest.TestCase):\n    def run_case(self):\n        self.assertEqual(2 + 2, 4)\ncase = Check()\ncase.run_case()\nprint(\"ok\")",
+    "output": "ok",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"ok\"], 'Check the output values and order.'",
+    "prompt": "What happens when the asserted actual and expected values are equal?",
+    "options": [
+      "The assertion passes and execution continues.",
+      "unittest changes the actual value.",
+      "The program always stops."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. Equal values satisfy assertEqual.",
+      "Assertions compare values; they do not modify them.",
+      "A passing assertion does not stop the program."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Write a focused unittest case for a function that converts minutes to seconds.",
+    "filename": "py-testing-unittest.py",
+    "known": [
+      "Functions accept inputs and return results.",
+      "Assertions compare actual and expected values.",
+      "A test case groups checks."
+    ],
+    "before": [
+      "State the behavior with one concrete input.",
+      "Compare actual and expected values.",
+      "Keep setup and assertion easy to read."
+    ],
+    "plan": [
+      "Define minutes_to_seconds.",
+      "Define a TestCase with a test method.",
+      "Use assertEqual on an example.",
+      "Run that test method in the local demonstration."
+    ],
+    "starter": "import unittest\ndef minutes_to_seconds(minutes):\n    # TODO: return seconds\n    pass\nclass TestConversion(unittest.TestCase):\n    def test_three_minutes(self):\n        # TODO: assert result is 180\n        pass",
+    "solution": "import unittest\ndef minutes_to_seconds(minutes):\n    return minutes * 60\nclass TestConversion(unittest.TestCase):\n    def test_three_minutes(self):\n        self.assertEqual(minutes_to_seconds(3), 180)\ntest = TestConversion(\"test_three_minutes\")\ntest.test_three_minutes()\nprint(\"passed\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"passed\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"passed\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Target",
+        "text": "Multiply minutes by sixty."
+      },
+      {
+        "title": "Test case",
+        "text": "Inherit from unittest.TestCase."
+      },
+      {
+        "title": "Assertion",
+        "text": "Use assertEqual(actual, expected)."
+      },
+      {
+        "title": "Small example",
+        "code": "self.assertEqual(minutes_to_seconds(3), 180)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Define the function and invoke the focused test method."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define clamp(value, low, high) for low ≤ high. Return the nearer bound outside the interval and the value inside. Write at least three unittest methods on TestClamp that catch incorrect below, inside and above behavior.",
+    "filename": "independent-py-testing-unittest.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "A clamp implementation always returns its input. Which case exposes it?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "import unittest\ndef clamp(value, low, high):\n    return max(low, min(value, high))\nclass TestClamp(unittest.TestCase):\n    def test_below(self):\n        self.assertEqual(clamp(-2, 0, 10), 0)\n    def test_inside(self):\n        self.assertEqual(clamp(4, 0, 10), 4)\n    def test_above(self):\n        self.assertEqual(clamp(12, 0, 10), 10)\ntest = TestClamp()\ntest.test_below()\ntest.test_inside()\ntest.test_above()\nprint(\"3 passed\")",
+    "tests": "assert all(clamp(v,2,7)==max(2,min(7,v)) for v in [-1,2,3.5,7,9]) and clamp(4,-2,-2)==-2\ndef _run_suite():\n    import unittest\n    assert issubclass(TestClamp,unittest.TestCase)\n    def run():\n        suite=unittest.defaultTestLoader.loadTestsFromTestCase(TestClamp)\n        r=unittest.TestResult()\n        suite.run(r)\n        return r\n    first=run()\n    assert first.testsRun>=3 and first.wasSuccessful() and not first.skipped\n    original=globals()['clamp']\n    try:\n        for bug in [lambda v,l,h:min(v,h),lambda v,l,h:max(l,v),lambda v,l,h:l if v<h else h]:\n            globals()['clamp']=bug\n            assert run().failures, 'Add assertions that catch each faulty version.'\n    finally:globals()['clamp']=original\n_run_suite()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define clamp(value, low, high) for low ≤ high. Return the nearer bound outside the interval and the value inside. Write at least three unittest methods on TestClamp that catch incorrect below, inside and above behavior."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Cases",
+        "text": "Choose one input below, inside and above the boundary."
+      },
+      {
+        "title": "Methods",
+        "text": "Give each test a descriptive name beginning with test_."
+      },
+      {
+        "title": "Assertions",
+        "text": "Check the exact expected boundary value."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Would the suite detect an implementation that ignores just the upper limit?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Add three independent methods and invoke them in this preview."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Break the contract on purpose",
+      "question": "Change expected 180 to 181. What does the assertion tell you?",
+      "code": "import unittest\nclass Check(unittest.TestCase):\n    def run_case(self):\n        self.assertEqual(3 * 60, 181)\nCheck().run_case()",
+      "output": "",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "import unittest\nclass Check(unittest.TestCase):\n    def run_case(self):\n        self.assertEqual(2 + 2, 5)\nCheck().run_case()",
+    "starter": "import unittest\nclass Check(unittest.TestCase):\n    def run_case(self):\n        self.assertEqual(2 + 2, 5)\nCheck().run_case()",
+    "observedOutput": "AssertionError: 4 != 5",
+    "prompt": "Correct the expectation in Check.run_case. Keep the assertEqual call so a wrong answer still fails.",
+    "explanation": "The actual expression evaluates to four. Update the expected value to four; do not change correct behavior to satisfy a mistaken expectation.",
+    "tests": "import unittest,unittest.mock\nassert issubclass(Check, unittest.TestCase)\n_case=Check()\nwith unittest.mock.patch.object(_case,'assertEqual',wraps=_case.assertEqual) as _spy:\n    _case.run_case()\n    assert _spy.called and _spy.call_args.args[:2]==(4,4)"
+  },
+  "reflection": "What contract does this test express, and what does a passing case fail to prove?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A clamp implementation always returns its input. Which case exposes it?",
+    "correct": 1,
+    "options": [
+      "An input strictly inside the interval",
+      "An input above the upper bound"
+    ],
+    "explanation": "Inside the interval the faulty behavior accidentally matches the contract."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "unittest — Unit testing framework",
+      "url": "https://docs.python.org/3/library/unittest.html"
+    },
+    {
+      "title": "Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What contract does this test express, and what does a passing case fail to prove?",
+    "reference": "The target function cleans a name. The TestCase method calls it with one input and asserts the expected result. A project normally runs discovered tests with python -m unittest; this short lesson calls the test method directly so the local runner can show the assertion behavior. A test expresses expected behavior as an assertion that fails when the contract is broken.",
+    "transfer": {
+      "goal": "Write in_band(n) for the inclusive range 1 to 5 and TestBand with at least two unittest methods that catch either endpoint being excluded.",
+      "tests": "assert all(in_band(x) is (1<=x<=5) for x in range(-1,8))\ndef _run_suite():\n    import unittest\n    assert issubclass(TestBand,unittest.TestCase)\n    def run():\n        suite=unittest.defaultTestLoader.loadTestsFromTestCase(TestBand)\n        r=unittest.TestResult()\n        suite.run(r)\n        return r\n    first=run()\n    assert first.testsRun>=2 and first.wasSuccessful() and not first.skipped\n    original=globals()['in_band']\n    try:\n        for bug in [lambda n:1<n<=5,lambda n:1<=n<5]:\n            globals()['in_band']=bug\n            assert run().failures, 'Add assertions that catch each faulty version.'\n    finally:globals()['in_band']=original\n_run_suite()"
+    }
+  }
+}

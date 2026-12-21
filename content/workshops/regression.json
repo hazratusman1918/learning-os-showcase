@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "id": "regression",
+  "version": 1,
+  "kind": "project",
+  "title": "Regression experiment · Beginner",
+  "objective": "Predict fictional building energy use. Compare a training-mean baseline with linear regression, prevent leakage and inspect where predictions fail. Fixed train/validation/test splits make the experiment repeatable.",
+  "starterCode": "import numpy as np\n# Follow the four stages. Keep earlier stages in this program.\n",
+  "steps": [
+    {
+      "id": "split",
+      "title": "Inspect the prediction contract",
+      "instruction": "Predict energy_kwh using temp_c and occupancy, both assumed known before the day starts in this fictional scenario. after_close_kwh is measured after the day ends: exclude it, the target, IDs and split labels from features. Load /datasets/regression-energy.csv into raw with np.genfromtxt(delimiter=\",\", names=True, dtype=None, encoding=\"utf-8\"). Preserve raw_copy. Make independent train, validation and test arrays using the supplied split column. Set feature_names=(\"temp_c\", \"occupancy\") and define features(rows) returning those two numeric columns. Do not shuffle or recombine splits.",
+      "concept": "A feature must exist when the prediction is made. A split separates fitting, model choice and final evaluation.",
+      "why": "Using a later meter reading could produce a convincing score that cannot be reproduced at prediction time.",
+      "expected": "72 training, 24 validation and 24 test records; raw preserved and only two permitted features.",
+      "checks": [
+        {
+          "label": "Dataset and source preservation",
+          "code": "_source=np.genfromtxt('/datasets/regression-energy.csv',delimiter=',',names=True,dtype=None,encoding='utf-8')\nnp.testing.assert_array_equal(raw,_source)\nnp.testing.assert_array_equal(raw_copy,_source)\nassert not np.shares_memory(raw,raw_copy)",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        },
+        {
+          "label": "Exact disjoint splits and feature contract",
+          "code": "for _name,_part in [('train',train),('validation',validation),('test',test)]:\n    np.testing.assert_array_equal(_part,raw[raw['split']==_name])\n    assert not np.shares_memory(_part,raw)\nassert tuple(feature_names)==('temp_c','occupancy')\nnp.testing.assert_allclose(features(train),np.column_stack([train['temp_c'],train['occupancy']]))",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        }
+      ],
+      "hints": [
+        "Read the header. Which columns would be unavailable before the day begins?",
+        "Use a Boolean mask raw['split'] == 'train' and copy the selected rows.",
+        "np.column_stack combines the two permitted one-dimensional columns into a matrix.",
+        "Preserve raw.copy(); build each split separately, without overwriting raw.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/regression-energy.csv', delimiter=',', names=True, dtype=None, encoding='utf-8')\nraw_copy = raw.copy()\ntrain = raw[raw['split'] == 'train'].copy()\nvalidation = raw[raw['split'] == 'validation'].copy()\ntest = raw[raw['split'] == 'test'].copy()\nfeature_names = ('temp_c', 'occupancy')\ndef features(rows):\n    return np.column_stack([rows[name] for name in feature_names])\n"
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": "Establish a baseline",
+      "instruction": "Compute baseline as the mean energy_kwh of TRAINING rows only. Create baseline_predictions for every validation row with np.full. Compute baseline_mae as mean absolute validation error in kWh. Example: true [8,12], predicted [9,9] gives (1+3)/2 = 2. The baseline represents always predicting the same training-average energy demand.",
+      "concept": "MAE measures the average size of an error in the target units.",
+      "why": "A complex model must earn its complexity against a simple baseline. Validation labels must not set the baseline.",
+      "expected": "A constant training-mean prediction and its validation MAE.",
+      "checks": [
+        {
+          "label": "Training-only baseline and correct validation MAE",
+          "code": "assert np.isclose(baseline,np.mean(train['energy_kwh']))\nnp.testing.assert_allclose(baseline_predictions,np.full(len(validation),baseline))\nassert np.isclose(baseline_mae,np.mean(np.abs(validation['energy_kwh']-baseline_predictions)))",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        }
+      ],
+      "hints": [
+        "The training mean is a fitted parameter; do not calculate it from all rows.",
+        "np.full(len(validation), baseline) repeats the training average.",
+        "Subtract predictions from validation targets, take absolute values, then average.",
+        "baseline = float(np.mean(train['energy_kwh'])); keep that same value for every validation prediction.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/regression-energy.csv', delimiter=',', names=True, dtype=None, encoding='utf-8')\nraw_copy = raw.copy()\ntrain = raw[raw['split'] == 'train'].copy()\nvalidation = raw[raw['split'] == 'validation'].copy()\ntest = raw[raw['split'] == 'test'].copy()\nfeature_names = ('temp_c', 'occupancy')\ndef features(rows):\n    return np.column_stack([rows[name] for name in feature_names])\nbaseline = float(np.mean(train['energy_kwh']))\nbaseline_predictions = np.full(len(validation), baseline)\nbaseline_mae = float(np.mean(np.abs(validation['energy_kwh'] - baseline_predictions)))\n"
+      ]
+    },
+    {
+      "id": "fit",
+      "title": "Fit a linear candidate",
+      "instruction": "Build design with a column of ones followed by features(train). Fit coefficients using np.linalg.lstsq(design, train[\"energy_kwh\"], rcond=None)[0]. The ones column learns an intercept. Predict validation_predictions using the SAME coefficients and validation features, then compute model_mae. Do not fit on validation or test rows. np.linalg.lstsq finds the coefficient vector with the smallest training squared error; you do not need to implement its numerical solver.",
+      "concept": "Fitting determines parameters from training data. Predicting applies those fixed parameters to new rows.",
+      "why": "Keeping fitting and evaluation separate tests transfer beyond the examples used to learn coefficients.",
+      "expected": "Three training-fitted coefficients, validation predictions and model MAE.",
+      "checks": [
+        {
+          "label": "Training-only least-squares solution",
+          "code": "_design=np.column_stack([np.ones(len(train)),features(train)])\n_expected=np.linalg.lstsq(_design,train['energy_kwh'],rcond=None)[0]\nnp.testing.assert_allclose(coefficients,_expected,rtol=1e-6,atol=1e-6)\nnp.testing.assert_allclose(validation_predictions,np.column_stack([np.ones(len(validation)),features(validation)])@_expected)\nassert np.isclose(model_mae,np.mean(np.abs(validation['energy_kwh']-validation_predictions)))",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        }
+      ],
+      "hints": [
+        "Fit one coefficient for the intercept and one for each of the two features.",
+        "Build design with np.column_stack([np.ones(len(train)), features(train)]).",
+        "Use only training targets in np.linalg.lstsq. Retrieve the first returned value.",
+        "Use matrix multiplication @ with validation design and the already-fitted coefficients.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/regression-energy.csv', delimiter=',', names=True, dtype=None, encoding='utf-8')\nraw_copy = raw.copy()\ntrain = raw[raw['split'] == 'train'].copy()\nvalidation = raw[raw['split'] == 'validation'].copy()\ntest = raw[raw['split'] == 'test'].copy()\nfeature_names = ('temp_c', 'occupancy')\ndef features(rows):\n    return np.column_stack([rows[name] for name in feature_names])\nbaseline = float(np.mean(train['energy_kwh']))\nbaseline_predictions = np.full(len(validation), baseline)\nbaseline_mae = float(np.mean(np.abs(validation['energy_kwh'] - baseline_predictions)))\ndesign = np.column_stack([np.ones(len(train)), features(train)])\ncoefficients = np.linalg.lstsq(design, train['energy_kwh'], rcond=None)[0]\nvalidation_predictions = np.column_stack([np.ones(len(validation)), features(validation)]) @ coefficients\nmodel_mae = float(np.mean(np.abs(validation['energy_kwh'] - validation_predictions)))\n"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "title": "Choose, inspect and report",
+      "instruction": "Set selected to \"linear\" only when model_mae < baseline_mae, otherwise \"baseline\". Apply that selected model to test rows and report test_mae. The test score is a final report, not a reason to change the model; this workshop teaches that discipline but does not lock reruns. Inspect validation residuals (true minus linear prediction): compute slice_mae with keys low (occupancy < 50) and high (occupancy >= 50), and worst_id for the largest absolute residual. Print the comparison and final result. In your investigation report explain the leakage column, split policy, baseline comparison, largest-error example and limitations.",
+      "concept": "Aggregate error can hide uneven performance. Final test data must not drive model selection.",
+      "why": "Fictional data and a small holdout cannot establish deployment readiness or causal effects.",
+      "expected": "A validation-based choice, final test MAE, two validation error slices and one row to inspect.",
+      "checks": [
+        {
+          "label": "Selection precedes final evaluation",
+          "code": "assert selected==('linear' if model_mae<baseline_mae else 'baseline')\n_p=np.column_stack([np.ones(len(test)),features(test)])@coefficients if selected=='linear' else np.full(len(test),baseline)\nnp.testing.assert_allclose(test_predictions,_p)\nassert np.isclose(test_mae,np.mean(np.abs(test['energy_kwh']-_p)))",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        },
+        {
+          "label": "Residual inspection uses validation rows",
+          "code": "_res=validation['energy_kwh']-validation_predictions\nfor _key,_mask in [('low',validation['occupancy']<50),('high',validation['occupancy']>=50)]:\n    assert np.isclose(slice_mae[_key],np.mean(np.abs(_res[_mask])))\nassert worst_id==int(validation['id'][np.argmax(np.abs(_res))])",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        }
+      ],
+      "hints": [
+        "Choose from validation MAE before looking at test MAE.",
+        "The test design uses the same features and training-fitted coefficients.",
+        "Use abs(residuals) when comparing error magnitude; signed errors can cancel.",
+        "Use np.argmax(np.abs(residuals)) to locate the worst validation row; keep its original ID.",
+        "import numpy as np\nraw = np.genfromtxt('/datasets/regression-energy.csv', delimiter=',', names=True, dtype=None, encoding='utf-8')\nraw_copy = raw.copy()\ntrain = raw[raw['split'] == 'train'].copy()\nvalidation = raw[raw['split'] == 'validation'].copy()\ntest = raw[raw['split'] == 'test'].copy()\nfeature_names = ('temp_c', 'occupancy')\ndef features(rows):\n    return np.column_stack([rows[name] for name in feature_names])\nbaseline = float(np.mean(train['energy_kwh']))\nbaseline_predictions = np.full(len(validation), baseline)\nbaseline_mae = float(np.mean(np.abs(validation['energy_kwh'] - baseline_predictions)))\ndesign = np.column_stack([np.ones(len(train)), features(train)])\ncoefficients = np.linalg.lstsq(design, train['energy_kwh'], rcond=None)[0]\nvalidation_predictions = np.column_stack([np.ones(len(validation)), features(validation)]) @ coefficients\nmodel_mae = float(np.mean(np.abs(validation['energy_kwh'] - validation_predictions)))\nselected = 'linear' if model_mae < baseline_mae else 'baseline'\ntest_predictions = (np.column_stack([np.ones(len(test)), features(test)]) @ coefficients) if selected == 'linear' else np.full(len(test), baseline)\ntest_mae = float(np.mean(np.abs(test['energy_kwh'] - test_predictions)))\nresiduals = validation['energy_kwh'] - validation_predictions\nlow = validation['occupancy'] < 50\nslice_mae = {'low': float(np.mean(np.abs(residuals[low]))), 'high': float(np.mean(np.abs(residuals[~low])))}\nworst_id = int(validation['id'][np.argmax(np.abs(residuals))])\nprint('Validation baseline MAE:', baseline_mae, 'linear MAE:', model_mae)\nprint('Selected:', selected, 'final test MAE:', test_mae, 'kWh')\nprint('Validation occupancy slices:', slice_mae, 'largest-error row:', worst_id)\n"
+      ]
+    }
+  ]
+}

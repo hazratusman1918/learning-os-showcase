@@ -1,0 +1,2 @@
+import {readFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
+const root=new URL('../public/vendor/editor/',import.meta.url),manifest=JSON.parse(await readFile(new URL('manifest.json',root),'utf8'));for(const [name,expected] of Object.entries(manifest)){const bytes=await readFile(new URL(name,root));if(bytes.length!==expected.bytes||createHash('sha256').update(bytes).digest('hex')!==expected.sha256)throw Error('Editor integrity mismatch: '+name);}console.log('Verified bundled editor and licenses.');

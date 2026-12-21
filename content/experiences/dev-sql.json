@@ -1,0 +1,1023 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-sql",
+  "simple": [
+    "A relational database organizes records into tables. SQL asks for selected or summarized rows. Learn the table, row and group meanings before reading a query as a sequence of unfamiliar capitalized words.",
+    "The worked example connects to :memory:, so its database exists in memory for that connection rather than as a host database file. CREATE TABLE describes two columns. executemany adds two sales rows, both in category a, with amounts 2 and 3. There are two observations even though the category repeats.",
+    "SELECT SUM(amount) FROM sales asks for one aggregate over all rows. The result is one row containing one value, 5.0. fetchone retrieves that row as a Python tuple; [0] extracts its first field. Query results have a row structure even when there is only one calculated number."
+  ],
+  "why": "Joining one-to-many tables can multiply rows and overstate revenue.",
+  "takeaway": "Know what one row means before and after aggregation.",
+  "objectives": [
+    "Explain database and sqlite, table, row and column, schema and type, sql before using them.",
+    "Implement totals(rows, minimum): load category/amount pairs into memory SQLite; return ordered category SUM(amount) groups with total >= minimum using a bound parameter.",
+    "Implement unmatched(customers, orders): SQLite LEFT JOIN to return sorted customer IDs with no orders. Inputs are ID list and (order_id, customer_id) pairs."
+  ],
+  "mentalModel": "First learn one table and one total. Grouping totals by category and finding unmatched customers build on that same idea later.",
+  "vocabulary": [
+    [
+      "Database and SQLite",
+      "A database is an organized data store with operations for managing and querying it. SQLite is a database engine available through Python’s sqlite3 module."
+    ],
+    [
+      "Table, row and column",
+      "A table describes a collection of records. A row is one record; a column is a named field. The sales table has category and amount columns."
+    ],
+    [
+      "Schema and type",
+      "A schema defines structures such as tables and columns. TEXT and REAL declare text and numeric affinities in SQLite; SQLite’s default tables are more flexible than strict Python type declarations."
+    ],
+    [
+      "SQL",
+      "Structured Query Language: statements for defining, inserting, selecting and transforming relational data. The engine chooses how to execute a query."
+    ],
+    [
+      "Connection and cursor",
+      "A connection represents access to a database. A cursor represents statement execution and its results; execute returns a cursor you can fetch from."
+    ],
+    [
+      "CREATE TABLE and INSERT",
+      "CREATE TABLE defines an empty table. INSERT adds rows. Defining columns alone does not create observations."
+    ],
+    [
+      "SELECT and FROM",
+      "SELECT describes output expressions or columns. FROM identifies the input table or tables."
+    ],
+    [
+      "SUM and aggregate",
+      "An aggregate combines multiple rows into one result, such as SUM(amount). For no contributing non-NULL values, SQL SUM returns NULL rather than Python’s sum([]) result of zero."
+    ],
+    [
+      "GROUP BY and HAVING",
+      "GROUP BY collects rows by equal grouping values. HAVING filters the resulting groups, such as retaining category totals above a threshold."
+    ],
+    [
+      "WHERE and ORDER BY",
+      "WHERE filters input rows. ORDER BY requests a result order; without it, do not rely on a particular ordering."
+    ],
+    [
+      "Bound parameter (?)",
+      "A placeholder for a supplied data value. Passing the value separately keeps data out of SQL syntax; it is not a placeholder for a table or column name."
+    ],
+    [
+      "Primary key, join and NULL",
+      "A primary key identifies rows. A join combines related tables. A LEFT JOIN preserves all left rows, with NULL in right-side fields when there is no match. NULL represents missing or unknown data, not zero."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Join row count always equals the left table row count.",
+      "correction": "One order joined to two tags produces two rows."
+    },
+    {
+      "belief": "Why use HAVING SUM(amount) >= minimum instead of WHERE amount >= minimum?",
+      "correction": "The requested threshold applies to each category total. WHERE would discard individual sales before forming the groups."
+    }
+  ],
+  "depth": {
+    "detailed": "For the implementation, grouping by category changes the output grain: one output row per category, not per original sale. SUM calculates a total within each group. HAVING compares the group total with minimum; ORDER BY category gives stable output. Equality at the minimum is accepted because the comparison is >=. WHERE amount >= minimum would answer a different question by excluding individual sales before summing. Small sales can jointly form a large category total. Choosing WHERE or HAVING is a meaning decision, not just a syntax preference. Bind the threshold as a value rather than formatting it into the SQL string.",
+    "technical": "The advanced task starts with all customers and matches orders by customer ID. An inner join would discard customers with no match, which are exactly the records we need. A LEFT JOIN keeps them and places NULL in the unmatched order fields; WHERE o.id IS NULL selects those rows. The exercise’s order IDs are non-null identifiers, which makes the null test a useful unmatched marker. Real schemas should state such assumptions explicitly. SQL uses IS NULL, not = NULL, because ordinary equality does not treat unknown data like an ordinary value. Sorting the selected customer IDs makes the result reproducible."
+  },
+  "worked": {
+    "filename": "dev-sql.py",
+    "code": "import sqlite3\ndb=sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE sales(category TEXT, amount REAL)')\ndb.executemany('INSERT INTO sales VALUES (?,?)',[('a',2),('a',3)])\nprint(db.execute('SELECT SUM(amount) FROM sales').fetchone()[0])",
+    "output": "5.0",
+    "tests": "assert db.execute(\"SELECT COUNT(*) FROM sales\").fetchone()[0]==2",
+    "steps": [
+      {
+        "title": "Import database operations",
+        "syntax": "import binds the sqlite3 module.",
+        "state": "No connection or table exists yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It retains customers even when no order matches, allowing the NULL right-side fields to identify missing relationships."
+      },
+      {
+        "title": "Open an in-memory database",
+        "syntax": "connect returns a connection for a new temporary in-memory database.",
+        "state": "db is a connection with no sales table yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It retains customers even when no order matches, allowing the NULL right-side fields to identify missing relationships."
+      },
+      {
+        "title": "Define columns",
+        "syntax": "execute runs CREATE TABLE, declaring category and amount columns.",
+        "state": "sales exists with zero rows. Declaring a table does not insert data.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It retains customers even when no order matches, allowing the NULL right-side fields to identify missing relationships."
+      },
+      {
+        "title": "Insert parameter rows",
+        "syntax": "executemany runs the two-placeholder INSERT for each supplied pair.",
+        "state": "sales now has (a, 2.0) and (a, 3.0): two observations.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It retains customers even when no order matches, allowing the NULL right-side fields to identify missing relationships."
+      },
+      {
+        "title": "Aggregate and extract a field",
+        "syntax": "SELECT SUM computes one total; fetchone returns its row; [0] reads its first field; print displays it.",
+        "state": "The screen shows 5.0. The result row was (5.0,), not a bare number.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 5.0. The result row was (5.0,), not a bare number.",
+        "misunderstanding": "The requested threshold applies to each category total. WHERE would discard individual sales before forming the groups."
+      }
+    ],
+    "notice": [
+      "Tables describe rows at a grain; joins and grouping change that grain. Use parameterized queries.",
+      "An in-memory SQLite database is disposable. A foreign key relates records; it does not make every join one-to-one.",
+      "Returning source rows misses aggregation and threshold semantics. Group before filtering aggregate totals."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Source rows → aggregate result",
+      "caption": "The source table remains two rows after SUM. Aggregation produces a new result; it does not overwrite the sales.",
+      "frames": [
+        {
+          "description": "After line 1: Load the database library",
+          "nodes": [
+            {
+              "id": "sales",
+              "label": "sales: category | amount",
+              "lines": [
+                "table not created"
+              ],
+              "x": 20,
+              "y": 35,
+              "kind": "table",
+              "w": 280,
+              "h": 120,
+              "active": false
+            },
+            {
+              "id": "result",
+              "label": "SUM result",
+              "lines": [
+                "no query result yet"
+              ],
+              "x": 375,
+              "y": 35,
+              "kind": "table",
+              "w": 245,
+              "h": 120,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "sales",
+              "to": "result",
+              "label": "2 + 3",
+              "points": [
+                [
+                  300,
+                  95
+                ],
+                [
+                  375,
+                  95
+                ]
+              ],
+              "labelX": 338,
+              "labelY": 78,
+              "dashed": false
+            }
+          ],
+          "height": 185
+        },
+        {
+          "description": "After line 2: Create a disposable database",
+          "nodes": [
+            {
+              "id": "sales",
+              "label": "sales: category | amount",
+              "lines": [
+                "table not created"
+              ],
+              "x": 20,
+              "y": 35,
+              "kind": "table",
+              "w": 280,
+              "h": 120,
+              "active": false
+            },
+            {
+              "id": "result",
+              "label": "SUM result",
+              "lines": [
+                "no query result yet"
+              ],
+              "x": 375,
+              "y": 35,
+              "kind": "table",
+              "w": 245,
+              "h": 120,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "sales",
+              "to": "result",
+              "label": "2 + 3",
+              "points": [
+                [
+                  300,
+                  95
+                ],
+                [
+                  375,
+                  95
+                ]
+              ],
+              "labelX": 338,
+              "labelY": 78,
+              "dashed": false
+            }
+          ],
+          "height": 185
+        },
+        {
+          "description": "After line 3: Define an empty table",
+          "nodes": [
+            {
+              "id": "sales",
+              "label": "sales: category | amount",
+              "lines": [
+                "0 rows"
+              ],
+              "x": 20,
+              "y": 35,
+              "kind": "table",
+              "w": 280,
+              "h": 120,
+              "active": true
+            },
+            {
+              "id": "result",
+              "label": "SUM result",
+              "lines": [
+                "no query result yet"
+              ],
+              "x": 375,
+              "y": 35,
+              "kind": "table",
+              "w": 245,
+              "h": 120,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "sales",
+              "to": "result",
+              "label": "2 + 3",
+              "points": [
+                [
+                  300,
+                  95
+                ],
+                [
+                  375,
+                  95
+                ]
+              ],
+              "labelX": 338,
+              "labelY": 78,
+              "dashed": false
+            }
+          ],
+          "height": 185
+        },
+        {
+          "description": "After line 4: Insert two records",
+          "nodes": [
+            {
+              "id": "sales",
+              "label": "sales: category | amount",
+              "lines": [
+                "a | 2.0",
+                "a | 3.0"
+              ],
+              "x": 20,
+              "y": 35,
+              "kind": "table",
+              "w": 280,
+              "h": 120,
+              "active": true
+            },
+            {
+              "id": "result",
+              "label": "SUM result",
+              "lines": [
+                "no query result yet"
+              ],
+              "x": 375,
+              "y": 35,
+              "kind": "table",
+              "w": 245,
+              "h": 120,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "sales",
+              "to": "result",
+              "label": "2 + 3",
+              "points": [
+                [
+                  300,
+                  95
+                ],
+                [
+                  375,
+                  95
+                ]
+              ],
+              "labelX": 338,
+              "labelY": 78,
+              "dashed": false
+            }
+          ],
+          "height": 185
+        },
+        {
+          "description": "After line 5: Aggregate and extract the scalar",
+          "nodes": [
+            {
+              "id": "sales",
+              "label": "sales: category | amount",
+              "lines": [
+                "a | 2.0",
+                "a | 3.0"
+              ],
+              "x": 20,
+              "y": 35,
+              "kind": "table",
+              "w": 280,
+              "h": 120,
+              "active": false
+            },
+            {
+              "id": "result",
+              "label": "SUM result",
+              "lines": [
+                "one row: (5.0,)",
+                "first field → 5.0"
+              ],
+              "x": 375,
+              "y": 35,
+              "kind": "table",
+              "w": 245,
+              "h": 120,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "sales",
+              "to": "result",
+              "label": "2 + 3",
+              "points": [
+                [
+                  300,
+                  95
+                ],
+                [
+                  375,
+                  95
+                ]
+              ],
+              "labelX": 338,
+              "labelY": 78,
+              "dashed": false
+            }
+          ],
+          "height": 185
+        }
+      ]
+    },
+    "question": "How do two sales become one total?",
+    "predict": "After inserting (a,2) and (a,3), how many source rows exist? How many rows does SELECT SUM(amount) return?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(len([('order1','tag1'),('order1','tag2')]))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "2",
+    "options": [
+      "One order joined to two tags produces two rows.",
+      "Join row count always equals the left table row count."
+    ],
+    "correct": 0,
+    "feedback": [
+      "One order joined to two tags produces two rows.",
+      "Revisit the state: One order joined to two tags produces two rows."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement totals(rows, minimum): load category/amount pairs into memory SQLite; return ordered category SUM(amount) groups with total >= minimum using a bound parameter.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "sqlite3.connect(':memory:'): Create an in-memory database connection. Reopening a new connection creates a different empty database.",
+      "db.execute(sql, parameters): Execute one statement; provide bound data separately in the optional parameters sequence.",
+      "db.executemany(sql, rows): Apply an insert statement to each parameter row supplied. Two placeholders require two values per row.",
+      "(minimum,): A one-element tuple; the comma makes it a tuple rather than parentheses around a number.",
+      "fetchone()[0] and fetchall(): Fetch one result row then its first field, or fetch all remaining result rows as a list."
+    ],
+    "before": [
+      "Implement totals(rows, minimum): load category/amount pairs into memory SQLite; return ordered category SUM(amount) groups with total >= minimum using a bound parameter.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def totals(rows,minimum):\n    pass",
+    "solution": "import sqlite3\ndef totals(rows,minimum):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE sales(category TEXT, amount REAL)')\n        db.executemany('INSERT INTO sales VALUES (?,?)',rows)\n        return db.execute('SELECT category,SUM(amount) FROM sales GROUP BY category HAVING SUM(amount)>=? ORDER BY category',(minimum,)).fetchall()",
+    "tests": "assert totals([('b',2),('a',3),('b',4)],5)==[('b',6.0)]\nassert totals([],0)==[]\nassert totals([(\"a'; DROP TABLE sales;--\",2)],1)==[(\"a'; DROP TABLE sales;--\",2.0)]",
+    "checks": [
+      {
+        "code": "assert totals([('b',2),('a',3),('b',4)],5)==[('b',6.0)]",
+        "meaning": "Checks the promised observable behavior: totals([('b',2),('a',3),('b',4)],5)==[('b',6.0)]"
+      },
+      {
+        "code": "assert totals([],0)==[]",
+        "meaning": "Checks the promised observable behavior: totals([],0)==[]"
+      },
+      {
+        "code": "assert totals([(\"a'; DROP TABLE sales;--\",2)],1)==[(\"a'; DROP TABLE sales;--\",2.0)]",
+        "meaning": "Checks the promised observable behavior: totals([(\"a'; DROP TABLE sales;--\",2)],1)==[(\"a'; DROP TABLE sales;--\",2.0)]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "For [(a,2),(a,3),(b,1)] and minimum=4, only category a with total 5 should remain."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Group by category, calculate SUM(amount), then use HAVING SUM(amount) >= ? with minimum passed as a parameter. Order by category."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "load rows into in-memory sales\nSELECT category, SUM(amount)\nGROUP BY category\nHAVING SUM(amount) >= ?\nORDER BY category"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import sqlite3\ndef totals(rows,minimum):\n    with sqlite3.connect(':memory:') as db:"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement unmatched(customers, orders): SQLite LEFT JOIN to return sorted customer IDs with no orders. Inputs are ID list and (order_id, customer_id) pairs.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement unmatched(customers, orders): SQLite LEFT JOIN to return sorted customer IDs with no orders. Inputs are ID list and (order_id, customer_id) pairs.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def unmatched(customers,orders):\n    pass",
+    "solution": "import sqlite3\ndef unmatched(customers,orders):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE customers(id INTEGER PRIMARY KEY)')\n        db.execute('CREATE TABLE orders(id INTEGER, customer INTEGER)')\n        db.executemany('INSERT INTO customers VALUES (?)',[(i,) for i in customers])\n        db.executemany('INSERT INTO orders VALUES (?,?)',orders)\n        return [r[0] for r in db.execute('SELECT c.id FROM customers c LEFT JOIN orders o ON c.id=o.customer WHERE o.id IS NULL ORDER BY c.id')]",
+    "tests": "assert unmatched([1,2,3],[(10,1),(11,1),(12,3)])==[2]\nassert unmatched([],[])==[]\nassert unmatched([2],[])==[2]",
+    "checks": [
+      {
+        "code": "assert unmatched([1,2,3],[(10,1),(11,1),(12,3)])==[2]",
+        "meaning": "Checks the promised observable behavior: unmatched([1,2,3],[(10,1),(11,1),(12,3)])==[2]"
+      },
+      {
+        "code": "assert unmatched([],[])==[]",
+        "meaning": "Checks the promised observable behavior: unmatched([],[])==[]"
+      },
+      {
+        "code": "assert unmatched([2],[])==[2]",
+        "meaning": "Checks the promised observable behavior: unmatched([2],[])==[2]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement unmatched(customers, orders): SQLite LEFT JOIN to return sorted customer IDs with no orders. Inputs are ID list and (order_id, customer_id) pairs."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import sqlite3\ndef unmatched(customers,orders):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE customers(id INTEGER PRIMARY KEY)')"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "import sqlite3\ndb=sqlite3.connect(':memory:')\ndb.execute('CREATE TABLE sales(category TEXT, amount REAL)')\ndb.executemany('INSERT INTO sales VALUES (?,?)',[('a',2),('a',3)])\nprint(db.execute('SELECT SUM(amount) FROM sales').fetchone()[0])",
+      "tests": "assert db.execute(\"SELECT COUNT(*) FROM sales\").fetchone()[0]==2"
+    }
+  ],
+  "debug": {
+    "code": "def totals(rows,minimum):\n    return rows",
+    "starter": "def totals(rows,minimum):\n    return rows",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Returning source rows misses aggregation and threshold semantics. Group before filtering aggregate totals.",
+    "explanation": "Returning source rows misses aggregation and threshold semantics. Group before filtering aggregate totals.",
+    "tests": "assert totals([('b',2),('a',3),('b',4)],5)==[('b',6.0)]\nassert totals([],0)==[]\nassert totals([(\"a'; DROP TABLE sales;--\",2)],1)==[(\"a'; DROP TABLE sales;--\",2.0)]"
+  },
+  "reflection": "Explain sql & relational data to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Tables describe rows at a grain; joins and grouping change that grain. Use parameterized queries.",
+    "Give a counterexample to: Join row count always equals the left table row count.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "One order joined to two tags produces two rows.",
+      "Join row count always equals the left table row count."
+    ],
+    "correct": 0,
+    "explanation": "One order joined to two tags produces two rows."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement unmatched(customers, orders): SQLite LEFT JOIN to return sorted customer IDs with no orders. Inputs are ID list and (order_id, customer_id) pairs.",
+    "reference": "import sqlite3\ndef unmatched(customers,orders):\n    with sqlite3.connect(':memory:') as db:\n        db.execute('CREATE TABLE customers(id INTEGER PRIMARY KEY)')\n        db.execute('CREATE TABLE orders(id INTEGER, customer INTEGER)')\n        db.executemany('INSERT INTO customers VALUES (?)',[(i,) for i in customers])\n        db.executemany('INSERT INTO orders VALUES (?,?)',orders)\n        return [r[0] for r in db.execute('SELECT c.id FROM customers c LEFT JOIN orders o ON c.id=o.customer WHERE o.id IS NULL ORDER BY c.id')]"
+  },
+  "sources": [
+    "https://www.sqlite.org/lang_select.html",
+    "https://docs.python.org/3.12/library/sqlite3.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "extensions": [
+    {
+      "title": "Why a relationship can multiply rows",
+      "explanation": "A key identifies one category; a foreign key stores that key on each sale. Joining Food to its two sales produces two joined rows. Count what one row means before summing, especially after joining another table that can add more matches.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Table relationship: one to many",
+        "caption": "This separate example illustrates a relationship; the worked sales table above has no declared foreign-key constraint.",
+        "frames": [
+          {
+            "description": "One category can be referenced by many sales",
+            "nodes": [
+              {
+                "id": "categories",
+                "label": "categories",
+                "lines": [
+                  "id (key) | label",
+                  "a | Food"
+                ],
+                "x": 20,
+                "y": 20,
+                "kind": "table",
+                "w": 265,
+                "h": 125,
+                "active": false
+              },
+              {
+                "id": "sales",
+                "label": "sales",
+                "lines": [
+                  "id | category_id | amount",
+                  "1 | a | 2",
+                  "2 | a | 3"
+                ],
+                "x": 345,
+                "y": 205,
+                "kind": "table",
+                "w": 275,
+                "h": 145,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "sales",
+                "to": "categories",
+                "label": "many sales → one category",
+                "points": [
+                  [
+                    345,
+                    250
+                  ],
+                  [
+                    150,
+                    250
+                  ],
+                  [
+                    150,
+                    145
+                  ]
+                ],
+                "labelX": 180,
+                "labelY": 230,
+                "dashed": false
+              }
+            ],
+            "height": 370
+          },
+          {
+            "description": "One category can be referenced by many sales",
+            "nodes": [
+              {
+                "id": "categories",
+                "label": "categories",
+                "lines": [
+                  "id (key) | label",
+                  "a | Food"
+                ],
+                "x": 20,
+                "y": 20,
+                "kind": "table",
+                "w": 265,
+                "h": 125,
+                "active": false
+              },
+              {
+                "id": "sales",
+                "label": "sales",
+                "lines": [
+                  "id | category_id | amount",
+                  "1 | a | 2",
+                  "2 | a | 3"
+                ],
+                "x": 345,
+                "y": 205,
+                "kind": "table",
+                "w": 275,
+                "h": 145,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "sales",
+                "to": "categories",
+                "label": "many sales → one category",
+                "points": [
+                  [
+                    345,
+                    250
+                  ],
+                  [
+                    150,
+                    250
+                  ],
+                  [
+                    150,
+                    145
+                  ]
+                ],
+                "labelX": 180,
+                "labelY": 230,
+                "dashed": false
+              }
+            ],
+            "height": 370
+          },
+          {
+            "description": "One category can be referenced by many sales",
+            "nodes": [
+              {
+                "id": "categories",
+                "label": "categories",
+                "lines": [
+                  "id (key) | label",
+                  "a | Food"
+                ],
+                "x": 20,
+                "y": 20,
+                "kind": "table",
+                "w": 265,
+                "h": 125,
+                "active": false
+              },
+              {
+                "id": "sales",
+                "label": "sales",
+                "lines": [
+                  "id | category_id | amount",
+                  "1 | a | 2",
+                  "2 | a | 3"
+                ],
+                "x": 345,
+                "y": 205,
+                "kind": "table",
+                "w": 275,
+                "h": 145,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "sales",
+                "to": "categories",
+                "label": "many sales → one category",
+                "points": [
+                  [
+                    345,
+                    250
+                  ],
+                  [
+                    150,
+                    250
+                  ],
+                  [
+                    150,
+                    145
+                  ]
+                ],
+                "labelX": 180,
+                "labelY": 230,
+                "dashed": false
+              }
+            ],
+            "height": 370
+          },
+          {
+            "description": "One category can be referenced by many sales",
+            "nodes": [
+              {
+                "id": "categories",
+                "label": "categories",
+                "lines": [
+                  "id (key) | label",
+                  "a | Food"
+                ],
+                "x": 20,
+                "y": 20,
+                "kind": "table",
+                "w": 265,
+                "h": 125,
+                "active": false
+              },
+              {
+                "id": "sales",
+                "label": "sales",
+                "lines": [
+                  "id | category_id | amount",
+                  "1 | a | 2",
+                  "2 | a | 3"
+                ],
+                "x": 345,
+                "y": 205,
+                "kind": "table",
+                "w": 275,
+                "h": 145,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "sales",
+                "to": "categories",
+                "label": "many sales → one category",
+                "points": [
+                  [
+                    345,
+                    250
+                  ],
+                  [
+                    150,
+                    250
+                  ],
+                  [
+                    150,
+                    145
+                  ]
+                ],
+                "labelX": 180,
+                "labelY": 230,
+                "dashed": false
+              }
+            ],
+            "height": 370
+          },
+          {
+            "description": "One category can be referenced by many sales",
+            "nodes": [
+              {
+                "id": "categories",
+                "label": "categories",
+                "lines": [
+                  "id (key) | label",
+                  "a | Food"
+                ],
+                "x": 20,
+                "y": 20,
+                "kind": "table",
+                "w": 265,
+                "h": 125,
+                "active": false
+              },
+              {
+                "id": "sales",
+                "label": "sales",
+                "lines": [
+                  "id | category_id | amount",
+                  "1 | a | 2",
+                  "2 | a | 3"
+                ],
+                "x": 345,
+                "y": 205,
+                "kind": "table",
+                "w": 275,
+                "h": 145,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "sales",
+                "to": "categories",
+                "label": "many sales → one category",
+                "points": [
+                  [
+                    345,
+                    250
+                  ],
+                  [
+                    150,
+                    250
+                  ],
+                  [
+                    150,
+                    145
+                  ]
+                ],
+                "labelX": 180,
+                "labelY": 230,
+                "dashed": false
+              }
+            ],
+            "height": 370
+          }
+        ]
+      }
+    }
+  ],
+  "foundation": {
+    "revision": 2,
+    "orientation": "A relational database organizes records into tables. SQL asks for selected or summarized rows. Learn the table, row and group meanings before reading a query as a sequence of unfamiliar capitalized words.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Build the table before asking a question",
+        "paragraphs": [
+          "The worked example connects to :memory:, so its database exists in memory for that connection rather than as a host database file. CREATE TABLE describes two columns. executemany adds two sales rows, both in category a, with amounts 2 and 3. There are two observations even though the category repeats.",
+          "SELECT SUM(amount) FROM sales asks for one aggregate over all rows. The result is one row containing one value, 5.0. fetchone retrieves that row as a Python tuple; [0] extracts its first field. Query results have a row structure even when there is only one calculated number."
+        ]
+      },
+      {
+        "title": "Distinguish rows from groups",
+        "paragraphs": [
+          "For the implementation, grouping by category changes the output grain: one output row per category, not per original sale. SUM calculates a total within each group. HAVING compares the group total with minimum; ORDER BY category gives stable output. Equality at the minimum is accepted because the comparison is >=.",
+          "WHERE amount >= minimum would answer a different question by excluding individual sales before summing. Small sales can jointly form a large category total. Choosing WHERE or HAVING is a meaning decision, not just a syntax preference. Bind the threshold as a value rather than formatting it into the SQL string."
+        ]
+      },
+      {
+        "title": "Find missing relationships with a left join",
+        "paragraphs": [
+          "The advanced task starts with all customers and matches orders by customer ID. An inner join would discard customers with no match, which are exactly the records we need. A LEFT JOIN keeps them and places NULL in the unmatched order fields; WHERE o.id IS NULL selects those rows.",
+          "The exercise’s order IDs are non-null identifiers, which makes the null test a useful unmatched marker. Real schemas should state such assumptions explicitly. SQL uses IS NULL, not = NULL, because ordinary equality does not treat unknown data like an ordinary value. Sorting the selected customer IDs makes the result reproducible."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "sqlite3.connect(':memory:')",
+        "Create an in-memory database connection. Reopening a new connection creates a different empty database."
+      ],
+      [
+        "db.execute(sql, parameters)",
+        "Execute one statement; provide bound data separately in the optional parameters sequence."
+      ],
+      [
+        "db.executemany(sql, rows)",
+        "Apply an insert statement to each parameter row supplied. Two placeholders require two values per row."
+      ],
+      [
+        "(minimum,)",
+        "A one-element tuple; the comma makes it a tuple rather than parentheses around a number."
+      ],
+      [
+        "fetchone()[0] and fetchall()",
+        "Fetch one result row then its first field, or fetch all remaining result rows as a list."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why use HAVING SUM(amount) >= minimum instead of WHERE amount >= minimum?",
+        "answer": "The requested threshold applies to each category total. WHERE would discard individual sales before forming the groups."
+      },
+      {
+        "question": "Why is a LEFT JOIN useful for customers with no orders?",
+        "answer": "It retains customers even when no order matches, allowing the NULL right-side fields to identify missing relationships."
+      }
+    ],
+    "focus": {
+      "problem": "Your sales table has several rows for each category. How can you ask for a total without manually adding every row?",
+      "explanation": [
+        "A database stores structured records. SQL describes the data you want, such as the sum of the amount column.",
+        "First learn one table and one total. Grouping totals by category and finding unmatched customers build on that same idea later."
+      ],
+      "bridge": "Remember: a table has rows for observations and columns for fields. Two sales with category a are still two different rows.",
+      "terms": [
+        [
+          "Table",
+          "Records arranged into named columns."
+        ],
+        [
+          "Query",
+          "A request for selected or calculated data."
+        ],
+        [
+          "Aggregate",
+          "Combine several values into one result, such as a sum."
+        ]
+      ],
+      "worked": "Create a temporary in-memory SQLite database, define a sales table, insert amounts 2 and 3, and ask for SUM(amount). execute runs a SQL statement; fetchone retrieves its result row; [0] reads the first field.",
+      "practice": "GROUP BY category forms one group per category. HAVING filters those groups after summing; WHERE would filter individual rows first. A ? placeholder binds minimum as data separately from the SQL text."
+    }
+  }
+}

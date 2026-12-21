@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-environments",
+  "simple": [
+    "Before comparing version numbers, understand what runs Python code and where libraries come from. This lesson models environment records with dictionaries; it does not install anything on your computer.",
+    "Your source files describe your program, while the interpreter and installed packages determine how it runs. Copying source code does not automatically copy those dependencies. Two people can run identical source against different library versions and observe different behavior.",
+    "A virtual environment makes the intended project environment easier to select and rebuild. It does not generally isolate system libraries, hardware, all environment variables or the operating system. Recording the Python version remains necessary even if all library names are pinned."
+  ],
+  "why": "Works-on-my-machine failures arise from undeclared packages and inconsistent versions.",
+  "takeaway": "An environment selects an interpreter and installed distributions; a dependency declaration records what must be installed.",
+  "objectives": [
+    "Explain interpreter, dependency, distribution and import name, version before using them.",
+    "Implement mismatches(required, installed): sorted names missing or at a different version; ignore unrelated installed packages.",
+    "Implement pins(lines) parsing name==version lines, skipping blanks/comments and rejecting unpinned or duplicate entries."
+  ],
+  "mentalModel": "Record what the project needs, then compare it with what is actually installed. A virtual environment gives one project a separate place for its packages; this lesson models the comparison without installing anything.",
+  "vocabulary": [
+    [
+      "Interpreter",
+      "The program that executes Python code. Different installed interpreters can have different versions and package locations."
+    ],
+    [
+      "Dependency",
+      "A library or tool a project needs. A direct dependency is requested by the project; a transitive dependency is needed by another dependency."
+    ],
+    [
+      "Distribution and import name",
+      "An installable package distribution has a packaging name. Its Python import name can differ; for example a distribution need not be imported using the same spelling."
+    ],
+    [
+      "Version",
+      "A release identifier for a tool or library. Treat the identifiers in this lesson as exact strings, not decimal numbers."
+    ],
+    [
+      "Virtual environment",
+      "A project-specific Python environment with its own package installation location. It helps separate projects’ dependencies but is not a general security sandbox."
+    ],
+    [
+      "Activation",
+      "Adjusting shell settings so the environment’s commands are found conveniently. The environment’s Python can also be invoked by its full path without activation."
+    ],
+    [
+      "pip",
+      "A Python package installer. python -m pip runs pip through the selected Python interpreter, helping avoid installing into a different interpreter."
+    ],
+    [
+      "Requirement and exact pin",
+      "A requirement describes a needed distribution. An exact pin such as numpy==2.0.2 requests a specific version rather than a range."
+    ],
+    [
+      "requirements.txt",
+      "A conventional text file of installation requirements. This lesson parses a tiny exact-pin subset, not the complete pip requirements syntax."
+    ],
+    [
+      "Installed inventory",
+      "A record of package names and versions currently present in an environment. It is an observation, not necessarily the desired configuration."
+    ],
+    [
+      "Mismatch",
+      "A required package that is absent or whose installed version differs from the required string. Unrelated installed packages are ignored in this exercise."
+    ],
+    [
+      "Lock file",
+      "A tool-specific record of a resolved dependency set, often including transitive versions and artifact details. It contains more information than a hand-written list of direct pins."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A venv automatically pins every dependency.",
+      "correction": "A pin names a distribution and an exact version."
+    },
+    {
+      "belief": "Can a valid requirements parser prove the installed environment matches it?",
+      "correction": "No. Parsing describes requirements. You must inspect the active interpreter’s installed packages and compare them separately."
+    }
+  ],
+  "depth": {
+    "detailed": "The worked example uses dictionaries mapping numpy to two different version strings. Dictionary equality checks the mappings, so the comparison is False. The implementation is narrower: inspect each required name and report the ones that are missing or different, while ignoring unrelated installed names. Use required.items to obtain each name and desired version. installed.get can return a sentinel such as None when a name is missing. Sort the mismatch names to produce stable output. Never compare dotted versions as decimal numbers: 1.10 and 1.9 are release identifiers, not 1.1 and 1.9.",
+    "technical": "The advanced parser strips outer whitespace, skips empty lines and lines beginning with #, requires exactly one == separator, and rejects duplicate names or empty pieces. These rules define its accepted language. A parser converts valid text into a mapping; it does not download packages or prove compatibility. Exact direct pins improve repeatability, but they do not guarantee every transitive dependency, platform artifact or external input is fixed. Real lock tooling resolves a fuller environment. When explaining your result, distinguish “the pin file was parsed” from “the environment was successfully built and verified”."
+  },
+  "worked": {
+    "filename": "dev-environments.py",
+    "code": "required={'numpy':'2.0.2'}\ninstalled={'numpy':'1.26.4'}\nprint(required == installed)",
+    "output": "False",
+    "tests": "assert required[\"numpy\"] != installed[\"numpy\"]",
+    "steps": [
+      {
+        "title": "Describe the desired dependency",
+        "syntax": "Create a mapping from numpy to the exact string 2.0.2.",
+        "state": "required records the desired state.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "The contract asks which requirements are unmet. An extra installed package is not a missing or differing required version."
+      },
+      {
+        "title": "Describe the observed dependency",
+        "syntax": "Create a separate mapping with version 1.26.4.",
+        "state": "installed records a different observed state.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "The contract asks which requirements are unmet. An extra installed package is not a missing or differing required version."
+      },
+      {
+        "title": "Compare the mappings",
+        "syntax": "== returns False because the value for numpy differs; print displays that boolean.",
+        "state": "The screen shows False; neither mapping is modified.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows False; neither mapping is modified.",
+        "misunderstanding": "No. Parsing describes requirements. You must inspect the active interpreter’s installed packages and compare them separately."
+      }
+    ],
+    "notice": [
+      "An environment selects an interpreter and installed distributions; a dependency declaration records what must be installed.",
+      "Simulation: compare required versions with installed versions. A venv isolates dependencies; it does not freeze OS libraries or data.",
+      "The bug reports everything installed rather than requirements that are not satisfied."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Required and installed are different",
+      "caption": "The same package key has different version values. Neither environment record is modified.",
+      "frames": [
+        {
+          "description": "Required and installed are different",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Required",
+              "lines": [
+                "numpy → 2.0.2"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Installed",
+              "lines": [
+                "not recorded yet"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Equal?",
+              "lines": [
+                "not compared yet"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "compare",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "==",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Required and installed are different",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Required",
+              "lines": [
+                "numpy → 2.0.2"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Installed",
+              "lines": [
+                "numpy → 1.26.4"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Equal?",
+              "lines": [
+                "not compared yet"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "compare",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "==",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Required and installed are different",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Required",
+              "lines": [
+                "numpy → 2.0.2"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "Installed",
+              "lines": [
+                "numpy → 1.26.4"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Equal?",
+              "lines": [
+                "False"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "compare",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "==",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print('numpy==2.0.2'.split('=='))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "['numpy', '2.0.2']",
+    "options": [
+      "A pin names a distribution and an exact version.",
+      "A venv automatically pins every dependency."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A pin names a distribution and an exact version.",
+      "Revisit the state: A pin names a distribution and an exact version."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement mismatches(required, installed): sorted names missing or at a different version; ignore unrelated installed packages.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "{'numpy': '2.0.2'}: A dictionary with a package-name key and a version-string value. Quotes preserve the dotted identifier as text.",
+      "required == installed: Compare mappings for equal keys and values; order of insertion is irrelevant to equality.",
+      "required.items(), installed.get(name): Iterate name/version pairs and look up an installed version without failing immediately for a missing key.",
+      "line.count('=='), line.split('=='): Count exact separator occurrences, then divide an accepted line into name and version.",
+      "sorted(names): Return a new list in sorted order; do not mutate the input mapping."
+    ],
+    "before": [
+      "Implement mismatches(required, installed): sorted names missing or at a different version; ignore unrelated installed packages.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def mismatches(required, installed):\n    pass",
+    "solution": "def mismatches(required, installed):\n    return sorted(n for n,v in required.items() if installed.get(n)!=v)",
+    "tests": "assert mismatches({'a':'1','b':'2'},{'a':'1','x':'9'})==['b']\nassert mismatches({}, {})==[]\nassert mismatches({'a':'2'},{'a':'1'})==['a']",
+    "checks": [
+      {
+        "code": "assert mismatches({'a':'1','b':'2'},{'a':'1','x':'9'})==['b']",
+        "meaning": "Checks the promised observable behavior: mismatches({'a':'1','b':'2'},{'a':'1','x':'9'})==['b']"
+      },
+      {
+        "code": "assert mismatches({}, {})==[]",
+        "meaning": "Checks the promised observable behavior: mismatches({}, {})==[]"
+      },
+      {
+        "code": "assert mismatches({'a':'2'},{'a':'1'})==['a']",
+        "meaning": "Checks the promised observable behavior: mismatches({'a':'2'},{'a':'1'})==['a']"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement mismatches(required, installed): sorted names missing or at a different version; ignore unrelated installed packages."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def mismatches(required, installed):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement pins(lines) parsing name==version lines, skipping blanks/comments and rejecting unpinned or duplicate entries.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement pins(lines) parsing name==version lines, skipping blanks/comments and rejecting unpinned or duplicate entries.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def pins(lines):\n    pass",
+    "solution": "def pins(lines):\n    result={}\n    for line in lines:\n        line=line.strip()\n        if not line or line.startswith('#'): continue\n        if line.count('==')!=1: raise ValueError('exact pin required')\n        name,version=line.split('==')\n        if not name or not version or name in result: raise ValueError('invalid or duplicate pin')\n        result[name]=version\n    return result",
+    "tests": "assert pins(['# lock','numpy==2.0.2',''])=={'numpy':'2.0.2'}\nfor lines in [['numpy'],['a==1','a==2']]:\n    try: pins(lines)\n    except ValueError: pass\n    else: raise AssertionError('invalid pins')",
+    "checks": [
+      {
+        "code": "assert pins(['# lock','numpy==2.0.2',''])=={'numpy':'2.0.2'}",
+        "meaning": "Checks the promised observable behavior: pins(['# lock','numpy==2.0.2',''])=={'numpy':'2.0.2'}"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement pins(lines) parsing name==version lines, skipping blanks/comments and rejecting unpinned or duplicate entries."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def pins(lines):\n    result={}\n    for line in lines:\n        line=line.strip()\n        if not line or line.startswith('#'): continue"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "required={'numpy':'2.0.2'}\ninstalled={'numpy':'1.26.4'}\nprint(required == installed)",
+      "tests": "assert required[\"numpy\"] != installed[\"numpy\"]"
+    }
+  ],
+  "debug": {
+    "code": "def mismatches(required, installed):\n    return sorted(installed)",
+    "starter": "def mismatches(required, installed):\n    return sorted(installed)",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The bug reports everything installed rather than requirements that are not satisfied.",
+    "explanation": "The bug reports everything installed rather than requirements that are not satisfied.",
+    "tests": "assert mismatches({'a':'1','b':'2'},{'a':'1','x':'9'})==['b']\nassert mismatches({}, {})==[]\nassert mismatches({'a':'2'},{'a':'1'})==['a']"
+  },
+  "reflection": "Explain virtual environments & dependency management to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "An environment selects an interpreter and installed distributions; a dependency declaration records what must be installed.",
+    "Give a counterexample to: A venv automatically pins every dependency.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "A pin names a distribution and an exact version.",
+      "A venv automatically pins every dependency."
+    ],
+    "correct": 0,
+    "explanation": "A pin names a distribution and an exact version."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement pins(lines) parsing name==version lines, skipping blanks/comments and rejecting unpinned or duplicate entries.",
+    "reference": "def pins(lines):\n    result={}\n    for line in lines:\n        line=line.strip()\n        if not line or line.startswith('#'): continue\n        if line.count('==')!=1: raise ValueError('exact pin required')\n        name,version=line.split('==')\n        if not name or not version or name in result: raise ValueError('invalid or duplicate pin')\n        result[name]=version\n    return result"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/library/venv.html",
+    "https://pip.pypa.io/en/stable/user_guide/"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "Before comparing version numbers, understand what runs Python code and where libraries come from. This lesson models environment records with dictionaries; it does not install anything on your computer.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Separate the project from its environment",
+        "paragraphs": [
+          "Your source files describe your program, while the interpreter and installed packages determine how it runs. Copying source code does not automatically copy those dependencies. Two people can run identical source against different library versions and observe different behavior.",
+          "A virtual environment makes the intended project environment easier to select and rebuild. It does not generally isolate system libraries, hardware, all environment variables or the operating system. Recording the Python version remains necessary even if all library names are pinned."
+        ]
+      },
+      {
+        "title": "Compare required and observed versions",
+        "paragraphs": [
+          "The worked example uses dictionaries mapping numpy to two different version strings. Dictionary equality checks the mappings, so the comparison is False. The implementation is narrower: inspect each required name and report the ones that are missing or different, while ignoring unrelated installed names.",
+          "Use required.items to obtain each name and desired version. installed.get can return a sentinel such as None when a name is missing. Sort the mismatch names to produce stable output. Never compare dotted versions as decimal numbers: 1.10 and 1.9 are release identifiers, not 1.1 and 1.9."
+        ]
+      },
+      {
+        "title": "Read pins without pretending to resolve dependencies",
+        "paragraphs": [
+          "The advanced parser strips outer whitespace, skips empty lines and lines beginning with #, requires exactly one == separator, and rejects duplicate names or empty pieces. These rules define its accepted language. A parser converts valid text into a mapping; it does not download packages or prove compatibility.",
+          "Exact direct pins improve repeatability, but they do not guarantee every transitive dependency, platform artifact or external input is fixed. Real lock tooling resolves a fuller environment. When explaining your result, distinguish “the pin file was parsed” from “the environment was successfully built and verified”."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "{'numpy': '2.0.2'}",
+        "A dictionary with a package-name key and a version-string value. Quotes preserve the dotted identifier as text."
+      ],
+      [
+        "required == installed",
+        "Compare mappings for equal keys and values; order of insertion is irrelevant to equality."
+      ],
+      [
+        "required.items(), installed.get(name)",
+        "Iterate name/version pairs and look up an installed version without failing immediately for a missing key."
+      ],
+      [
+        "line.count('=='), line.split('==')",
+        "Count exact separator occurrences, then divide an accepted line into name and version."
+      ],
+      [
+        "sorted(names)",
+        "Return a new list in sorted order; do not mutate the input mapping."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Can a valid requirements parser prove the installed environment matches it?",
+        "answer": "No. Parsing describes requirements. You must inspect the active interpreter’s installed packages and compare them separately."
+      },
+      {
+        "question": "Why ignore an unrelated installed package in mismatches?",
+        "answer": "The contract asks which requirements are unmet. An extra installed package is not a missing or differing required version."
+      }
+    ],
+    "focus": {
+      "problem": "Your program works on one computer but fails on another. Could they be using different versions of the same library?",
+      "explanation": [
+        "A project depends on the Python interpreter and the libraries installed for it. Copying source files does not copy that environment.",
+        "Record what the project needs, then compare it with what is actually installed. A virtual environment gives one project a separate place for its packages; this lesson models the comparison without installing anything."
+      ],
+      "bridge": "Remember: dictionary keys identify values. Here package names are keys and version strings are their values.",
+      "terms": [
+        [
+          "Dependency",
+          "A library or tool a project needs."
+        ],
+        [
+          "Version",
+          "A release identifier, treated here as text."
+        ],
+        [
+          "Virtual environment",
+          "A project-specific Python package environment."
+        ]
+      ],
+      "worked": "Compare required numpy version 2.0.2 with installed version 1.26.4. The dictionaries differ, so == returns False. Nothing is downloaded or changed.",
+      "practice": "Report only required packages that are missing or have a different version. Ignore unrelated installed packages. An exact pin such as numpy==2.0.2 specifies one version; parsing pins is the later advanced task."
+    }
+  }
+}

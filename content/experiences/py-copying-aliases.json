@@ -1,0 +1,1319 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-copying-aliases",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Two variable names can refer to the same list, so changing it through one name can affect what the other name sees.",
+      "explanation": [
+        "Two variable names can refer to the same list, so changing it through one name can affect what the other name sees."
+      ],
+      "bridge": "Lists can change after creation. Review the difference between another name for the same list and a separate shallow copy.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Alias",
+          "A second name that refers to the same object."
+        ],
+        [
+          "Mutation",
+          "Changing an existing collection, for example by assigning to an index."
+        ],
+        [
+          "copy()",
+          "Creates a new outer list containing the same item references."
+        ],
+        [
+          "Shallow copy",
+          "Copies the outer collection; nested mutable items are still shared."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Assigning a list to another name creates an alias: both names refer to the same list. Use copy() when you need a separate outer list.",
+    "Predict the result, trace the collection values, and then run the example to compare your reasoning with Python."
+  ],
+  "why": "Understanding aliases prevents surprising changes when one part of a program edits a collection another part also uses.",
+  "takeaway": "Assigning a list to another name creates an alias: both names refer to the same list. Use copy() when you need a separate outer list.",
+  "objectives": [
+    "references",
+    "aliases",
+    "Predict and explain a changed case",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Imagine two labels attached to one container. Changing the contents through either label changes that same container. A copy creates a second outer container.",
+  "vocabulary": [
+    [
+      "reference",
+      "A connection from a variable name to an object."
+    ],
+    [
+      "alias",
+      "A second name for the same object."
+    ],
+    [
+      "mutation",
+      "Changing an existing object."
+    ],
+    [
+      "shallow copy",
+      "A new outer collection whose nested values may still be shared."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A list index starts at 1.",
+      "correction": "Python sequence indexes start at 0. Use -1 when you need the last item."
+    },
+    {
+      "belief": "Assigning a list to another name makes a copy.",
+      "correction": "Assignment creates another reference to the same list. Use copy() for a separate shallow copy of the outer list."
+    },
+    {
+      "belief": "A set keeps items in a reliable display order.",
+      "correction": "Sets are for unique membership, not position. Do not depend on their display order."
+    }
+  ],
+  "depth": {
+    "detailed": "Assigning a list to another name creates an alias: both names refer to the same list. Use copy() when you need a separate outer list. Understanding aliases prevents surprising changes when one part of a program edits a collection another part also uses.",
+    "technical": "These examples use Python built-in collections and small data. A shallow list copy duplicates only the outer list; nested mutable values may still be shared. Large transformations, custom classes and reusable functions come in later units."
+  },
+  "worked": {
+    "filename": "py-copying-aliases.py",
+    "code": "items = [\"tea\", \"rice\"]\nalias = items\nalias[0] = \"mint\"\nprint(items)\nseparate = items.copy()\nseparate[1] = \"bread\"\nprint(items)\nprint(separate)",
+    "output": "['mint', 'rice']\n['mint', 'rice']\n['mint', 'bread']",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"['mint', 'rice']\",\"['mint', 'rice']\",\"['mint', 'bread']\"], 'Check each displayed line and its order.'",
+    "steps": [
+      {
+        "title": "Create one list",
+        "syntax": "items refers to a list containing tea and rice.",
+        "state": "There is one list object.",
+        "returned": "No output yet.",
+        "misunderstanding": "A variable name refers to a collection object."
+      },
+      {
+        "title": "Make an alias",
+        "syntax": "Assigning items to alias copies the reference, not the list.",
+        "state": "Both names refer to the same list.",
+        "returned": "No output yet.",
+        "misunderstanding": "Assignment does not automatically copy a mutable list."
+      },
+      {
+        "title": "Change through the alias",
+        "syntax": "The index assignment changes the first list item.",
+        "state": "The shared list is now [mint, rice].",
+        "returned": "Assignment displays nothing.",
+        "misunderstanding": "Both names observe this mutation because they share one list."
+      },
+      {
+        "title": "Display through the original name",
+        "syntax": "items still refers to the shared object.",
+        "state": "The first display is [mint, rice].",
+        "returned": "print shows the changed list.",
+        "misunderstanding": "The change was made through alias but is visible through items."
+      },
+      {
+        "title": "Make a shallow copy",
+        "syntax": "copy() creates a new outer list with the current items.",
+        "state": "separate is a different list from items.",
+        "returned": "No output yet.",
+        "misunderstanding": "For nested mutable items, a shallow copy still shares those inner objects."
+      },
+      {
+        "title": "Change only the copy",
+        "syntax": "The second item in separate changes to bread.",
+        "state": "items stays [mint, rice]; separate becomes [mint, bread].",
+        "returned": "Assignment displays nothing.",
+        "misunderstanding": "Separate outer lists keep their own item positions."
+      },
+      {
+        "title": "Display the original list",
+        "syntax": "items still contains mint and rice.",
+        "state": "The original list is [mint, rice].",
+        "returned": "print displays the original list.",
+        "misunderstanding": "The copied list mutation does not change the original outer list."
+      },
+      {
+        "title": "Display the separate list",
+        "syntax": "separate contains mint and bread.",
+        "state": "The copied list is [mint, bread].",
+        "returned": "print displays the changed copy.",
+        "misunderstanding": "The copy has its own outer sequence of item positions."
+      }
+    ],
+    "notice": [
+      "Keep track of whether an operation creates a new collection or changes an existing one.",
+      "The examples use small collections so every value can be traced."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Names may share one list or refer to separate copies",
+      "caption": "An alias sees mutations to the shared object. copy() creates a new outer list.",
+      "frames": [
+        {
+          "description": "Create one list",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "items"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "not created"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[tea, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "not copied yet"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            }
+          ],
+          "insight": {
+            "code": "items = [\"tea\", \"rice\"]",
+            "syntax": "items refers to a list containing tea and rice.",
+            "state": "There is one list object.",
+            "returned": "No output yet.",
+            "misunderstanding": "A variable name refers to a collection object."
+          }
+        },
+        {
+          "description": "Make an alias",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "items"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "alias"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[tea, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "not copied yet"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            }
+          ],
+          "insight": {
+            "code": "alias = items",
+            "syntax": "Assigning items to alias copies the reference, not the list.",
+            "state": "Both names refer to the same list.",
+            "returned": "No output yet.",
+            "misunderstanding": "Assignment does not automatically copy a mutable list."
+          }
+        },
+        {
+          "description": "Change through the alias",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "items"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "alias"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[mint, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "not copied yet"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            }
+          ],
+          "insight": {
+            "code": "alias[0] = \"mint\"",
+            "syntax": "The index assignment changes the first list item.",
+            "state": "The shared list is now [mint, rice].",
+            "returned": "Assignment displays nothing.",
+            "misunderstanding": "Both names observe this mutation because they share one list."
+          }
+        },
+        {
+          "description": "Display through the original name",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "items"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "alias"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[mint, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "not copied yet"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            }
+          ],
+          "insight": {
+            "code": "print(items)",
+            "syntax": "items still refers to the shared object.",
+            "state": "The first display is [mint, rice].",
+            "returned": "print shows the changed list.",
+            "misunderstanding": "The change was made through alias but is visible through items."
+          }
+        },
+        {
+          "description": "Make a shallow copy",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "items"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "alias"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[mint, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "copy() creates a new list"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            },
+            {
+              "from": "shared",
+              "to": "separate",
+              "label": "copy()",
+              "points": [
+                [
+                  320,
+                  226
+                ],
+                [
+                  320,
+                  270
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 253
+            }
+          ],
+          "insight": {
+            "code": "separate = items.copy()",
+            "syntax": "copy() creates a new outer list with the current items.",
+            "state": "separate is a different list from items.",
+            "returned": "No output yet.",
+            "misunderstanding": "For nested mutable items, a shallow copy still shares those inner objects."
+          }
+        },
+        {
+          "description": "Change only the copy",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "items"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "alias"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[mint, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "[mint, bread]"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            },
+            {
+              "from": "shared",
+              "to": "separate",
+              "label": "copy()",
+              "points": [
+                [
+                  320,
+                  226
+                ],
+                [
+                  320,
+                  270
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 253
+            }
+          ],
+          "insight": {
+            "code": "separate[1] = \"bread\"",
+            "syntax": "The second item in separate changes to bread.",
+            "state": "items stays [mint, rice]; separate becomes [mint, bread].",
+            "returned": "Assignment displays nothing.",
+            "misunderstanding": "Separate outer lists keep their own item positions."
+          }
+        },
+        {
+          "description": "Display the original list",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "original binding"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": true
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "same shared object"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[mint, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "[mint, bread]"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            },
+            {
+              "from": "shared",
+              "to": "separate",
+              "label": "copy()",
+              "points": [
+                [
+                  320,
+                  226
+                ],
+                [
+                  320,
+                  270
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 253
+            }
+          ],
+          "insight": {
+            "code": "print(items)",
+            "syntax": "items still contains mint and rice.",
+            "state": "The original list is [mint, rice].",
+            "returned": "print displays the original list.",
+            "misunderstanding": "The copied list mutation does not change the original outer list."
+          }
+        },
+        {
+          "description": "Display the separate list",
+          "height": 370,
+          "nodes": [
+            {
+              "id": "items",
+              "kind": "state",
+              "label": "items",
+              "lines": [
+                "original binding"
+              ],
+              "x": 25,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "alias",
+              "kind": "state",
+              "label": "alias",
+              "lines": [
+                "same shared object"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "shared",
+              "kind": "state",
+              "label": "One shared list",
+              "lines": [
+                "[mint, rice]"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 76,
+              "active": false
+            },
+            {
+              "id": "separate",
+              "kind": "state",
+              "label": "Separate list",
+              "lines": [
+                "[mint, bread]"
+              ],
+              "x": 230,
+              "y": 270,
+              "w": 180,
+              "h": 76,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "items",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  115,
+                  111
+                ],
+                [
+                  115,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 133
+            },
+            {
+              "from": "alias",
+              "to": "shared",
+              "label": "refers to",
+              "points": [
+                [
+                  525,
+                  111
+                ],
+                [
+                  525,
+                  128
+                ],
+                [
+                  320,
+                  128
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 245,
+              "labelY": 133
+            },
+            {
+              "from": "shared",
+              "to": "separate",
+              "label": "copy()",
+              "points": [
+                [
+                  320,
+                  226
+                ],
+                [
+                  320,
+                  270
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 253
+            }
+          ],
+          "insight": {
+            "code": "print(separate)",
+            "syntax": "separate contains mint and bread.",
+            "state": "The copied list is [mint, bread].",
+            "returned": "print displays the changed copy.",
+            "misunderstanding": "The copy has its own outer sequence of item positions."
+          }
+        }
+      ]
+    },
+    "question": "When do the object numbers first split, and which change stays local?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "a = [1, 2]\nb = a\nb[0] = 9\nprint(a)",
+    "output": "[9, 2]",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[9, 2]\"], 'Check each displayed line and its order.'",
+    "prompt": "After changing b[0], what does printing a show?",
+    "options": [
+      "[1, 2], because b is a copy.",
+      "[9, 2], because both names refer to the same list.",
+      "An error, because lists cannot change."
+    ],
+    "correct": 1,
+    "feedback": [
+      "Simple assignment makes another reference to the same list.",
+      "Correct: the item changed through b is visible through a too.",
+      "Lists can be mutated by assigning to an existing index."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create a list and an alias. Change an item through the alias and print the list through the original name.",
+    "filename": "py-copying-aliases.py",
+    "known": [
+      "Variables can refer to collection values.",
+      "for loops and if statements can process one item at a time.",
+      "print displays the final result."
+    ],
+    "before": [
+      "Identify the source collection and the result you need.",
+      "Trace one or two values through the operation.",
+      "Run to observe the result, then use Check to verify it."
+    ],
+    "plan": [
+      "Write the source collection first.",
+      "Choose an index, loop, lookup, membership check or transformation that fits the goal.",
+      "Display the result and explain whether the source changed."
+    ],
+    "starter": "# Show that two names can refer to one list",
+    "solution": "values = [1, 2]\nalias = values\nalias[0] = 9\nprint(values)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[9, 2]\"], 'Check each displayed line and its order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"[9, 2]\"], 'Check each displayed line and its order.'",
+        "meaning": "The output check verifies the requested collection result and its displayed form."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Say which values should be selected, changed, grouped or displayed."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose a collection operation that matches the task: position, key, membership or iteration."
+      },
+      {
+        "title": "Plan",
+        "text": "Keep the source and result clear; decide whether the operation should modify or create a collection."
+      },
+      {
+        "title": "Small example",
+        "code": "values = [1, 2]\nalias = values\nalias[0] = 9"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guided practice. Return later and attempt the changed case without help for independent evidence."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Copy nonempty original to separate. Replace the first item of separate with mint. Print original and separate on their own lines. Begin with original = ['tea', 'rice']. Give each its own line. Checks vary these starting values. Write the starting data as literals.",
+    "filename": "py-copying-aliases-advanced.py",
+    "known": [
+      "Use the same collection idea with changed data."
+    ],
+    "before": [
+      "Read the changed values carefully.",
+      "Decide what the new collection should contain.",
+      "Predict the exact output before running."
+    ],
+    "plan": [
+      "Write the input collection and the condition or lookup.",
+      "Build or update the result.",
+      "Print it and check one boundary or repeated value."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "original = [\"tea\", \"rice\"]\nseparate = original.copy()\nseparate[0] = \"mint\"\nprint(original)\nprint(separate)",
+    "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for original, in [(['tea', 'rice'],), (['tea'],), (['a', 'b', 'c'],)]:\n        _patch=dict(zip(['original'],(original,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[original,['mint']+original[1:]])), 'Recheck the output after changing original.'\n        assert g['original']==original and g['separate']==['mint']+original[1:] and g['separate'] is not g['original'], 'Check the resulting data for the changed case.'\n_replay()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Copy nonempty original to separate. Replace the first item of separate with mint. Print original and separate on their own lines. Begin with original = ['tea', 'rice']. Give each its own line. Checks vary these starting values."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Identify the output collection and how each value gets there."
+      },
+      {
+        "title": "Direction",
+        "text": "Check positions, keys and conditions against the actual values supplied."
+      },
+      {
+        "title": "Plan",
+        "text": "For a new list, make sure each source value is processed once."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Print the original after the update to the copy. Look for a changed first item."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use the solution only after a genuine attempt; later retrieval should be completed without it."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare identity",
+      "question": "Check whether an alias and its source are the same object with is.",
+      "code": "a = [1]\nb = a\nprint(a is b)",
+      "tests": "assert True"
+    },
+    {
+      "title": "Copy before editing",
+      "question": "Change one item in a copied list and inspect both.",
+      "code": "a = [1, 2]\nb = a.copy()\nb[0] = 9\nprint(a)\nprint(b)",
+      "tests": "assert True"
+    },
+    {
+      "title": "Notice the shallow limit",
+      "question": "Copy an outer list with a nested list, then change the inner list.",
+      "code": "a = [[1, 2]]\nb = a.copy()\nb[0][0] = 9\nprint(a)",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "original = [1, 2]\nseparate = original\nseparate[0] = 9\nprint(original)",
+    "starter": "original = [1, 2]\nseparate = original\nseparate[0] = 9\nprint(original)",
+    "observedOutput": "[9, 2]",
+    "prompt": "Change the first item of separate to 9. Print the unchanged original. Keep the initial assignment lines for original. Keep the original starting values.",
+    "explanation": "Assignment creates an alias. Use original.copy() to create a separate outer list before the mutation.",
+    "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for original, in [([1, 2],), ([3],), ([7, 8, 9],)]:\n        _patch=dict(zip(['original'],(original,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[original])), 'Recheck the output after changing original.'\n        assert g['separate']==[9]+original[1:] and g['original']==original, 'Check the resulting data for the changed case.'\n_replay()"
+  },
+  "reflection": "Explain why changing an alias changes the original list. What does copy() separate, and what can it still share?",
+  "reflectionChecks": [
+    "Did I identify what each collection contains and in what order?",
+    "Did I explain whether the code changed a collection or made a new one?",
+    "Did I check a boundary, duplicate or missing value?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "You bind b = a, then replace b with a new empty list. What changes in a?",
+    "correct": 1,
+    "options": [
+      "The original list is cleared",
+      "Nothing"
+    ],
+    "explanation": "Rebinding b leaves the earlier object alone."
+  },
+  "connections": [
+    "Unit 03 builds on comparisons, decisions and loops from Units 01–02.",
+    "Functions and reusable collection processing come next in Unit 04."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "From memory, write a short example that shows the difference between an alias and a copied list.",
+    "reference": "Imagine two labels attached to one container. Changing the contents through either label changes that same container. A copy creates a second outer container. Assigning a list to another name creates an alias: both names refer to the same list. Use copy() when you need a separate outer list.",
+    "transfer": {
+      "goal": "Create a copy named extra with rice added at the end. Print extra then original. Begin with original = ['tea']. Give each its own line. Checks vary these starting values. Write the starting data as literals.",
+      "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for original, in [(['tea'],), ([],), (['beans', 'rice'],)]:\n        _patch=dict(zip(['original'],(original,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[original+['rice'],original])), 'Recheck the output after changing original.'\n        assert True, 'Check the resulting data for the changed case.'\n_replay()"
+    }
+  }
+}

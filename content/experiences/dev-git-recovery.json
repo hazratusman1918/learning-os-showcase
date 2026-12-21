@@ -1,0 +1,1075 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-git-recovery",
+  "simple": [
+    "A branch is a movable name for a commit, while commits link to parents. Learn these relationships before choosing a recovery action; the right action depends on what is lost, what is unsaved, and who already shares the history.",
+    "In the worked mapping, c3 points to c2, c2 to c1, and c1 to None. Starting from head c3, looking up parents[head] gives c2. This is one backward step. Listing the entire ancestry requires repeating that operation until the endpoint is reached.",
+    "The ordering newest first follows the direction of the links, not alphabetical sorting of identifiers. Sorting c1, c2, c3 would conceal the actual relationships. Real histories can branch and merge, so the one-parent exercise teaches traversal without implementing the full Git graph."
+  ],
+  "why": "Undoing a shared mistake with a new commit lets collaborators keep their history and understand what changed.",
+  "takeaway": "Follow parent links into the past; preserve shared history when repairing it.",
+  "objectives": [
+    "Explain commit identifier, branch, head, parent and ancestry before using them.",
+    "Implement ancestry(parents, head): list commit IDs newest first; reject a cycle or missing parent.",
+    "Implement recovery(shared, uncommitted, lost_ref): choose preserve-work, inspect-reflog, revert, or inspect-reset in that priority. This is advice in a simulation, not a command executor."
+  ],
+  "mentalModel": "Before choosing a recovery action, preserve uncommitted work and ask whether others already share the history. A shared correction should keep the history they rely on.",
+  "vocabulary": [
+    [
+      "Commit identifier",
+      "A value naming a commit. This lesson uses short invented names such as c3; real Git identifiers are derived from object content."
+    ],
+    [
+      "Branch",
+      "A movable reference to a commit, normally the tip of a line of work. A branch is not a separate physical copy of every project file."
+    ],
+    [
+      "HEAD",
+      "Git’s reference for the currently checked-out position. Usually it names the current branch; in a detached state it refers directly to a commit."
+    ],
+    [
+      "Parent and ancestry",
+      "A parent points to preceding history. Ancestry is the sequence or graph reachable by following parent links backward."
+    ],
+    [
+      "Root commit",
+      "A commit with no parent. This model marks that endpoint with None."
+    ],
+    [
+      "Merge commit",
+      "A commit joining histories with multiple parents. The exercise models only single-parent histories, not every real Git graph."
+    ],
+    [
+      "Cycle",
+      "A path through references that returns to an already visited node. A valid commit ancestry cannot loop back into itself."
+    ],
+    [
+      "Uncommitted work",
+      "Changes not safely recorded in the intended commit history. Recovery actions can affect those changes, so preserve them first."
+    ],
+    [
+      "Shared history",
+      "Commits other people or processes may already rely on. Replacing that history can disrupt their work."
+    ],
+    [
+      "Revert",
+      "Create a new commit that reverses the changes introduced by an earlier commit. It records a correction while retaining shared history."
+    ],
+    [
+      "Reset",
+      "Move a branch’s position, with effects on index and working tree depending on the chosen mode. It requires understanding the current state before use."
+    ],
+    [
+      "Reflog",
+      "A local record of reference movements that may help find a recently lost commit position. It is not a permanent or shared backup."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A branch is a separate copy of every file.",
+      "correction": "Moving one branch does not move another reference."
+    },
+    {
+      "belief": "Why is an unknown parent different from None?",
+      "correction": "None is the defined endpoint. An unknown identifier claims another commit exists but supplies no corresponding record, so the history is incomplete."
+    }
+  ],
+  "depth": {
+    "detailed": "The implementation maintains an ordered result of visited commits. If the next identifier is already present, the mapping contains a cycle. If it is not a key in parents, a link is missing. Both break the promised representation and should raise ValueError. None is an intentional endpoint and should not be looked up as though it were a commit. This is why the loop checks head is not None. Do not silently stop at an unknown identifier: that would make incomplete or corrupt history look like a valid shorter history.",
+    "technical": "The advanced decision function returns advice strings. Its first priority is preserving uncommitted work. Next, a lost reference calls for inspecting the reflog. For a shared mistake, the modeled recommendation is revert. Only the remaining private-history case recommends inspecting reset. These labels are a decision exercise, not commands to run blindly. “Inspect reset” is not permission to discard files, and “inspect reflog” does not promise the desired entry still exists. The central habit is to inspect status and history, preserve work, and identify whether a correction must keep shared history intact."
+  },
+  "worked": {
+    "filename": "dev-git-recovery.py",
+    "code": "parents={'c3':'c2','c2':'c1','c1':None}\nhead='c3'\nprint(parents[head])",
+    "output": "c2",
+    "tests": "assert parents[head]==\"c2\"",
+    "steps": [
+      {
+        "title": "Represent parent links",
+        "syntax": "Dictionary keys name commits; values name their parent or None.",
+        "state": "The modeled chain is c3 → c2 → c1 → no parent.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "A correction is not useful if it destroys work you wanted to keep. Preserve that work before evaluating which history operation is appropriate."
+      },
+      {
+        "title": "Choose a starting position",
+        "syntax": "Bind head to the string c3.",
+        "state": "head identifies the starting commit; no traversal has occurred.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "A correction is not useful if it destroys work you wanted to keep. Preserve that work before evaluating which history operation is appropriate."
+      },
+      {
+        "title": "Follow one link",
+        "syntax": "parents[head] looks up parents['c3'] and returns c2 to print.",
+        "state": "The screen shows c2. head itself remains c3 because there is no reassignment.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows c2. head itself remains c3 because there is no reassignment.",
+        "misunderstanding": "None is the defined endpoint. An unknown identifier claims another commit exists but supplies no corresponding record, so the history is incomplete."
+      }
+    ],
+    "notice": [
+      "Branches are movable names for commits; recover by preserving history before changing names or undoing content.",
+      "Simulation: parent pointers form a graph. Reset moves a reference; revert adds history; reflog remembers recent local reference changes.",
+      "The history traversal stops too early. Follow parents, preserving the starting branch and detecting malformed history."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Follow arrows into the past",
+      "caption": "Arrows mean “has parent”, not “happens next”. The task extends one lookup into a loop and must detect missing links and cycles.",
+      "frames": [
+        {
+          "description": "After line 1: Describe parent links",
+          "nodes": [
+            {
+              "id": "c3",
+              "label": "c3",
+              "lines": [
+                "newest"
+              ],
+              "x": 430,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "c2",
+              "label": "c2",
+              "lines": [
+                "parent of c3"
+              ],
+              "x": 235,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "c1",
+              "label": "c1",
+              "lines": [
+                "parent = None"
+              ],
+              "x": 40,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "c3",
+              "to": "c2",
+              "label": "parent",
+              "points": [
+                [
+                  430,
+                  123
+                ],
+                [
+                  395,
+                  123
+                ]
+              ],
+              "labelX": 412,
+              "labelY": 65,
+              "dashed": false
+            },
+            {
+              "from": "c2",
+              "to": "c1",
+              "label": "parent",
+              "points": [
+                [
+                  235,
+                  123
+                ],
+                [
+                  200,
+                  123
+                ]
+              ],
+              "labelX": 218,
+              "labelY": 65,
+              "dashed": false
+            }
+          ],
+          "height": 205
+        },
+        {
+          "description": "After line 2: Choose a starting commit",
+          "nodes": [
+            {
+              "id": "c3",
+              "label": "c3",
+              "lines": [
+                "head starts here"
+              ],
+              "x": 430,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "c2",
+              "label": "c2",
+              "lines": [
+                "parent of c3"
+              ],
+              "x": 235,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "c1",
+              "label": "c1",
+              "lines": [
+                "parent = None"
+              ],
+              "x": 40,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "c3",
+              "to": "c2",
+              "label": "parent",
+              "points": [
+                [
+                  430,
+                  123
+                ],
+                [
+                  395,
+                  123
+                ]
+              ],
+              "labelX": 412,
+              "labelY": 65,
+              "dashed": false
+            },
+            {
+              "from": "c2",
+              "to": "c1",
+              "label": "parent",
+              "points": [
+                [
+                  235,
+                  123
+                ],
+                [
+                  200,
+                  123
+                ]
+              ],
+              "labelX": 218,
+              "labelY": 65,
+              "dashed": false
+            }
+          ],
+          "height": 205
+        },
+        {
+          "description": "After line 3: Follow one parent",
+          "nodes": [
+            {
+              "id": "c3",
+              "label": "c3",
+              "lines": [
+                "newest"
+              ],
+              "x": 430,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "c2",
+              "label": "c2",
+              "lines": [
+                "parent of c3"
+              ],
+              "x": 235,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "c1",
+              "label": "c1",
+              "lines": [
+                "parent = None"
+              ],
+              "x": 40,
+              "y": 80,
+              "kind": "commit",
+              "w": 160,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "c3",
+              "to": "c2",
+              "label": "parent",
+              "points": [
+                [
+                  430,
+                  123
+                ],
+                [
+                  395,
+                  123
+                ]
+              ],
+              "labelX": 412,
+              "labelY": 65,
+              "dashed": false
+            },
+            {
+              "from": "c2",
+              "to": "c1",
+              "label": "parent",
+              "points": [
+                [
+                  235,
+                  123
+                ],
+                [
+                  200,
+                  123
+                ]
+              ],
+              "labelX": 218,
+              "labelY": 65,
+              "dashed": false
+            }
+          ],
+          "height": 205
+        }
+      ]
+    },
+    "question": "Where does one parent lookup take us?",
+    "predict": "Starting at c3, predict the next commit and the full newest-first ancestry. What would happen if c1 pointed back to c3?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "branches={'main':'c2','fix':'c3'}\nbranches['fix']='c4'\nprint(branches['main'])",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "c2",
+    "options": [
+      "Moving one branch does not move another reference.",
+      "A branch is a separate copy of every file."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Moving one branch does not move another reference.",
+      "Revisit the state: Moving one branch does not move another reference."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement ancestry(parents, head): list commit IDs newest first; reject a cycle or missing parent.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "{'c3': 'c2', 'c1': None}: A mapping from each modeled commit to its parent; None explicitly means no parent.",
+      "parents[head]: Look up the parent of the commit currently named by head.",
+      "while head is not None: Continue only while there is a commit to visit. is not None tests absence specifically.",
+      "head in result: Check whether this commit has already been visited; a repeated visit signals a cycle.",
+      "result.append(head): Add the current identifier to the end of the ordered traversal before moving to its parent."
+    ],
+    "before": [
+      "Implement ancestry(parents, head): list commit IDs newest first; reject a cycle or missing parent.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def ancestry(parents,head):\n    pass",
+    "solution": "def ancestry(parents,head):\n    result=[]\n    while head is not None:\n        if head in result or head not in parents: raise ValueError('invalid history')\n        result.append(head); head=parents[head]\n    return result",
+    "tests": "assert ancestry({'b':'a','a':None},'b')==['b','a']\ntry: ancestry({'a':'a'},'a')\nexcept ValueError: pass\nelse: raise AssertionError('cycle')",
+    "checks": [
+      {
+        "code": "assert ancestry({'b':'a','a':None},'b')==['b','a']",
+        "meaning": "Checks the promised observable behavior: ancestry({'b':'a','a':None},'b')==['b','a']"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "From head=c3, the answer starts [c3,c2,c1]. Include the starting commit."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Keep a visited set. At each step reject an unknown ID or a repeated ID, append the current ID, and follow its parent until None."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "while current is not None:\n    reject missing or repeated ID\n    append and mark visited\n    current = parent"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def ancestry(parents,head):\n    result=[]\n    while head is not None:"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement recovery(shared, uncommitted, lost_ref): choose preserve-work, inspect-reflog, revert, or inspect-reset in that priority. This is advice in a simulation, not a command executor.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement recovery(shared, uncommitted, lost_ref): choose preserve-work, inspect-reflog, revert, or inspect-reset in that priority. This is advice in a simulation, not a command executor.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def recovery(shared,uncommitted,lost_ref):\n    pass",
+    "solution": "def recovery(shared,uncommitted,lost_ref):\n    if uncommitted: return 'preserve-work'\n    if lost_ref: return 'inspect-reflog'\n    if shared: return 'revert'\n    return 'inspect-reset'",
+    "tests": "assert recovery(True,True,False)=='preserve-work'\nassert recovery(True,False,False)=='revert'\nassert recovery(False,False,True)=='inspect-reflog'\nassert recovery(False,False,False)=='inspect-reset'",
+    "checks": [
+      {
+        "code": "assert recovery(True,True,False)=='preserve-work'",
+        "meaning": "Checks the promised observable behavior: recovery(True,True,False)=='preserve-work'"
+      },
+      {
+        "code": "assert recovery(True,False,False)=='revert'",
+        "meaning": "Checks the promised observable behavior: recovery(True,False,False)=='revert'"
+      },
+      {
+        "code": "assert recovery(False,False,True)=='inspect-reflog'",
+        "meaning": "Checks the promised observable behavior: recovery(False,False,True)=='inspect-reflog'"
+      },
+      {
+        "code": "assert recovery(False,False,False)=='inspect-reset'",
+        "meaning": "Checks the promised observable behavior: recovery(False,False,False)=='inspect-reset'"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement recovery(shared, uncommitted, lost_ref): choose preserve-work, inspect-reflog, revert, or inspect-reset in that priority. This is advice in a simulation, not a command executor."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def recovery(shared,uncommitted,lost_ref):\n    if uncommitted: return 'preserve-work'"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "parents={'c3':'c2','c2':'c1','c1':None}\nhead='c3'\nprint(parents[head])",
+      "tests": "assert parents[head]==\"c2\""
+    }
+  ],
+  "debug": {
+    "code": "def ancestry(parents,head):\n    return [head]",
+    "starter": "def ancestry(parents,head):\n    return [head]",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The history traversal stops too early. Follow parents, preserving the starting branch and detecting malformed history.",
+    "explanation": "The history traversal stops too early. Follow parents, preserving the starting branch and detecting malformed history.",
+    "tests": "assert ancestry({'b':'a','a':None},'b')==['b','a']\ntry: ancestry({'a':'a'},'a')\nexcept ValueError: pass\nelse: raise AssertionError('cycle')"
+  },
+  "reflection": "Explain git branches, commits & recovery to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Branches are movable names for commits; recover by preserving history before changing names or undoing content.",
+    "Give a counterexample to: A branch is a separate copy of every file.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Moving one branch does not move another reference.",
+      "A branch is a separate copy of every file."
+    ],
+    "correct": 0,
+    "explanation": "Moving one branch does not move another reference."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement recovery(shared, uncommitted, lost_ref): choose preserve-work, inspect-reflog, revert, or inspect-reset in that priority. This is advice in a simulation, not a command executor.",
+    "reference": "def recovery(shared,uncommitted,lost_ref):\n    if uncommitted: return 'preserve-work'\n    if lost_ref: return 'inspect-reflog'\n    if shared: return 'revert'\n    return 'inspect-reset'"
+  },
+  "sources": [
+    "https://git-scm.com/docs/git-revert",
+    "https://git-scm.com/docs/git-reflog",
+    "https://git-scm.com/docs/git-reset"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "extensions": [
+    {
+      "title": "Branching and merging: what the small model leaves out",
+      "explanation": "Two branches can share c1, then make different commits. The merge m remembers both lines of work. The ancestry function below deliberately practices a single-parent chain; a full Git walker must handle more than one parent.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Two branches share an ancestor",
+        "caption": "A merge preserves both histories. This diagram adds context; it does not change the exercise contract.",
+        "frames": [
+          {
+            "description": "A real merge can record two parent links",
+            "nodes": [
+              {
+                "id": "base",
+                "label": "c1",
+                "lines": [],
+                "x": 20,
+                "y": 150,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "a",
+                "label": "c2",
+                "lines": [],
+                "x": 210,
+                "y": 40,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "b",
+                "label": "b2",
+                "lines": [],
+                "x": 210,
+                "y": 260,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "merge",
+                "label": "m",
+                "lines": [
+                  "main → m"
+                ],
+                "x": 430,
+                "y": 145,
+                "kind": "commit",
+                "w": 150,
+                "h": 90,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "a",
+                "to": "base",
+                "label": "parent",
+                "points": [
+                  [
+                    210,
+                    70
+                  ],
+                  [
+                    70,
+                    150
+                  ]
+                ],
+                "labelX": 130,
+                "labelY": 95,
+                "dashed": false
+              },
+              {
+                "from": "b",
+                "to": "base",
+                "label": "parent",
+                "points": [
+                  [
+                    210,
+                    290
+                  ],
+                  [
+                    70,
+                    210
+                  ]
+                ],
+                "labelX": 130,
+                "labelY": 285,
+                "dashed": false
+              },
+              {
+                "from": "merge",
+                "to": "a",
+                "label": "parent 1",
+                "points": [
+                  [
+                    430,
+                    165
+                  ],
+                  [
+                    310,
+                    70
+                  ]
+                ],
+                "labelX": 385,
+                "labelY": 100,
+                "dashed": false
+              },
+              {
+                "from": "merge",
+                "to": "b",
+                "label": "parent 2",
+                "points": [
+                  [
+                    430,
+                    210
+                  ],
+                  [
+                    310,
+                    290
+                  ]
+                ],
+                "labelX": 385,
+                "labelY": 280,
+                "dashed": false
+              }
+            ],
+            "height": 345
+          },
+          {
+            "description": "A real merge can record two parent links",
+            "nodes": [
+              {
+                "id": "base",
+                "label": "c1",
+                "lines": [],
+                "x": 20,
+                "y": 150,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "a",
+                "label": "c2",
+                "lines": [],
+                "x": 210,
+                "y": 40,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "b",
+                "label": "b2",
+                "lines": [],
+                "x": 210,
+                "y": 260,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "merge",
+                "label": "m",
+                "lines": [
+                  "main → m"
+                ],
+                "x": 430,
+                "y": 145,
+                "kind": "commit",
+                "w": 150,
+                "h": 90,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "a",
+                "to": "base",
+                "label": "parent",
+                "points": [
+                  [
+                    210,
+                    70
+                  ],
+                  [
+                    70,
+                    150
+                  ]
+                ],
+                "labelX": 130,
+                "labelY": 95,
+                "dashed": false
+              },
+              {
+                "from": "b",
+                "to": "base",
+                "label": "parent",
+                "points": [
+                  [
+                    210,
+                    290
+                  ],
+                  [
+                    70,
+                    210
+                  ]
+                ],
+                "labelX": 130,
+                "labelY": 285,
+                "dashed": false
+              },
+              {
+                "from": "merge",
+                "to": "a",
+                "label": "parent 1",
+                "points": [
+                  [
+                    430,
+                    165
+                  ],
+                  [
+                    310,
+                    70
+                  ]
+                ],
+                "labelX": 385,
+                "labelY": 100,
+                "dashed": false
+              },
+              {
+                "from": "merge",
+                "to": "b",
+                "label": "parent 2",
+                "points": [
+                  [
+                    430,
+                    210
+                  ],
+                  [
+                    310,
+                    290
+                  ]
+                ],
+                "labelX": 385,
+                "labelY": 280,
+                "dashed": false
+              }
+            ],
+            "height": 345
+          },
+          {
+            "description": "A real merge can record two parent links",
+            "nodes": [
+              {
+                "id": "base",
+                "label": "c1",
+                "lines": [],
+                "x": 20,
+                "y": 150,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "a",
+                "label": "c2",
+                "lines": [],
+                "x": 210,
+                "y": 40,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "b",
+                "label": "b2",
+                "lines": [],
+                "x": 210,
+                "y": 260,
+                "kind": "commit",
+                "w": 100,
+                "h": 60,
+                "active": false
+              },
+              {
+                "id": "merge",
+                "label": "m",
+                "lines": [
+                  "main → m"
+                ],
+                "x": 430,
+                "y": 145,
+                "kind": "commit",
+                "w": 150,
+                "h": 90,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "a",
+                "to": "base",
+                "label": "parent",
+                "points": [
+                  [
+                    210,
+                    70
+                  ],
+                  [
+                    70,
+                    150
+                  ]
+                ],
+                "labelX": 130,
+                "labelY": 95,
+                "dashed": false
+              },
+              {
+                "from": "b",
+                "to": "base",
+                "label": "parent",
+                "points": [
+                  [
+                    210,
+                    290
+                  ],
+                  [
+                    70,
+                    210
+                  ]
+                ],
+                "labelX": 130,
+                "labelY": 285,
+                "dashed": false
+              },
+              {
+                "from": "merge",
+                "to": "a",
+                "label": "parent 1",
+                "points": [
+                  [
+                    430,
+                    165
+                  ],
+                  [
+                    310,
+                    70
+                  ]
+                ],
+                "labelX": 385,
+                "labelY": 100,
+                "dashed": false
+              },
+              {
+                "from": "merge",
+                "to": "b",
+                "label": "parent 2",
+                "points": [
+                  [
+                    430,
+                    210
+                  ],
+                  [
+                    310,
+                    290
+                  ]
+                ],
+                "labelX": 385,
+                "labelY": 280,
+                "dashed": false
+              }
+            ],
+            "height": 345
+          }
+        ]
+      }
+    }
+  ],
+  "foundation": {
+    "revision": 2,
+    "orientation": "A branch is a movable name for a commit, while commits link to parents. Learn these relationships before choosing a recovery action; the right action depends on what is lost, what is unsaved, and who already shares the history.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Read history as references, not filenames",
+        "paragraphs": [
+          "In the worked mapping, c3 points to c2, c2 to c1, and c1 to None. Starting from head c3, looking up parents[head] gives c2. This is one backward step. Listing the entire ancestry requires repeating that operation until the endpoint is reached.",
+          "The ordering newest first follows the direction of the links, not alphabetical sorting of identifiers. Sorting c1, c2, c3 would conceal the actual relationships. Real histories can branch and merge, so the one-parent exercise teaches traversal without implementing the full Git graph."
+        ]
+      },
+      {
+        "title": "Detect broken history before looping forever",
+        "paragraphs": [
+          "The implementation maintains an ordered result of visited commits. If the next identifier is already present, the mapping contains a cycle. If it is not a key in parents, a link is missing. Both break the promised representation and should raise ValueError.",
+          "None is an intentional endpoint and should not be looked up as though it were a commit. This is why the loop checks head is not None. Do not silently stop at an unknown identifier: that would make incomplete or corrupt history look like a valid shorter history."
+        ]
+      },
+      {
+        "title": "Choose recovery by the state that matters first",
+        "paragraphs": [
+          "The advanced decision function returns advice strings. Its first priority is preserving uncommitted work. Next, a lost reference calls for inspecting the reflog. For a shared mistake, the modeled recommendation is revert. Only the remaining private-history case recommends inspecting reset.",
+          "These labels are a decision exercise, not commands to run blindly. “Inspect reset” is not permission to discard files, and “inspect reflog” does not promise the desired entry still exists. The central habit is to inspect status and history, preserve work, and identify whether a correction must keep shared history intact."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "{'c3': 'c2', 'c1': None}",
+        "A mapping from each modeled commit to its parent; None explicitly means no parent."
+      ],
+      [
+        "parents[head]",
+        "Look up the parent of the commit currently named by head."
+      ],
+      [
+        "while head is not None",
+        "Continue only while there is a commit to visit. is not None tests absence specifically."
+      ],
+      [
+        "head in result",
+        "Check whether this commit has already been visited; a repeated visit signals a cycle."
+      ],
+      [
+        "result.append(head)",
+        "Add the current identifier to the end of the ordered traversal before moving to its parent."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why is an unknown parent different from None?",
+        "answer": "None is the defined endpoint. An unknown identifier claims another commit exists but supplies no corresponding record, so the history is incomplete."
+      },
+      {
+        "question": "Why does the recovery exercise prioritize uncommitted work over a shared-history correction?",
+        "answer": "A correction is not useful if it destroys work you wanted to keep. Preserve that work before evaluating which history operation is appropriate."
+      }
+    ],
+    "focus": {
+      "problem": "A recent change was wrong. How do you find the earlier state and correct the mistake without losing current work?",
+      "explanation": [
+        "Each commit points back to earlier history. A branch is a name that points to a commit; following parent links lets you inspect where the current work came from.",
+        "Before choosing a recovery action, preserve uncommitted work and ask whether others already share the history. A shared correction should keep the history they rely on."
+      ],
+      "bridge": "Remember: looking up a dictionary key retrieves its value. The history model maps each commit name to its parent.",
+      "terms": [
+        [
+          "Parent",
+          "The preceding commit referenced by a commit."
+        ],
+        [
+          "Branch",
+          "A movable name pointing to a commit."
+        ],
+        [
+          "Revert",
+          "Record a new change reversing an earlier change."
+        ]
+      ],
+      "worked": "Starting at c3, look up its parent and display c2. None marks a commit with no parent. The model has one parent per commit; real merge commits can have more.",
+      "practice": "Follow parents until None. Reaching the same commit twice is a cycle, and an absent parent is broken history. In the advanced advice task, reflog means a local record of reference moves; reset means moving a branch position. Inspect before acting."
+    }
+  }
+}

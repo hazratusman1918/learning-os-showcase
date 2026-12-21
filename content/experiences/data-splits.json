@@ -1,0 +1,578 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-splits",
+  "why": "If we keep checking the same “test” score while choosing settings, is that data still an untouched check?",
+  "simple": [
+    "Plan a ten-day demand study before inspecting its final outcomes. Give each day a job and track which decisions it may influence.",
+    "A later observation can check an earlier rule only if its answer has not already guided that rule."
+  ],
+  "mentalModel": "These roles are called train, validation and test. Their purpose is to control information flow, not to enforce one universal percentage. Groups and dates must match how future predictions will be used.",
+  "takeaway": "These roles are called train, validation and test. Their purpose is to control information flow, not to enforce one universal percentage. Groups and dates must match how future predictions will be used.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "splits",
+      "These roles are called train, validation and test. Their purpose is to control information flow, not to enforce one universal percentage. Groups and dates must match how future predictions will be used."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "Validation improves but a reused test worsens; you change features again. Is one original final-test claim still justified? Answer yes or no.",
+    "reference": "The test participated in iterative selection."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-splits:prediction",
+        "data-splits:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-splits:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-splits:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-splits:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-splits:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "Start with the future",
+        "text": "Next-month forecasting requires earlier training data. New-patient deployment requires different patients across partitions, even if their rows have different IDs."
+      },
+      {
+        "title": "Assign roles before fitting",
+        "text": "For 1000 eligible rows with a 60/20/20 allocation, training gets 600 and final test gets 200. Validation receives the remaining 200."
+      },
+      {
+        "title": "Track every learned choice",
+        "text": "Training fits parameters and preprocessing. Validation chooses settings and alert thresholds. Freeze both kinds of choice before final testing."
+      },
+      {
+        "title": "Diagnose reuse",
+        "text": "If a final score suggests a new feature and you add it, that test influenced development. Preserve the history and obtain new confirmation evidence rather than call it untouched."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "How many training rows?",
+          "answer": {
+            "type": "number",
+            "value": 600
+          },
+          "options": [
+            "Use validation outcomes in fitting too.",
+            "Sixty percent fit the model."
+          ],
+          "correct": 1,
+          "explanation": "Sixty percent fit the model.",
+          "hints": [
+            "Name the decision being made, then find which partition is allowed to influence it.",
+            "Method cue: Sixty percent fit the model.",
+            "Reasoning check: Sixty percent fit the model. Expected answer: 600. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "1000 eligible rows split 60/20/20: test rows?",
+          "answer": {
+            "type": "number",
+            "value": 200
+          },
+          "options": [
+            "All unused training rows are test automatically.",
+            "Twenty percent of 1000 is 200."
+          ],
+          "correct": 1,
+          "explanation": "Twenty percent of 1000 is 200.",
+          "hints": [
+            "Name the decision being made, then find which partition is allowed to influence it.",
+            "Method cue: Twenty percent of 1000 is 200.",
+            "Reasoning check: Twenty percent of 1000 is 200. Expected answer: 200. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A team chooses its alert threshold using final-test outcomes. Can it still call the same test untouched: yes or no? Identify the decision those outcomes influenced.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "The test influenced a choice.",
+            "Thresholds are outside model development."
+          ],
+          "correct": 0,
+          "explanation": "The test influenced a choice.",
+          "hints": [
+            "Name the decision being made, then find which partition is allowed to influence it.",
+            "Method cue: The test influenced a choice.",
+            "Reasoning check: The test influenced a choice. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "For future forecasting, should training normally precede test in time? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Future records are fine if labels are removed.",
+            "That recreates the available historical information."
+          ],
+          "correct": 1,
+          "explanation": "That recreates the available historical information.",
+          "hints": [
+            "Name the decision being made, then find which partition is allowed to influence it.",
+            "Method cue: That recreates the available historical information.",
+            "Reasoning check: That recreates the available historical information. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "New-patient deployment: should one patient appear in both train and test? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Random rows guarantee independence.",
+            "Shared patient information violates the intended generalization unit."
+          ],
+          "correct": 1,
+          "explanation": "Shared patient information violates the intended generalization unit.",
+          "hints": [
+            "Name the decision being made, then find which partition is allowed to influence it.",
+            "Method cue: Shared patient information violates the intended generalization unit.",
+            "Reasoning check: Shared patient information violates the intended generalization unit. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "Validation improves but a reused test worsens; you change features again. Is one original final-test claim still justified? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "A test remains untouched by its name.",
+            "The test participated in iterative selection."
+          ],
+          "correct": 1,
+          "explanation": "The test participated in iterative selection.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The test participated in iterative selection.",
+            "Reasoning check: The test participated in iterative selection. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Baseline MAE=10, candidate MAE=8. Relative error reduction?",
+          "answer": {
+            "type": "number",
+            "value": 0.2
+          },
+          "options": [
+            "8/10 is the reduction.",
+            "(10−8)/10=.2."
+          ],
+          "correct": 1,
+          "explanation": "(10−8)/10=.2.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: (10−8)/10=.2.",
+            "Reasoning check: (10−8)/10=.2. Expected answer: 0.2. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One service-day.",
+        "Demand counted at day end, plus day and calendar facts.",
+        "Calendar and completed earlier days are known before opening.",
+        "Today’s total demand.",
+        "Today’s demand is known after closing.",
+        "Future-day targets or repeated test-score inspection can guide choices that the final score is supposed to assess."
+      ],
+      "table": {
+        "label": "Chronological role assignment",
+        "type": "Teaching table",
+        "columns": [
+          "Day IDs",
+          "Allowed use",
+          "Outcome visibility"
+        ],
+        "rows": [
+          [
+            "1–6",
+            "Learn parameters",
+            "Development"
+          ],
+          [
+            "7–8",
+            "Choose settings",
+            "Development"
+          ],
+          [
+            "9–10",
+            "Final check",
+            "After choices freeze"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each displayed row summarizes a partition of service-days; it is a role map, not a table of individual outcomes.",
+      "prediction": "Which data may choose a threshold or setting? What would change if days 9–10 influenced that choice?",
+      "experiment": "Trace the influence arrows. Learn using days 1–6, compare choices using 7–8, freeze the full pipeline, and only then open 9–10. Move a setting choice onto the final two days and explain which boundary is broken.",
+      "charts": [],
+      "diagrams": [
+        {
+          "type": "mechanism",
+          "title": "Different data roles, different decisions",
+          "caption": "Arrows show the stated sequence or allowed information flow; compare them with the accompanying records and timing rules.",
+          "frames": [
+            {
+              "description": "Different data roles, different decisions",
+              "height": 400,
+              "nodes": [
+                {
+                  "id": "n0_0",
+                  "kind": "table",
+                  "label": "TRAIN: days 1–6",
+                  "lines": [
+                    "Earlier outcomes"
+                  ],
+                  "x": 20,
+                  "y": 10,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n0_1",
+                  "kind": "state",
+                  "label": "Fit parameters",
+                  "lines": [
+                    "Fit transforms too"
+                  ],
+                  "x": 20,
+                  "y": 145,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n0_2",
+                  "kind": "state",
+                  "label": "Candidate rules",
+                  "lines": [
+                    "Pass to development"
+                  ],
+                  "x": 20,
+                  "y": 280,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n1_0",
+                  "kind": "table",
+                  "label": "VALIDATE: days 7–8",
+                  "lines": [
+                    "Development outcomes"
+                  ],
+                  "x": 220,
+                  "y": 10,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n1_1",
+                  "kind": "state",
+                  "label": "Choose settings",
+                  "lines": [
+                    "Compare candidates"
+                  ],
+                  "x": 220,
+                  "y": 145,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n1_2",
+                  "kind": "state",
+                  "label": "Freeze decisions",
+                  "lines": [
+                    "Features / threshold"
+                  ],
+                  "x": 220,
+                  "y": 280,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n2_0",
+                  "kind": "table",
+                  "label": "TEST: days 9–10",
+                  "lines": [
+                    "Later outcomes"
+                  ],
+                  "x": 420,
+                  "y": 10,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n2_1",
+                  "kind": "state",
+                  "label": "After freezing only",
+                  "lines": [
+                    "Estimate final error"
+                  ],
+                  "x": 420,
+                  "y": 145,
+                  "w": 180,
+                  "h": 95
+                },
+                {
+                  "id": "n2_2",
+                  "kind": "state",
+                  "label": "Bound the claim",
+                  "lines": [
+                    "No tuning feedback"
+                  ],
+                  "x": 420,
+                  "y": 280,
+                  "w": 180,
+                  "h": 95
+                }
+              ],
+              "edges": [
+                {
+                  "from": "n0_0",
+                  "to": "n0_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      110,
+                      105
+                    ],
+                    [
+                      110,
+                      145
+                    ]
+                  ],
+                  "labelX": 152,
+                  "labelY": 130
+                },
+                {
+                  "from": "n0_1",
+                  "to": "n0_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      110,
+                      240
+                    ],
+                    [
+                      110,
+                      280
+                    ]
+                  ],
+                  "labelX": 152,
+                  "labelY": 265
+                },
+                {
+                  "from": "n1_0",
+                  "to": "n1_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      310,
+                      105
+                    ],
+                    [
+                      310,
+                      145
+                    ]
+                  ],
+                  "labelX": 352,
+                  "labelY": 130
+                },
+                {
+                  "from": "n1_1",
+                  "to": "n1_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      310,
+                      240
+                    ],
+                    [
+                      310,
+                      280
+                    ]
+                  ],
+                  "labelX": 352,
+                  "labelY": 265
+                },
+                {
+                  "from": "n2_0",
+                  "to": "n2_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      510,
+                      105
+                    ],
+                    [
+                      510,
+                      145
+                    ]
+                  ],
+                  "labelX": 552,
+                  "labelY": 130
+                },
+                {
+                  "from": "n2_1",
+                  "to": "n2_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      510,
+                      240
+                    ],
+                    [
+                      510,
+                      280
+                    ]
+                  ],
+                  "labelX": 552,
+                  "labelY": 265
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "observation": "Training learns fitted values. Validation guides development choices. The test estimates performance after choices are fixed. Once its results cause revisions, it has supplied development information; renaming the file cannot undo that.",
+      "meaning": "These roles are called train, validation and test. Their purpose is to control information flow, not to enforce one universal percentage. Groups and dates must match how future predictions will be used.",
+      "deeper": [
+        "Percentages are examples, not prescriptions. Repeated people, near-duplicates and overlapping future outcome windows may require group or time gaps rather than a random row split."
+      ]
+    }
+  }
+}

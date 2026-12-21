@@ -1,0 +1,769 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-missing",
+  "simple": [
+    "A missing value says that a measurement is unavailable. It does not automatically mean zero. A missing exam score might mean absence, a pending result, or a data-entry failure.",
+    "isna marks missing cells. notna marks available cells. Count and inspect those records before deciding to drop or fill them."
+  ],
+  "why": "Filling an unknown score with zero changes the meaning of an average. Dropping rows can also remove an important group from an analysis.",
+  "takeaway": "Detect → investigate meaning → choose a policy → record its effect.",
+  "objectives": [
+    "Inspect missing cells and choose a defensible handling strategy.",
+    "Return rows with observed scores, leaving missing values in the source unchanged."
+  ],
+  "mentalModel": "Detect → investigate meaning → choose a policy → record its effect.",
+  "vocabulary": [
+    [
+      "NaN / NA",
+      "Markers for unavailable values; exact representation depends on dtype."
+    ],
+    [
+      "Imputation",
+      "Replacing an unavailable value with a chosen estimate."
+    ],
+    [
+      "Coverage",
+      "How much of the intended data is actually observed."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "All missing numbers should become zero.",
+      "correction": "Zero is a real measurement. Use it only when it represents the situation."
+    },
+    {
+      "belief": "Mean after dropping missing values describes everybody.",
+      "correction": "It describes observed values; missingness may be systematically related to the outcome."
+    }
+  ],
+  "depth": {
+    "detailed": "df[\"score\"].isna().sum() counts unavailable scores. df.dropna(subset=[\"score\"]) drops only rows missing that required measurement. fillna(value) returns filled data. Median filling can reduce sensitivity to extreme values but is still an assumption, not recovered truth.",
+    "technical": "Nullable Int64 supports pd.NA without converting integer values to ordinary floating-point storage. Comparing pd.NA can propagate an unknown Boolean result. Use isna rather than equality with NaN. Aggregations commonly skip missing values; report counts alongside them."
+  },
+  "worked": {
+    "filename": "pd-missing.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Sara\", \"Noor\", \"Ahmed\", \"Usman\"], \"score\": [82, None, 88, 61, None]})\nmissing = df[\"score\"].isna()\nobserved = df.dropna(subset=[\"score\"])\nprint(observed[\"name\"].tolist())",
+    "output": "['Ali', 'Noor', 'Ahmed']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Zero is a real measurement. Use it only when it represents the situation."
+      },
+      {
+        "title": "Create a table with two unavailable scores, represented as None on input.",
+        "syntax": "Create a table with two unavailable scores, represented as None on input.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "It describes observed values; missingness may be systematically related to the outcome."
+      },
+      {
+        "title": "Mark each unavailable score with True.",
+        "syntax": "Mark each unavailable score with True.",
+        "state": "Inspect df and missing. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "It describes observed values; missingness may be systematically related to the outcome."
+      },
+      {
+        "title": "For a report explicitly about observed scores, return only rows where score is available.",
+        "syntax": "For a report explicitly about observed scores, return only rows where score is available.",
+        "state": "observed has Ali, Noor and Ahmed: three records. df still contains all five, including the two gaps.",
+        "returned": "DataFrame",
+        "misunderstanding": "Zero is a real measurement. Use it only when it represents the situation.",
+        "before": "Five students exist; Sara and Usman have missing scores."
+      },
+      {
+        "title": "Inspect which records the policy kept.",
+        "syntax": "Inspect which records the policy kept.",
+        "state": "Inspect df and observed. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "It describes observed values; missingness may be systematically related to the outcome."
+      }
+    ],
+    "notice": [
+      "observed has Ali, Noor and Ahmed: three records. df still contains all five, including the two gaps.",
+      "Detect → investigate meaning → choose a policy → record its effect."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Detect → investigate meaning → choose a policy → record its effect.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create a table with two unavailable scores, represented as None on input.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  null
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Usman",
+                  null
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create a table with two unavailable scores, represented as None on input."
+        },
+        {
+          "operation": "Mark each unavailable score with True.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  null
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Usman",
+                  null
+                ]
+              ]
+            },
+            {
+              "label": "missing",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "score"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Mark each unavailable score with True."
+        },
+        {
+          "operation": "For a report explicitly about observed scores, return only rows where score is available.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  null
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Usman",
+                  null
+                ]
+              ]
+            },
+            {
+              "label": "observed",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "For a report explicitly about observed scores, return only rows where score is available."
+        },
+        {
+          "operation": "Inspect which records the policy kept.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  null
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Usman",
+                  null
+                ]
+              ]
+            },
+            {
+              "label": "observed",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Inspect which records the policy kept."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "What names survive when Sara’s score becomes a real zero?",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Sara\", \"Noor\", \"Ahmed\", \"Usman\"], \"score\": [82, 0, 88, 61, None]})\nmissing = df[\"score\"].isna()\nobserved = df.dropna(subset=[\"score\"])\nprint(observed[\"name\"].tolist())",
+    "output": "['Ali', 'Sara', 'Noor', 'Ahmed']",
+    "tests": "assert True",
+    "options": [
+      "Zero is observed data; only Usman remains missing.",
+      "dropna removes zeros and missing values equally."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Zero is observed data; only Usman remains missing.",
+      "Zero is observed data; only Usman remains missing."
+    ]
+  },
+  "implementation": {
+    "goal": "Return rows with observed scores, leaving missing values in the source unchanged.",
+    "known": [
+      "Boolean masks",
+      "Column reductions"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return rows with observed scores, leaving missing values in the source unchanged.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Limit missingness handling to the required score column.",
+      "Keep legitimate zero scores and missing optional notes.",
+      "Return the selected records."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.dropna(subset=[\"score\"]).copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [0, None, 80], \"note\": [None, \"pending\", \"ok\"]})\nbefore = df.copy()\nassert solve(df)[\"score\"].tolist() == [0.0, 80.0]\nassert df.equals(before)\nassert solve(df.iloc[:0]).empty",
+    "checks": [
+      {
+        "code": "assert solve(df)[\"score\"].tolist() == [0.0, 80.0]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]).empty",
+        "meaning": "An input with no rows must return an empty result without failing."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "First mark unavailable scores, then decide which question the remaining data can answer. For a report of recorded scores, keep observed rows and report how many were excluded."
+      },
+      {
+        "title": "Direction",
+        "text": "Limit missingness handling to the required score column."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Limit missingness handling to the required score column.\nKeep legitimate zero scores and missing optional notes.\nReturn the selected records."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    missing = df[\"score\"].isna()\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Keep zero scores. In the experiment .notna() counts available scores, and .fillna(0) substitutes an assumed zero. Compare the original mean of 40 with the filled mean of about 26.67 before accepting that policy."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return a copy with missing scores filled by the observed median. If all scores are missing, leave them missing rather than inventing a value.",
+    "known": [
+      "Boolean masks",
+      "Column reductions"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a copy with missing scores filled by the observed median. If all scores are missing, leave them missing rather than inventing a value.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Estimate the median from available scores.",
+      "Fill on a copy; an unavailable median leaves unknown values unknown."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    result = df.copy()\n    median = result[\"score\"].median()\n    result[\"score\"] = result[\"score\"].fillna(median)\n    return result",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [10., None, 100.]})\nbefore = df.copy()\nassert solve(df)[\"score\"].tolist() == [10., 55., 100.]\nassert solve(pd.DataFrame({\"score\": [float(\"nan\")]}))[\"score\"].isna().all()\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df)[\"score\"].tolist() == [10., 55., 100.]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(pd.DataFrame({\"score\": [float(\"nan\")]}))[\"score\"].isna().all()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Detect → investigate meaning → choose a policy → record its effect."
+      },
+      {
+        "title": "Direction",
+        "text": "Estimate the median from available scores."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Estimate the median from available scores.\nFill on a copy; an unavailable median leaves unknown values unknown."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    result = df.copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Filling an unknown score with zero changes the meaning of an average. Dropping rows can also remove an important group from an analysis. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Count coverage",
+      "question": "notna() marks observed values. Summing a Boolean mask counts its True entries. fillna(0) replaces gaps with an assumed zero. To see the means, add print(df[\"score\"].mean()) and print(filled.mean()). Compare the mean before and after filling. What assumption did filling introduce?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"score\": [0, None, 80]})\nprint(int(df[\"score\"].isna().sum()))\nprint(int(df[\"score\"].notna().sum()))\nfilled = df[\"score\"].fillna(0)",
+      "tests": "assert df[\"score\"].mean() == 40\nassert filled.mean() != df[\"score\"].mean()"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df.dropna()\ndf = pd.DataFrame({\"score\": [0, None, 80], \"note\": [None, \"pending\", \"ok\"]})\nprint(solve(df)[\"score\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df.dropna()",
+    "observedOutput": "[80.0]",
+    "prompt": "A valid zero score disappeared because an optional note was missing. Which default is too broad?",
+    "explanation": "dropna() considers all columns. Use subset=[\"score\"] when only score is required."
+  },
+  "reflection": "Describe two possible meanings of a missing score and how they could lead to different policies.",
+  "reflectionChecks": [
+    "Inspect missing cells and choose a defensible handling strategy.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Before filling missing values, what matters most?",
+    "options": [
+      "Removing every warning.",
+      "Understanding what the missingness represents.",
+      "Choosing the shortest method chain."
+    ],
+    "correct": 1,
+    "explanation": "Understanding what the missingness represents."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/missing_data.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why might dropping missing rows bias a report?",
+    "reference": "Missingness may be more common in particular groups. Dropping them changes who the report represents; report coverage and investigate the cause."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Sara has no recorded exam score. That could mean an absent student, a pending result or a failed import; it does not tell us she scored zero.",
+      "explanation": [
+        "First mark unavailable scores, then decide which question the remaining data can answer. For a report of recorded scores, keep observed rows and report how many were excluded.",
+        "Dropping removes records and can hide a group of students. Filling supplies an assumed value and can distort an average. Neither recovers the unknown score. Keep the raw table for comparison."
+      ],
+      "bridge": "Remember Boolean masks: each True marks a matching row. .isna() produces True where a value is missing.",
+      "terms": [
+        [
+          "Missing value",
+          "A marker that no usable value is available."
+        ],
+        [
+          "Observed value",
+          "A value actually present, including a legitimate zero."
+        ],
+        [
+          "Policy",
+          "A stated rule for choosing records or replacement values."
+        ]
+      ],
+      "worked": "Build a report containing only recorded scores. .isna() reveals the gaps; .dropna(subset=[\"score\"]) returns rows with a score. subset limits the decision to that column, so an unrelated missing note would not remove a student.",
+      "practice": "Keep zero scores. In the experiment .notna() counts available scores, and .fillna(0) substitutes an assumed zero. Compare the original mean of 40 with the filled mean of about 26.67 before accepting that policy.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "Five students exist; Sara and Usman have missing scores.",
+          "operation": "observed = df.dropna(subset=[\"score\"])",
+          "result": "observed has Ali, Noor and Ahmed: three records. df still contains all five, including the two gaps.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Sara",
+                  null
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Usman",
+                  null
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "observed",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Noor",
+                  88
+                ],
+                [
+                  "Ahmed",
+                  61
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        },
+        {
+          "title": "Dropping versus filling is a decision",
+          "explanation": "Here 0 is a real score and the middle score is unknown. Filling with zero asserts something we did not observe.",
+          "operation": "df[\"score\"].fillna(0)",
+          "result": "Observed mean: (0 + 80) ÷ 2 = 40. Filled mean: (0 + 0 + 80) ÷ 3 ≈ 26.67. Neither reveals the unknown score.",
+          "tables": [
+            {
+              "label": "Before",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  0
+                ],
+                [
+                  null
+                ],
+                [
+                  80
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                1
+              ]
+            },
+            {
+              "label": "After · assumed replacement",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  0
+                ],
+                [
+                  0
+                ],
+                [
+                  80
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

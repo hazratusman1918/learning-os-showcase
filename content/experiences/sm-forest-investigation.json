@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-forest-investigation",
+  "why": "Can varied trees counter the sensitivity of a single tree?",
+  "simple": [
+    "Different training views can produce different trees and errors.",
+    "Combine their predictions, then inspect whether stability and held-aside performance actually improved."
+  ],
+  "mentalModel": "Training data → varied samples/features → different trees → individual predictions → aggregation → decision.",
+  "takeaway": "Diversity can reduce some instability, but identical errors and poor features survive aggregation.",
+  "objectives": [
+    "Explain instability before defining an ensemble.",
+    "Inspect repeated/omitted bootstrap rows and separate per-split candidate features.",
+    "Trace several fitted trees and reconcile disagreement with the aggregate.",
+    "Compare one tree and forests under a controlled row perturbation.",
+    "Implement sampling and aggregation, then connect them to real offline RandomForestClassifier.",
+    "Investigate a changed feature relationship and retrieve the reasoning later."
+  ],
+  "vocabulary": [
+    [
+      "Ensemble",
+      "Several fitted learners whose outputs are combined."
+    ],
+    [
+      "Bootstrap sample",
+      "Repeated draws with replacement from training rows."
+    ]
+  ],
+  "sources": [
+    "Original synthetic components and deterministic teaching forest.",
+    "Locally bundled scikit-learn 1.6.1, verified by executable ensemble checks."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Recall variation, aggregation, stability and the limits of shared errors.",
+    "reference": "Row sampling and split-feature sampling are distinct; sklearn averages tree class probabilities."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-forest-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-forest-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-forest-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-forest-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-forest-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "forest",
+    "status": "canonical",
+    "lessonNumber": 5,
+    "forestPrimer": true,
+    "question": "Can many varied trees make a more stable decision than one sensitive tree?",
+    "stages": {
+      "question": {
+        "title": "One changed label, a different decision",
+        "text": "Start with two nearly identical training collections. Observe the single-tree decision before opening the ensemble explanation."
+      },
+      "mechanism": {
+        "title": "Two distinct sources of variation",
+        "text": "First draw rows with replacement. Then restrict candidate features afresh at each split. Inspect what each fitted tree actually received and predicted."
+      },
+      "experiment": {
+        "title": "Forest Laboratory",
+        "text": "Predict, change, observe and explain. Twenty-eight synthetic training components supply the samples; twelve held-aside components supply queries and evaluation. Features x=heat, z=vibration and w=pressure are measured before the later inspection label."
+      },
+      "diagnosis": {
+        "title": "Stability is earned, not guaranteed by tree count",
+        "text": "Compare the controlled one-row perturbation and a collection of identical trees. Separate changed individual decisions from the aggregate, and stability from accuracy."
+      },
+      "code": {
+        "title": "Build varied samples and combine votes",
+        "text": "Use the supplied reproducible draw rule; implement sampling with replacement and aggregation across queries. You do not need to build recursive trees or an optimized forest."
+      },
+      "library": {
+        "title": "Inspect the real fitted ensemble",
+        "text": "Only after the sampling and aggregation checks, use the bundled RandomForestClassifier. Inspect estimators_, samples, leaf proportions and the mean behind predict_proba and predict."
+      },
+      "independent": {
+        "title": "A changed process and a different shared error",
+        "text": "Now x is load, z is seal wear and w is cooling response, all 0–10 indices measured before inspection. The useful relationship and the unusual training observation changed. Compare one tree and multiple trees, all versus fewer candidate features, inspect at least three individual trees and diagnose held-aside mistakes. Choose bounded settings and justify what extra evidence would change your mind. These twelve repeatedly inspected rows are development data, not an untouched final test."
+      },
+      "retrieval": {
+        "title": "Retrieve why variation and aggregation work together",
+        "text": "Use these changed examples from memory. Guided help remains practice; the existing independent-evidence rules and review delay still determine Demonstrated and Retained status."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "Several individual trees change their answer after one training label changes, but the forest answer stays the same. What does this establish?",
+        "options": [
+          "The aggregate resisted this particular perturbation, not every possible error",
+          "The forest cannot overfit",
+          "No individual tree changed"
+        ],
+        "correct": 0,
+        "explanation": "Aggregate stability is a measured result for a particular change."
+      },
+      {
+        "prompt": "Fifteen identical trees all misclassify a component. What does voting accomplish?",
+        "options": [
+          "Fifteen copies guarantee accuracy",
+          "It repeats the shared mistake",
+          "It automatically finds a new feature"
+        ],
+        "correct": 1,
+        "explanation": "Perfectly shared errors are not canceled by aggregation."
+      },
+      {
+        "prompt": "Why separate bootstrap and max_features experiments?",
+        "options": [
+          "They both choose one permanent feature list per tree",
+          "One varies sampled rows; the other varies candidate features at individual splits",
+          "They only change plot colors"
+        ],
+        "correct": 1,
+        "explanation": "These are distinct sources of diversity."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "Which evidence should guide the changed-case setting?",
+        "options": [
+          "Copy the guided seed and assume its accuracy transfers",
+          "Compare held-aside errors, sensitivity and individual disagreement under the changed features",
+          "Choose the most trees regardless of results"
+        ],
+        "correct": 1,
+        "explanation": "More trees is not a substitute for evaluating the new problem."
+      },
+      {
+        "prompt": "All trees fail on the same type of component. What is a useful next action?",
+        "options": [
+          "Inspect available features, labels and shared splits before adding copies",
+          "Declare their unanimous answer certain",
+          "Fit on held-aside labels and report their score as unseen"
+        ],
+        "correct": 0,
+        "explanation": "Missing information and shared bias can survive aggregation."
+      },
+      {
+        "prompt": "The teaching hard vote and library prediction differ. What should you inspect?",
+        "options": [
+          "Only tree count",
+          "Exact fitted trees and mean leaf class fractions versus hard class votes",
+          "Whether the query has a label that can replace the output"
+        ],
+        "correct": 1,
+        "explanation": "Different algorithms and aggregation rules can produce different decisions."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Six training rows are drawn six times with replacement. Can one row appear three times?",
+        "options": [
+          "Yes; some other rows may be omitted",
+          "No; it is always a permutation",
+          "Only validation rows can repeat"
+        ],
+        "correct": 0,
+        "explanation": "Replacement permits repeats and omissions."
+      },
+      {
+        "prompt": "Seven tree predictions contain four class-1 and three class-0 labels. What is the teaching hard vote?",
+        "options": [
+          "Class 0",
+          "Class 1",
+          "No decision"
+        ],
+        "correct": 1,
+        "explanation": "Four is the majority."
+      },
+      {
+        "prompt": "Why should trees not all be identical?",
+        "options": [
+          "Different useful errors can offset; identical errors repeat",
+          "Identical errors cancel automatically",
+          "Randomness guarantees every tree improves"
+        ],
+        "correct": 0,
+        "explanation": "Diversity can help without guaranteeing improvement."
+      },
+      {
+        "prompt": "If every tree makes the same mistake, does adding twenty copies fix it?",
+        "options": [
+          "Yes",
+          "No; the shared mistake remains",
+          "Only if the copies are renamed"
+        ],
+        "correct": 1,
+        "explanation": "Aggregation cannot create missing information."
+      },
+      {
+        "prompt": "Row sampling differs from feature randomness because…",
+        "options": [
+          "Rows determine training examples; feature subsets constrain candidate questions at each split",
+          "One feature subset is permanently assigned to each tree",
+          "Both alter the query’s true label"
+        ],
+        "correct": 0,
+        "explanation": "Candidate feature selection occurs as splits are considered."
+      },
+      {
+        "prompt": "Why can a forest be more stable than one tree?",
+        "options": [
+          "A changed detail need not move enough individual predictions to change the aggregate",
+          "Every tree becomes shallow automatically",
+          "Its predictions ignore training data"
+        ],
+        "correct": 0,
+        "explanation": "Aggregation can damp some individual sensitivity."
+      },
+      {
+        "prompt": "Why is a large forest harder to interpret?",
+        "options": [
+          "A prediction combines many different rules and paths",
+          "Individual trees stop existing",
+          "The features have no names"
+        ],
+        "correct": 0,
+        "explanation": "Inspecting one path does not explain the entire ensemble."
+      },
+      {
+        "prompt": "What does RandomForestClassifier.fit produce?",
+        "options": [
+          "Stored nearest neighbors only",
+          "A collection of fitted Decision Trees in estimators_",
+          "A single sigmoid coefficient"
+        ],
+        "correct": 1,
+        "explanation": "Inspect the actual fitted estimators."
+      },
+      {
+        "prompt": "Three leaf FAIL fractions are 0.6,0.6,0.0. What does sklearn average?",
+        "options": [
+          "The fractions: mean 0.4, favoring class 0",
+          "Only hard labels: two class-1 votes must win",
+          "A guaranteed real-world probability"
+        ],
+        "correct": 0,
+        "explanation": "Soft averaging can differ from hard voting; calibration is separate."
+      },
+      {
+        "prompt": "Does increasing tree count solve a missing important measurement?",
+        "options": [
+          "Always",
+          "No; all trees may share the same information gap",
+          "Only if the seed changes"
+        ],
+        "correct": 1,
+        "explanation": "Poor features cannot be rescued merely by adding trees."
+      }
+    ],
+    "hints": [
+      "Hold the query, depth and seed fixed while changing just one source of variation. Compare the individual votes and the aggregate separately.",
+      "A repeated sample ID means another training draw, not another original component. Omitted rows did not fit that tree.",
+      "Inspect candidate lists at two different nodes in one tree. Feature subsampling is per split, while bootstrap samples belong to trees.",
+      "For code, carry the supplied generator state across draws; transpose the tree-by-query vote table to aggregate one query at a time."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement bootstrap_indices(n,seed) using the supplied draw rule, preserving repeated draws. Implement aggregate_votes(per_tree) returning ordered majority labels and FAIL fractions, with class-0 ties, input validation and no mutation.",
+        "starter": "# Supplied reproducible draw rule. You do not need to derive this generator.\ndef draw_index(n, state):\n    state = (1664525 * state + 1013904223) % (2**32)\n    return int(state / (2**32) * n), state\n\n# Draw n indices in 0..n-1. Call supplied draw_index n times, carrying state.\n# Keep duplicates and order. Same n/seed must produce the same result.\n# Reject noninteger or nonpositive n with ValueError.\ndef bootstrap_indices(n, seed):\n    return []\n\n# per_tree is a rectangular list: each tree contributes one label per query.\n# Return (list_of_majority_labels, list_of_FAIL_vote_fractions), query order kept.\n# Equal counts -> class 0. Preserve inputs. Reject empty/ragged/nonbinary input.\ndef aggregate_votes(per_tree):\n    return [], []\n\nprint('Six draws:', bootstrap_indices(6,1))\nprint('Two queries:', aggregate_votes([[1,0],[0,0],[1,1]]))\n",
+        "solution": "# Supplied reproducible draw rule. You do not need to derive this generator.\ndef draw_index(n, state):\n    state = (1664525 * state + 1013904223) % (2**32)\n    return int(state / (2**32) * n), state\n\ndef bootstrap_indices(n, seed):\n    if not isinstance(n,int) or n < 1:\n        raise ValueError('Positive training size required')\n    state, indices = seed % (2**32), []\n    for _ in range(n):\n        index, state = draw_index(n, state)\n        indices.append(index)  # Keep repeats: sampling is WITH replacement.\n    return indices\n\ndef aggregate_votes(per_tree):\n    if not per_tree or not per_tree[0] or any(len(t)!=len(per_tree[0]) for t in per_tree):\n        raise ValueError('Use a nonempty rectangular table: one row per tree')\n    if any(v not in (0,1) for t in per_tree for v in t):\n        raise ValueError('Binary votes required')\n    proportions = [sum(column)/len(per_tree) for column in zip(*per_tree)]\n    labels = [int(p > .5) for p in proportions]  # Equal votes -> class 0.\n    return labels, proportions\n\nprint('Six draws:', bootstrap_indices(6,1))\nprint('Two queries:', aggregate_votes([[1,0],[0,0],[1,1]]))\n",
+        "tests": "import copy, math\nassert bootstrap_indices(6,1)==[1,2,3,4,0,2], 'Keep the carried state, repeat draws, and preserve order.'\nassert bootstrap_indices(6,2)==[1,2,1,4,4,0]\nassert bootstrap_indices(1,3)==[0]\nassert bootstrap_indices(12,7)==bootstrap_indices(12,7)\nassert len(bootstrap_indices(12,7))==12 and all(0<=i<12 for i in bootstrap_indices(12,7))\nfor n in [0,-1,1.5]:\n    try: bootstrap_indices(n,1)\n    except ValueError: pass\n    else: assert False, 'Reject invalid sample sizes.'\nvotes=[[1,0,1],[0,0,1],[1,1,0]]; before=copy.deepcopy(votes)\n_vote_labels,_vote_proportions=aggregate_votes(votes)\nassert _vote_labels==[1,0,1] and all(math.isclose(a,b) for a,b in zip(_vote_proportions,[2/3,1/3,2/3]))\nassert votes==before\nassert aggregate_votes([[0,1],[1,0]])==([0,0],[.5,.5]), 'Resolve ties to class 0.'\nassert aggregate_votes([[0,1]])==([0,1],[0,1])\nfor bad in [[],[[]],[[0],[0,1]],[[2]]]:\n    try: aggregate_votes(bad)\n    except ValueError: pass\n    else: assert False, 'Reject empty, ragged or nonbinary votes.'\n"
+      },
+      "library": {
+        "goal": "Run and inspect the real local forest with saved count/depth/features/bootstrap/seed. Compare individual labels and leaf fractions with their mean, predict_proba and predict. Fit training rows only.",
+        "starter": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n\ntraining = [r for r in rows if r['split'] == 'train']\nX = np.array([[r['x'],r['z'],r['w']] for r in training])\ny = np.array([r['y'] for r in training])\nquery = np.array([[selected['x'],selected['z'],selected['w']]])\nmodel = RandomForestClassifier(n_estimators=settings['count'], max_depth=settings['depth'],\n    max_features=settings['maxFeatures'], bootstrap=settings['bootstrap'],\n    random_state=settings['seed'], n_jobs=1).fit(X,y)\ntree_labels = [int(t.predict(query)[0]) for t in model.estimators_]\ntree_probabilities = np.array([t.predict_proba(query)[0] for t in model.estimators_])\nmean_probabilities = tree_probabilities.mean(axis=0)\nprobabilities = model.predict_proba(query)[0]\nprediction = int(model.predict(query)[0])\nprint('Individual classes:', tree_labels)\nprint('Individual FAIL fractions:', tree_probabilities[:,1])\nprint('Hard FAIL vote fraction:', sum(tree_labels)/len(tree_labels))\nprint('Mean probability vector:', mean_probabilities, 'classes:', model.classes_)\nprint('Library probability vector:', probabilities, 'decision:', prediction)\nfor i,tree in enumerate(model.estimators_[:3]):\n    sample = model.estimators_samples_[i]\n    print('Tree',i+1,'drawn row IDs:', [training[j]['id'] for j in sample])\n    print('Unique rows:',len(set(sample)),'nodes:',tree.tree_.node_count,'depth:',tree.get_depth())\n    print('Chosen split feature positions:',tree.tree_.feature[tree.tree_.feature>=0])\nprint('Chosen split features are inspectable; candidate subsets are not exposed by this array.')\nprint('The library averages leaf proportions; our visual model counts hard classes.')\n",
+        "solution": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n\ntraining = [r for r in rows if r['split'] == 'train']\nX = np.array([[r['x'],r['z'],r['w']] for r in training])\ny = np.array([r['y'] for r in training])\nquery = np.array([[selected['x'],selected['z'],selected['w']]])\nmodel = RandomForestClassifier(n_estimators=settings['count'], max_depth=settings['depth'],\n    max_features=settings['maxFeatures'], bootstrap=settings['bootstrap'],\n    random_state=settings['seed'], n_jobs=1).fit(X,y)\ntree_labels = [int(t.predict(query)[0]) for t in model.estimators_]\ntree_probabilities = np.array([t.predict_proba(query)[0] for t in model.estimators_])\nmean_probabilities = tree_probabilities.mean(axis=0)\nprobabilities = model.predict_proba(query)[0]\nprediction = int(model.predict(query)[0])\nprint('Individual classes:', tree_labels)\nprint('Individual FAIL fractions:', tree_probabilities[:,1])\nprint('Hard FAIL vote fraction:', sum(tree_labels)/len(tree_labels))\nprint('Mean probability vector:', mean_probabilities, 'classes:', model.classes_)\nprint('Library probability vector:', probabilities, 'decision:', prediction)\nfor i,tree in enumerate(model.estimators_[:3]):\n    sample = model.estimators_samples_[i]\n    print('Tree',i+1,'drawn row IDs:', [training[j]['id'] for j in sample])\n    print('Unique rows:',len(set(sample)),'nodes:',tree.tree_.node_count,'depth:',tree.get_depth())\n    print('Chosen split feature positions:',tree.tree_.feature[tree.tree_.feature>=0])\nprint('Chosen split features are inspectable; candidate subsets are not exposed by this array.')\nprint('The library averages leaf proportions; our visual model counts hard classes.')\n",
+        "tests": "import numpy as np\nfrom sklearn.ensemble import RandomForestClassifier as _RF\ntrain=[r for r in rows if r['split']=='train']\nassert [r['id'] for r in training]==[r['id'] for r in train], 'Fit training rows only.'\nexpected=_RF(n_estimators=settings['count'],max_depth=settings['depth'],max_features=settings['maxFeatures'],bootstrap=settings['bootstrap'],random_state=settings['seed'],n_jobs=1).fit([[r['x'],r['z'],r['w']] for r in train],[r['y'] for r in train])\nassert len(model.estimators_)==settings['count']\nfor a,b in zip(model.estimators_,expected.estimators_):\n    assert np.array_equal(a.tree_.feature,b.tree_.feature) and np.allclose(a.tree_.threshold,b.tree_.threshold)\nassert np.allclose(probabilities,tree_probabilities.mean(axis=0))\nassert np.allclose(probabilities,expected.predict_proba(query)[0])\nassert prediction==model.classes_[np.argmax(probabilities)]\nassert all(len(ix)==len(train) and all(0<=j<len(train) for j in ix) for ix in model.estimators_samples_)\nassert np.allclose(np.mean([[.49,.51],[.49,.51],[1,0]],axis=0),[.66,.34]), 'Soft averaging is not a majority of hard labels.'\n"
+      },
+      "independent": {
+        "goal": "Reproduce sampling and hard votes, fit only training rows using your saved settings, and implement aggregate_probabilities for trees × queries × classes. Compare mean fractions and labels with the actual library ensemble; preserve inputs and deterministic ties. Use your investigation to justify the model; library trees need not match the teaching trees.",
+        "starter": "# Supplied reproducible draw rule. You do not need to derive this generator.\ndef draw_index(n, state):\n    state = (1664525 * state + 1013904223) % (2**32)\n    return int(state / (2**32) * n), state\n\nimport numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n\n# Reproduce deterministic sampling and hard-vote aggregation contracts.\ndef bootstrap_indices(n,seed):\n    raise NotImplementedError('Keep repeats and draw order')\n\ndef aggregate_votes(per_tree):\n    raise NotImplementedError('Aggregate each query; preserve inputs and tie rule')\n\n# Fit only training rows. Use saved count, depth, maxFeatures, bootstrap, seed;\n# n_jobs=1. Feature order is x,z,w. Do not let held-aside rows train trees.\ndef fit_training(rows,settings):\n    raise NotImplementedError('Build the chosen bounded ensemble')\n\n# Input: trees × queries × two class fractions. Return mean vectors and labels.\n# Class order is [0,1]. Equal means -> 0. Preserve query order and inputs.\ndef aggregate_probabilities(per_tree):\n    raise NotImplementedError('Average probability vectors, not hard labels')\n\nmodel=fit_training(rows,settings)\nvalidation=[r for r in rows if r['split']=='validation']\nXv=[[r['x'],r['z'],r['w']] for r in validation]\nindividual=[t.predict_proba(Xv).tolist() for t in model.estimators_]\nprobabilities,labels=aggregate_probabilities(individual)\nfor r,p,y in zip(validation,probabilities,labels): print(r['id'],p,y,'actual',r['y'])\n",
+        "solution": "# Supplied reproducible draw rule. You do not need to derive this generator.\ndef draw_index(n, state):\n    state = (1664525 * state + 1013904223) % (2**32)\n    return int(state / (2**32) * n), state\n\ndef bootstrap_indices(n, seed):\n    if not isinstance(n,int) or n < 1:\n        raise ValueError('Positive training size required')\n    state, indices = seed % (2**32), []\n    for _ in range(n):\n        index, state = draw_index(n, state)\n        indices.append(index)  # Keep repeats: sampling is WITH replacement.\n    return indices\n\ndef aggregate_votes(per_tree):\n    if not per_tree or not per_tree[0] or any(len(t)!=len(per_tree[0]) for t in per_tree):\n        raise ValueError('Use a nonempty rectangular table: one row per tree')\n    if any(v not in (0,1) for t in per_tree for v in t):\n        raise ValueError('Binary votes required')\n    proportions = [sum(column)/len(per_tree) for column in zip(*per_tree)]\n    labels = [int(p > .5) for p in proportions]  # Equal votes -> class 0.\n    return labels, proportions\n\nimport numpy as np\nfrom sklearn.ensemble import RandomForestClassifier\n\ndef fit_training(rows, settings):\n    train=[r for r in rows if r['split']=='train']\n    return RandomForestClassifier(n_estimators=settings['count'],max_depth=settings['depth'],\n        max_features=settings['maxFeatures'],bootstrap=settings['bootstrap'],\n        random_state=settings['seed'],n_jobs=1).fit(\n        [[r['x'],r['z'],r['w']] for r in train],[r['y'] for r in train])\n\ndef aggregate_probabilities(per_tree):\n    # Input shape: trees × queries × [PASS fraction, FAIL fraction].\n    mean=np.mean(np.array(per_tree),axis=0)\n    labels=np.argmax(mean,axis=1).tolist()  # First class wins exact ties.\n    return mean.tolist(), labels\n\nmodel=fit_training(rows,settings)\nvalidation=[r for r in rows if r['split']=='validation']\nXv=[[r['x'],r['z'],r['w']] for r in validation]\nindividual=[t.predict_proba(Xv).tolist() for t in model.estimators_]\nprobabilities, labels=aggregate_probabilities(individual)\nfor row,p,y in zip(validation,probabilities,labels):\n    print(row['id'],'mean FAIL fraction',round(p[1],3),'decision',y,'actual',row['y'])\nprint('Settings:',settings)\nprint('Compare this library result with your teaching hard-vote result; the exact trees and aggregation differ.')\n",
+        "tests": "import copy, math\nassert bootstrap_indices(6,1)==[1,2,3,4,0,2], 'Keep the carried state, repeat draws, and preserve order.'\nassert bootstrap_indices(6,2)==[1,2,1,4,4,0]\nassert bootstrap_indices(1,3)==[0]\nassert bootstrap_indices(12,7)==bootstrap_indices(12,7)\nassert len(bootstrap_indices(12,7))==12 and all(0<=i<12 for i in bootstrap_indices(12,7))\nfor n in [0,-1,1.5]:\n    try: bootstrap_indices(n,1)\n    except ValueError: pass\n    else: assert False, 'Reject invalid sample sizes.'\nvotes=[[1,0,1],[0,0,1],[1,1,0]]; before=copy.deepcopy(votes)\n_vote_labels,_vote_proportions=aggregate_votes(votes)\nassert _vote_labels==[1,0,1] and all(math.isclose(a,b) for a,b in zip(_vote_proportions,[2/3,1/3,2/3]))\nassert votes==before\nassert aggregate_votes([[0,1],[1,0]])==([0,0],[.5,.5]), 'Resolve ties to class 0.'\nassert aggregate_votes([[0,1]])==([0,1],[0,1])\nfor bad in [[],[[]],[[0],[0,1]],[[2]]]:\n    try: aggregate_votes(bad)\n    except ValueError: pass\n    else: assert False, 'Reject empty, ragged or nonbinary votes.'\n\nimport numpy as np\nfrom sklearn.ensemble import RandomForestClassifier as _RF\nsample=[[[.49,.51],[.1,.9]],[[.49,.51],[.9,.1]],[[1,0],[.5,.5]]]\nbefore=copy.deepcopy(sample)\np,decisions=aggregate_probabilities(sample)\nassert np.allclose(p,[[.66,.34],[.5,.5]]) and decisions==[0,0]\nassert sample==before\ntrain=[r for r in rows if r['split']=='train']\nexpected=_RF(n_estimators=settings['count'],max_depth=settings['depth'],max_features=settings['maxFeatures'],bootstrap=settings['bootstrap'],random_state=settings['seed'],n_jobs=1).fit([[r['x'],r['z'],r['w']] for r in train],[r['y'] for r in train])\nchanged=copy.deepcopy(rows)\nfor r in changed:\n    if r['split']=='validation': r.update(x=999,z=-999,w=999,y=1-r['y'])\nsecond=fit_training(changed,settings)\nassert len(model.estimators_)==settings['count']\nfor a,b,c in zip(model.estimators_,expected.estimators_,second.estimators_):\n    assert np.array_equal(a.tree_.feature,b.tree_.feature) and np.array_equal(c.tree_.feature,b.tree_.feature), 'Held-aside rows must not train the forest.'\n    assert np.allclose(a.tree_.threshold,b.tree_.threshold) and np.allclose(c.tree_.threshold,b.tree_.threshold)\nassert np.allclose(probabilities,expected.predict_proba(Xv))\nassert np.array_equal(labels,expected.predict(Xv))\n"
+      }
+    }
+  }
+}

@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-boost-investigation",
+  "why": "Can successive small corrections improve what the current model is still getting wrong?",
+  "simple": [
+    "Start with a training mean; inspect actual minus current predictions.",
+    "Fit a small tree to those remaining errors, add a scaled correction, and repeat."
+  ],
+  "mentalModel": "Baseline → residual → correction learner → scaled addition → new residual → repeat.",
+  "takeaway": "Boosting adds dependent corrections. Learning rate, stage count and tree complexity must be evaluated together.",
+  "objectives": [
+    "Explain sequential correction before defining boosting.",
+    "Calculate a training-only mean, residuals and additive updates.",
+    "Trace one observation through every contribution.",
+    "Compare learning rate, stage count and depth using actual held-aside losses.",
+    "Diagnose noise fitting and overly aggressive corrections.",
+    "Implement the forward mechanism before real offline GradientBoostingRegressor."
+  ],
+  "vocabulary": [
+    [
+      "Correction learner",
+      "A small model of the current remaining errors."
+    ]
+  ],
+  "sources": [
+    "Original synthetic batch data and bounded squared-error teaching trees.",
+    "Bundled scikit-learn 1.6.1; staged additive identity verified by executable checks."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Reconstruct a prediction from a mean and sequential corrections.",
+    "reference": "Fit each new squared-error tree to current training residuals; add rate times its output, retaining earlier trees."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-boost-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-boost-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-boost-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-boost-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-boost-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "boost",
+    "status": "canonical",
+    "lessonNumber": 6,
+    "boostPrimer": true,
+    "question": "Can successive small models focus on what the current model is still getting wrong?",
+    "stages": {
+      "question": {
+        "title": "What remains wrong after one constant prediction?",
+        "text": "Begin with a small numerical-output dataset, its mean prediction and visible errors. Open the Algorithm Primer after inspecting that pattern."
+      },
+      "mechanism": {
+        "title": "Learn the errors, then add a correction",
+        "text": "The lab now uses 24 training batches and 12 held-aside batches. Input x is measured before the output y. Inspect the training-only mean, one residual-target tree and its scaled update."
+      },
+      "experiment": {
+        "title": "Sequential Correction Laboratory",
+        "text": "Predict, change, observe and explain. Step through the saved model from stage 0; select any batch to see how each tree contributes. Only training rows fit the baseline and correction trees."
+      },
+      "diagnosis": {
+        "title": "When correcting more becomes less useful",
+        "text": "Distinguish repeatable remaining structure from an unusual training output. Inspect actual training and held-aside loss, then compare an excessive step size with smaller corrections."
+      },
+      "code": {
+        "title": "Implement the additive mechanism",
+        "text": "Start with a mean, compute residuals, apply scaled corrections and retain earlier contributions. You do not need to implement a production optimizer or recursive tree builder."
+      },
+      "library": {
+        "title": "Inspect sklearn one fitted stage at a time",
+        "text": "After mechanism checks, use the offline GradientBoostingRegressor. Verify the baseline plus each scaled tree against staged_predict and the final predict result."
+      },
+      "independent": {
+        "title": "A different residual pattern and unusual batch",
+        "text": "Now x is cooling duration and y is measured strength after cooling. The target relationship, noise and difficult location differ. Establish a baseline, inspect residuals, compare rates and stage counts, control depth and justify a model. Repeatedly inspected held-aside rows are development data, not a final untouched test."
+      },
+      "retrieval": {
+        "title": "Rebuild the reasoning from memory",
+        "text": "Use changed values and contexts. Guided help remains practice; existing independent evidence and delay rules determine Demonstrated and Retained status."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "Training loss falls between stages 10 and 30 while held-aside loss rises. What should you inspect?",
+        "options": [
+          "Whether later trees isolate unusual training residuals and worsen nearby predictions",
+          "Whether held-aside labels can be added to training for an unbiased test",
+          "Only the number of trees"
+        ],
+        "correct": 0,
+        "explanation": "Smaller training residuals are not automatically repeatable structure."
+      },
+      {
+        "prompt": "A rate 2.4 update reverses residual signs and raises training loss. What happened?",
+        "options": [
+          "The correction was scaled too aggressively",
+          "Earlier trees were removed",
+          "A smaller rate always solves every problem"
+        ],
+        "correct": 0,
+        "explanation": "An excessive step can overshoot; compare rate and stage count together."
+      },
+      {
+        "prompt": "Is a small rate with one tree necessarily better than a larger rate?",
+        "options": [
+          "Yes, smaller is always safer and more accurate",
+          "No; it can leave useful structure underfit without enough stages",
+          "Rate does not change predictions"
+        ],
+        "correct": 1,
+        "explanation": "Correction size and number of corrections interact."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "Before choosing settings for cooling duration, what should you establish?",
+        "options": [
+          "Copy the guided prediction curve",
+          "The new training mean and residual structure",
+          "The held-aside target mean as the fitted baseline"
+        ],
+        "correct": 1,
+        "explanation": "Start from the new data, with held-aside labels excluded from fitting."
+      },
+      {
+        "prompt": "The later trees fit an isolated low training output. What evidence would support stopping earlier?",
+        "options": [
+          "Lower held-aside error at an earlier stage and no repeatable local pattern",
+          "Lower training error alone",
+          "A larger ensemble always wins"
+        ],
+        "correct": 0,
+        "explanation": "Compare development behavior and inspect the difficult neighborhood."
+      },
+      {
+        "prompt": "Why can the second tree change when learning rate changes?",
+        "options": [
+          "It receives residuals left after a differently scaled first update",
+          "It always receives the original y unchanged",
+          "The first tree is deleted"
+        ],
+        "correct": 0,
+        "explanation": "Learners depend on prior predictions."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "The current prediction is 9 and actual output 14. What target does a squared-error correction learner see here?",
+        "options": [
+          "14",
+          "5",
+          "−5"
+        ],
+        "correct": 1,
+        "explanation": "The residual is 14−9=5."
+      },
+      {
+        "prompt": "Current prediction 12, correction −6, rate 0.25: what is next?",
+        "options": [
+          "10.5",
+          "6",
+          "13.5"
+        ],
+        "correct": 0,
+        "explanation": "Add 0.25×−6 to 12."
+      },
+      {
+        "prompt": "Why do later boosting trees depend on earlier ones?",
+        "options": [
+          "They learn the errors remaining after earlier contributions",
+          "They must use identical samples",
+          "They replace the first tree"
+        ],
+        "correct": 0,
+        "explanation": "Residual targets change after each update."
+      },
+      {
+        "prompt": "How is this different from a Random Forest?",
+        "options": [
+          "Boosting fits sequential corrections; a forest aggregates varied independent trees",
+          "Both are just majority votes",
+          "Forests also fit each new tree to the previous forest residuals"
+        ],
+        "correct": 0,
+        "explanation": "The dependency between learners is different."
+      },
+      {
+        "prompt": "What does learning rate control?",
+        "options": [
+          "How much each correction changes the ensemble",
+          "How many labels are available",
+          "The train/validation split"
+        ],
+        "correct": 0,
+        "explanation": "It multiplies each learner output."
+      },
+      {
+        "prompt": "Baseline 8 and scaled contributions 2,−1,3 give what prediction?",
+        "options": [
+          "12",
+          "3",
+          "8"
+        ],
+        "correct": 0,
+        "explanation": "Keep and sum all contributions."
+      },
+      {
+        "prompt": "Why use small correction trees?",
+        "options": [
+          "They can capture a simple remaining pattern while later trees add detail",
+          "They guarantee no overfitting",
+          "They do not use residuals"
+        ],
+        "correct": 0,
+        "explanation": "Limited individual complexity can support gradual learning."
+      },
+      {
+        "prompt": "Does adding a new tree replace earlier trees?",
+        "options": [
+          "Yes",
+          "No, it adds another contribution",
+          "Only at rate 1"
+        ],
+        "correct": 1,
+        "explanation": "The ensemble is additive."
+      },
+      {
+        "prompt": "Why can training loss keep falling while validation worsens?",
+        "options": [
+          "Late corrections can model training noise that does not repeat",
+          "Validation always trains the model",
+          "The baseline is recomputed from validation"
+        ],
+        "correct": 0,
+        "explanation": "Fitting observed residuals need not improve new cases."
+      },
+      {
+        "prompt": "What does GradientBoostingRegressor.fit build?",
+        "options": [
+          "A starting predictor and a sequence of dependent correction trees",
+          "A nearest-neighbor table",
+          "A guaranteed perfectly calibrated class probability"
+        ],
+        "correct": 0,
+        "explanation": "Inspect init_, estimators_ and staged_predict."
+      }
+    ],
+    "hints": [
+      "Select stage 0 and one batch. Compute actual minus the displayed mean before inspecting tree 1.",
+      "A correction leaf averages current training residuals. Multiply that output by the learning rate, then add it to the old prediction.",
+      "Hold depth fixed when comparing rates. The first tree can match, but later trees see different remaining errors.",
+      "For additive code, copy the starting list, loop through the stages and reuse your update function. Do not reset to the baseline inside the loop."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement baseline, residuals, update and additive. Preserve inputs, validate matching lengths and positive rate, and keep earlier contributions.",
+        "starter": "# Input -> calculation -> output. Return new lists; do not mutate inputs.\n# baseline([2,4,9]) -> training mean. Reject an empty list.\ndef baseline(targets):\n    pass\n\n# One actual-minus-current value per matching pair. Reject unequal lengths.\ndef residuals(actual, current):\n    pass\n\n# Add rate times each correction. Reject unequal lengths or nonpositive rate.\ndef update(current, corrections, rate):\n    pass\n\n# learner_outputs is stages x observations; retain all earlier contributions.\ndef additive(start, learner_outputs, rate):\n    pass\n\ntrain_targets = [r['y'] for r in rows if r['split'] == 'train']\ninitial = baseline(train_targets)\nprint('Training mean:', initial)\nprint('Starting selected residual:', residuals([selected['y']], [initial]))\nprint('Changed-value example:', additive([18,18], [[4,-2],[1,3]], .5))\n",
+        "solution": "def baseline(targets):\n    if not targets:\n        raise ValueError(\"At least one training target required\")\n    return sum(targets) / len(targets)\n\ndef residuals(actual, current):\n    if len(actual) != len(current):\n        raise ValueError(\"Matching observations required\")\n    return [y - prediction for y, prediction in zip(actual, current)]\n\ndef update(current, corrections, rate):\n    if len(current) != len(corrections) or rate <= 0:\n        raise ValueError(\"Matching corrections and a positive rate required\")\n    return [old + rate * correction for old, correction in zip(current, corrections)]\n\ndef additive(start, learner_outputs, rate):\n    current = list(start)\n    for corrections in learner_outputs:\n        current = update(current, corrections, rate)\n    return current\n\ntrain_targets = [r['y'] for r in rows if r['split'] == 'train']\ninitial = baseline(train_targets)\nprint('Training mean:', initial)\nprint('Starting selected residual:', residuals([selected['y']], [initial]))\nprint('Changed-value example:', additive([18,18], [[4,-2],[1,3]], .5))\n",
+        "tests": "import copy\nassert baseline([3,6,12]) == 7\n_a, _p, _c = [10,4,8], [7,7,7], [2,-1,0]\n_before = copy.deepcopy([_a,_p,_c])\nassert residuals(_a,_p) == [3,-3,1]\nassert update(_p,_c,.25) == [7.5,6.75,7]\nassert additive([5,5], [[2,-4],[-1,2]], .5) == [5.5,4]\nassert additive([3,4], [], .2) == [3,4]\nassert [_a,_p,_c] == _before\nfor _call in [lambda: baseline([]),lambda: residuals([1],[]),lambda: update([1],[],.2),lambda: update([1],[2],0)]:\n    try: _call()\n    except ValueError: pass\n    else: raise AssertionError('Validate empty baseline, shape and positive rate')\n"
+      },
+      "library": {
+        "goal": "Fit training rows only. Inspect every fitted correction tree and verify the running sum against every staged_predict output and final predict.",
+        "starter": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n\ndef fit_training(rows, settings):\n    train = [r for r in rows if r['split'] == 'train']\n    model = GradientBoostingRegressor(loss='squared_error',\n        n_estimators=settings['count'], learning_rate=settings['rate'],\n        max_depth=settings['depth'], random_state=7)\n    model.fit([[r['x']] for r in train], [r['y'] for r in train])\n    return model\n\nmodel = fit_training(rows, settings)\nheld = [r for r in rows if r['split'] == 'validation']\nX = np.array([[r['x']] for r in held])\nrunning = model.init_.predict(X).copy()\nlibrary_stages = list(model.staged_predict(X))\nprint('Starting mean:', running[0])\nmanual_stages = []\nfor stage, estimator in enumerate(model.estimators_[:, 0]):\n    correction = estimator.predict(X)\n    running = running + model.learning_rate * correction\n    manual_stages.append(running.copy())\n    assert np.allclose(running, library_stages[stage])\n    print('Stage', stage+1, 'first query correction / prediction:', correction[0], running[0])\npredictions = model.predict(X)\nassert np.allclose(running, predictions)\nprint('Held-aside MSE:', np.mean((predictions - [r['y'] for r in held])**2))\n",
+        "solution": "import numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n\ndef fit_training(rows, settings):\n    train = [r for r in rows if r['split'] == 'train']\n    model = GradientBoostingRegressor(loss='squared_error',\n        n_estimators=settings['count'], learning_rate=settings['rate'],\n        max_depth=settings['depth'], random_state=7)\n    model.fit([[r['x']] for r in train], [r['y'] for r in train])\n    return model\n\nmodel = fit_training(rows, settings)\nheld = [r for r in rows if r['split'] == 'validation']\nX = np.array([[r['x']] for r in held])\nrunning = model.init_.predict(X).copy()\nlibrary_stages = list(model.staged_predict(X))\nprint('Starting mean:', running[0])\nmanual_stages = []\nfor stage, estimator in enumerate(model.estimators_[:, 0]):\n    correction = estimator.predict(X)\n    running = running + model.learning_rate * correction\n    manual_stages.append(running.copy())\n    assert np.allclose(running, library_stages[stage])\n    print('Stage', stage+1, 'first query correction / prediction:', correction[0], running[0])\npredictions = model.predict(X)\nassert np.allclose(running, predictions)\nprint('Held-aside MSE:', np.mean((predictions - [r['y'] for r in held])**2))\n",
+        "tests": "import copy\nimport numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor as _GB\n_train = [r for r in rows if r['split']=='train']\n_expected = _GB(loss='squared_error',n_estimators=settings['count'],learning_rate=settings['rate'],max_depth=settings['depth'],random_state=7).fit([[r['x']] for r in _train],[r['y'] for r in _train])\nassert np.allclose(model.init_.predict(X), np.mean([r['y'] for r in _train])), 'Use only training targets for the baseline'\nassert len(model.estimators_) == settings['count']\nassert np.allclose(predictions,_expected.predict(X))\nassert len(manual_stages)==settings['count']\nfor _manual,_actual in zip(manual_stages,model.staged_predict(X)):\n    assert np.allclose(_manual,_actual), 'Every stage retains earlier corrections'\n_changed=copy.deepcopy(rows)\nfor _row in _changed:\n    if _row['split']=='validation': _row.update(x=999,y=-999)\n_second=fit_training(_changed,settings)\nassert np.allclose(model.predict(X),_second.predict(X)), 'Held-aside data must not fit the ensemble'\n"
+      },
+      "independent": {
+        "goal": "Implement the forward mechanism for the changed case, fit training rows only using your selected settings, and reconstruct every library stage by addition. Use the investigation to justify the choices; exact teaching/library tree identity is not required.",
+        "starter": "# Input -> calculation -> output. Return new lists; do not mutate inputs.\n# baseline([2,4,9]) -> training mean. Reject an empty list.\ndef baseline(targets):\n    pass\n\n# One actual-minus-current value per matching pair. Reject unequal lengths.\ndef residuals(actual, current):\n    pass\n\n# Add rate times each correction. Reject unequal lengths or nonpositive rate.\ndef update(current, corrections, rate):\n    pass\n\n# learner_outputs is stages x observations; retain all earlier contributions.\ndef additive(start, learner_outputs, rate):\n    pass\n\nimport numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n\ndef fit_training(rows, settings):\n    # Choose only training rows; use your count, rate and depth, squared_error, random_state=7.\n    pass\n\nmodel = fit_training(rows, settings)\nheld = [r for r in rows if r['split']=='validation']\nX = np.array([[r['x']] for r in held])\nstart = model.init_.predict(X).tolist()\noutputs = [tree.predict(X).tolist() for tree in model.estimators_[:,0]]\nmanual_stages = [additive(start, outputs[:n], settings['rate']) for n in range(1,len(outputs)+1)]\npredictions = additive(start, outputs, settings['rate'])\nprint('Baseline:', baseline([r['y'] for r in rows if r['split']=='train']))\nprint('Remaining errors:', residuals([r['y'] for r in held],predictions))\nprint('Independent held-aside MSE:', np.mean((np.array(predictions)-[r['y'] for r in held])**2))\n",
+        "solution": "def baseline(targets):\n    if not targets:\n        raise ValueError(\"At least one training target required\")\n    return sum(targets) / len(targets)\n\ndef residuals(actual, current):\n    if len(actual) != len(current):\n        raise ValueError(\"Matching observations required\")\n    return [y - prediction for y, prediction in zip(actual, current)]\n\ndef update(current, corrections, rate):\n    if len(current) != len(corrections) or rate <= 0:\n        raise ValueError(\"Matching corrections and a positive rate required\")\n    return [old + rate * correction for old, correction in zip(current, corrections)]\n\ndef additive(start, learner_outputs, rate):\n    current = list(start)\n    for corrections in learner_outputs:\n        current = update(current, corrections, rate)\n    return current\n\nimport numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor\n\ndef fit_training(rows, settings):\n    train = [r for r in rows if r['split'] == 'train']\n    model = GradientBoostingRegressor(loss='squared_error',\n        n_estimators=settings['count'], learning_rate=settings['rate'],\n        max_depth=settings['depth'], random_state=7)\n    model.fit([[r['x']] for r in train], [r['y'] for r in train])\n    return model\n\nmodel = fit_training(rows, settings)\nheld = [r for r in rows if r['split']=='validation']\nX = np.array([[r['x']] for r in held])\nstart = model.init_.predict(X).tolist()\noutputs = [tree.predict(X).tolist() for tree in model.estimators_[:,0]]\nmanual_stages = [additive(start, outputs[:n], settings['rate']) for n in range(1,len(outputs)+1)]\npredictions = additive(start, outputs, settings['rate'])\nprint('Baseline:', baseline([r['y'] for r in rows if r['split']=='train']))\nprint('Remaining errors:', residuals([r['y'] for r in held],predictions))\nprint('Independent held-aside MSE:', np.mean((np.array(predictions)-[r['y'] for r in held])**2))\n",
+        "tests": "import copy\nassert baseline([3,6,12]) == 7\n_a, _p, _c = [10,4,8], [7,7,7], [2,-1,0]\n_before = copy.deepcopy([_a,_p,_c])\nassert residuals(_a,_p) == [3,-3,1]\nassert update(_p,_c,.25) == [7.5,6.75,7]\nassert additive([5,5], [[2,-4],[-1,2]], .5) == [5.5,4]\nassert additive([3,4], [], .2) == [3,4]\nassert [_a,_p,_c] == _before\nfor _call in [lambda: baseline([]),lambda: residuals([1],[]),lambda: update([1],[],.2),lambda: update([1],[2],0)]:\n    try: _call()\n    except ValueError: pass\n    else: raise AssertionError('Validate empty baseline, shape and positive rate')\nimport copy\nimport numpy as np\nfrom sklearn.ensemble import GradientBoostingRegressor as _GB\n_train = [r for r in rows if r['split']=='train']\n_expected = _GB(loss='squared_error',n_estimators=settings['count'],learning_rate=settings['rate'],max_depth=settings['depth'],random_state=7).fit([[r['x']] for r in _train],[r['y'] for r in _train])\nassert np.allclose(model.init_.predict(X), np.mean([r['y'] for r in _train])), 'Use only training targets for the baseline'\nassert len(model.estimators_) == settings['count']\nassert np.allclose(predictions,_expected.predict(X))\nassert len(manual_stages)==settings['count']\nfor _manual,_actual in zip(manual_stages,model.staged_predict(X)):\n    assert np.allclose(_manual,_actual), 'Every stage retains earlier corrections'\n_changed=copy.deepcopy(rows)\nfor _row in _changed:\n    if _row['split']=='validation': _row.update(x=999,y=-999)\n_second=fit_training(_changed,settings)\nassert np.allclose(model.predict(X),_second.predict(X)), 'Held-aside data must not fit the ensemble'\n"
+      }
+    }
+  }
+}

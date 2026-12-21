@@ -1,0 +1,2517 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-search-sort-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A sorted sequence enables binary search, while sorting returns or creates an ordered result.",
+      "explanation": [
+        "A sorted sequence enables binary search, while sorting returns or creates an ordered result."
+      ],
+      "bridge": "Check the precondition first: binary search works only when values are ordered by the same rule.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Linear search",
+          "Inspect values one by one."
+        ],
+        [
+          "Binary search",
+          "Discard half of a sorted search range each step."
+        ],
+        [
+          "Precondition",
+          "A fact that must be true for an algorithm to work."
+        ],
+        [
+          "sorted()",
+          "Returns a new sorted list; list.sort() changes the existing list."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Binary search can discard half the search range when its input is already sorted.",
+    "Sorting can make repeated searches more efficient, but it costs work and changes or allocates data. Binary search is correct only when the sequence is ordered by the same comparison rule."
+  ],
+  "why": "Sorting can make repeated searches more efficient, but it costs work and changes or allocates data. Binary search is correct only when the sequence is ordered by the same comparison rule.",
+  "takeaway": "Binary search can discard half the search range when its input is already sorted.",
+  "objectives": [
+    "sorting",
+    "binary search",
+    "preconditions",
+    "search range",
+    "source mutation",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "sorted returns an ordered copy. low and high mark the current inclusive range. Each comparison either finds target or moves one boundary past mid, shrinking the range.",
+  "vocabulary": [
+    [
+      "Binary search",
+      "Search a sorted sequence by repeatedly halving a range."
+    ],
+    [
+      "Precondition",
+      "A condition that must hold before an algorithm is correct."
+    ],
+    [
+      "low / high",
+      "Inclusive bounds of the remaining search interval."
+    ],
+    [
+      "sorted()",
+      "Returns a new ordered list."
+    ],
+    [
+      "list.sort()",
+      "Sorts the list in place."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Binary search works on any list.",
+      "correction": "Its sequence must be sorted by the search ordering."
+    },
+    {
+      "belief": "The midpoint should remain in the next range after a miss.",
+      "correction": "Move low to mid+1 or high to mid-1 to guarantee progress."
+    },
+    {
+      "belief": "sorted mutates its input.",
+      "correction": "sorted returns a new list; list.sort mutates."
+    }
+  ],
+  "depth": {
+    "detailed": "Binary search can discard half the search range when its input is already sorted. Sorting can make repeated searches more efficient, but it costs work and changes or allocates data. Binary search is correct only when the sequence is ordered by the same comparison rule.",
+    "technical": "Examples use the bundled Python runtime and local values. sorted returns an ordered copy. low and high mark the current inclusive range. Each comparison either finds target or moves one boundary past mid, shrinking the range. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-search-sort-capstone.py",
+    "code": "values = [8, 2, 10, 4]\nordered = sorted(values)\ntarget = 8\nlow = 0\nhigh = len(ordered) - 1\nwhile low <= high:\n    middle = (low + high) // 2\n    if ordered[middle] == target:\n        print(middle)\n        break\n    if ordered[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1",
+    "output": "2",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Create unsorted input",
+        "syntax": "The source order is not suitable for binary search yet.",
+        "state": "The original list remains [8, 2, 10, 4].",
+        "returned": "A sorted copy will be made.",
+        "misunderstanding": "Sorting has a cost and requires a consistent comparison rule."
+      },
+      {
+        "title": "Sort copy",
+        "syntax": "sorted returns values in ascending order.",
+        "state": "ordered becomes [2,4,8,10].",
+        "returned": "values stays unchanged.",
+        "misunderstanding": "Binary search precondition is now met."
+      },
+      {
+        "title": "Set target",
+        "syntax": "The search will locate 8.",
+        "state": "target is fixed for each comparison.",
+        "returned": "The range narrows around it.",
+        "misunderstanding": "A search target need not be at the middle."
+      },
+      {
+        "title": "Set low bound",
+        "syntax": "The inclusive range begins at index zero.",
+        "state": "All positions are candidates.",
+        "returned": "low may move right.",
+        "misunderstanding": "Bounds refer to indexes in ordered."
+      },
+      {
+        "title": "Set high bound",
+        "syntax": "The inclusive range ends at the last index.",
+        "state": "The search interval is 0 through 3.",
+        "returned": "high may move left.",
+        "misunderstanding": "len-1 is valid because the list is nonempty here."
+      },
+      {
+        "title": "Check remaining range",
+        "syntax": "Search continues while at least one candidate remains.",
+        "state": "When low passes high, target is absent.",
+        "returned": "Each branch must shrink the range.",
+        "misunderstanding": "The condition uses an inclusive range."
+      },
+      {
+        "title": "Choose midpoint",
+        "syntax": "Integer division selects the middle index.",
+        "state": "For 0..3, middle is 1.",
+        "returned": "The value at index 1 is checked.",
+        "misunderstanding": "The chosen midpoint always stays within bounds."
+      },
+      {
+        "title": "Compare midpoint",
+        "syntax": "The search checks whether the middle value equals target.",
+        "state": "If equal, the index is found.",
+        "returned": "Otherwise compare ordering to choose a half.",
+        "misunderstanding": "Binary search depends on order."
+      },
+      {
+        "title": "Report position",
+        "syntax": "The matching position in ordered is displayed.",
+        "state": "8 is at index 2.",
+        "returned": "Displays 2.",
+        "misunderstanding": "This is an index in the sorted copy, not original values."
+      },
+      {
+        "title": "Stop after match",
+        "syntax": "break exits the while loop.",
+        "state": "No further comparisons occur.",
+        "returned": "The search is finished.",
+        "misunderstanding": "Without break, loop bounds may not progress."
+      },
+      {
+        "title": "Discard lower half",
+        "syntax": "If midpoint value is smaller, target can only be to its right.",
+        "state": "low advances beyond middle.",
+        "returned": "The interval shrinks.",
+        "misunderstanding": "Sorted order justifies discarding earlier values."
+      },
+      {
+        "title": "Advance low",
+        "syntax": "mid+1 excludes the known smaller midpoint.",
+        "state": "Every remaining index is greater than middle.",
+        "returned": "Next iteration picks a new midpoint.",
+        "misunderstanding": "Use +1 to guarantee progress."
+      },
+      {
+        "title": "Discard upper half",
+        "syntax": "If midpoint is larger, target must be left of it.",
+        "state": "high moves below middle.",
+        "returned": "The interval shrinks.",
+        "misunderstanding": "Use the same ordering used by sort."
+      },
+      {
+        "title": "Advance high",
+        "syntax": "mid-1 excludes the known larger midpoint.",
+        "state": "The upper range shrinks.",
+        "returned": "The next test continues or stops.",
+        "misunderstanding": "Use -1 to guarantee progress."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Binary search can discard half the search range when its input is already sorted.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Create unsorted input",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "values = [8, 2, 10, 4]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "8,2,10,4"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Store source"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "The original list remains [8, 2, 10,",
+                "4]."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Unsorted"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "values = [8, 2, 10, 4]",
+            "syntax": "The source order is not suitable for binary search yet.",
+            "state": "The original list remains [8, 2, 10, 4].",
+            "returned": "A sorted copy will be made.",
+            "misunderstanding": "Sorting has a cost and requires a consistent comparison rule."
+          }
+        },
+        {
+          "description": "Sort copy",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "ordered = sorted(values)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "values"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Create ordered copy"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "ordered becomes [2,4,8,10]."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "[2,4,8,10]"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "ordered = sorted(values)",
+            "syntax": "sorted returns values in ascending order.",
+            "state": "ordered becomes [2,4,8,10].",
+            "returned": "values stays unchanged.",
+            "misunderstanding": "Binary search precondition is now met."
+          }
+        },
+        {
+          "description": "Set target",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "target = 8"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "8"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Choose key"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "target is fixed for each comparison."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Target"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "target = 8",
+            "syntax": "The search will locate 8.",
+            "state": "target is fixed for each comparison.",
+            "returned": "The range narrows around it.",
+            "misunderstanding": "A search target need not be at the middle."
+          }
+        },
+        {
+          "description": "Set low bound",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "low = 0"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "0"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Initialize low"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "All positions are candidates."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Start"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "low = 0",
+            "syntax": "The inclusive range begins at index zero.",
+            "state": "All positions are candidates.",
+            "returned": "low may move right.",
+            "misunderstanding": "Bounds refer to indexes in ordered."
+          }
+        },
+        {
+          "description": "Set high bound",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "high = len(ordered) - 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "3"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Initialize high"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "The search interval is 0 through 3."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "End"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "high = len(ordered) - 1",
+            "syntax": "The inclusive range ends at the last index.",
+            "state": "The search interval is 0 through 3.",
+            "returned": "high may move left.",
+            "misunderstanding": "len-1 is valid because the list is nonempty here."
+          }
+        },
+        {
+          "description": "Check remaining range",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "while low <= high:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "low, high"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Test interval"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "When low passes high, target is",
+                "absent."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Search or stop"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "while low <= high:",
+            "syntax": "Search continues while at least one candidate remains.",
+            "state": "When low passes high, target is absent.",
+            "returned": "Each branch must shrink the range.",
+            "misunderstanding": "The condition uses an inclusive range."
+          }
+        },
+        {
+          "description": "Choose midpoint",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "middle = (low + high) // 2"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "low=0 high=3"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Calculate midpoint"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "For 0..3, middle is 1."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "1"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    middle = (low + high) // 2",
+            "syntax": "Integer division selects the middle index.",
+            "state": "For 0..3, middle is 1.",
+            "returned": "The value at index 1 is checked.",
+            "misunderstanding": "The chosen midpoint always stays within bounds."
+          }
+        },
+        {
+          "description": "Compare midpoint",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "if ordered[middle] == target:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "ordered[middle]"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Compare to target"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "If equal, the index is found."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Found or choose side"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if ordered[middle] == target:",
+            "syntax": "The search checks whether the middle value equals target.",
+            "state": "If equal, the index is found.",
+            "returned": "Otherwise compare ordering to choose a half.",
+            "misunderstanding": "Binary search depends on order."
+          }
+        },
+        {
+          "description": "Report position",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(middle)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "middle value=8"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Print index"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "8 is at index 2."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "2"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        print(middle)",
+            "syntax": "The matching position in ordered is displayed.",
+            "state": "8 is at index 2.",
+            "returned": "Displays 2.",
+            "misunderstanding": "This is an index in the sorted copy, not original values."
+          }
+        },
+        {
+          "description": "Stop after match",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "break"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "found"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Break loop"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "No further comparisons occur."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Done"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        break",
+            "syntax": "break exits the while loop.",
+            "state": "No further comparisons occur.",
+            "returned": "The search is finished.",
+            "misunderstanding": "Without break, loop bounds may not progress."
+          }
+        },
+        {
+          "description": "Discard lower half",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "if ordered[middle] < target:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "ordered[mid] < target"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Move low"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "low advances beyond middle."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Discard left half"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if ordered[middle] < target:",
+            "syntax": "If midpoint value is smaller, target can only be to its right.",
+            "state": "low advances beyond middle.",
+            "returned": "The interval shrinks.",
+            "misunderstanding": "Sorted order justifies discarding earlier values."
+          }
+        },
+        {
+          "description": "Advance low",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "low = middle + 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "middle"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Set low"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "Every remaining index is greater than",
+                "middle."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Shrunk interval"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        low = middle + 1",
+            "syntax": "mid+1 excludes the known smaller midpoint.",
+            "state": "Every remaining index is greater than middle.",
+            "returned": "Next iteration picks a new midpoint.",
+            "misunderstanding": "Use +1 to guarantee progress."
+          }
+        },
+        {
+          "description": "Discard upper half",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "else:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "ordered[mid] > target"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Move high"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "high moves below middle."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Discard right half"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    else:",
+            "syntax": "If midpoint is larger, target must be left of it.",
+            "state": "high moves below middle.",
+            "returned": "The interval shrinks.",
+            "misunderstanding": "Use the same ordering used by sort."
+          }
+        },
+        {
+          "description": "Advance high",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "high = middle - 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input sequence",
+              "lines": [
+                "middle"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sorted precondition",
+              "lines": [
+                "Set high"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Search range",
+              "lines": [
+                "The upper range shrinks."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Found position / sorted copy",
+              "lines": [
+                "Shrunk interval"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "must satisfy",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "enables halving",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "shrinks by comparison",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        high = middle - 1",
+            "syntax": "mid-1 excludes the known larger midpoint.",
+            "state": "The upper range shrinks.",
+            "returned": "The next test continues or stops.",
+            "misunderstanding": "Use -1 to guarantee progress."
+          }
+        }
+      ]
+    },
+    "question": "Which half can be discarded after the first comparison?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "ordered = [2, 4, 6, 8, 10]\nprint(ordered[0])\nprint(ordered[-1])",
+    "output": "2\n10",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"10\"], 'Check the output values and order.'",
+    "prompt": "What boundary values define this already sorted sequence?",
+    "options": [
+      "2 and 10",
+      "10 and 2",
+      "4 and 8"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. The first and last sorted values are 2 and 10.",
+      "That reverses the sequence boundaries.",
+      "Those are interior values."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Sort a list without changing the original and report the sorted position of a target.",
+    "filename": "py-search-sort-capstone.py",
+    "known": [
+      "sorted returns a new sorted list.",
+      "Binary search requires ordered input.",
+      "Index bounds shrink after comparison."
+    ],
+    "before": [
+      "Keep the original list for comparison.",
+      "Search only the sorted copy.",
+      "Move the boundary past the checked midpoint."
+    ],
+    "plan": [
+      "Create a source list.",
+      "Build ordered with sorted.",
+      "Use low/high and midpoint in a loop.",
+      "Print the target position."
+    ],
+    "starter": "values = [9, 1, 6, 3]\nordered = sorted(values)\ntarget = 6\n# TODO: binary search ordered and print the found index",
+    "solution": "values = [9, 1, 6, 3]\nordered = sorted(values)\ntarget = 6\nlow = 0\nhigh = len(ordered) - 1\nwhile low <= high:\n    middle = (low + high) // 2\n    if ordered[middle] == target:\n        print(middle)\n        break\n    if ordered[middle] < target:\n        low = middle + 1\n    else:\n        high = middle - 1",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Precondition",
+        "text": "Search the sorted copy, not the original."
+      },
+      {
+        "title": "Middle",
+        "text": "Calculate midpoint from low and high."
+      },
+      {
+        "title": "Shrink",
+        "text": "Move one bound past middle."
+      },
+      {
+        "title": "Small example",
+        "code": "low = middle + 1\nhigh = middle - 1"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use equality first, then discard the half that cannot contain target."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define binary_search(values, target) for a sorted sequence of distinct integers. Return the zero-based index or -1 for a miss, including an empty input. Halve the search interval. Use at most 24 indexed reads for 255 items.",
+    "filename": "independent-py-search-sort-capstone.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "sorting",
+      "binary search",
+      "preconditions"
+    ],
+    "plan": [
+      "sorting",
+      "binary search",
+      "preconditions",
+      "search range"
+    ],
+    "starter": "def binary_search(values, target):\n    # TODO: search an already sorted sequence\n    pass\nprint(binary_search([1, 4, 7, 9], 5))",
+    "solution": "def binary_search(values, target):\n    low = 0\n    high = len(values) - 1\n    while low <= high:\n        middle = (low + high) // 2\n        if values[middle] == target:\n            return middle\n        if values[middle] < target:\n            low = middle + 1\n        else:\n            high = middle - 1\n    return -1\nprint(binary_search([1, 4, 7, 9], 5))",
+    "tests": "assert callable(globals().get('binary_search')), 'Define binary_search before checking.'\nfor _xs,_target,_index in [([],1,-1),([5],5,0),([5],4,-1),([-3,1,8],-3,0),([-3,1,8],8,2),([-3,1,8],3,-1)]:\n    assert binary_search(_xs,_target)==_index, 'Check both endpoints and missing values.'\nclass _Sequence:\n    def __init__(self):\n        self.reads = 0\n    def __len__(self):\n        return 255\n    def __getitem__(self,index):\n        self.reads += 1\n        assert self.reads <= 24, 'Narrow the search after each comparison.'\n        return range(0,510,2)[index]\nassert binary_search(_Sequence(),484)==242 and binary_search(_Sequence(),485)==-1",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('binary_search')), 'Define binary_search before checking.'\nfor _xs,_target,_index in [([],1,-1),([5],5,0),([5],4,-1),([-3,1,8],-3,0),([-3,1,8],8,2),([-3,1,8],3,-1)]:\n    assert binary_search(_xs,_target)==_index, 'Check both endpoints and missing values.'\nclass _Sequence:\n    def __init__(self):\n        self.reads = 0\n    def __len__(self):\n        return 255\n    def __getitem__(self,index):\n        self.reads += 1\n        assert self.reads <= 24, 'Narrow the search after each comparison.'\n        return range(0,510,2)[index]\nassert binary_search(_Sequence(),484)==242 and binary_search(_Sequence(),485)==-1",
+        "meaning": "Define binary_search(values, target) for a sorted sequence of distinct integers. Return the zero-based index or -1 for a miss, including an empty input. Halve the search interval. Use at most 24 indexed reads for 255 items."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Sorted input",
+        "text": "State that values must already be sorted."
+      },
+      {
+        "title": "Loop",
+        "text": "Continue while low <= high."
+      },
+      {
+        "title": "Absent case",
+        "text": "Return -1 after the interval is empty."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "If the target exceeds the single remaining value, the interval must become empty. Which bound must move, and which index is already ruled out?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Return an index on match and -1 after the loop."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Inspect sorted copy behavior",
+      "question": "Compare values before and after sorted(values). Which object changes?",
+      "code": "values = [8, 2, 5]\nordered = sorted(values)\nprint(values)\nprint(ordered)",
+      "output": "[8, 2, 5]\n[2, 5, 8]",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"[8, 2, 5]\",\"[2, 5, 8]\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "values = [1, 4, 7, 9]\nlow = 0\nhigh = len(values) - 1\nsteps = 0\nwhile low <= high and steps < 6:\n    steps += 1\n    middle = (low + high) // 2\n    if values[middle] < 5:\n        low = middle\n    else:\n        high = middle - 1",
+    "starter": "values = [1, 4, 7, 9]\nlow = 0\nhigh = len(values) - 1\nsteps = 0\nwhile low <= high and steps < 6:\n    steps += 1\n    middle = (low + high) // 2\n    if values[middle] < 5:\n        low = middle\n    else:\n        high = middle - 1",
+    "observedOutput": "The six-step guard stops the loop with low and high both stuck at 1.",
+    "prompt": "Move the lower bound beyond the checked midpoint. Keep inclusive bounds. Stop with low at the insertion position for 5 and high one place earlier. Keep the six-step guard. The input values can change, including cases with no value above 5.",
+    "explanation": "The midpoint is known to be too small, so exclude it with low = middle + 1.",
+    "tests": "assert low==2 and high==1 and values==[1,4,7,9], 'The interval should close at insertion position 2.'\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='values')\n    stmt.value=ast.parse('[0,1,2,3]',mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert g['low']==4 and g['high']==3, 'Keep the same behavior after changing values.'\n_variant()"
+  },
+  "reflection": "Why must binary search receive sorted data, and how does each comparison shrink the search interval?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "An inclusive search interval is down to one value smaller than the target. What must happen next?",
+    "options": [
+      "The lower bound must move past the final index in the interval.",
+      "The same index must be tested again.",
+      "The list must be sorted again."
+    ],
+    "correct": 0,
+    "explanation": "That last candidate has been ruled out. Moving beyond it closes the interval and proves the miss."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Built-in Functions: sorted",
+      "url": "https://docs.python.org/3/library/functions.html#sorted"
+    },
+    {
+      "title": "Python Tutorial: Sorting HOW TO",
+      "url": "https://docs.python.org/3/howto/sorting.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Why must binary search receive sorted data, and how does each comparison shrink the search interval?",
+    "reference": "sorted returns an ordered copy. low and high mark the current inclusive range. Each comparison either finds target or moves one boundary past mid, shrinking the range. Binary search can discard half the search range when its input is already sorted.",
+    "transfer": {
+      "goal": "Write position(values, target) for a sorted list of integers. Return the first index whose value is at least target. If none qualifies return the list length. Handle duplicates.",
+      "tests": "assert callable(globals().get('position')), 'Define position before checking.'\nassert position([],4)==0 and position([1,4,4,7],4)==1\nassert position([1,4,4,7],5)==3 and position([2,9],12)==2 and position([3,5],0)==0"
+    }
+  }
+}

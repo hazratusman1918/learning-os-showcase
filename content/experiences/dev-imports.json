@@ -1,0 +1,2064 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-imports",
+  "simple": [
+    "A Python program becomes easier to manage when related definitions have their own names and locations. First understand modules and the names they contain; then learn what importing does and why imports can fail.",
+    "A function performs a task. A module groups related functions and data. A package organizes related modules. These are organizational levels, not interchangeable words. A metrics module might expose summarize while a reporting module exposes format_report. Callers access the public names they need.",
+    "import json binds a module name, allowing json.loads. from json import loads binds the selected name loads directly. Neither means “paste all code into the current file”. Imported modules have their own namespaces; Python also caches loaded modules so repeated imports usually reuse the module object."
+  ],
+  "why": "Two files can share a module name. Python might find a local file when you expected a library. Following discovery and name lookup helps you locate the real cause of an import error.",
+  "takeaway": "Find the right module, then inspect which names it actually defines.",
+  "objectives": [
+    "Explain module, package, import, namespace before using them.",
+    "Implement load_module(source) compiling source into an isolated ModuleType called metrics, return the module.",
+    "Implement diagnose_import(error, local_files): identify shadowing json.py, missing module, or missing imported name using the given failure string. Return shadowing/missing-module/missing-name/inspect-traceback."
+  ],
+  "mentalModel": "On a first ordinary import, Python finds the module and executes its top-level code to populate its names. A function definition becomes available then, but the function body waits until called.",
+  "vocabulary": [
+    [
+      "Module",
+      "An object grouping Python definitions under a name. A module is often loaded from a .py file, but it can also be built into Python or created in memory."
+    ],
+    [
+      "Package",
+      "A module that can contain submodules. A regular package typically has an __init__.py file; namespace packages are a supported exception."
+    ],
+    [
+      "Import",
+      "An operation that finds or retrieves a module and binds a name so code can use it. First loading a Python module normally executes its top-level code."
+    ],
+    [
+      "Namespace",
+      "A mapping from names to objects. Two modules can each have a name total without those names referring to the same function."
+    ],
+    [
+      "Attribute",
+      "A named value exposed by an object. module.double accesses the attribute double in the module object."
+    ],
+    [
+      "types.ModuleType",
+      "A standard-library constructor that makes a module object. The exercise uses it to model a module without creating a host file."
+    ],
+    [
+      "__dict__",
+      "The dictionary holding many of an object’s named attributes. For this module, it is the namespace in which definitions are installed."
+    ],
+    [
+      "exec",
+      "Python’s operation for executing source text as code. It is not a safe parser for untrusted input. Use only the lesson’s authored source here."
+    ],
+    [
+      "Search path",
+      "The locations Python consults when finding modules. Their order helps determine which matching module name is loaded."
+    ],
+    [
+      "Shadowing",
+      "Using a name that hides another intended name. A local json.py can be found instead of Python’s json library."
+    ],
+    [
+      "ModuleNotFoundError",
+      "An import error saying Python could not find a requested module under its current import configuration."
+    ],
+    [
+      "ImportError and traceback",
+      "ImportError can report a missing imported name even when the module itself exists. A traceback records the chain of active calls and the error location."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "An imported module automatically contains all functions.",
+      "correction": "Importing a module does not guarantee every requested attribute exists."
+    },
+    {
+      "belief": "Why is double unavailable immediately after ModuleType is called?",
+      "correction": "The module object exists but its namespace has no double definition yet. Executing the def statement adds it."
+    }
+  ],
+  "depth": {
+    "detailed": "The worked example imports types, creates an empty module called metrics, executes a function definition inside that module’s namespace, and calls its double attribute. Creating ModuleType alone does not define double. Executing the def statement installs the function; the function body runs only when called. An isolated namespace prevents accidental name collisions with the caller, but it is not a security sandbox. exec can execute arbitrary actions available to the process. The exercise accepts trusted lesson source to show name binding; it does not implement Python’s import finder, package loader or permission system.",
+    "technical": "A missing module, missing exported name and shadowed standard-library module are different problems. Inspect the final error type and message, then the traceback and loaded module location. Installing a package cannot repair a misspelled name exported from an otherwise present module. The advanced exercise uses strings and a list of filenames to classify a few known symptoms. Its priority rules are an explicit heuristic, not a complete diagnosis of live Python. In a real project, verify the active interpreter and actual module location before changing dependencies or renaming files."
+  },
+  "worked": {
+    "filename": "dev-imports.py",
+    "code": "import types\nmodule = types.ModuleType('metrics')\nexec('def double(x): return 2*x', module.__dict__)\nprint(module.double(4))",
+    "output": "8",
+    "tests": "assert module.double(0)==0",
+    "steps": [
+      {
+        "title": "Bring in module tools",
+        "syntax": "import binds the standard-library module types to the name types.",
+        "state": "types is available; no metrics module has been created.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. Namespace separation organizes names. It does not restrict what executed code can do."
+      },
+      {
+        "title": "Create a module namespace",
+        "syntax": "ModuleType constructs a module named metrics; assignment binds it to module.",
+        "state": "The new module has its own namespace but no double function yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. Namespace separation organizes names. It does not restrict what executed code can do."
+      },
+      {
+        "title": "Install a function definition",
+        "syntax": "exec executes the quoted def statement in module.__dict__. x is a parameter and return will send back 2*x when called.",
+        "state": "module.double now refers to a function. Its multiplication has not run yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. Namespace separation organizes names. It does not restrict what executed code can do."
+      },
+      {
+        "title": "Call and display",
+        "syntax": "Look up double, pass in 4, receive 8, and pass 8 to print.",
+        "state": "The screen shows 8; the function remains available for another call.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 8; the function remains available for another call.",
+        "misunderstanding": "The module object exists but its namespace has no double definition yet. Executing the def statement adds it."
+      }
+    ],
+    "notice": [
+      "Trace the name double from absent to defined to called. Only the final call computes 8.",
+      "The next task generalizes the same namespace construction to a supplied source string. It does not implement Python’s import finder.",
+      "Before diagnosing a missing name, distinguish “module never found” from “module found but name absent”."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A name becomes callable",
+      "caption": "This is a namespace simulation. No metrics.py is searched for, and this manual module is not automatically registered in sys.modules.",
+      "frames": [
+        {
+          "description": "After line 1: Bring in the module tools",
+          "nodes": [
+            {
+              "id": "tools",
+              "label": "types",
+              "lines": [
+                "Python module tools"
+              ],
+              "x": 20,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "scope",
+              "label": "metrics namespace",
+              "lines": [
+                "not created yet"
+              ],
+              "x": 365,
+              "y": 20,
+              "kind": "table",
+              "w": 250,
+              "h": 110,
+              "active": false
+            },
+            {
+              "id": "call",
+              "label": "Call with x = 4",
+              "lines": [
+                "function body not called"
+              ],
+              "x": 365,
+              "y": 220,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [],
+          "height": 340
+        },
+        {
+          "description": "After line 2: Create an empty namespace",
+          "nodes": [
+            {
+              "id": "tools",
+              "label": "types",
+              "lines": [
+                "Python module tools"
+              ],
+              "x": 20,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "scope",
+              "label": "metrics namespace",
+              "lines": [
+                "__name__ → metrics",
+                "double is absent"
+              ],
+              "x": 365,
+              "y": 20,
+              "kind": "table",
+              "w": 250,
+              "h": 110,
+              "active": true
+            },
+            {
+              "id": "call",
+              "label": "Call with x = 4",
+              "lines": [
+                "function body not called"
+              ],
+              "x": 365,
+              "y": 220,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "tools",
+              "to": "scope",
+              "label": "ModuleType",
+              "points": [
+                [
+                  270,
+                  60
+                ],
+                [
+                  365,
+                  60
+                ]
+              ],
+              "labelX": 318,
+              "labelY": 45,
+              "dashed": false
+            }
+          ],
+          "height": 340
+        },
+        {
+          "description": "After line 3: Define double inside metrics",
+          "nodes": [
+            {
+              "id": "tools",
+              "label": "types",
+              "lines": [
+                "Python module tools"
+              ],
+              "x": 20,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "scope",
+              "label": "metrics namespace",
+              "lines": [
+                "__name__ → metrics",
+                "double → function"
+              ],
+              "x": 365,
+              "y": 20,
+              "kind": "table",
+              "w": 250,
+              "h": 110,
+              "active": true
+            },
+            {
+              "id": "call",
+              "label": "Call with x = 4",
+              "lines": [
+                "function body not called"
+              ],
+              "x": 365,
+              "y": 220,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "tools",
+              "to": "scope",
+              "label": "ModuleType",
+              "points": [
+                [
+                  270,
+                  60
+                ],
+                [
+                  365,
+                  60
+                ]
+              ],
+              "labelX": 318,
+              "labelY": 45,
+              "dashed": false
+            },
+            {
+              "from": "scope",
+              "to": "call",
+              "label": "available to call",
+              "points": [
+                [
+                  490,
+                  130
+                ],
+                [
+                  490,
+                  220
+                ]
+              ],
+              "labelX": 490,
+              "labelY": 180,
+              "dashed": false
+            }
+          ],
+          "height": 340
+        },
+        {
+          "description": "After line 4: Call and display the result",
+          "nodes": [
+            {
+              "id": "tools",
+              "label": "types",
+              "lines": [
+                "Python module tools"
+              ],
+              "x": 20,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "scope",
+              "label": "metrics namespace",
+              "lines": [
+                "__name__ → metrics",
+                "double → function"
+              ],
+              "x": 365,
+              "y": 20,
+              "kind": "table",
+              "w": 250,
+              "h": 110,
+              "active": false
+            },
+            {
+              "id": "call",
+              "label": "Call with x = 4",
+              "lines": [
+                "2 × 4 → return 8"
+              ],
+              "x": 365,
+              "y": 220,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "tools",
+              "to": "scope",
+              "label": "ModuleType",
+              "points": [
+                [
+                  270,
+                  60
+                ],
+                [
+                  365,
+                  60
+                ]
+              ],
+              "labelX": 318,
+              "labelY": 45,
+              "dashed": false
+            },
+            {
+              "from": "scope",
+              "to": "call",
+              "label": "double(4)",
+              "points": [
+                [
+                  490,
+                  130
+                ],
+                [
+                  490,
+                  220
+                ]
+              ],
+              "labelX": 490,
+              "labelY": 180,
+              "dashed": false
+            }
+          ],
+          "height": 340
+        }
+      ]
+    },
+    "question": "How does a function become available as module.double?",
+    "predict": "After creating the module but before executing the def statement, does it have a double attribute? When will 2*x actually run?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import types\nm=types.ModuleType('tools')\nexec('value = 3',m.__dict__)\nprint(hasattr(m,'missing'))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "False",
+    "options": [
+      "Importing a module does not guarantee every requested attribute exists.",
+      "An imported module automatically contains all functions."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Importing a module does not guarantee every requested attribute exists.",
+      "Revisit the state: Importing a module does not guarantee every requested attribute exists."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement load_module(source) compiling source into an isolated ModuleType called metrics, return the module.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "import types: Load or retrieve the standard-library module and bind the name types.",
+      "types.ModuleType('metrics'): Call the ModuleType constructor; metrics is the new module’s name, not a filename being opened.",
+      "exec(source, module.__dict__): Execute trusted source using the module namespace. A function definition becomes available as an attribute there.",
+      "def double(x): return 2*x: Define a function with parameter x. On a call, multiply the supplied value by two and return the product.",
+      "module.double(4): Look up double on module and call it with argument 4. The returned result is 8."
+    ],
+    "before": [
+      "Implement load_module(source) compiling source into an isolated ModuleType called metrics, return the module.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def load_module(source):\n    pass",
+    "solution": "import types\ndef load_module(source):\n    module=types.ModuleType('metrics')\n    exec(source,module.__dict__)\n    return module",
+    "tests": "m=load_module('def score(x): return x+1')\nassert m.score(4)==5\nassert m.__name__=='metrics'\nassert not hasattr(load_module('value=2'),'score')",
+    "checks": [
+      {
+        "code": "assert m.score(4)==5",
+        "meaning": "Checks the promised observable behavior: m.score(4)==5"
+      },
+      {
+        "code": "assert m.__name__=='metrics'",
+        "meaning": "Checks the promised observable behavior: m.__name__=='metrics'"
+      },
+      {
+        "code": "assert not hasattr(load_module('value=2'),'score')",
+        "meaning": "Checks the promised observable behavior: not hasattr(load_module('value=2'),'score')"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "Try source = \"value = 3\". The returned object should expose .value, not merely a dictionary key."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Create types.ModuleType(\"metrics\"), then execute the supplied exercise source in that object’s __dict__. Return that same object."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "Create module\nExecute source in module namespace\nReturn module"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import types\ndef load_module(source):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement diagnose_import(error, local_files): identify shadowing json.py, missing module, or missing imported name using the given failure string. Return shadowing/missing-module/missing-name/inspect-traceback.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement diagnose_import(error, local_files): identify shadowing json.py, missing module, or missing imported name using the given failure string. Return shadowing/missing-module/missing-name/inspect-traceback.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def diagnose_import(error, local_files):\n    pass",
+    "solution": "def diagnose_import(error, local_files):\n    if 'json.py' in local_files and 'json' in error: return 'shadowing'\n    if 'No module named' in error: return 'missing-module'\n    if 'cannot import name' in error: return 'missing-name'\n    return 'inspect-traceback'",
+    "tests": "assert diagnose_import(\"No module named 'metrics'\",[])=='missing-module'\nassert diagnose_import('json has no loads',['json.py'])=='shadowing'\nassert diagnose_import('cannot import name score',[])=='missing-name'",
+    "checks": [
+      {
+        "code": "assert diagnose_import(\"No module named 'metrics'\",[])=='missing-module'",
+        "meaning": "Checks the promised observable behavior: diagnose_import(\"No module named 'metrics'\",[])=='missing-module'"
+      },
+      {
+        "code": "assert diagnose_import('json has no loads',['json.py'])=='shadowing'",
+        "meaning": "Checks the promised observable behavior: diagnose_import('json has no loads',['json.py'])=='shadowing'"
+      },
+      {
+        "code": "assert diagnose_import('cannot import name score',[])=='missing-name'",
+        "meaning": "Checks the promised observable behavior: diagnose_import('cannot import name score',[])=='missing-name'"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement diagnose_import(error, local_files): identify shadowing json.py, missing module, or missing imported name using the given failure string. Return shadowing/missing-module/missing-name/inspect-traceback."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def diagnose_import(error, local_files):\n    if 'json.py' in local_files and 'json' in error: return 'shadowing'"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "import types\nmodule = types.ModuleType('metrics')\nexec('def double(x): return 2*x', module.__dict__)\nprint(module.double(4))",
+      "tests": "assert module.double(0)==0"
+    }
+  ],
+  "debug": {
+    "code": "def load_module(source):\n    return {}",
+    "starter": "def load_module(source):\n    return {}",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. A dictionary does not provide module attribute access. Use a namespace and execute only the supplied local exercise source.",
+    "explanation": "A dictionary does not provide module attribute access. Use a namespace and execute only the supplied local exercise source.",
+    "tests": "m=load_module('def score(x): return x+1')\nassert m.score(4)==5\nassert m.__name__=='metrics'\nassert not hasattr(load_module('value=2'),'score')"
+  },
+  "reflection": "Explain python modules, packages & imports to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Imports execute a module once and bind names; package structure determines where Python searches.",
+    "Give a counterexample to: An imported module automatically contains all functions.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Importing a module does not guarantee every requested attribute exists.",
+      "An imported module automatically contains all functions."
+    ],
+    "correct": 0,
+    "explanation": "Importing a module does not guarantee every requested attribute exists."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement diagnose_import(error, local_files): identify shadowing json.py, missing module, or missing imported name using the given failure string. Return shadowing/missing-module/missing-name/inspect-traceback.",
+    "reference": "def diagnose_import(error, local_files):\n    if 'json.py' in local_files and 'json' in error: return 'shadowing'\n    if 'No module named' in error: return 'missing-module'\n    if 'cannot import name' in error: return 'missing-name'\n    return 'inspect-traceback'"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/tutorial/modules.html",
+    "https://docs.python.org/3/reference/import.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "extensions": [
+    {
+      "title": "How a real import differs",
+      "explanation": "Predict where each error would occur. No matching module gives ModuleNotFoundError. A local json.py found before the intended library can shadow it: inspect module.__file__. During A → B → A, A may still be only partly initialized; move shared definitions or change the dependency direction. If metrics loads but lacks double, from metrics import double raises ImportError. Ordinary repeated imports reuse the cache; explicit reload and cache changes are exceptions.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Import resolution",
+        "caption": "For submodules Python searches the package’s path; for top-level file modules it commonly uses sys.path. The early cache entry explains why a circular import can encounter an unfinished namespace.",
+        "frames": [
+          {
+            "description": "Normal first import: creation and caching happen before top-level execution",
+            "nodes": [
+              {
+                "id": "request",
+                "label": "import metrics",
+                "lines": [
+                  "request a module"
+                ],
+                "x": 195,
+                "y": 10,
+                "kind": "state",
+                "w": 250,
+                "h": 80,
+                "active": false
+              },
+              {
+                "id": "search",
+                "label": "Cache / finders",
+                "lines": [
+                  "cached? reuse it",
+                  "otherwise search locations"
+                ],
+                "x": 195,
+                "y": 140,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "source",
+                "label": "metrics.py found",
+                "lines": [
+                  "create namespace",
+                  "insert into sys.modules"
+                ],
+                "x": 195,
+                "y": 295,
+                "kind": "file",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "execute",
+                "label": "Run top-level code",
+                "lines": [
+                  "def creates double",
+                  "bind local name metrics"
+                ],
+                "x": 195,
+                "y": 450,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "request",
+                "to": "search",
+                "label": "lookup",
+                "points": [
+                  [
+                    320,
+                    90
+                  ],
+                  [
+                    320,
+                    140
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 120,
+                "dashed": false
+              },
+              {
+                "from": "search",
+                "to": "source",
+                "label": "load",
+                "points": [
+                  [
+                    320,
+                    245
+                  ],
+                  [
+                    320,
+                    295
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 275,
+                "dashed": false
+              },
+              {
+                "from": "source",
+                "to": "execute",
+                "label": "execute",
+                "points": [
+                  [
+                    320,
+                    400
+                  ],
+                  [
+                    320,
+                    450
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 430,
+                "dashed": false
+              }
+            ],
+            "height": 575
+          },
+          {
+            "description": "Normal first import: creation and caching happen before top-level execution",
+            "nodes": [
+              {
+                "id": "request",
+                "label": "import metrics",
+                "lines": [
+                  "request a module"
+                ],
+                "x": 195,
+                "y": 10,
+                "kind": "state",
+                "w": 250,
+                "h": 80,
+                "active": false
+              },
+              {
+                "id": "search",
+                "label": "Cache / finders",
+                "lines": [
+                  "cached? reuse it",
+                  "otherwise search locations"
+                ],
+                "x": 195,
+                "y": 140,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "source",
+                "label": "metrics.py found",
+                "lines": [
+                  "create namespace",
+                  "insert into sys.modules"
+                ],
+                "x": 195,
+                "y": 295,
+                "kind": "file",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "execute",
+                "label": "Run top-level code",
+                "lines": [
+                  "def creates double",
+                  "bind local name metrics"
+                ],
+                "x": 195,
+                "y": 450,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "request",
+                "to": "search",
+                "label": "lookup",
+                "points": [
+                  [
+                    320,
+                    90
+                  ],
+                  [
+                    320,
+                    140
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 120,
+                "dashed": false
+              },
+              {
+                "from": "search",
+                "to": "source",
+                "label": "load",
+                "points": [
+                  [
+                    320,
+                    245
+                  ],
+                  [
+                    320,
+                    295
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 275,
+                "dashed": false
+              },
+              {
+                "from": "source",
+                "to": "execute",
+                "label": "execute",
+                "points": [
+                  [
+                    320,
+                    400
+                  ],
+                  [
+                    320,
+                    450
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 430,
+                "dashed": false
+              }
+            ],
+            "height": 575
+          },
+          {
+            "description": "Normal first import: creation and caching happen before top-level execution",
+            "nodes": [
+              {
+                "id": "request",
+                "label": "import metrics",
+                "lines": [
+                  "request a module"
+                ],
+                "x": 195,
+                "y": 10,
+                "kind": "state",
+                "w": 250,
+                "h": 80,
+                "active": false
+              },
+              {
+                "id": "search",
+                "label": "Cache / finders",
+                "lines": [
+                  "cached? reuse it",
+                  "otherwise search locations"
+                ],
+                "x": 195,
+                "y": 140,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "source",
+                "label": "metrics.py found",
+                "lines": [
+                  "create namespace",
+                  "insert into sys.modules"
+                ],
+                "x": 195,
+                "y": 295,
+                "kind": "file",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "execute",
+                "label": "Run top-level code",
+                "lines": [
+                  "def creates double",
+                  "bind local name metrics"
+                ],
+                "x": 195,
+                "y": 450,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "request",
+                "to": "search",
+                "label": "lookup",
+                "points": [
+                  [
+                    320,
+                    90
+                  ],
+                  [
+                    320,
+                    140
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 120,
+                "dashed": false
+              },
+              {
+                "from": "search",
+                "to": "source",
+                "label": "load",
+                "points": [
+                  [
+                    320,
+                    245
+                  ],
+                  [
+                    320,
+                    295
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 275,
+                "dashed": false
+              },
+              {
+                "from": "source",
+                "to": "execute",
+                "label": "execute",
+                "points": [
+                  [
+                    320,
+                    400
+                  ],
+                  [
+                    320,
+                    450
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 430,
+                "dashed": false
+              }
+            ],
+            "height": 575
+          },
+          {
+            "description": "Normal first import: creation and caching happen before top-level execution",
+            "nodes": [
+              {
+                "id": "request",
+                "label": "import metrics",
+                "lines": [
+                  "request a module"
+                ],
+                "x": 195,
+                "y": 10,
+                "kind": "state",
+                "w": 250,
+                "h": 80,
+                "active": false
+              },
+              {
+                "id": "search",
+                "label": "Cache / finders",
+                "lines": [
+                  "cached? reuse it",
+                  "otherwise search locations"
+                ],
+                "x": 195,
+                "y": 140,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "source",
+                "label": "metrics.py found",
+                "lines": [
+                  "create namespace",
+                  "insert into sys.modules"
+                ],
+                "x": 195,
+                "y": 295,
+                "kind": "file",
+                "w": 250,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "execute",
+                "label": "Run top-level code",
+                "lines": [
+                  "def creates double",
+                  "bind local name metrics"
+                ],
+                "x": 195,
+                "y": 450,
+                "kind": "state",
+                "w": 250,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "request",
+                "to": "search",
+                "label": "lookup",
+                "points": [
+                  [
+                    320,
+                    90
+                  ],
+                  [
+                    320,
+                    140
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 120,
+                "dashed": false
+              },
+              {
+                "from": "search",
+                "to": "source",
+                "label": "load",
+                "points": [
+                  [
+                    320,
+                    245
+                  ],
+                  [
+                    320,
+                    295
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 275,
+                "dashed": false
+              },
+              {
+                "from": "source",
+                "to": "execute",
+                "label": "execute",
+                "points": [
+                  [
+                    320,
+                    400
+                  ],
+                  [
+                    320,
+                    450
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 430,
+                "dashed": false
+              }
+            ],
+            "height": 575
+          }
+        ]
+      }
+    },
+    {
+      "title": "Locate the failure, then choose a repair",
+      "explanation": "Start with the exact failing import and the traceback. Predict which stage failed before changing the search path or moving definitions. “Cannot find the module” and “cannot find a name inside it” are different questions.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Import failure paths",
+        "caption": "Shadowing may surface later as a missing attribute. A circular dependency fails when code requests a name before the other module has defined it; cycles do not always fail. These are diagnostic routes, not four interchangeable fixes.",
+        "frames": [
+          {
+            "description": "Four failure paths: locate the stage before changing code",
+            "nodes": [
+              {
+                "id": "stage0",
+                "label": "Find metrics",
+                "lines": [
+                  "no matching source"
+                ],
+                "x": 15,
+                "y": 15,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure0",
+                "label": "ModuleNotFoundError",
+                "lines": [
+                  "check name / search path"
+                ],
+                "x": 365,
+                "y": 15,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage1",
+                "label": "Find json",
+                "lines": [
+                  "local json.py chosen"
+                ],
+                "x": 15,
+                "y": 155,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure1",
+                "label": "Shadowing",
+                "lines": [
+                  "inspect json.__file__"
+                ],
+                "x": 365,
+                "y": 155,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage2",
+                "label": "A → B → reads A.double",
+                "lines": [
+                  "A is still initializing"
+                ],
+                "x": 15,
+                "y": 295,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure2",
+                "label": "Circular dependency",
+                "lines": [
+                  "A.double not defined yet"
+                ],
+                "x": 365,
+                "y": 295,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage3",
+                "label": "from metrics import double",
+                "lines": [
+                  "metrics loaded successfully"
+                ],
+                "x": 15,
+                "y": 435,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure3",
+                "label": "Missing exported name",
+                "lines": [
+                  "ImportError: no double"
+                ],
+                "x": 365,
+                "y": 435,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              }
+            ],
+            "edges": [
+              {
+                "from": "stage0",
+                "to": "failure0",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    61
+                  ],
+                  [
+                    365,
+                    61
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 43,
+                "dashed": true
+              },
+              {
+                "from": "stage1",
+                "to": "failure1",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    201
+                  ],
+                  [
+                    365,
+                    201
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 183,
+                "dashed": true
+              },
+              {
+                "from": "stage2",
+                "to": "failure2",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    341
+                  ],
+                  [
+                    365,
+                    341
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 323,
+                "dashed": true
+              },
+              {
+                "from": "stage3",
+                "to": "failure3",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    481
+                  ],
+                  [
+                    365,
+                    481
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 463,
+                "dashed": true
+              }
+            ],
+            "height": 575
+          },
+          {
+            "description": "Four failure paths: locate the stage before changing code",
+            "nodes": [
+              {
+                "id": "stage0",
+                "label": "Find metrics",
+                "lines": [
+                  "no matching source"
+                ],
+                "x": 15,
+                "y": 15,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure0",
+                "label": "ModuleNotFoundError",
+                "lines": [
+                  "check name / search path"
+                ],
+                "x": 365,
+                "y": 15,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage1",
+                "label": "Find json",
+                "lines": [
+                  "local json.py chosen"
+                ],
+                "x": 15,
+                "y": 155,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure1",
+                "label": "Shadowing",
+                "lines": [
+                  "inspect json.__file__"
+                ],
+                "x": 365,
+                "y": 155,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage2",
+                "label": "A → B → reads A.double",
+                "lines": [
+                  "A is still initializing"
+                ],
+                "x": 15,
+                "y": 295,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure2",
+                "label": "Circular dependency",
+                "lines": [
+                  "A.double not defined yet"
+                ],
+                "x": 365,
+                "y": 295,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage3",
+                "label": "from metrics import double",
+                "lines": [
+                  "metrics loaded successfully"
+                ],
+                "x": 15,
+                "y": 435,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure3",
+                "label": "Missing exported name",
+                "lines": [
+                  "ImportError: no double"
+                ],
+                "x": 365,
+                "y": 435,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              }
+            ],
+            "edges": [
+              {
+                "from": "stage0",
+                "to": "failure0",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    61
+                  ],
+                  [
+                    365,
+                    61
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 43,
+                "dashed": true
+              },
+              {
+                "from": "stage1",
+                "to": "failure1",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    201
+                  ],
+                  [
+                    365,
+                    201
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 183,
+                "dashed": true
+              },
+              {
+                "from": "stage2",
+                "to": "failure2",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    341
+                  ],
+                  [
+                    365,
+                    341
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 323,
+                "dashed": true
+              },
+              {
+                "from": "stage3",
+                "to": "failure3",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    481
+                  ],
+                  [
+                    365,
+                    481
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 463,
+                "dashed": true
+              }
+            ],
+            "height": 575
+          },
+          {
+            "description": "Four failure paths: locate the stage before changing code",
+            "nodes": [
+              {
+                "id": "stage0",
+                "label": "Find metrics",
+                "lines": [
+                  "no matching source"
+                ],
+                "x": 15,
+                "y": 15,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure0",
+                "label": "ModuleNotFoundError",
+                "lines": [
+                  "check name / search path"
+                ],
+                "x": 365,
+                "y": 15,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage1",
+                "label": "Find json",
+                "lines": [
+                  "local json.py chosen"
+                ],
+                "x": 15,
+                "y": 155,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure1",
+                "label": "Shadowing",
+                "lines": [
+                  "inspect json.__file__"
+                ],
+                "x": 365,
+                "y": 155,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage2",
+                "label": "A → B → reads A.double",
+                "lines": [
+                  "A is still initializing"
+                ],
+                "x": 15,
+                "y": 295,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure2",
+                "label": "Circular dependency",
+                "lines": [
+                  "A.double not defined yet"
+                ],
+                "x": 365,
+                "y": 295,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage3",
+                "label": "from metrics import double",
+                "lines": [
+                  "metrics loaded successfully"
+                ],
+                "x": 15,
+                "y": 435,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure3",
+                "label": "Missing exported name",
+                "lines": [
+                  "ImportError: no double"
+                ],
+                "x": 365,
+                "y": 435,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              }
+            ],
+            "edges": [
+              {
+                "from": "stage0",
+                "to": "failure0",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    61
+                  ],
+                  [
+                    365,
+                    61
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 43,
+                "dashed": true
+              },
+              {
+                "from": "stage1",
+                "to": "failure1",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    201
+                  ],
+                  [
+                    365,
+                    201
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 183,
+                "dashed": true
+              },
+              {
+                "from": "stage2",
+                "to": "failure2",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    341
+                  ],
+                  [
+                    365,
+                    341
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 323,
+                "dashed": true
+              },
+              {
+                "from": "stage3",
+                "to": "failure3",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    481
+                  ],
+                  [
+                    365,
+                    481
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 463,
+                "dashed": true
+              }
+            ],
+            "height": 575
+          },
+          {
+            "description": "Four failure paths: locate the stage before changing code",
+            "nodes": [
+              {
+                "id": "stage0",
+                "label": "Find metrics",
+                "lines": [
+                  "no matching source"
+                ],
+                "x": 15,
+                "y": 15,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure0",
+                "label": "ModuleNotFoundError",
+                "lines": [
+                  "check name / search path"
+                ],
+                "x": 365,
+                "y": 15,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage1",
+                "label": "Find json",
+                "lines": [
+                  "local json.py chosen"
+                ],
+                "x": 15,
+                "y": 155,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure1",
+                "label": "Shadowing",
+                "lines": [
+                  "inspect json.__file__"
+                ],
+                "x": 365,
+                "y": 155,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage2",
+                "label": "A → B → reads A.double",
+                "lines": [
+                  "A is still initializing"
+                ],
+                "x": 15,
+                "y": 295,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure2",
+                "label": "Circular dependency",
+                "lines": [
+                  "A.double not defined yet"
+                ],
+                "x": 365,
+                "y": 295,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "stage3",
+                "label": "from metrics import double",
+                "lines": [
+                  "metrics loaded successfully"
+                ],
+                "x": 15,
+                "y": 435,
+                "w": 290,
+                "h": 92,
+                "kind": "state"
+              },
+              {
+                "id": "failure3",
+                "label": "Missing exported name",
+                "lines": [
+                  "ImportError: no double"
+                ],
+                "x": 365,
+                "y": 435,
+                "w": 265,
+                "h": 92,
+                "kind": "state"
+              }
+            ],
+            "edges": [
+              {
+                "from": "stage0",
+                "to": "failure0",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    61
+                  ],
+                  [
+                    365,
+                    61
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 43,
+                "dashed": true
+              },
+              {
+                "from": "stage1",
+                "to": "failure1",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    201
+                  ],
+                  [
+                    365,
+                    201
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 183,
+                "dashed": true
+              },
+              {
+                "from": "stage2",
+                "to": "failure2",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    341
+                  ],
+                  [
+                    365,
+                    341
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 323,
+                "dashed": true
+              },
+              {
+                "from": "stage3",
+                "to": "failure3",
+                "label": "because",
+                "points": [
+                  [
+                    305,
+                    481
+                  ],
+                  [
+                    365,
+                    481
+                  ]
+                ],
+                "labelX": 335,
+                "labelY": 463,
+                "dashed": true
+              }
+            ],
+            "height": 575
+          }
+        ]
+      }
+    }
+  ],
+  "foundation": {
+    "revision": 2,
+    "orientation": "A Python program becomes easier to manage when related definitions have their own names and locations. First understand modules and the names they contain; then learn what importing does and why imports can fail.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Give definitions a home",
+        "paragraphs": [
+          "A function performs a task. A module groups related functions and data. A package organizes related modules. These are organizational levels, not interchangeable words. A metrics module might expose summarize while a reporting module exposes format_report. Callers access the public names they need.",
+          "import json binds a module name, allowing json.loads. from json import loads binds the selected name loads directly. Neither means “paste all code into the current file”. Imported modules have their own namespaces; Python also caches loaded modules so repeated imports usually reuse the module object."
+        ]
+      },
+      {
+        "title": "Follow the in-memory teaching model",
+        "paragraphs": [
+          "The worked example imports types, creates an empty module called metrics, executes a function definition inside that module’s namespace, and calls its double attribute. Creating ModuleType alone does not define double. Executing the def statement installs the function; the function body runs only when called.",
+          "An isolated namespace prevents accidental name collisions with the caller, but it is not a security sandbox. exec can execute arbitrary actions available to the process. The exercise accepts trusted lesson source to show name binding; it does not implement Python’s import finder, package loader or permission system."
+        ]
+      },
+      {
+        "title": "Diagnose before reinstalling",
+        "paragraphs": [
+          "A missing module, missing exported name and shadowed standard-library module are different problems. Inspect the final error type and message, then the traceback and loaded module location. Installing a package cannot repair a misspelled name exported from an otherwise present module.",
+          "The advanced exercise uses strings and a list of filenames to classify a few known symptoms. Its priority rules are an explicit heuristic, not a complete diagnosis of live Python. In a real project, verify the active interpreter and actual module location before changing dependencies or renaming files."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "import types",
+        "Load or retrieve the standard-library module and bind the name types."
+      ],
+      [
+        "types.ModuleType('metrics')",
+        "Call the ModuleType constructor; metrics is the new module’s name, not a filename being opened."
+      ],
+      [
+        "exec(source, module.__dict__)",
+        "Execute trusted source using the module namespace. A function definition becomes available as an attribute there."
+      ],
+      [
+        "def double(x): return 2*x",
+        "Define a function with parameter x. On a call, multiply the supplied value by two and return the product."
+      ],
+      [
+        "module.double(4)",
+        "Look up double on module and call it with argument 4. The returned result is 8."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why is double unavailable immediately after ModuleType is called?",
+        "answer": "The module object exists but its namespace has no double definition yet. Executing the def statement adds it."
+      },
+      {
+        "question": "Does a separate module dictionary make exec safe for unknown code?",
+        "answer": "No. Namespace separation organizes names. It does not restrict what executed code can do."
+      }
+    ],
+    "focus": {
+      "problem": "Both your report and your app need the same calculation. How can they use tools.py without copying its functions into every file?",
+      "explanation": [
+        "An import makes code from a module available under a name. A module is a collection of related definitions, often loaded from a .py file.",
+        "On a first ordinary import, Python finds the module and executes its top-level code to populate its names. A function definition becomes available then, but the function body waits until called."
+      ],
+      "bridge": "Remember: a dictionary stores values under keys. A module keeps a similar mapping from names such as double to the corresponding function; this is its namespace.",
+      "terms": [
+        [
+          "Module",
+          "A named collection of Python definitions."
+        ],
+        [
+          "Import",
+          "Find or reuse a module and make its names available."
+        ],
+        [
+          "Namespace",
+          "A mapping from names to the objects they refer to."
+        ]
+      ],
+      "worked": "Model the last part of an import without creating a file. types.ModuleType makes an empty module; exec runs the lesson’s trusted function definition in module.__dict__, its namespace. Then module.double(4) calls that function. A separate namespace is not a security sandbox.",
+      "practice": "Return a module containing the definitions in the supplied trusted source. Creating the module is not enough: execute the definition into its namespace. The advanced diagnosis distinguishes a missing module from a missing name inside a module.",
+      "visual": {
+        "type": "mechanism",
+        "title": "From a file to a callable name",
+        "caption": "First import: locate → create a module namespace → execute top-level definitions. Later imports usually reuse the loaded module.",
+        "frames": [
+          {
+            "description": "From a file to a callable name",
+            "height": 280,
+            "nodes": [
+              {
+                "id": "app",
+                "label": "app.py",
+                "lines": [
+                  "import tools"
+                ],
+                "x": 10,
+                "y": 15,
+                "w": 180,
+                "h": 90,
+                "kind": "file"
+              },
+              {
+                "id": "search",
+                "label": "Python searches",
+                "lines": [
+                  "tools.py found"
+                ],
+                "x": 230,
+                "y": 15,
+                "w": 180,
+                "h": 90,
+                "kind": "state"
+              },
+              {
+                "id": "module",
+                "label": "Module created",
+                "lines": [
+                  "empty namespace"
+                ],
+                "x": 450,
+                "y": 15,
+                "w": 180,
+                "h": 90,
+                "kind": "state"
+              },
+              {
+                "id": "run",
+                "label": "Execute definitions",
+                "lines": [
+                  "def double(x): …"
+                ],
+                "x": 450,
+                "y": 170,
+                "w": 180,
+                "h": 90,
+                "kind": "state"
+              },
+              {
+                "id": "ready",
+                "label": "Name available",
+                "lines": [
+                  "tools.double"
+                ],
+                "x": 230,
+                "y": 170,
+                "w": 180,
+                "h": 90,
+                "kind": "state"
+              }
+            ],
+            "edges": [
+              {
+                "from": "app",
+                "to": "search",
+                "label": "find",
+                "points": [
+                  [
+                    190,
+                    60
+                  ],
+                  [
+                    230,
+                    60
+                  ]
+                ],
+                "labelX": 210,
+                "labelY": 35
+              },
+              {
+                "from": "search",
+                "to": "module",
+                "label": "load",
+                "points": [
+                  [
+                    410,
+                    60
+                  ],
+                  [
+                    450,
+                    60
+                  ]
+                ],
+                "labelX": 430,
+                "labelY": 35
+              },
+              {
+                "from": "module",
+                "to": "run",
+                "label": "execute",
+                "points": [
+                  [
+                    540,
+                    105
+                  ],
+                  [
+                    540,
+                    170
+                  ]
+                ],
+                "labelX": 585,
+                "labelY": 140
+              },
+              {
+                "from": "run",
+                "to": "ready",
+                "label": "bind name",
+                "points": [
+                  [
+                    450,
+                    215
+                  ],
+                  [
+                    410,
+                    215
+                  ]
+                ],
+                "labelX": 430,
+                "labelY": 190
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

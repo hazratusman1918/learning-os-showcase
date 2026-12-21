@@ -1,0 +1,5701 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-files-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A useful report follows a file from its path through parsing, validation, calculation and saved output.",
+      "explanation": [
+        "A useful report follows a file from its path through parsing, validation, calculation and saved output."
+      ],
+      "bridge": "Before the example, trace CSV header names, field conversion, the error boundary and the JSON summary that appears only after every row passes.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Pipeline",
+          "An ordered sequence from source data to a result."
+        ],
+        [
+          "Record validation",
+          "Check one row before using its values."
+        ],
+        [
+          "Error boundary",
+          "A deliberate place for handling expected failures."
+        ],
+        [
+          "Summary output",
+          "A compact structured result saved for later use."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A compact report can read named CSV columns, validate every record, calculate a summary and save JSON output. Each boundary has a format and a failure policy.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "This integrates a practical data workflow: locate a source, parse structure, validate its contract, compute a result and save a clear report.",
+  "takeaway": "A compact report can read named CSV columns, validate every record, calculate a summary and save JSON output. Each boundary has a format and a failure policy.",
+  "objectives": [
+    "pathlib workflow",
+    "managed resources",
+    "CSV and JSON",
+    "validation and exceptions",
+    "regex boundary checks",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "Follow the pipeline path → rows → checked values → summary → output file. Preserve errors rather than silently creating a partial answer.",
+  "vocabulary": [
+    [
+      "Pipeline",
+      "A sequence of transformations from source to result."
+    ],
+    [
+      "Record validation",
+      "Checking one row’s fields and values before use."
+    ],
+    [
+      "Partial report",
+      "A result built after silently skipping some input rows."
+    ],
+    [
+      "Summary output",
+      "A small structured result saved for later use."
+    ],
+    [
+      "Error boundary",
+      "A deliberate place where the program handles a known failure."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A report should skip every row that fails.",
+      "correction": "Skipping changes which records contributed; reject or explicitly count exclusions."
+    },
+    {
+      "belief": "CSV fields can be added directly.",
+      "correction": "Convert and validate each field before calculating."
+    },
+    {
+      "belief": "A JSON file proves a report is correct.",
+      "correction": "Serialization stores a structure; it does not validate source data or interpretation."
+    }
+  ],
+  "depth": {
+    "detailed": "A compact report can read named CSV columns, validate every record, calculate a summary and save JSON output. Each boundary has a format and a failure policy. This integrates a practical data workflow: locate a source, parse structure, validate its contract, compute a result and save a clear report.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-files-capstone.py",
+    "code": "import csv\nimport json\nimport re\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    source = Path(folder) / \"orders.csv\"\n    report = Path(folder) / \"summary.json\"\n    with source.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:\n        writer = csv.DictWriter(file, fieldnames=[\"code\", \"quantity\", \"price\"])\n        writer.writeheader()\n        writer.writerows([{\"code\": \"A204\", \"quantity\": \"2\", \"price\": \"8.50\"}, {\"code\": \"B319\", \"quantity\": \"1\", \"price\": \"10.00\"}])\n    with source.open(newline=\"\", encoding=\"utf-8\") as file:\n        rows = list(csv.DictReader(file))\n    total = 0.0\n    for row in rows:\n        if not re.fullmatch(r\"[A-Z]\\d{3}\", row[\"code\"]):\n            raise ValueError(\"invalid order code\")\n        quantity = int(row[\"quantity\"])\n        price = float(row[\"price\"])\n        if quantity < 0 or price < 0:\n            raise ValueError(\"quantity and price must be non-negative\")\n        total += quantity * price\n    summary = {\"orders\": len(rows), \"total\": round(total, 2)}\n    with report.open(\"w\", encoding=\"utf-8\") as file:\n        json.dump(summary, file, indent=2)\n    with report.open(encoding=\"utf-8\") as file:\n        saved = json.load(file)\n    print(f\"Orders: {saved['orders']}\")\n    print(f\"Total: {saved['total']:.2f}\")",
+    "output": "Orders: 2\nTotal: 27.00",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Orders: 2\",\"Total: 27.00\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Import CSV tools",
+        "syntax": "The parser respects the row and quoting format.",
+        "state": "Input records can be mapped by header.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Import JSON tools",
+        "syntax": "The output summary will be serialized as structured text.",
+        "state": "A reusable report can be saved.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Import regex tools",
+        "syntax": "A short identifier format can be checked.",
+        "state": "Invalid codes are rejected.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Import path tools",
+        "syntax": "Path composes source and destination locations.",
+        "state": "The workflow names files explicitly.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Import temporary storage",
+        "syntax": "A disposable folder keeps the example safe.",
+        "state": "No learner file is overwritten.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Start the safe workspace",
+        "syntax": "The directory is removed when this block exits.",
+        "state": "folder is available during the pipeline.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Name the input",
+        "syntax": "source is the CSV location.",
+        "state": "The input and output are separate.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Name the report",
+        "syntax": "report is the JSON destination.",
+        "state": "The source cannot be replaced by the summary.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Open CSV for writing",
+        "syntax": "newline=\"\" and UTF-8 set correct text behavior.",
+        "state": "A managed file handle is active.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Declare the data contract",
+        "syntax": "The header names the fields every row should contain.",
+        "state": "DictReader will use these keys.",
+        "returned": "A writer is configured to map field names to columns.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Write the header",
+        "syntax": "The first row records the contract.",
+        "state": "Column names are stored.",
+        "returned": "The declared field names are written as the header row.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Write sample records",
+        "syntax": "Two lines are written with numeric text.",
+        "state": "Data fields remain strings in CSV.",
+        "returned": "The next line can use this state or continue the current file workflow.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Open the CSV for reading",
+        "syntax": "The writer is closed before the reader opens.",
+        "state": "A new managed input handle is active.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Parse labeled records",
+        "syntax": "DictReader maps each row to header keys.",
+        "state": "rows contains two dictionaries.",
+        "returned": "CSV fields become rows while quoting and delimiters are respected.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Initialize the total",
+        "syntax": "0.0 gives the accumulator a decimal type.",
+        "state": "No row has contributed yet.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Visit each record",
+        "syntax": "Every source row is checked in sequence.",
+        "state": "The current record is processed once.",
+        "returned": "The indented block visits one available row or value per pass.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Validate the code format",
+        "syntax": "fullmatch requires one uppercase letter and three digits.",
+        "state": "Bad identifiers raise ValueError.",
+        "returned": "The pattern returns a match object or None, with captured groups when present.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Reject an invalid code",
+        "syntax": "raise stops the report when the identifier breaks its format.",
+        "state": "No invalid order contributes to the report.",
+        "returned": "This invalid-data path stops by raising a specific exception.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Convert quantity text",
+        "syntax": "int creates a whole-number quantity.",
+        "state": "The first quantity becomes 2.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Convert price text",
+        "syntax": "float parses decimal money text.",
+        "state": "8.50 becomes 8.5.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Check non-negative values",
+        "syntax": "Both fields satisfy the stated range.",
+        "state": "Only nonnegative line items continue.",
+        "returned": "The following block runs only when this validation condition is true.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Reject a negative amount",
+        "syntax": "raise ValueError stops the report on a violated amount rule.",
+        "state": "No invalid line is added to the summary.",
+        "returned": "This invalid-data path stops by raising a specific exception.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Accumulate a line total",
+        "syntax": "Quantity times price contributes to total.",
+        "state": "Validated orders build the total 27.0.",
+        "returned": "The next line can use this state or continue the current file workflow.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Create the report structure",
+        "syntax": "The summary stores a count and a rounded total.",
+        "state": "The complete result is ready to save.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Open the JSON output",
+        "syntax": "The report is created after rows are validated.",
+        "state": "A managed write handle is active.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Serialize the summary",
+        "syntax": "dump writes both fields as JSON.",
+        "state": "summary.json receives structured output.",
+        "returned": "The supported Python structure is serialized into the open text stream.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Open the saved report",
+        "syntax": "A separate managed read handle opens.",
+        "state": "The report can be checked after writing.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Parse the report",
+        "syntax": "load restores the JSON object as a dict.",
+        "state": "saved contains orders and total.",
+        "returned": "JSON text is parsed back into Python dictionaries, lists and scalar values.",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Display order count",
+        "syntax": "The value comes from the saved object.",
+        "state": "Orders: 2 is printed.",
+        "returned": "Displayed output includes: Orders: 2",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      },
+      {
+        "title": "Display total to cents",
+        "syntax": "The format specifier gives two decimal places.",
+        "state": "Total: 27.00 is printed.",
+        "returned": "Displayed output includes: Total: 27.00",
+        "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Validated records become a saved report",
+      "caption": "CSV rows pass code and numeric checks before a complete summary is written to JSON.",
+      "frames": [
+        {
+          "description": "Import CSV tools",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import csv"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The parser respects the row and",
+                "quoting format."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Import CSV tools"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Input records can be mapped by header."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import csv",
+            "syntax": "The parser respects the row and quoting format.",
+            "state": "Input records can be mapped by header.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Import JSON tools",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "import json"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The output summary will be serialized",
+                "as structured text."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Import JSON tools"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "A reusable report can be saved."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import json",
+            "syntax": "The output summary will be serialized as structured text.",
+            "state": "A reusable report can be saved.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Import regex tools",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "import re"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "A short identifier format can be",
+                "checked."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Import regex tools"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Invalid codes are rejected."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import re",
+            "syntax": "A short identifier format can be checked.",
+            "state": "Invalid codes are rejected.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Import path tools",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "Path composes source and destination",
+                "locations."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Import path tools"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The workflow names files explicitly."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Path composes source and destination locations.",
+            "state": "The workflow names files explicitly.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Import temporary storage",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "A disposable folder keeps the example",
+                "safe."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Import temporary storage"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "No learner file is overwritten."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "A disposable folder keeps the example safe.",
+            "state": "No learner file is overwritten.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Start the safe workspace",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The directory is removed when this",
+                "block exits."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Start the safe workspace"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "folder is available during the",
+                "pipeline."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "The directory is removed when this block exits.",
+            "state": "folder is available during the pipeline.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Name the input",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "source = Path(folder) / \"orders.csv\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "source is the CSV location."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Name the input"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The input and output are separate."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    source = Path(folder) / \"orders.csv\"",
+            "syntax": "source is the CSV location.",
+            "state": "The input and output are separate.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Name the report",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "report = Path(folder) / \"summary.json\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "report is the JSON destination."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Name the report"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The source cannot be replaced by the",
+                "summary."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    report = Path(folder) / \"summary.json\"",
+            "syntax": "report is the JSON destination.",
+            "state": "The source cannot be replaced by the summary.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Open CSV for writing",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "with source.open(\"w\", newline=\"\",",
+                "encoding=\"utf-8\") as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "newline=\"\" and UTF-8 set correct text",
+                "behavior."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Open CSV for writing"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "A managed file handle is active."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with source.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:",
+            "syntax": "newline=\"\" and UTF-8 set correct text behavior.",
+            "state": "A managed file handle is active.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Declare the data contract",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "writer = csv.DictWriter(file,",
+                "fieldnames=[\"code\", \"quantity\","
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The header names the fields every row",
+                "should contain."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Declare the data contract"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "DictReader will use these keys."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "A writer is configured to map field",
+                "names to columns."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        writer = csv.DictWriter(file, fieldnames=[\"code\", \"quantity\", \"price\"])",
+            "syntax": "The header names the fields every row should contain.",
+            "state": "DictReader will use these keys.",
+            "returned": "A writer is configured to map field names to columns.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Write the header",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "writer.writeheader()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The first row records the contract."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Write the header"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Column names are stored."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The declared field names are written",
+                "as the header row."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        writer.writeheader()",
+            "syntax": "The first row records the contract.",
+            "state": "Column names are stored.",
+            "returned": "The declared field names are written as the header row.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Write sample records",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "writer.writerows([{\"code\": \"A204\",",
+                "\"quantity\": \"2\", \"price\": \"8.50\"},"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "Two lines are written with numeric",
+                "text."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Write sample records"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Data fields remain strings in CSV."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The next line can use this state or",
+                "continue the current file workflow."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        writer.writerows([{\"code\": \"A204\", \"quantity\": \"2\", \"price\": \"8.50\"}, {\"code\": \"B319\", \"quantity\": \"1\", \"price\": \"10.00\"}])",
+            "syntax": "Two lines are written with numeric text.",
+            "state": "Data fields remain strings in CSV.",
+            "returned": "The next line can use this state or continue the current file workflow.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Open the CSV for reading",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "with source.open(newline=\"\",",
+                "encoding=\"utf-8\") as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The writer is closed before the reader",
+                "opens."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Open the CSV for reading"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "A new managed input handle is active."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with source.open(newline=\"\", encoding=\"utf-8\") as file:",
+            "syntax": "The writer is closed before the reader opens.",
+            "state": "A new managed input handle is active.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Parse labeled records",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "rows = list(csv.DictReader(file))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "DictReader maps each row to header",
+                "keys."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Parse labeled records"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "rows contains two dictionaries."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "CSV fields become rows while quoting",
+                "and delimiters are respected."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        rows = list(csv.DictReader(file))",
+            "syntax": "DictReader maps each row to header keys.",
+            "state": "rows contains two dictionaries.",
+            "returned": "CSV fields become rows while quoting and delimiters are respected.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Initialize the total",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 15",
+              "lines": [
+                "total = 0.0"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "0.0 gives the accumulator a decimal",
+                "type."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Initialize the total"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "No row has contributed yet."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    total = 0.0",
+            "syntax": "0.0 gives the accumulator a decimal type.",
+            "state": "No row has contributed yet.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Visit each record",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 16",
+              "lines": [
+                "for row in rows:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "Every source row is checked in",
+                "sequence."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Visit each record"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The current record is processed once."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The indented block visits one",
+                "available row or value per pass."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    for row in rows:",
+            "syntax": "Every source row is checked in sequence.",
+            "state": "The current record is processed once.",
+            "returned": "The indented block visits one available row or value per pass.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Validate the code format",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 17",
+              "lines": [
+                "if not re.fullmatch(r\"[A-Z]\\d{3}\",",
+                "row[\"code\"]):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "fullmatch requires one uppercase",
+                "letter and three digits."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Validate the code format"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Bad identifiers raise ValueError."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The pattern returns a match object or",
+                "None, with captured groups when"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if not re.fullmatch(r\"[A-Z]\\d{3}\", row[\"code\"]):",
+            "syntax": "fullmatch requires one uppercase letter and three digits.",
+            "state": "Bad identifiers raise ValueError.",
+            "returned": "The pattern returns a match object or None, with captured groups when present.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Reject an invalid code",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 18",
+              "lines": [
+                "raise ValueError(\"invalid order code\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "raise stops the report when the",
+                "identifier breaks its format."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Reject an invalid code"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "No invalid order contributes to the",
+                "report."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "This invalid-data path stops by",
+                "raising a specific exception."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            raise ValueError(\"invalid order code\")",
+            "syntax": "raise stops the report when the identifier breaks its format.",
+            "state": "No invalid order contributes to the report.",
+            "returned": "This invalid-data path stops by raising a specific exception.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Convert quantity text",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 19",
+              "lines": [
+                "quantity = int(row[\"quantity\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "int creates a whole-number quantity."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Convert quantity text"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The first quantity becomes 2."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        quantity = int(row[\"quantity\"])",
+            "syntax": "int creates a whole-number quantity.",
+            "state": "The first quantity becomes 2.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Convert price text",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 20",
+              "lines": [
+                "price = float(row[\"price\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "float parses decimal money text."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Convert price text"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "8.50 becomes 8.5."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        price = float(row[\"price\"])",
+            "syntax": "float parses decimal money text.",
+            "state": "8.50 becomes 8.5.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Check non-negative values",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 21",
+              "lines": [
+                "if quantity < 0 or price < 0:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "Both fields satisfy the stated range."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Check non-negative values"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Only nonnegative line items continue."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The following block runs only when",
+                "this validation condition is true."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if quantity < 0 or price < 0:",
+            "syntax": "Both fields satisfy the stated range.",
+            "state": "Only nonnegative line items continue.",
+            "returned": "The following block runs only when this validation condition is true.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Reject a negative amount",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 22",
+              "lines": [
+                "raise ValueError(\"quantity and price",
+                "must be non-negative\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "raise ValueError stops the report on a",
+                "violated amount rule."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Reject a negative amount"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "No invalid line is added to the",
+                "summary."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "This invalid-data path stops by",
+                "raising a specific exception."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            raise ValueError(\"quantity and price must be non-negative\")",
+            "syntax": "raise ValueError stops the report on a violated amount rule.",
+            "state": "No invalid line is added to the summary.",
+            "returned": "This invalid-data path stops by raising a specific exception.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Accumulate a line total",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 23",
+              "lines": [
+                "total += quantity * price"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "Quantity times price contributes to",
+                "total."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Accumulate a line total"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Validated orders build the total 27.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The next line can use this state or",
+                "continue the current file workflow."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        total += quantity * price",
+            "syntax": "Quantity times price contributes to total.",
+            "state": "Validated orders build the total 27.0.",
+            "returned": "The next line can use this state or continue the current file workflow.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Create the report structure",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 24",
+              "lines": [
+                "summary = {\"orders\": len(rows),",
+                "\"total\": round(total, 2)}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The summary stores a count and a",
+                "rounded total."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Create the report structure"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The complete result is ready to save."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    summary = {\"orders\": len(rows), \"total\": round(total, 2)}",
+            "syntax": "The summary stores a count and a rounded total.",
+            "state": "The complete result is ready to save.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Open the JSON output",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 25",
+              "lines": [
+                "with report.open(\"w\",",
+                "encoding=\"utf-8\") as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The report is created after rows are",
+                "validated."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Open the JSON output"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "A managed write handle is active."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with report.open(\"w\", encoding=\"utf-8\") as file:",
+            "syntax": "The report is created after rows are validated.",
+            "state": "A managed write handle is active.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Serialize the summary",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 26",
+              "lines": [
+                "json.dump(summary, file, indent=2)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "dump writes both fields as JSON."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Serialize the summary"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "summary.json receives structured",
+                "output."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The supported Python structure is",
+                "serialized into the open text stream."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        json.dump(summary, file, indent=2)",
+            "syntax": "dump writes both fields as JSON.",
+            "state": "summary.json receives structured output.",
+            "returned": "The supported Python structure is serialized into the open text stream.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Open the saved report",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 27",
+              "lines": [
+                "with report.open(encoding=\"utf-8\") as",
+                "file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "A separate managed read handle opens."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Open the saved report"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "The report can be checked after",
+                "writing."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with report.open(encoding=\"utf-8\") as file:",
+            "syntax": "A separate managed read handle opens.",
+            "state": "The report can be checked after writing.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Parse the report",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 28",
+              "lines": [
+                "saved = json.load(file)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "load restores the JSON object as a",
+                "dict."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Parse the report"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "saved contains orders and total."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "JSON text is parsed back into Python",
+                "dictionaries, lists and scalar values."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        saved = json.load(file)",
+            "syntax": "load restores the JSON object as a dict.",
+            "state": "saved contains orders and total.",
+            "returned": "JSON text is parsed back into Python dictionaries, lists and scalar values.",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Display order count",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 29",
+              "lines": [
+                "print(f\"Orders: {saved['orders']}\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The value comes from the saved object."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Display order count"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Orders: 2 is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Displayed output includes: Orders: 2"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(f\"Orders: {saved['orders']}\")",
+            "syntax": "The value comes from the saved object.",
+            "state": "Orders: 2 is printed.",
+            "returned": "Displayed output includes: Orders: 2",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        },
+        {
+          "description": "Display total to cents",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 30",
+              "lines": [
+                "print(f\"Total: {saved['total']:.2f}\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "CSV source rows",
+              "lines": [
+                "The format specifier gives two decimal",
+                "places."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse + validate",
+              "lines": [
+                "Display total to cents"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current records / report state",
+              "lines": [
+                "Total: 27.00 is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Report output",
+              "lines": [
+                "Displayed output includes: Total:",
+                "27.00"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is read as",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "rejects or normalizes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is serialized to",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be inspected",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(f\"Total: {saved['total']:.2f}\")",
+            "syntax": "The format specifier gives two decimal places.",
+            "state": "Total: 27.00 is printed.",
+            "returned": "Displayed output includes: Total: 27.00",
+            "misunderstanding": "Skipping changes which records contributed; reject or explicitly count exclusions."
+          }
+        }
+      ]
+    },
+    "question": "Where does a parsed row become part of the saved total?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import re\nrows = [{\"code\": \"A204\", \"quantity\": \"2\", \"price\": \"8.50\"}]\ntotal = 0.0\nfor row in rows:\n    if not re.fullmatch(r\"[A-Z]\\d{3}\", row[\"code\"]):\n        raise ValueError(\"invalid order code\")\n    total += int(row[\"quantity\"]) * float(row[\"price\"])\nprint(total)",
+    "output": "17.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"17.0\"], \"Check each displayed line and its order.\"",
+    "prompt": "What amount does this validated order contribute to the accumulator?",
+    "options": [
+      "17.0",
+      "10.5",
+      "2.0"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: two units at 8.50 contribute 17.0.",
+      "8.50 is the unit price; multiply by two.",
+      "2 is the quantity, not the line total."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create two valid CSV product rows, validate codes, convert quantities and prices, calculate the total, save a JSON report and print order count and total.",
+    "filename": "py-files-capstone.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Build a safe CSV-to-JSON reporting pipeline",
+    "solution": "import csv\nimport json\nimport re\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    source = Path(folder) / \"products.csv\"\n    report = Path(folder) / \"report.json\"\n    with source.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:\n        writer = csv.DictWriter(file, fieldnames=[\"code\", \"quantity\", \"price\"])\n        writer.writeheader()\n        writer.writerows([{\"code\": \"P204\", \"quantity\": \"2\", \"price\": \"4.50\"}, {\"code\": \"Q319\", \"quantity\": \"1\", \"price\": \"7.00\"}])\n    total = 0.0\n    with source.open(newline=\"\", encoding=\"utf-8\") as file:\n        for row in csv.DictReader(file):\n            if not re.fullmatch(r\"[A-Z]\\d{3}\", row[\"code\"]):\n                raise ValueError(\"invalid product code\")\n            total += int(row[\"quantity\"]) * float(row[\"price\"])\n    summary = {\"products\": 2, \"total\": round(total, 2)}\n    with report.open(\"w\", encoding=\"utf-8\") as file:\n        json.dump(summary, file)\n    with report.open(encoding=\"utf-8\") as file:\n        saved = json.load(file)\n    print(saved[\"products\"])\n    print(f\"Total: {saved['total']:.2f}\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"Total: 16.00\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"Total: 16.00\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Keep separate input and report paths inside a temporary directory."
+      },
+      {
+        "title": "Inputs",
+        "text": "Write the header with DictWriter, then read with DictReader."
+      },
+      {
+        "title": "Plan",
+        "text": "Check each code before converting its numeric fields."
+      },
+      {
+        "title": "Small example",
+        "text": "Create the report only after all rows have contributed.",
+        "code": "import csv\nimport json\nimport re\nfrom pathlib import Path"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution demonstrates the complete safe file pipeline."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "In a TemporaryDirectory write rows as orders.csv and read them back. Require one uppercase English letter plus three digits, a nonnegative integer quantity and a nonnegative numeric price. For missing, blank, malformed or negative data print the exception type and create no report. Handle only OSError, KeyError and ValueError. On success write summary.json with orders and total (sum of quantity × price rounded to cents). Print whether the report exists, the order count and Total: with two decimals on separate lines.",
+    "filename": "py-files-capstone-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "rows = [{\"code\":\"A204\",\"quantity\":\"2\",\"price\":\"8.50\"},{\"code\":\"B319\",\"quantity\":\"1\",\"price\":\"10.00\"}]\n# Validate the complete input before publishing.",
+    "solution": "import csv\nimport json\nimport re\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    source = Path(folder) / \"orders.csv\"\n    report = Path(folder) / \"summary.json\"\n    rows = [{\"code\": \"A204\", \"quantity\": \"2\", \"price\": \"8.50\"}, {\"code\": \"B319\", \"quantity\": \"1\", \"price\": \"10.00\"}]\n    with source.open(\"w\", newline=\"\", encoding=\"utf-8\") as file:\n        writer = csv.DictWriter(file, fieldnames=[\"code\", \"quantity\", \"price\"])\n        writer.writeheader()\n        writer.writerows(rows)\n    try:\n        with source.open(newline=\"\", encoding=\"utf-8\") as file:\n            records = list(csv.DictReader(file))\n        total = 0.0\n        for row in records:\n            if not row[\"code\"] or not re.fullmatch(r\"[A-Z]\\d{3}\", row[\"code\"]):\n                raise ValueError(\"invalid code\")\n            quantity = int(row[\"quantity\"])\n            price = float(row[\"price\"])\n            if quantity < 0 or price < 0:\n                raise ValueError(\"negative amount\")\n            total += quantity * price\n        summary = {\"orders\": len(records), \"total\": round(total, 2)}\n    except (OSError, KeyError, ValueError) as error:\n        print(type(error).__name__)\n    else:\n        with report.open(\"w\", encoding=\"utf-8\") as file:\n            json.dump(summary, file)\n        print(report.exists())\n        print(summary[\"orders\"])\n        print(f\"Total: {summary['total']:.2f}\")",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['True', '2', 'Total: 27.00'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    good={\"code\":\"Q007\",\"quantity\":\"3\",\"price\":\"1.25\"}\n    rows=[good,dict(good,code=\"P410\",quantity=\"0\"),dict(good,code=\"A001\",price=\"1.00\")]\n    env,lines,files=observe({\"rows\":rows})\n    assert list(csv.DictReader(io.StringIO(files[\"orders.csv\"])))==rows, \"Preserve every input row.\"\n    assert json.loads(files[\"summary.json\"])=={\"orders\":3,\"total\":6.75} and lines==[\"True\",\"3\",\"Total: 6.75\"], \"Include zero quantities and calculate each full order amount.\"\n    for field,v in [(\"code\",\"\"),(\"code\",\"Q007x\"),(\"code\",\"a123\"),(\"price\",\"x\"),(\"quantity\",\"1.5\"),(\"quantity\",\"-2\"),(\"price\",\"-0.1\"),(\"price\",\"\")]:\n        env,lines,files=observe({\"rows\":[good,dict(good,**{field:v})]})\n        assert \"summary.json\" not in files and lines==[\"ValueError\"], \"An invalid order must stop publication of the report.\"\n    for h in ast.walk(ast.parse(__learning_source__)):\n        if isinstance(h,ast.ExceptHandler):\n            assert h.type and all(n.id in (\"OSError\",\"KeyError\",\"ValueError\") for n in ast.walk(h.type) if isinstance(n,ast.Name)), \"Restrict the handler to expected errors.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['True', '2', 'Total: 27.00'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    good={\"code\":\"Q007\",\"quantity\":\"3\",\"price\":\"1.25\"}\n    rows=[good,dict(good,code=\"P410\",quantity=\"0\"),dict(good,code=\"A001\",price=\"1.00\")]\n    env,lines,files=observe({\"rows\":rows})\n    assert list(csv.DictReader(io.StringIO(files[\"orders.csv\"])))==rows, \"Preserve every input row.\"\n    assert json.loads(files[\"summary.json\"])=={\"orders\":3,\"total\":6.75} and lines==[\"True\",\"3\",\"Total: 6.75\"], \"Include zero quantities and calculate each full order amount.\"\n    for field,v in [(\"code\",\"\"),(\"code\",\"Q007x\"),(\"code\",\"a123\"),(\"price\",\"x\"),(\"quantity\",\"1.5\"),(\"quantity\",\"-2\"),(\"price\",\"-0.1\"),(\"price\",\"\")]:\n        env,lines,files=observe({\"rows\":[good,dict(good,**{field:v})]})\n        assert \"summary.json\" not in files and lines==[\"ValueError\"], \"An invalid order must stop publication of the report.\"\n    for h in ast.walk(ast.parse(__learning_source__)):\n        if isinstance(h,ast.ExceptHandler):\n            assert h.type and all(n.id in (\"OSError\",\"KeyError\",\"ValueError\") for n in ast.walk(h.type) if isinstance(n,ast.Name)), \"Restrict the handler to expected errors.\"\n_verify_learning_task()",
+        "meaning": "Checks parse both files, change quantities and prices, and put a bad record last to detect partial reports."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "List the invalid cases the program must reject."
+      },
+      {
+        "title": "Inputs",
+        "text": "Do not filter a failing record out of the loop."
+      },
+      {
+        "title": "Plan",
+        "text": "Handle only the expected file, key and value problems."
+      },
+      {
+        "title": "Small example",
+        "text": "Put report creation in the success path.",
+        "code": "import csv\nimport json\nimport re\nfrom pathlib import Path"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution preserves errors and writes only a complete report."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change one quantity",
+      "question": "Recalculate after changing one row’s quantity.",
+      "code": "rows = [{\"quantity\": \"3\", \"price\": \"4.00\"}]\ntotal = sum(int(row[\"quantity\"]) * float(row[\"price\"]) for row in rows)\nprint(f\"{total:.2f}\")",
+      "output": "12.00",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"12.00\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Reject a bad identifier",
+      "question": "Check whether a whole code fits the declared format.",
+      "code": "import re\nfor code in [\"A204\", \"bad\"]:\n    print(bool(re.fullmatch(r\"[A-Z]\\d{3}\", code)))",
+      "output": "True\nFalse",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\",\"False\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Preserve JSON structure",
+      "question": "Round-trip the report object through JSON.",
+      "code": "import json\nsummary = {\"orders\": 2, \"total\": 27.0}\ncopy = json.loads(json.dumps(summary))\nprint(copy[\"orders\"])\nprint(copy[\"total\"])",
+      "output": "2\n27.0",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"27.0\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "rows = [{\"code\": \"A204\", \"quantity\": \"2\", \"price\": \"8.50\"}, {\"code\": \"B319\", \"quantity\": \"1\", \"price\": \"10.00\"}]\ntotal = sum(float(row[\"price\"]) for row in rows)\nprint(f\"Total: {total:.2f}\")",
+    "starter": "rows = [{\"code\": \"A204\", \"quantity\": \"2\", \"price\": \"8.50\"}, {\"code\": \"B319\", \"quantity\": \"1\", \"price\": \"10.00\"}]\ntotal = sum(float(row[\"price\"]) for row in rows)\nprint(f\"Total: {total:.2f}\")",
+    "observedOutput": "Total: 18.50",
+    "prompt": "Correct the total using quantity and price for every row. Keep the displayed label and two decimal places.",
+    "explanation": "A line amount is quantity × price. Convert both CSV strings and include each complete line amount before summing.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Total: 27.00'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay({\"rows\":[{\"code\":\"C123\",\"price\":\"2.50\",\"quantity\":\"3\"}]})[1]==[\"Total: 7.50\"], \"Use every unit in each order.\"\n_verify_learning_task()"
+  },
+  "reflection": "Trace one order from CSV text through validation and conversion to its JSON report. Why should the report be written only after every row passes?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A previous report is still valid. When can opening its replacement in write mode destroy that report?",
+    "options": [
+      "Immediately on opening the file",
+      "Only after json.dump succeeds",
+      "Only if the CSV is empty"
+    ],
+    "correct": 0,
+    "explanation": "Opening in write mode truncates an existing file. Finish validation before opening the destination."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: csv",
+      "url": "https://docs.python.org/3/library/csv.html"
+    },
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    },
+    {
+      "title": "Python Standard Library: json",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    },
+    {
+      "title": "Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python Built-in Exceptions",
+      "url": "https://docs.python.org/3/library/exceptions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Rebuild a CSV-to-JSON report from memory, including a validation rule and a specific error policy.",
+    "reference": "Follow the pipeline path → rows → checked values → summary → output file. Preserve errors rather than silently creating a partial answer. A compact report can read named CSV columns, validate every record, calculate a summary and save JSON output. Each boundary has a format and a failure policy.",
+    "transfer": {
+      "goal": "Write stock_report(source, target) for two pathlib paths. Read a UTF-8 CSV with item and units headers. Require a nonempty item and whole-number units of zero or more. Raise ValueError for invalid rows and leave any old report unchanged. Otherwise save a JSON object with keys items (row count) and units (sum).",
+      "tests": "def _verify_learning_task():\n    f=globals().get('stock_report')\n    assert callable(f), \"Define the requested stock_report function.\"\n    from pathlib import Path\n    from tempfile import TemporaryDirectory\n    import json\n    with TemporaryDirectory() as root:\n        source,target=Path(root)/\"stock.csv\",Path(root)/\"summary.json\"\n        for body,want in [('\"bolts, large\",2\\ncap,0\\nnut,5\\n',{\"items\":3,\"units\":7}),(\"\",{\"items\":0,\"units\":0}),(\"cap,11\\n\",{\"items\":1,\"units\":11})]:\n            source.write_text(\"item,units\\n\"+body,encoding=\"utf-8\")\n            f(source,target)\n            assert json.loads(target.read_text(encoding=\"utf-8\"))==want, \"Save the complete summary.\"\n        for bad in [\"x,-1\",\",1\",\"x,\",\"x,1.5\"]:\n            source.write_text(\"item,units\\nA,3\\n\"+bad+\"\\n\",encoding=\"utf-8\")\n            target.write_text(\"previous\",encoding=\"utf-8\")\n            try: f(source,target)\n            except ValueError: pass\n            else: raise AssertionError(\"Refuse invalid rows.\")\n            assert target.read_text(encoding=\"utf-8\")==\"previous\", \"Do not overwrite an existing report on failure.\"\n_verify_learning_task()"
+    }
+  }
+}

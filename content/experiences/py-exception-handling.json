@@ -1,0 +1,2098 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-exception-handling",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A file can be readable while its fields are still blank, malformed or out of range.",
+      "explanation": [
+        "A file can be readable while its fields are still blank, malformed or out of range."
+      ],
+      "bridge": "Review the path from required-field checks to conversion and domain validation, then see where a specific exception is raised.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Data contract",
+          "The required fields, types and allowed ranges."
+        ],
+        [
+          "Validation",
+          "Checking data against its stated contract."
+        ],
+        [
+          "raise ValueError",
+          "Reject a value with a clear explanation."
+        ],
+        [
+          "else / finally",
+          "Run only after success / run after either outcome."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Keep try blocks narrow, catch specific expected failures, use else for success-only work and finally for cleanup that must happen either way. Validate required fields and ranges before calculations; raise a clear exception when a data contract is broken.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "A readable error path can recover from ordinary bad input without hiding programming defects or producing a misleading partial report.",
+  "takeaway": "Keep try blocks narrow, catch specific expected failures, use else for success-only work and finally for cleanup that must happen either way. Validate required fields and ranges before calculations; raise a clear exception when a data contract is broken.",
+  "objectives": [
+    "specific except clauses",
+    "else and finally",
+    "raise ValueError",
+    "required fields and ranges",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "Check a record like a form: require its fields, convert its values, check the domain, then let only validated data reach the calculation.",
+  "vocabulary": [
+    [
+      "try",
+      "Begins the small block where expected failures may occur."
+    ],
+    [
+      "except",
+      "Handles one matching exception type."
+    ],
+    [
+      "else",
+      "Runs only if the try block completed without an exception."
+    ],
+    [
+      "finally",
+      "Runs after the try path whether it succeeded or failed."
+    ],
+    [
+      "raise",
+      "Creates an exception to reject an invalid condition."
+    ],
+    [
+      "Data contract",
+      "The required fields, types and ranges a program expects."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "except Exception is safest.",
+      "correction": "Catch only failures you understand; a broad handler can hide unrelated defects."
+    },
+    {
+      "belief": "A blank field is the same as zero.",
+      "correction": "Blank means missing text; zero is a valid number in many domains."
+    },
+    {
+      "belief": "Conversion proves a value is valid.",
+      "correction": "Conversion checks its representation; a separate rule checks its allowed range."
+    },
+    {
+      "belief": "Drop bad rows silently.",
+      "correction": "Skipping changes the data being summarized; reject or explicitly account for excluded rows."
+    }
+  ],
+  "depth": {
+    "detailed": "Keep try blocks narrow, catch specific expected failures, use else for success-only work and finally for cleanup that must happen either way. Validate required fields and ranges before calculations; raise a clear exception when a data contract is broken. A readable error path can recover from ordinary bad input without hiding programming defects or producing a misleading partial report.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-exception-handling.py",
+    "code": "def parse_score(row):\n    if \"score\" not in row or row[\"score\"] == \"\":\n        raise ValueError(\"score is required\")\n    score = int(row[\"score\"])\n    if not 0 <= score <= 100:\n        raise ValueError(\"score must be from 0 to 100\")\n    return score\nrows = [{\"score\": \"88\"}, {\"score\": \"76\"}]\nscores = [parse_score(row) for row in rows]\nprint(scores)\nprint(sum(scores) / len(scores))",
+    "output": "[88, 76]\n82.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[88, 76]\",\"82.0\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Define a validator",
+        "syntax": "parse_score receives one row mapping.",
+        "state": "It returns a checked integer or raises an error.",
+        "returned": "The function is saved for a later call; its body does not run at definition time.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Check required field and blank value",
+        "syntax": "Missing and empty score text are rejected.",
+        "state": "No missing value is silently treated as zero.",
+        "returned": "The following block runs only when this validation condition is true.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Raise a clear missing-data error",
+        "syntax": "ValueError explains the required field.",
+        "state": "This call ends before calculation.",
+        "returned": "This invalid-data path stops by raising a specific exception.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Convert numeric text",
+        "syntax": "int checks that the text represents a whole number.",
+        "state": "A valid value becomes an integer.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Check the score domain",
+        "syntax": "The accepted interval includes 0 and 100.",
+        "state": "A convertible but out-of-range score is still invalid.",
+        "returned": "The following block runs only when this validation condition is true.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Reject an out-of-range value",
+        "syntax": "raise stops this call with a helpful explanation.",
+        "state": "The invalid score cannot enter the report.",
+        "returned": "This invalid-data path stops by raising a specific exception.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Return only a checked value",
+        "syntax": "The caller receives the integer after both checks.",
+        "state": "A validated score returns to its caller.",
+        "returned": "The function sends this value back to its caller and stops this call.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Prepare valid records",
+        "syntax": "Both dictionaries satisfy the stated contract.",
+        "state": "Each row contains numeric score text.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Validate every record",
+        "syntax": "The comprehension calls the validator for every row.",
+        "state": "scores becomes [88, 76]; invalid rows raise.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Display checked scores",
+        "syntax": "The list holds integers, not source strings.",
+        "state": "[88, 76] is printed.",
+        "returned": "Displayed output includes: [88, 76]",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      },
+      {
+        "title": "Summarize valid values",
+        "syntax": "The arithmetic uses only validated scores.",
+        "state": "The mean is 82.0.",
+        "returned": "Displayed output includes: 82.0",
+        "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Validate each record before the summary",
+      "caption": "Required-field, conversion and range checks happen before values enter the result list.",
+      "frames": [
+        {
+          "description": "Define a validator",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def parse_score(row):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "parse_score receives one row mapping."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Define a validator"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "It returns a checked integer or raises",
+                "an error."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The function is saved for a later",
+                "call; its body does not run at"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def parse_score(row):",
+            "syntax": "parse_score receives one row mapping.",
+            "state": "It returns a checked integer or raises an error.",
+            "returned": "The function is saved for a later call; its body does not run at definition time.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Check required field and blank value",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "if \"score\" not in row or row[\"score\"]",
+                "== \"\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "Missing and empty score text are",
+                "rejected."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Check required field and blank value"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "No missing value is silently treated",
+                "as zero."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The following block runs only when",
+                "this validation condition is true."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if \"score\" not in row or row[\"score\"] == \"\":",
+            "syntax": "Missing and empty score text are rejected.",
+            "state": "No missing value is silently treated as zero.",
+            "returned": "The following block runs only when this validation condition is true.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Raise a clear missing-data error",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "raise ValueError(\"score is required\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "ValueError explains the required",
+                "field."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Raise a clear missing-data error"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "This call ends before calculation."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "This invalid-data path stops by",
+                "raising a specific exception."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        raise ValueError(\"score is required\")",
+            "syntax": "ValueError explains the required field.",
+            "state": "This call ends before calculation.",
+            "returned": "This invalid-data path stops by raising a specific exception.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Convert numeric text",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "score = int(row[\"score\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "int checks that the text represents a",
+                "whole number."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Convert numeric text"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "A valid value becomes an integer."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    score = int(row[\"score\"])",
+            "syntax": "int checks that the text represents a whole number.",
+            "state": "A valid value becomes an integer.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Check the score domain",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "if not 0 <= score <= 100:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "The accepted interval includes 0 and",
+                "100."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Check the score domain"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "A convertible but out-of-range score",
+                "is still invalid."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The following block runs only when",
+                "this validation condition is true."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if not 0 <= score <= 100:",
+            "syntax": "The accepted interval includes 0 and 100.",
+            "state": "A convertible but out-of-range score is still invalid.",
+            "returned": "The following block runs only when this validation condition is true.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Reject an out-of-range value",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "raise ValueError(\"score must be from 0",
+                "to 100\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "raise stops this call with a helpful",
+                "explanation."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Reject an out-of-range value"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "The invalid score cannot enter the",
+                "report."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "This invalid-data path stops by",
+                "raising a specific exception."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        raise ValueError(\"score must be from 0 to 100\")",
+            "syntax": "raise stops this call with a helpful explanation.",
+            "state": "The invalid score cannot enter the report.",
+            "returned": "This invalid-data path stops by raising a specific exception.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Return only a checked value",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return score"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "The caller receives the integer after",
+                "both checks."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Return only a checked value"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "A validated score returns to its",
+                "caller."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The function sends this value back to",
+                "its caller and stops this call."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return score",
+            "syntax": "The caller receives the integer after both checks.",
+            "state": "A validated score returns to its caller.",
+            "returned": "The function sends this value back to its caller and stops this call.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Prepare valid records",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "rows = [{\"score\": \"88\"}, {\"score\":",
+                "\"76\"}]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "Both dictionaries satisfy the stated",
+                "contract."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Prepare valid records"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "Each row contains numeric score text."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "rows = [{\"score\": \"88\"}, {\"score\": \"76\"}]",
+            "syntax": "Both dictionaries satisfy the stated contract.",
+            "state": "Each row contains numeric score text.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Validate every record",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "scores = [parse_score(row) for row in",
+                "rows]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "The comprehension calls the validator",
+                "for every row."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Validate every record"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "scores becomes [88, 76]; invalid rows",
+                "raise."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "scores = [parse_score(row) for row in rows]",
+            "syntax": "The comprehension calls the validator for every row.",
+            "state": "scores becomes [88, 76]; invalid rows raise.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Display checked scores",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(scores)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "The list holds integers, not source",
+                "strings."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Display checked scores"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "[88, 76] is printed."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "Displayed output includes: [88, 76]"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(scores)",
+            "syntax": "The list holds integers, not source strings.",
+            "state": "[88, 76] is printed.",
+            "returned": "Displayed output includes: [88, 76]",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        },
+        {
+          "description": "Summarize valid values",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "print(sum(scores) / len(scores))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Untrusted row",
+              "lines": [
+                "The arithmetic uses only validated",
+                "scores."
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validation / handler",
+              "lines": [
+                "Summarize valid values"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Function / value state",
+              "lines": [
+                "The mean is 82.0."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Return / rejection effect",
+              "lines": [
+                "Displayed output includes: 82.0"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is checked by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps only valid data",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "returns to caller",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(sum(scores) / len(scores))",
+            "syntax": "The arithmetic uses only validated scores.",
+            "state": "The mean is 82.0.",
+            "returned": "Displayed output includes: 82.0",
+            "misunderstanding": "Catch only failures you understand; a broad handler can hide unrelated defects."
+          }
+        }
+      ]
+    },
+    "question": "Which rows contribute to the denominator of the average?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def parse_score(row):\n    if \"score\" not in row or row[\"score\"] == \"\":\n        raise ValueError(\"score is required\")\n    score = int(row[\"score\"])\n    if not 0 <= score <= 100:\n        raise ValueError(\"score must be from 0 to 100\")\n    return score\ntry:\n    print(parse_score({\"score\": \"101\"}))\nexcept ValueError as error:\n    print(type(error).__name__)",
+    "output": "ValueError",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"ValueError\"], \"Check each displayed line and its order.\"",
+    "prompt": "Why is 101 rejected even though int can convert it?",
+    "options": [
+      "It is numeric but outside the score range.",
+      "int cannot parse three-digit text.",
+      "The row has no score key."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: conversion succeeds and the separate range rule rejects it.",
+      "int can parse \"101\"; the domain check is separate.",
+      "The dictionary contains a score field."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Write parse_quantity(row) that requires a nonblank quantity, converts to int and rejects negative values. Validate two good rows; print their checked list and total.",
+    "filename": "py-exception-handling.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Check presence, conversion and the allowed range",
+    "solution": "def parse_quantity(row):\n    if \"quantity\" not in row or row[\"quantity\"] == \"\":\n        raise ValueError(\"quantity is required\")\n    quantity = int(row[\"quantity\"])\n    if quantity < 0:\n        raise ValueError(\"quantity cannot be negative\")\n    return quantity\nrows = [{\"quantity\": \"3\"}, {\"quantity\": \"5\"}]\nquantities = [parse_quantity(row) for row in rows]\nprint(quantities)\nprint(sum(quantities))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[3, 5]\",\"8\"], \"Check each displayed line and its order.\"\nfor _bad in [{}, {\"quantity\": \"\"}, {\"quantity\": \"many\"}, {\"quantity\": \"-1\"}]:\n    try:\n        parse_quantity(_bad)\n    except (ValueError, KeyError):\n        pass\n    else:\n        raise AssertionError(\"Invalid quantity must be rejected\")",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"[3, 5]\",\"8\"], \"Check each displayed line and its order.\"\nfor _bad in [{}, {\"quantity\": \"\"}, {\"quantity\": \"many\"}, {\"quantity\": \"-1\"}]:\n    try:\n        parse_quantity(_bad)\n    except (ValueError, KeyError):\n        pass\n    else:\n        raise AssertionError(\"Invalid quantity must be rejected\")",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Check for both a missing key and an empty value."
+      },
+      {
+        "title": "Inputs",
+        "text": "Convert the nonempty text with int."
+      },
+      {
+        "title": "Plan",
+        "text": "Reject a negative number with ValueError."
+      },
+      {
+        "title": "Small example",
+        "text": "Return the checked number, then validate each row.",
+        "code": "def parse_quantity(row):\n    if \"quantity\" not in row or row[\"quantity\"] == \"\":\n        raise ValueError(\"quantity is required\")\n    quantity = int(row[\"quantity\"])"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution separates presence, type and domain checks."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define parse_record(row) returning (name, integer score). Raise ValueError for a missing or empty name or score, non-integer text or scores outside 0 to 100 inclusive. Use rows to print the list of valid names followed by the mean score.",
+    "filename": "py-exception-handling-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "rows = [{\"name\": \"Ari\", \"score\": \"88\"}, {\"name\": \"Bea\", \"score\": \"76\"}]\n# Validate individual rows before combining results.",
+    "solution": "def parse_record(row):\n    if not row.get(\"name\"):\n        raise ValueError(\"name is required\")\n    if \"score\" not in row or row[\"score\"] == \"\":\n        raise ValueError(\"score is required\")\n    score = int(row[\"score\"])\n    if not 0 <= score <= 100:\n        raise ValueError(\"score must be from 0 to 100\")\n    return row[\"name\"], score\nrows = [{\"name\": \"Ari\", \"score\": \"88\"}, {\"name\": \"Bea\", \"score\": \"76\"}]\nparsed = [parse_record(row) for row in rows]\nprint([name for name, score in parsed])\nprint(sum(score for name, score in parsed) / len(parsed))",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==[\"['Ari', 'Bea']\", '82.0'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n    f=globals().get('parse_record')\n    assert callable(f), \"Define the requested parse_record function.\"\n    for score in (0,17,100):\n        pair=f({\"name\":\"Kim\",\"score\":str(score)})\n        assert pair==(\"Kim\",score) and type(pair[1]) is int, \"Return the original name and an integer score.\"\n    for row in [{\"score\":\"9\"},{\"name\":\"Lee\"},{\"name\":\"\",\"score\":\"1\"}]+[{\"name\":\"Lee\",\"score\":s} for s in (\"\",\"-1\",\"101\",\"3.7\",\"low\")]:\n        try: f(row)\n        except ValueError: pass\n        else: raise AssertionError(\"Raise ValueError for incomplete or invalid data.\")\n    assert replay({\"rows\":[{\"name\":\"Sky\",\"score\":\"11\"},{\"name\":\"Sol\",\"score\":\"14\"}]})[1]==[\"['Sky', 'Sol']\",\"12.5\"], \"Recalculate the mean from changed scores.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==[\"['Ari', 'Bea']\", '82.0'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n    f=globals().get('parse_record')\n    assert callable(f), \"Define the requested parse_record function.\"\n    for score in (0,17,100):\n        pair=f({\"name\":\"Kim\",\"score\":str(score)})\n        assert pair==(\"Kim\",score) and type(pair[1]) is int, \"Return the original name and an integer score.\"\n    for row in [{\"score\":\"9\"},{\"name\":\"Lee\"},{\"name\":\"\",\"score\":\"1\"}]+[{\"name\":\"Lee\",\"score\":s} for s in (\"\",\"-1\",\"101\",\"3.7\",\"low\")]:\n        try: f(row)\n        except ValueError: pass\n        else: raise AssertionError(\"Raise ValueError for incomplete or invalid data.\")\n    assert replay({\"rows\":[{\"name\":\"Sky\",\"score\":\"11\"},{\"name\":\"Sol\",\"score\":\"14\"}]})[1]==[\"['Sky', 'Sol']\",\"12.5\"], \"Recalculate the mean from changed scores.\"\n_verify_learning_task()",
+        "meaning": "Checks cover both endpoints, missing fields, bad text and changed records. Never silently drop a broken row."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Return a name and a checked integer from one validator."
+      },
+      {
+        "title": "Inputs",
+        "text": "Check required text before converting the score."
+      },
+      {
+        "title": "Plan",
+        "text": "Enforce both endpoints after conversion."
+      },
+      {
+        "title": "Small example",
+        "text": "Aggregate only validated pairs.",
+        "code": "def positive(n):\n    if n <= 0:\n        raise ValueError(\"positive value required\")\n    return n"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution preserves the names and applies the domain rule."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Reject a blank field",
+      "question": "Catch the expected missing-value error.",
+      "code": "def parse(row):\n    if row[\"quantity\"] == \"\":\n        raise ValueError(\"required\")\n    return int(row[\"quantity\"])\ntry:\n    print(parse({\"quantity\": \"\"}))\nexcept ValueError as error:\n    print(type(error).__name__)",
+      "output": "ValueError",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"ValueError\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Check both endpoints",
+      "question": "Accept 0 and 100, but reject 101.",
+      "code": "def valid(score):\n    return 0 <= score <= 100\nprint(valid(0))\nprint(valid(100))\nprint(valid(101))",
+      "output": "True\nTrue\nFalse",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\",\"True\",\"False\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Reject instead of dropping",
+      "question": "Raise when a required value is blank.",
+      "code": "def checked(text):\n    if text == \"\":\n        raise ValueError(\"required\")\n    return int(text)\ntry:\n    print(checked(\"\"))\nexcept ValueError as error:\n    print(str(error))",
+      "output": "required",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"required\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "rows = [{\"score\": \"88\"}, {\"score\": \"\"}]\nscores = [int(row[\"score\"]) for row in rows if row[\"score\"]]\nprint(scores)",
+    "starter": "rows = [{\"score\": \"88\"}, {\"score\": \"\"}]\nscores = [int(row[\"score\"]) for row in rows if row[\"score\"]]\nprint(scores)",
+    "observedOutput": "[88]",
+    "prompt": "Replace the filtering shortcut with parse_score(row). Return an integer from 0 to 100 or raise ValueError for missing, empty, invalid or out-of-range scores. Leave the function ready for calls.",
+    "explanation": "Do not filter away a required field. Reject missing, nonnumeric and out-of-range values before summarizing.",
+    "tests": "def _verify_learning_task():\n    f=globals().get('parse_score')\n    assert callable(f), \"Define the requested parse_score function.\"\n    for n in (0,43,100):\n        assert f({\"score\":str(n)})==n, \"Return a valid score.\"\n    for row in [{}]+[{\"score\":s} for s in (\"\",\"abc\",\"-1\",\"101\")]:\n        try: f(row)\n        except ValueError: pass\n        else: raise AssertionError(\"Reject invalid scores explicitly.\")\n_verify_learning_task()"
+  },
+  "reflection": "Why can a readable file still contain invalid data? Why should a missing score not silently become zero or disappear from the summary?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A conversion raises ValueError inside try. Its handler finishes normally. Which additional block runs?",
+    "options": [
+      "Only else",
+      "Both else and finally",
+      "Only finally"
+    ],
+    "correct": 2,
+    "explanation": "An exception in the try block skips else. Cleanup in finally still runs."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: json",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    },
+    {
+      "title": "Python Tutorial: Errors and Exceptions",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python Built-in Exceptions",
+      "url": "https://docs.python.org/3/library/exceptions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Write a validator from memory that checks presence, conversion and domain before returning a value.",
+    "reference": "Check a record like a form: require its fields, convert its values, check the domain, then let only validated data reach the calculation. Keep try blocks narrow, catch specific expected failures, use else for success-only work and finally for cleanup that must happen either way. Validate required fields and ranges before calculations; raise a clear exception when a data contract is broken.",
+    "transfer": {
+      "goal": "Define positive_units(row). Return an integer from the units text. Raise ValueError when the field is absent, blank, malformed or less than one.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('positive_units')\n    assert callable(f), \"Define the requested positive_units function.\"\n    for v in (\"1\",\"24\",\"350\"):\n        got=f({\"units\":v})\n        assert type(got) is int and got==int(v), \"Accept every positive whole number.\"\n    for row in [{}]+[{\"units\":s} for s in (\"\",\"3.5\",\"0\",\"-1\",\"bad\")]:\n        try: f(row)\n        except ValueError: pass\n        else: raise AssertionError(\"Reject missing, invalid or nonpositive units.\")\n_verify_learning_task()"
+    }
+  }
+}

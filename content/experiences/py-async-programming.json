@@ -1,0 +1,2060 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-async-programming",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Async functions can pause at await so an event loop can run other ready tasks.",
+      "explanation": [
+        "Async functions can pause at await so an event loop can run other ready tasks."
+      ],
+      "bridge": "Trace coroutine creation separately from execution, then see where await yields and where results return.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Coroutine function",
+          "An async def function."
+        ],
+        [
+          "Coroutine object",
+          "Awaitable created by calling a coroutine function."
+        ],
+        [
+          "await",
+          "Pause a coroutine until an awaitable completes."
+        ],
+        [
+          "Event loop",
+          "Coordinates ready coroutines and awaited operations."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A coroutine pauses at await so an event loop can run other ready tasks while it waits.",
+    "Async is useful for many I/O-bound operations coordinated by one event loop. It does not make CPU-heavy synchronous code parallel; the coroutine must yield at await points."
+  ],
+  "why": "Async is useful for many I/O-bound operations coordinated by one event loop. It does not make CPU-heavy synchronous code parallel; the coroutine must yield at await points.",
+  "takeaway": "A coroutine pauses at await so an event loop can run other ready tasks while it waits.",
+  "objectives": [
+    "async def",
+    "coroutine objects",
+    "await",
+    "event loop",
+    "asyncio tasks",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Calling async def creates a coroutine object. asyncio.create_task schedules it. await yields control until results are ready; gather returns results in the order of its awaitables.",
+  "vocabulary": [
+    [
+      "Coroutine function",
+      "An async def function."
+    ],
+    [
+      "Coroutine object",
+      "Awaitable created by calling a coroutine function."
+    ],
+    [
+      "Task",
+      "An asyncio object scheduling a coroutine in an event loop."
+    ],
+    [
+      "await",
+      "Suspend the current coroutine until an awaitable completes."
+    ],
+    [
+      "Cooperative scheduling",
+      "Tasks switch when the running coroutine awaits."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Calling a coroutine function runs it to completion.",
+      "correction": "It creates a coroutine object; await or schedule it to run."
+    },
+    {
+      "belief": "await makes CPU code run on another core.",
+      "correction": "await cooperatively yields while waiting; CPU work still occupies the event loop."
+    },
+    {
+      "belief": "create_task works outside an active event loop.",
+      "correction": "Create tasks from within a running loop."
+    }
+  ],
+  "depth": {
+    "detailed": "A coroutine pauses at await so an event loop can run other ready tasks while it waits. Async is useful for many I/O-bound operations coordinated by one event loop. It does not make CPU-heavy synchronous code parallel; the coroutine must yield at await points.",
+    "technical": "Examples use the bundled Python runtime and local values. Calling async def creates a coroutine object. asyncio.create_task schedules it. await yields control until results are ready; gather returns results in the order of its awaitables. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-async-programming.py",
+    "code": "import asyncio\nasync def fetch(label):\n    await asyncio.sleep(0)\n    return label\nasync def main():\n    first = asyncio.create_task(fetch(\"A\"))\n    second = asyncio.create_task(fetch(\"B\"))\n    results = await asyncio.gather(first, second)\n    print(results)\nawait main()",
+    "output": "['A', 'B']",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"['A', 'B']\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import asyncio",
+        "syntax": "The module provides coroutine and event-loop tools.",
+        "state": "asyncio is available.",
+        "returned": "No loop is running yet.",
+        "misunderstanding": "The local Pyodide runner supports top-level await."
+      },
+      {
+        "title": "Define coroutine function",
+        "syntax": "async def creates a coroutine function.",
+        "state": "Calling fetch returns a coroutine object.",
+        "returned": "The body waits for execution.",
+        "misunderstanding": "Calling alone does not schedule it."
+      },
+      {
+        "title": "Yield during wait",
+        "syntax": "sleep(0) is an awaitable that yields control briefly.",
+        "state": "Other ready tasks can run.",
+        "returned": "The coroutine resumes when scheduled again.",
+        "misunderstanding": "A real async operation would await I/O readiness."
+      },
+      {
+        "title": "Return label",
+        "syntax": "The completed coroutine returns its label.",
+        "state": "A receives A; B receives B.",
+        "returned": "Task result becomes available.",
+        "misunderstanding": "return ends the coroutine."
+      },
+      {
+        "title": "Define entry coroutine",
+        "syntax": "main coordinates both operations.",
+        "state": "Its body runs when awaited.",
+        "returned": "No task is created yet.",
+        "misunderstanding": "Async functions need an event loop to run."
+      },
+      {
+        "title": "Schedule first task",
+        "syntax": "create_task schedules fetch(\"A\") on the running event loop.",
+        "state": "The first coroutine can progress.",
+        "returned": "It may pause at await.",
+        "misunderstanding": "Create tasks inside an active event loop."
+      },
+      {
+        "title": "Schedule second task",
+        "syntax": "A second task is scheduled before waiting for both.",
+        "state": "Tasks can make progress while the other awaits.",
+        "returned": "No process or thread is created here.",
+        "misunderstanding": "Async concurrency is cooperative."
+      },
+      {
+        "title": "Await results",
+        "syntax": "gather waits for both tasks and collects results.",
+        "state": "Results are ordered to match arguments.",
+        "returned": "The coordinator resumes when both finish.",
+        "misunderstanding": "await is the point that yields control."
+      },
+      {
+        "title": "Display results",
+        "syntax": "Both tasks returned.",
+        "state": "The ordered list is ready.",
+        "returned": "Displays [A, B].",
+        "misunderstanding": "gather’s result order is not completion order."
+      },
+      {
+        "title": "Run coordinator",
+        "syntax": "Top-level await runs main in the active asynchronous runner.",
+        "state": "main schedules and awaits child tasks.",
+        "returned": "Final output is produced.",
+        "misunderstanding": "Use asyncio.run in a normal script entry point; top-level await is runner-specific."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A coroutine pauses at await so an event loop can run other ready tasks while it waits.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import asyncio",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import asyncio"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "asyncio"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Import"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "asyncio is available."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Tools ready"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import asyncio",
+            "syntax": "The module provides coroutine and event-loop tools.",
+            "state": "asyncio is available.",
+            "returned": "No loop is running yet.",
+            "misunderstanding": "The local Pyodide runner supports top-level await."
+          }
+        },
+        {
+          "description": "Define coroutine function",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "async def fetch(label):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "label parameter"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Define async function"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "Calling fetch returns a coroutine",
+                "object."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Coroutine recipe"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "async def fetch(label):",
+            "syntax": "async def creates a coroutine function.",
+            "state": "Calling fetch returns a coroutine object.",
+            "returned": "The body waits for execution.",
+            "misunderstanding": "Calling alone does not schedule it."
+          }
+        },
+        {
+          "description": "Yield during wait",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "await asyncio.sleep(0)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "event loop"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Await sleep"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "Other ready tasks can run."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Yield point"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    await asyncio.sleep(0)",
+            "syntax": "sleep(0) is an awaitable that yields control briefly.",
+            "state": "Other ready tasks can run.",
+            "returned": "The coroutine resumes when scheduled again.",
+            "misunderstanding": "A real async operation would await I/O readiness."
+          }
+        },
+        {
+          "description": "Return label",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "return label"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "label"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Return"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "A receives A; B receives B."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Result"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return label",
+            "syntax": "The completed coroutine returns its label.",
+            "state": "A receives A; B receives B.",
+            "returned": "Task result becomes available.",
+            "misunderstanding": "return ends the coroutine."
+          }
+        },
+        {
+          "description": "Define entry coroutine",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "async def main():"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "main"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Define coordinator"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "Its body runs when awaited."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Entry point"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "async def main():",
+            "syntax": "main coordinates both operations.",
+            "state": "Its body runs when awaited.",
+            "returned": "No task is created yet.",
+            "misunderstanding": "Async functions need an event loop to run."
+          }
+        },
+        {
+          "description": "Schedule first task",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "first =",
+                "asyncio.create_task(fetch(\"A\"))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "fetch A"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Schedule"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "The first coroutine can progress."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Task A"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    first = asyncio.create_task(fetch(\"A\"))",
+            "syntax": "create_task schedules fetch(\"A\") on the running event loop.",
+            "state": "The first coroutine can progress.",
+            "returned": "It may pause at await.",
+            "misunderstanding": "Create tasks inside an active event loop."
+          }
+        },
+        {
+          "description": "Schedule second task",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "second =",
+                "asyncio.create_task(fetch(\"B\"))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "fetch B"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Schedule"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "Tasks can make progress while the",
+                "other awaits."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Task B"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    second = asyncio.create_task(fetch(\"B\"))",
+            "syntax": "A second task is scheduled before waiting for both.",
+            "state": "Tasks can make progress while the other awaits.",
+            "returned": "No process or thread is created here.",
+            "misunderstanding": "Async concurrency is cooperative."
+          }
+        },
+        {
+          "description": "Await results",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "results = await asyncio.gather(first,",
+                "second)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "Task A and B"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Gather and wait"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "Results are ordered to match",
+                "arguments."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "A,B"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    results = await asyncio.gather(first, second)",
+            "syntax": "gather waits for both tasks and collects results.",
+            "state": "Results are ordered to match arguments.",
+            "returned": "The coordinator resumes when both finish.",
+            "misunderstanding": "await is the point that yields control."
+          }
+        },
+        {
+          "description": "Display results",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(results)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "results"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Print"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "The ordered list is ready."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "A,B"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(results)",
+            "syntax": "Both tasks returned.",
+            "state": "The ordered list is ready.",
+            "returned": "Displays [A, B].",
+            "misunderstanding": "gather’s result order is not completion order."
+          }
+        },
+        {
+          "description": "Run coordinator",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "await main()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Coroutine function",
+              "lines": [
+                "main coroutine"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Coroutine object",
+              "lines": [
+                "Await entry point"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Event-loop task",
+              "lines": [
+                "main schedules and awaits child tasks."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Awaited result / resume",
+              "lines": [
+                "Completed"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "creates when called",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is scheduled by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "pauses at await until",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns when complete",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "await main()",
+            "syntax": "Top-level await runs main in the active asynchronous runner.",
+            "state": "main schedules and awaits child tasks.",
+            "returned": "Final output is produced.",
+            "misunderstanding": "Use asyncio.run in a normal script entry point; top-level await is runner-specific."
+          }
+        }
+      ]
+    },
+    "question": "Which operations can pause, and what determines the order of the results?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "async def value():\n    return 7\nasync def main():\n    result = await value()\n    print(result)\nawait main()",
+    "output": "7",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"7\"], 'Check the output values and order.'",
+    "prompt": "What value does main display after awaiting value()?",
+    "options": [
+      "7",
+      "coroutine object",
+      "None"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. await receives the coroutine’s returned value.",
+      "The coroutine is awaited, so the result is obtained.",
+      "print runs after result is assigned."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Run two simple coroutines concurrently and collect results in input order.",
+    "filename": "py-async-programming.py",
+    "known": [
+      "Calling async def creates a coroutine.",
+      "await pauses until an awaitable completes.",
+      "Tasks are created inside an event loop."
+    ],
+    "before": [
+      "Define coroutine work.",
+      "Schedule both tasks before awaiting results.",
+      "Use gather to collect values."
+    ],
+    "plan": [
+      "Import asyncio.",
+      "Define a small coroutine.",
+      "Define main and create tasks.",
+      "Await gather and display results."
+    ],
+    "starter": "import asyncio\nasync def label(value):\n    # TODO: yield and return value\n    return value\nasync def main():\n    # TODO: schedule A and B and gather\n    pass\nawait main()",
+    "solution": "import asyncio\nasync def label(value):\n    await asyncio.sleep(0)\n    return value\nasync def main():\n    first = asyncio.create_task(label(\"A\"))\n    second = asyncio.create_task(label(\"B\"))\n    result = await asyncio.gather(first, second)\n    print(result)\nawait main()",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"['A', 'B']\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"['A', 'B']\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Coroutine",
+        "text": "Define the work with async def."
+      },
+      {
+        "title": "Schedule",
+        "text": "Call create_task for both before awaiting."
+      },
+      {
+        "title": "Collect",
+        "text": "Use await asyncio.gather(...)."
+      },
+      {
+        "title": "Small example",
+        "code": "result = await asyncio.gather(first, second)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Run main with the runtime’s top-level await."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write async collect(jobs). Await the supplied coroutines, returning results in input order. Replace ValueError results with None. Empty input returns an empty list.",
+    "filename": "independent-py-async-programming.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "Task B finishes before A. Which item comes first in a successful await gather(A, B)?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "import asyncio\nasync def collect(jobs):\n    results=await asyncio.gather(*jobs,return_exceptions=True)\n    return [None if isinstance(r,ValueError) else r for r in results]",
+    "tests": "import asyncio\nasync def _trial(v):\n    await asyncio.sleep(0)\n    if v<0: raise ValueError\n    return v\nassert await collect([])==[]\nassert await collect([_trial(0),_trial(-1),_trial(8)])==[0,None,8]\nassert await collect([_trial(-2),_trial(4)])==[None,4]",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Write async collect(jobs). Await the supplied coroutines, returning results in input order. Replace ValueError results with None. Empty input returns an empty list."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Results",
+        "text": "A coroutine needs to run before you have its value."
+      },
+      {
+        "title": "Await",
+        "text": "The coordinator must await gather."
+      },
+      {
+        "title": "Boundary case",
+        "text": "Preserve each slot, even when one coroutine raises ValueError."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Try a failed job between two successful jobs. Do the successful values keep their positions?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Run main through top-level await and print the total."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Remove an await",
+      "question": "Call fetch(\"A\") without awaiting or scheduling it. Why does the function body not run?",
+      "code": "async def fetch(label):\n    print(label)\ncoroutine = fetch(\"A\")\nprint(type(coroutine).__name__)\ncoroutine.close()",
+      "output": "coroutine",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"coroutine\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "async def value(n):return n\nasync def main(n):\n    result=value(n)\n    return result\nprint(await main(7))",
+    "starter": "async def value(n):return n\nasync def main(n):\n    result=value(n)\n    return result\nprint(await main(7))",
+    "observedOutput": "A coroutine object is printed and the inner result is never awaited.",
+    "prompt": "Fix main(n) so it awaits value(n) and returns its result.",
+    "explanation": "Calling an async function creates a coroutine object. Use await value() inside main.",
+    "tests": "assert await main(4)==4\nasync def value(n):return n+10\nassert await main(-2)==8"
+  },
+  "reflection": "What is the difference between a coroutine function, a coroutine object and a scheduled Task?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Task B finishes before A. Which item comes first in a successful await gather(A, B)?",
+    "correct": 0,
+    "options": [
+      "The result from A",
+      "The result from B"
+    ],
+    "explanation": "Gather preserves argument order even if completion order changes."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Coroutines and Tasks — Python asyncio",
+      "url": "https://docs.python.org/3.12/library/asyncio-task.html"
+    },
+    {
+      "title": "asyncio — Asynchronous I/O",
+      "url": "https://docs.python.org/3/library/asyncio.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What is the difference between a coroutine function, a coroutine object and a scheduled Task?",
+    "reference": "Calling async def creates a coroutine object. asyncio.create_task schedules it. await yields control until results are ready; gather returns results in the order of its awaitables. A coroutine pauses at await so an event loop can run other ready tasks while it waits.",
+    "transfer": {
+      "goal": "Define async twice(job) to await one coroutine and return twice its numeric result. Let ValueError propagate.",
+      "tests": "async def _job(x):\n    if x<0:raise ValueError\n    return x\nassert await twice(_job(3))==6 and await twice(_job(0))==0\ntry:await twice(_job(-2))\nexcept ValueError:pass\nelse:raise AssertionError"
+    }
+  }
+}

@@ -1,0 +1,460 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-failure-diagnosis",
+  "why": "A good reported score can conceal unreliable predictions. How can evidence reveal what to test next?",
+  "simple": [
+    "Inspect the claim, split, baseline and errors.",
+    "Test competing explanations using focused changes."
+  ],
+  "mentalModel": "Symptom → evidence → hypothesis → controlled test → result → revised conclusion.",
+  "takeaway": "A useful diagnosis explains what failed, how the evidence supports it and what remains uncertain.",
+  "objectives": [
+    "Compute classification and regression metrics correctly.",
+    "Compare baselines, slices and learning curves.",
+    "Identify information leakage and evaluation boundaries.",
+    "Investigate shift without claiming unproven causation.",
+    "Test a targeted intervention in a changed demand scenario."
+  ],
+  "vocabulary": [
+    [
+      "Diagnostic hypothesis",
+      "An explanation with testable supporting and contradicting evidence."
+    ],
+    [
+      "Leakage",
+      "Use of information forbidden by prediction-time or evaluation boundaries."
+    ],
+    [
+      "Error slice",
+      "Metrics for a defined subgroup, shown with sample counts."
+    ]
+  ],
+  "sources": [
+    "Original deterministic fault, delivery and municipal scenarios.",
+    "Bundled sklearn 1.6.1 metrics and pipelines."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "How would you investigate a model with a good average score but harmful mistakes?",
+    "reference": "Inspect baselines, confusion/residuals, slices, split and availability. Form competing hypotheses, run controlled tests and state uncertainty."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-failure-diagnosis:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-failure-diagnosis:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-failure-diagnosis:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-failure-diagnosis:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-failure-diagnosis:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "failure",
+    "status": "canonical",
+    "lessonNumber": 14,
+    "failurePrimer": true,
+    "question": "A model reports a good score but causes problems. How do we investigate?",
+    "stages": {
+      "question": {
+        "title": "The suspiciously good model",
+        "text": "Decide what evidence would test the headline claim."
+      },
+      "mechanism": {
+        "title": "Reason from symptoms to controlled tests",
+        "text": "Calculate metrics and form a falsifiable diagnostic hypothesis."
+      },
+      "experiment": {
+        "title": "Model Failure Detective — Evidence & Diagnosis Laboratory",
+        "text": "Request evidence, compare hypotheses and test focused interventions."
+      },
+      "diagnosis": {
+        "title": "Investigate multiple failure modes",
+        "text": "Use computed symptoms and controlled tests; state what remains uncertain."
+      },
+      "code": {
+        "title": "Build and debug diagnostic calculations",
+        "text": "Implement metrics, slices and train/development comparisons."
+      },
+      "library": {
+        "title": "An offline professional diagnostic workflow",
+        "text": "Fit corrected pipelines, baselines and fold-safe evaluation."
+      },
+      "independent": {
+        "title": "Changed case: municipal demand",
+        "text": "Investigate peak periods and changed conditions with multiple evidence types."
+      },
+      "retrieval": {
+        "title": "Retrieve diagnostic reasoning",
+        "text": "Transfer the workflow to changed contexts; delayed retention still applies."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "A classifier gets 95% accuracy and zero recall. What evidence challenges deployment readiness?",
+        "options": [
+          "The majority baseline and missed-positive counts",
+          "Accuracy alone proves readiness",
+          "Recall is irrelevant"
+        ],
+        "correct": 0,
+        "explanation": "The computed baseline also gets 95%; six development faults are missed."
+      },
+      {
+        "prompt": "Training and development residuals show similar structured misses. What test is useful?",
+        "options": [
+          "Change representation while holding evaluation fixed",
+          "Always increase training time",
+          "Declare overfitting from training accuracy"
+        ],
+        "correct": 0,
+        "explanation": "A missing representation is plausible but requires a controlled comparison."
+      },
+      {
+        "prompt": "Degree 5 improves training more than held-aside errors. What can that support?",
+        "options": [
+          "Possible overfitting alongside sample and split checks",
+          "Guaranteed overfitting for every degree 5 fit",
+          "Always use degree 5"
+        ],
+        "correct": 0,
+        "explanation": "The actual learning curves must be checked; no one curve proves a unique cause."
+      },
+      {
+        "prompt": "The final resolution flag makes historical evaluation excellent. What boundary failed?",
+        "options": [
+          "Information was unavailable at prediction time",
+          "The feature name was too long",
+          "Every correlated feature is forbidden"
+        ],
+        "correct": 0,
+        "explanation": "Exclude the known post-outcome source and reevaluate."
+      },
+      {
+        "prompt": "What makes the accuracy headline incomplete?",
+        "options": [
+          "It does not describe the costs and counts of missed positives",
+          "Accuracy is never useful",
+          "F1 always answers every business question"
+        ],
+        "correct": 0,
+        "explanation": "Choose metrics according to the decision and compare baselines."
+      },
+      {
+        "prompt": "Lowering the threshold changes recall and false alarms. What changed?",
+        "options": [
+          "The decision policy on fixed fitted scores",
+          "The fitted coefficients",
+          "Probability calibration was guaranteed"
+        ],
+        "correct": 0,
+        "explanation": "Inspect recomputed counts and operational trade-offs."
+      },
+      {
+        "prompt": "Peak operations have larger residuals. What should be done?",
+        "options": [
+          "Inspect counts, representation and measurements; test a targeted change",
+          "Infer a cause from one group difference",
+          "Delete the peak rows"
+        ],
+        "correct": 0,
+        "explanation": "Slices reveal concentration but do not establish causality."
+      },
+      {
+        "prompt": "Later temperatures exceed the training range. What does this establish?",
+        "options": [
+          "An input-distribution difference and extrapolation risk",
+          "Proof shift caused every error",
+          "Guaranteed model failure without labels"
+        ],
+        "correct": 0,
+        "explanation": "Compare labeled performance and competing hypotheses."
+      },
+      {
+        "prompt": "A scaler was fitted before cross-validation on all observations. What correction is needed?",
+        "options": [
+          "Fit preprocessing inside each training fold",
+          "Only rename the split",
+          "Use final targets to scale"
+        ],
+        "correct": 0,
+        "explanation": "The fitting boundary includes learned preprocessing."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "What is a defensible demand diagnosis?",
+        "options": [
+          "Use overall and sliced evidence, a controlled intervention and stated limits",
+          "Choose the largest model",
+          "Rely on average error alone"
+        ],
+        "correct": 0,
+        "explanation": "Several evidence-supported interpretations may be reasonable."
+      },
+      {
+        "prompt": "Which comparison isolates representation best?",
+        "options": [
+          "Same rows, degree and split with only the representation changed",
+          "Change every setting at once",
+          "Compare classification error with RMSE"
+        ],
+        "correct": 0,
+        "explanation": "Hold other factors fixed where possible."
+      },
+      {
+        "prompt": "What does shifted temperature establish?",
+        "options": [
+          "A distribution difference needing performance investigation",
+          "Proven cause of every peak error",
+          "No need for new labels"
+        ],
+        "correct": 0,
+        "explanation": "Evidence and proven cause differ."
+      },
+      {
+        "prompt": "How should written conclusions be treated?",
+        "options": [
+          "Self-reviewed separately from numerical checks",
+          "Automatically correct when long",
+          "Mastery from a checklist"
+        ],
+        "correct": 0,
+        "explanation": "The system checks calculations and evidence use, not prose semantics."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "A rare-event detector gets 99% accuracy. What next?",
+        "options": [
+          "Inspect prevalence, baseline and confusion counts",
+          "Deploy immediately",
+          "Ignore false negatives"
+        ],
+        "correct": 0,
+        "explanation": "Accuracy can hide missed minority events."
+      },
+      {
+        "prompt": "What is recall measuring?",
+        "options": [
+          "Detected positives divided by all actual positives",
+          "Correct alarms divided by alarms",
+          "All correct predictions"
+        ],
+        "correct": 0,
+        "explanation": "Precision asks a different question."
+      },
+      {
+        "prompt": "A threshold is lowered. What is typically traded?",
+        "options": [
+          "More detections against more false alarms",
+          "Automatic recalibration",
+          "Refitting coefficients"
+        ],
+        "correct": 0,
+        "explanation": "Recompute actual counts; inspect the case."
+      },
+      {
+        "prompt": "Why use a dummy baseline?",
+        "options": [
+          "To judge whether a model improves on a simple rule",
+          "To guarantee deployment",
+          "To optimize every metric"
+        ],
+        "correct": 0,
+        "explanation": "Baselines anchor interpretation."
+      },
+      {
+        "prompt": "What may structured residuals suggest?",
+        "options": [
+          "Missing representation or another systematic issue to test",
+          "One proven cause",
+          "Always random noise"
+        ],
+        "correct": 0,
+        "explanation": "Investigate alternatives."
+      },
+      {
+        "prompt": "A small training error and large development error suggest what?",
+        "options": [
+          "Possible overfitting, shift or sampling differences",
+          "Guaranteed success",
+          "One certain cause"
+        ],
+        "correct": 0,
+        "explanation": "Compare data and absolute scores."
+      },
+      {
+        "prompt": "A claim-closure code is known only after an outcome. Can it predict that outcome prospectively?",
+        "options": [
+          "Not legitimately under that availability constraint",
+          "Yes if accurate historically",
+          "Yes if numeric"
+        ],
+        "correct": 0,
+        "explanation": "Check when features exist."
+      },
+      {
+        "prompt": "Where should imputation statistics be fitted during CV?",
+        "options": [
+          "Inside each training fold",
+          "On all data first",
+          "On the final test"
+        ],
+        "correct": 0,
+        "explanation": "Learned preprocessing can leak."
+      },
+      {
+        "prompt": "Why report slice counts?",
+        "options": [
+          "Small samples make differences uncertain",
+          "Counts prove causation",
+          "Counts replace metrics"
+        ],
+        "correct": 0,
+        "explanation": "Inspect support before interpreting differences."
+      },
+      {
+        "prompt": "A deployment input mean shifts. What follows?",
+        "options": [
+          "Investigate; performance harm is not established by that alone",
+          "All predictions are wrong",
+          "No labels are needed"
+        ],
+        "correct": 0,
+        "explanation": "Shift detection is not causal proof."
+      },
+      {
+        "prompt": "Why inspect RMSE and MAE together?",
+        "options": [
+          "Large errors affect squared loss more strongly",
+          "They are identical",
+          "Either identifies the failed subgroup"
+        ],
+        "correct": 0,
+        "explanation": "Slicing provides additional information."
+      },
+      {
+        "prompt": "After repeated development tuning, is that an untouched test?",
+        "options": [
+          "No",
+          "Yes",
+          "Only if accuracy improved"
+        ],
+        "correct": 0,
+        "explanation": "Reserve final evaluation."
+      },
+      {
+        "prompt": "What makes a hypothesis test useful?",
+        "options": [
+          "Predict supporting and contradicting evidence before a focused change",
+          "Change all settings blindly",
+          "Select only confirming observations"
+        ],
+        "correct": 0,
+        "explanation": "Use controlled comparisons."
+      },
+      {
+        "prompt": "A corrected pipeline improves a score. What should a conclusion include?",
+        "options": [
+          "The numerical result, limits and next experiment",
+          "Guaranteed production success",
+          "A claim that all leakage is gone"
+        ],
+        "correct": 0,
+        "explanation": "Evidence supports bounded conclusions."
+      }
+    ],
+    "hints": [
+      "Compare the majority baseline and recall with the headline accuracy.",
+      "Inspect counts and errors by group before inferring a cause.",
+      "Change one factor on a fixed split where possible; check availability and preprocessing.",
+      "A distribution difference motivates a test; it is not proof of performance loss."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement confusion counts, accuracy, precision, recall, F1, thresholds, residuals, MAE/RMSE, group summaries and train/development comparison. Repair debug_accuracy, which wrongly counts negative predictions as correct.",
+        "starter": "import math\ndef threshold_predictions(scores, threshold):\n    if not 0<=threshold<=1 or not all(math.isfinite(s) and 0<=s<=1 for s in scores): raise ValueError('Valid scores and threshold required')\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef confusion(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(x in [0,1] for x in [*actual,*predicted]): raise ValueError('Matching binary arrays required')\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef accuracy(counts):\n    n=sum(counts.values())\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef precision(counts):\n    n=counts['tp']+counts['fp']\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef recall(counts):\n    n=counts['tp']+counts['fn']\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef f1(counts):\n    p,r=precision(counts),recall(counts)\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef residuals(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(math.isfinite(x) for x in [*actual,*predicted]): raise ValueError('Matching finite arrays required')\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef mae(actual,predicted):\n    r=residuals(actual,predicted)\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef rmse(actual,predicted):\n    r=residuals(actual,predicted)\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef group_errors(actual,predicted,groups):\n    residuals(actual,predicted)\n    if len(groups)!=len(actual): raise ValueError('One group per observation required')\n    result={}\n    for group in sorted(set(groups)):\n        indices=[i for i,g in enumerate(groups) if g==group]\n        a=[actual[i] for i in indices];p=[predicted[i] for i in indices]\n        result[group]={'n':len(indices),'mae':mae(a,p),'rmse':rmse(a,p)}\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef compare_errors(train_y,train_p,dev_y,dev_p):\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef debug_accuracy(actual,predicted):\n    # BUG: a majority predictor looks perfect even when positives are missed.\n    return predicted.count(0)/len(predicted)\n",
+        "solution": "import math\ndef threshold_predictions(scores, threshold):\n    if not 0<=threshold<=1 or not all(math.isfinite(s) and 0<=s<=1 for s in scores): raise ValueError('Valid scores and threshold required')\n    return [int(s>=threshold) for s in scores]\ndef confusion(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(x in [0,1] for x in [*actual,*predicted]): raise ValueError('Matching binary arrays required')\n    return {'tp':sum(y==1 and p==1 for y,p in zip(actual,predicted)),'fp':sum(y==0 and p==1 for y,p in zip(actual,predicted)),'tn':sum(y==0 and p==0 for y,p in zip(actual,predicted)),'fn':sum(y==1 and p==0 for y,p in zip(actual,predicted))}\ndef accuracy(counts):\n    n=sum(counts.values())\n    return (counts['tp']+counts['tn'])/n if n else 0\ndef precision(counts):\n    n=counts['tp']+counts['fp']\n    return counts['tp']/n if n else 0\ndef recall(counts):\n    n=counts['tp']+counts['fn']\n    return counts['tp']/n if n else 0\ndef f1(counts):\n    p,r=precision(counts),recall(counts)\n    return 2*p*r/(p+r) if p+r else 0\ndef residuals(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(math.isfinite(x) for x in [*actual,*predicted]): raise ValueError('Matching finite arrays required')\n    return [y-p for y,p in zip(actual,predicted)]\ndef mae(actual,predicted):\n    r=residuals(actual,predicted)\n    return sum(abs(x) for x in r)/len(r)\ndef rmse(actual,predicted):\n    r=residuals(actual,predicted)\n    return math.sqrt(sum(x*x for x in r)/len(r))\ndef group_errors(actual,predicted,groups):\n    residuals(actual,predicted)\n    if len(groups)!=len(actual): raise ValueError('One group per observation required')\n    result={}\n    for group in sorted(set(groups)):\n        indices=[i for i,g in enumerate(groups) if g==group]\n        a=[actual[i] for i in indices];p=[predicted[i] for i in indices]\n        result[group]={'n':len(indices),'mae':mae(a,p),'rmse':rmse(a,p)}\n    return result\ndef compare_errors(train_y,train_p,dev_y,dev_p):\n    return {'train':rmse(train_y,train_p),'development':rmse(dev_y,dev_p),'gap':rmse(dev_y,dev_p)-rmse(train_y,train_p)}\ndef debug_accuracy(actual,predicted):\n    # Repair the misleading evaluator: accuracy counts matches, not predicted zeros.\n    return accuracy(confusion(actual,predicted))\n",
+        "tests": "\nimport copy\nassert threshold_predictions([.2,.5,.8],.5)==[0,1,1]\nc=confusion([1,1,0,0],[1,0,1,0]);assert c=={'tp':1,'fp':1,'tn':1,'fn':1}\nassert accuracy(c)==precision(c)==recall(c)==f1(c)==.5\nzero={'tp':0,'fp':0,'tn':5,'fn':0};assert precision(zero)==recall(zero)==f1(zero)==0\nassert accuracy({'tp':0,'fp':0,'tn':0,'fn':0})==0\nassert debug_accuracy([1,0,1,0],[0,0,0,0])==.5\nassert residuals([3,1],[1,2])==[2,-1]\nassert mae([3,1],[1,2])==1.5 and abs(rmse([3,1],[1,2])-math.sqrt(2.5))<1e-12\ng=group_errors([2,6,10],[1,4,5],['normal','normal','peak']);assert g['normal']['n']==2 and g['normal']['mae']==1.5 and g['peak']['n']==1 and g['peak']['mae']==5\nassert compare_errors([1,2],[1,2],[3,4],[1,2])=={'train':0,'development':2,'gap':2}\na=[1,0,1];old=copy.deepcopy(a);confusion(a,[1,1,0]);assert a==old\nfor fn in [lambda:confusion([],[]),lambda:confusion([2],[0]),lambda:residuals([1],[1,2]),lambda:rmse([float('nan')],[1]),lambda:group_errors([1],[1],[]),lambda:threshold_predictions([.2],2),lambda:threshold_predictions([float('nan')],.5)]:\n    try: fn();raise AssertionError('Invalid input accepted')\n    except ValueError: pass\n"
+      },
+      "library": {
+        "goal": "Run a genuine corrected training-only pipeline, baseline, metrics and bounded cross-validation; verify development perturbations cannot change fitting.",
+        "starter": "import numpy as np\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler, PolynomialFeatures\nfrom sklearn.linear_model import LogisticRegression, LinearRegression\nfrom sklearn.dummy import DummyClassifier, DummyRegressor\nfrom sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score, precision_recall_curve, mean_absolute_error, mean_squared_error\nfrom sklearn.model_selection import cross_validate, StratifiedKFold, KFold\ndef fit_training(rows,settings):\n    training=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in training]);y=np.array([r['y'] for r in training])\n    if settings['track']=='classification': estimator=LogisticRegression(C=1,max_iter=1000,tol=1e-9,random_state=13)\n    else: estimator=LinearRegression()\n    pipeline=Pipeline([('scale',StandardScaler()),('model',estimator)])\n    return pipeline.fit(X,y)\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train'];dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train]);D=np.array([r['features'] for r in dev]);actual=np.array([r['y'] for r in dev])\nif settings['track']=='classification':\n    scores=model.predict_proba(D)[:,1];predicted=(scores>=settings['threshold']).astype(int)\n    baseline=DummyClassifier(strategy='most_frequent').fit(X,y)\n    print('Confusion matrix:',confusion_matrix(actual,predicted,labels=[0,1]))\n    print('Accuracy / precision / recall / F1:',accuracy_score(actual,predicted),precision_score(actual,predicted,zero_division=0),recall_score(actual,predicted,zero_division=0),f1_score(actual,predicted,zero_division=0))\n    print('Majority baseline:',accuracy_score(actual,baseline.predict(D)))\n    curve=precision_recall_curve(actual,scores);print('PR curve threshold count:',len(curve[2]))\n    cv=cross_validate(model,X,y,cv=StratifiedKFold(3,shuffle=True,random_state=13),scoring=['accuracy','recall'])\n    print('Training-only fold recall:',cv['test_recall'])\nelse:\n    predicted=model.predict(D);baseline=DummyRegressor(strategy='mean').fit(X,y)\n    print('MAE / RMSE:',mean_absolute_error(actual,predicted),np.sqrt(mean_squared_error(actual,predicted)))\n    print('Mean baseline RMSE:',np.sqrt(mean_squared_error(actual,baseline.predict(D))))\n    print('This bridge uses a simple two-input linear diagnostic baseline; compare its representation with the laboratory explicitly.')\nprint('No post-outcome feature enters this corrected pipeline.')\n",
+        "solution": "import numpy as np\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler, PolynomialFeatures\nfrom sklearn.linear_model import LogisticRegression, LinearRegression\nfrom sklearn.dummy import DummyClassifier, DummyRegressor\nfrom sklearn.metrics import confusion_matrix, accuracy_score, precision_score, recall_score, f1_score, precision_recall_curve, mean_absolute_error, mean_squared_error\nfrom sklearn.model_selection import cross_validate, StratifiedKFold, KFold\ndef fit_training(rows,settings):\n    training=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in training]);y=np.array([r['y'] for r in training])\n    if settings['track']=='classification': estimator=LogisticRegression(C=1,max_iter=1000,tol=1e-9,random_state=13)\n    else: estimator=LinearRegression()\n    pipeline=Pipeline([('scale',StandardScaler()),('model',estimator)])\n    return pipeline.fit(X,y)\nmodel=fit_training(rows,settings)\ntrain=[r for r in rows if r['split']=='train'];dev=[r for r in rows if r['split']=='validation']\nX=np.array([r['features'] for r in train]);y=np.array([r['y'] for r in train]);D=np.array([r['features'] for r in dev]);actual=np.array([r['y'] for r in dev])\nif settings['track']=='classification':\n    scores=model.predict_proba(D)[:,1];predicted=(scores>=settings['threshold']).astype(int)\n    baseline=DummyClassifier(strategy='most_frequent').fit(X,y)\n    print('Confusion matrix:',confusion_matrix(actual,predicted,labels=[0,1]))\n    print('Accuracy / precision / recall / F1:',accuracy_score(actual,predicted),precision_score(actual,predicted,zero_division=0),recall_score(actual,predicted,zero_division=0),f1_score(actual,predicted,zero_division=0))\n    print('Majority baseline:',accuracy_score(actual,baseline.predict(D)))\n    curve=precision_recall_curve(actual,scores);print('PR curve threshold count:',len(curve[2]))\n    cv=cross_validate(model,X,y,cv=StratifiedKFold(3,shuffle=True,random_state=13),scoring=['accuracy','recall'])\n    print('Training-only fold recall:',cv['test_recall'])\nelse:\n    predicted=model.predict(D);baseline=DummyRegressor(strategy='mean').fit(X,y)\n    print('MAE / RMSE:',mean_absolute_error(actual,predicted),np.sqrt(mean_squared_error(actual,predicted)))\n    print('Mean baseline RMSE:',np.sqrt(mean_squared_error(actual,baseline.predict(D))))\n    print('This bridge uses a simple two-input linear diagnostic baseline; compare its representation with the laboratory explicitly.')\nprint('No post-outcome feature enters this corrected pipeline.')\n",
+        "tests": "\nimport copy\nchanged=copy.deepcopy(rows)\nfor r in changed:\n    if r['split']=='validation':r['features']=[x+1000 for x in r['features']];r['y']+=10000\nsecond=fit_training(changed,settings)\nassert np.allclose(model.predict(D),second.predict(D),atol=1e-9)\nassert np.allclose(model.named_steps['scale'].mean_,np.mean([r['features'] for r in rows if r['split']=='train'],axis=0))\nassert np.allclose(model.named_steps['scale'].mean_,second.named_steps['scale'].mean_)\nassert np.allclose(model.named_steps['model'].coef_,second.named_steps['model'].coef_)\nassert model.named_steps['model'].n_features_in_==2\nif settings['track']=='classification':\n    assert confusion_matrix(actual,predicted,labels=[0,1]).sum()==len(actual)\n    assert len(curve[0])==len(curve[2])+1\n"
+      },
+      "independent": {
+        "goal": "Independently audit changed municipal demand errors before/after an intervention, including group counts and numerical comparisons. Keep self-reviewed conclusions separate.",
+        "starter": "import math\ndef threshold_predictions(scores, threshold):\n    if not 0<=threshold<=1 or not all(math.isfinite(s) and 0<=s<=1 for s in scores): raise ValueError('Valid scores and threshold required')\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef confusion(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(x in [0,1] for x in [*actual,*predicted]): raise ValueError('Matching binary arrays required')\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef accuracy(counts):\n    n=sum(counts.values())\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef precision(counts):\n    n=counts['tp']+counts['fp']\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef recall(counts):\n    n=counts['tp']+counts['fn']\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef f1(counts):\n    p,r=precision(counts),recall(counts)\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef residuals(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(math.isfinite(x) for x in [*actual,*predicted]): raise ValueError('Matching finite arrays required')\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef mae(actual,predicted):\n    r=residuals(actual,predicted)\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef rmse(actual,predicted):\n    r=residuals(actual,predicted)\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef group_errors(actual,predicted,groups):\n    residuals(actual,predicted)\n    if len(groups)!=len(actual): raise ValueError('One group per observation required')\n    result={}\n    for group in sorted(set(groups)):\n        indices=[i for i,g in enumerate(groups) if g==group]\n        a=[actual[i] for i in indices];p=[predicted[i] for i in indices]\n        result[group]={'n':len(indices),'mae':mae(a,p),'rmse':rmse(a,p)}\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef compare_errors(train_y,train_p,dev_y,dev_p):\n    raise NotImplementedError(\"Implement diagnostic calculation\")\ndef debug_accuracy(actual,predicted):\n    # BUG: a majority predictor looks perfect even when positives are missed.\n    return predicted.count(0)/len(predicted)\n\ndef demand_audit(actual,before,after,peak_flags):\n    labels=['peak' if p else 'ordinary' for p in peak_flags]\n    raise NotImplementedError(\"Independent demand audit\")\n",
+        "solution": "import math\ndef threshold_predictions(scores, threshold):\n    if not 0<=threshold<=1 or not all(math.isfinite(s) and 0<=s<=1 for s in scores): raise ValueError('Valid scores and threshold required')\n    return [int(s>=threshold) for s in scores]\ndef confusion(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(x in [0,1] for x in [*actual,*predicted]): raise ValueError('Matching binary arrays required')\n    return {'tp':sum(y==1 and p==1 for y,p in zip(actual,predicted)),'fp':sum(y==0 and p==1 for y,p in zip(actual,predicted)),'tn':sum(y==0 and p==0 for y,p in zip(actual,predicted)),'fn':sum(y==1 and p==0 for y,p in zip(actual,predicted))}\ndef accuracy(counts):\n    n=sum(counts.values())\n    return (counts['tp']+counts['tn'])/n if n else 0\ndef precision(counts):\n    n=counts['tp']+counts['fp']\n    return counts['tp']/n if n else 0\ndef recall(counts):\n    n=counts['tp']+counts['fn']\n    return counts['tp']/n if n else 0\ndef f1(counts):\n    p,r=precision(counts),recall(counts)\n    return 2*p*r/(p+r) if p+r else 0\ndef residuals(actual,predicted):\n    if not actual or len(actual)!=len(predicted) or not all(math.isfinite(x) for x in [*actual,*predicted]): raise ValueError('Matching finite arrays required')\n    return [y-p for y,p in zip(actual,predicted)]\ndef mae(actual,predicted):\n    r=residuals(actual,predicted)\n    return sum(abs(x) for x in r)/len(r)\ndef rmse(actual,predicted):\n    r=residuals(actual,predicted)\n    return math.sqrt(sum(x*x for x in r)/len(r))\ndef group_errors(actual,predicted,groups):\n    residuals(actual,predicted)\n    if len(groups)!=len(actual): raise ValueError('One group per observation required')\n    result={}\n    for group in sorted(set(groups)):\n        indices=[i for i,g in enumerate(groups) if g==group]\n        a=[actual[i] for i in indices];p=[predicted[i] for i in indices]\n        result[group]={'n':len(indices),'mae':mae(a,p),'rmse':rmse(a,p)}\n    return result\ndef compare_errors(train_y,train_p,dev_y,dev_p):\n    return {'train':rmse(train_y,train_p),'development':rmse(dev_y,dev_p),'gap':rmse(dev_y,dev_p)-rmse(train_y,train_p)}\ndef debug_accuracy(actual,predicted):\n    # Repair the misleading evaluator: accuracy counts matches, not predicted zeros.\n    return accuracy(confusion(actual,predicted))\n\ndef demand_audit(actual,before,after,peak_flags):\n    labels=['peak' if p else 'ordinary' for p in peak_flags]\n    return {'before':group_errors(actual,before,labels),'after':group_errors(actual,after,labels),'overall_before':rmse(actual,before),'overall_after':rmse(actual,after)}\n",
+        "tests": "\nimport copy\nassert threshold_predictions([.2,.5,.8],.5)==[0,1,1]\nc=confusion([1,1,0,0],[1,0,1,0]);assert c=={'tp':1,'fp':1,'tn':1,'fn':1}\nassert accuracy(c)==precision(c)==recall(c)==f1(c)==.5\nzero={'tp':0,'fp':0,'tn':5,'fn':0};assert precision(zero)==recall(zero)==f1(zero)==0\nassert accuracy({'tp':0,'fp':0,'tn':0,'fn':0})==0\nassert debug_accuracy([1,0,1,0],[0,0,0,0])==.5\nassert residuals([3,1],[1,2])==[2,-1]\nassert mae([3,1],[1,2])==1.5 and abs(rmse([3,1],[1,2])-math.sqrt(2.5))<1e-12\ng=group_errors([2,6,10],[1,4,5],['normal','normal','peak']);assert g['normal']['n']==2 and g['normal']['mae']==1.5 and g['peak']['n']==1 and g['peak']['mae']==5\nassert compare_errors([1,2],[1,2],[3,4],[1,2])=={'train':0,'development':2,'gap':2}\na=[1,0,1];old=copy.deepcopy(a);confusion(a,[1,1,0]);assert a==old\nfor fn in [lambda:confusion([],[]),lambda:confusion([2],[0]),lambda:residuals([1],[1,2]),lambda:rmse([float('nan')],[1]),lambda:group_errors([1],[1],[]),lambda:threshold_predictions([.2],2),lambda:threshold_predictions([float('nan')],.5)]:\n    try: fn();raise AssertionError('Invalid input accepted')\n    except ValueError: pass\n\na=demand_audit([40,42,80,90],[39,43,60,65],[40,41,76,86],[0,0,1,1])\nassert a['before']['peak']['n']==2 and a['before']['peak']['mae']==22.5\nassert a['after']['peak']['mae']==4 and a['after']['ordinary']['mae']==.5\nassert a['overall_after']<a['overall_before']\n"
+      }
+    }
+  }
+}

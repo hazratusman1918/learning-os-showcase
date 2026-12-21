@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "reshape",
+  "simple": [
+    "reshape arranges the same number of values into a different shape. It does not add observations or fill missing values.",
+    "transpose swaps axes. For a table, rows become columns. This is different from refilling a table with reshape.",
+    "When assembling data, concatenate joins along an existing axis; stack creates a new axis. The shape must still match the meaning of your samples."
+  ],
+  "why": "Turning sensor readings into batches or changing image layouts can preserve every number while scrambling its meaning. Checking only the final shape is not enough.",
+  "takeaway": "Track both element count and which sample owns each value.",
+  "objectives": [
+    "Explain reshape, transpose & assembly using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "The two operations can produce the same dimensions with different value arrangements. Decide which relationships you want to preserve before choosing one.",
+  "vocabulary": [
+    [
+      "Reshape",
+      "Reinterpret a sequence of array elements with a new shape while preserving their count. It is not an operation that creates missing observations."
+    ],
+    [
+      "Transpose",
+      "Reorder axes. For a 2D table, transpose swaps row and column roles while preserving each element’s relationship to those axes."
+    ],
+    [
+      "T",
+      "An ndarray attribute providing the transpose. For a 1D array there is no second axis to swap, so T alone does not create a column."
+    ],
+    [
+      "C order",
+      "A traversal convention in which the last axis changes fastest. For a 2D table, it visits a row’s columns before moving to the next row."
+    ],
+    [
+      "Inferred dimension (-1)",
+      "One reshape dimension that NumPy calculates from the total element count and the other lengths. Only one dimension may be inferred."
+    ],
+    [
+      "Divisibility and remainder",
+      "A width divides an element count when no leftover elements remain. The % operator calculates the remainder."
+    ],
+    [
+      "Batch",
+      "A group of values or samples processed together. Here batches splits a 1D sequence into consecutive rows of a requested width."
+    ],
+    [
+      "Flattening",
+      "Combining several axes into one ordered axis. Preserve the sample axis when the task requires one row per original sample."
+    ],
+    [
+      "Concatenate",
+      "Join arrays along an existing axis. Other axis lengths must agree. Concatenating two length-two vectors yields one length-four vector."
+    ],
+    [
+      "Stack",
+      "Create a new axis joining equally shaped arrays. Stacking two length-two vectors along the default axis produces shape (2, 2)."
+    ],
+    [
+      "Split",
+      "Divide an array along an axis into parts. Equal splitting requires a divisible axis length under the np.split form used here."
+    ],
+    [
+      "Storage independence",
+      "A promise that later result edits will not reach the source. Reshape can return a view or a copy; shape change alone does not promise independence."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "-1",
+      "Ask reshape to infer one dimension."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Reshape pads missing elements.",
+      "correction": "Element counts must match; six values cannot fill eight slots."
+    },
+    {
+      "belief": "reshape(3, 2) always equals transposing a (2, 3) array.",
+      "correction": "Transpose swaps coordinates; reshape refills in traversal order. The numbers generally land differently."
+    },
+    {
+      "belief": "Reshape always copies.",
+      "correction": "It returns a view when possible and may copy when necessary. Test memory sharing if independence matters."
+    }
+  ],
+  "depth": {
+    "detailed": "For six values, reshape(2, 3) makes two rows of three. reshape(-1, 3) infers two rows. Only one dimension may be inferred.",
+    "technical": "Default order=C reads and writes indices with the last axis changing fastest. Transpose of a 2D array usually changes strides without copying. Valid shapes do not prove semantic sample alignment. This lesson uses 1D numeric inputs and integer widths for batching."
+  },
+  "worked": {
+    "filename": "reshape.py",
+    "code": "import numpy as np\na = np.arange(6)\nb = a.reshape(2, 3)\nc = b.T\nprint(b.tolist())\nprint(c.tolist())",
+    "output": "[[0, 1, 2], [3, 4, 5]]\n[[0, 3], [1, 4], [2, 5]]",
+    "tests": "assert b.shape == (2, 3) and c.shape == (3, 2)\nassert c[1, 0] == b[0, 1]",
+    "steps": [
+      {
+        "title": "Import NumPy",
+        "syntax": "np gives access to array creation and shape operations.",
+        "state": "np → shape tools",
+        "returned": "No output.",
+        "misunderstanding": "Import does not rearrange data."
+      },
+      {
+        "title": "Create a sequence",
+        "syntax": "arange(6) creates integers from 0 up to but excluding 6.",
+        "state": "[0 1 2 3 4 5]",
+        "returned": "An array of shape (6,) is returned.",
+        "misunderstanding": "Six is the stop, not the last included value."
+      },
+      {
+        "title": "Fill a two-row layout",
+        "syntax": "reshape uses the existing six values in C order.",
+        "state": "[0 1 2]\n[3 4 5]",
+        "returned": "b has shape (2, 3).",
+        "misunderstanding": "A new shape need not mean new storage."
+      },
+      {
+        "title": "Swap the axes",
+        "syntax": ".T exchanges rows and columns for this matrix.",
+        "state": "[0 3]\n[1 4]\n[2 5]",
+        "returned": "c has shape (3, 2).",
+        "misunderstanding": "c[1,0] comes from b[0,1], not the third sequential value."
+      },
+      {
+        "title": "Print the reshaped layout",
+        "syntax": "Display b as rows.",
+        "state": "b: [[0,1,2], [3,4,5]]",
+        "returned": "print returns None.",
+        "misunderstanding": "b was not modified by producing c."
+      },
+      {
+        "title": "Print the transposed layout",
+        "syntax": "Display the exchanged coordinates.",
+        "state": "c: [[0,3], [1,4], [2,5]]",
+        "returned": "print returns None.",
+        "misunderstanding": "Count and arrangement are different properties."
+      }
+    ],
+    "notice": [
+      "Both arrays contain six values.",
+      "Transpose moves value 3 to the first row’s second column.",
+      "A shape-compatible operation can still be semantically wrong."
+    ],
+    "visual": {
+      "type": "reshape-transpose",
+      "title": "Layout versus axis exchange",
+      "data": {
+        "values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "shape": [
+          2,
+          3
+        ],
+        "focus": 3
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Create a flat sequence",
+          "phase": "create"
+        },
+        {
+          "label": "Arrange into two rows",
+          "phase": "reshape"
+        },
+        {
+          "label": "Swap rows and columns",
+          "phase": "transpose"
+        },
+        {
+          "label": "Print the reshaped array",
+          "phase": "print-reshape"
+        },
+        {
+          "label": "Print the transpose",
+          "phase": "print-transpose"
+        }
+      ],
+      "caption": "Reshape retains the flat traversal order. Transpose exchanges coordinates (row, col) → (col, row)."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\na = np.arange(6).reshape(2, 3)\nprint(a.reshape(3, 2).tolist())\nprint(a.T.tolist())",
+    "output": "[[0, 1], [2, 3], [4, 5]]\n[[0, 3], [1, 4], [2, 5]]",
+    "prompt": "Both results have shape (3, 2). Predict the values and explain the difference.",
+    "options": [
+      "Same shape always means equal arrays.",
+      "Reshape refills in C order; transpose swaps coordinates.",
+      "Transpose reverses all values."
+    ],
+    "correct": 1,
+    "feedback": [
+      "Shape describes positions, not their contents.",
+      "Correct: track where value 3 moves in each operation.",
+      "Transpose swaps axes; it does not reverse the flattened sequence."
+    ],
+    "tests": "assert not np.array_equal(a.reshape(3, 2), a.T)"
+  },
+  "implementation": {
+    "goal": "Implement batches(a, width) for a 1D numeric array and an integer width. Width must be positive and divide a.size. Return consecutive rows of that width; independence is not promised.",
+    "known": [
+      "size counts values.",
+      "% tests divisibility.",
+      "reshape can infer one axis."
+    ],
+    "before": [
+      "Input: 1D data and an integer width.",
+      "Output: shape (size / width, width).",
+      "Do not reorder observations within the sequence.",
+      "Reject zero, negative or nondividing widths; empty input is allowed."
+    ],
+    "plan": [
+      "Check width is positive.",
+      "Check size is divisible by width.",
+      "Reshape with the row count inferred.",
+      "Return the resulting layout."
+    ],
+    "starter": "import numpy as np\ndef batches(a, width):\n    # 1D input assumed. Positive width must divide size.\n    pass",
+    "solution": "import numpy as np\ndef batches(a, width):\n    if width <= 0 or a.size % width:\n        raise ValueError(\"invalid width\")\n    return a.reshape(-1, width)",
+    "tests": "np.testing.assert_array_equal(batches(np.arange(6), 3), [[0, 1, 2], [3, 4, 5]])\nfor w in [0, 4]:\n    try:\n        batches(np.arange(6), w)\n    except ValueError:\n        pass\n    else:\n        raise AssertionError(\"invalid width\")\nassert batches(np.array([]), 3).shape == (0, 3)\ntry:\n    batches(np.arange(6), -2)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"reject negative width\")",
+    "checks": [
+      {
+        "code": "batches(np.arange(6), 3)",
+        "meaning": "Rows must be [0,1,2] and [3,4,5], preserving sequence order."
+      },
+      {
+        "code": "batches(np.arange(6), 4)  # must raise ValueError",
+        "meaning": "Six observations cannot form complete four-value batches."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Batch boundaries must cover every value exactly once."
+      },
+      {
+        "title": "Direction",
+        "text": "Use a.size % width after rejecting nonpositive widths."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Check width is positive.\nCheck size is divisible by width.\nReshape with the row count inferred.\nReturn the resulting layout."
+      },
+      {
+        "title": "Partial code",
+        "code": "if width <= 0:\n    raise ValueError(\"invalid width\")\n# Check divisibility before reshape."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The guard rejects impossible batch sizes. reshape(-1, width) infers the number of complete rows without padding."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement flatten_samples(x) for a numeric array with at least two axes. Keep axis 0 as the sample axis; flatten all remaining axes into features and return independent storage.",
+    "before": [
+      "Input: sample axis followed by one or more feature axes.",
+      "Output: shape (samples, product of remaining lengths).",
+      "Preserve the within-sample C-order values.",
+      "Handle zero samples without ambiguous -1 inference."
+    ],
+    "plan": [
+      "Compute the product of non-sample dimensions explicitly.",
+      "Reshape to (sample count, feature count).",
+      "Copy the result to guarantee ownership."
+    ],
+    "starter": "import numpy as np\ndef flatten_samples(x):\n    pass",
+    "solution": "import numpy as np\ndef flatten_samples(x):\n    features = int(np.prod(x.shape[1:]))\n    return x.reshape(x.shape[0], features).copy()",
+    "tests": "x = np.arange(12).reshape(2, 2, 3)\nr = flatten_samples(x)\nnp.testing.assert_array_equal(r, [[0,1,2,3,4,5], [6,7,8,9,10,11]])\nassert not np.shares_memory(r, x)\nassert flatten_samples(np.empty((0, 2, 3))).shape == (0, 6)",
+    "checks": [
+      {
+        "code": "assert flatten_samples(np.empty((0, 2, 3))).shape == (0, 6)",
+        "meaning": "Explicit feature count avoids ambiguous inference when there are no elements."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Never fold the sample axis into another sample."
+      },
+      {
+        "title": "Direction",
+        "text": "np.prod(x.shape[1:]) counts features per sample."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Compute the product of non-sample dimensions explicitly.\nReshape to (sample count, feature count).\nCopy the result to guarantee ownership."
+      },
+      {
+        "title": "Partial code",
+        "code": "features = int(np.prod(x.shape[1:]))\n# Keep x.shape[0] as the first dimension."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Explicit dimensions preserve sample grouping even for empty batches; copy guarantees independence."
+      }
+    ],
+    "known": [
+      "size counts values.",
+      "% tests divisibility.",
+      "reshape can infer one axis."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Joining versus stacking",
+      "question": "Why does stack add a new dimension?",
+      "code": "import numpy as np\na = np.array([1, 2])\nb = np.array([3, 4])\nprint(np.concatenate([a, b]).shape)\nprint(np.stack([a, b]).shape)",
+      "tests": "assert np.stack([a,b]).shape == (2,2)"
+    },
+    {
+      "title": "Split a batch",
+      "question": "What does splitting on axis 0 preserve?",
+      "code": "import numpy as np\nx = np.arange(12).reshape(4, 3)\nfirst, second = np.split(x, 2, axis=0)\nprint(first.tolist())",
+      "tests": "assert first.shape == (2, 3)"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef batches(a, width):\n    return a.reshape(width, -1)\nprint(batches(np.arange(6), 3).tolist())",
+    "starter": "import numpy as np\ndef batches(a, width):\n    return a.reshape(width, -1)",
+    "observedOutput": "[[0, 1], [2, 3], [4, 5]]",
+    "prompt": "The author placed width on the wrong axis. Repair the contract, including invalid widths.",
+    "explanation": "Width is the number of columns, so use reshape(-1, width), preceded by positive-width and divisibility checks."
+  },
+  "reflection": "Use six numbered values to distinguish reshape from transpose. Explain why matching shape alone does not prove that samples stayed aligned.",
+  "reflectionChecks": [
+    "Did I trace one value through both operations?",
+    "Did I conserve element count?",
+    "Did I identify the sample axis?"
+  ],
+  "connections": [
+    "Flattening image pixels while preserving samples.",
+    "Forming time-window batches without crossing observation boundaries."
+  ],
+  "checkpoint": {
+    "id": "reshape-quiz",
+    "type": "single",
+    "prompt": "Can six elements be reshaped into (4, 2)?",
+    "options": [
+      "Yes, NumPy pads zeros",
+      "No, element counts differ",
+      "Only for floats"
+    ],
+    "correct": 1,
+    "explanation": "No. Reshaping requires equal element counts; 4 × 2 is eight, not six."
+  },
+  "sources": [
+    "https://numpy.org/doc/2.0/reference/generated/numpy.reshape.html",
+    "https://numpy.org/doc/2.0/reference/generated/numpy.transpose.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "prediction",
+    "prompt": "Contrast arange(6).reshape(2,3).T with arange(6).reshape(3,2). Derive their first rows.",
+    "reference": "Transpose first row is [0,3]; reshape first row is [0,1]. Transpose swaps axes; reshape follows C-order traversal. Both shapes are (3,2)."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "Shape describes how positions are organized. Reshape changes that organization, transpose changes axis order, and assembly operations combine arrays. Learn these distinct intentions before choosing a method because shapes happen to fit.",
+    "prerequisites": [
+      "size is the element count; shape lists axis lengths. Their product must agree.",
+      "A 1D array has one axis and a table has two. Sample and feature roles are meanings assigned by the application.",
+      "A view can share numeric storage even when its visible shape changes."
+    ],
+    "sections": [
+      {
+        "title": "Preserve the count before choosing dimensions",
+        "paragraphs": [
+          "A sequence of six values can become shape (2, 3), (3, 2) or (1, 6), because each shape contains six positions. It cannot become (4, 2) without inventing two values. Reshape does not pad or repeat input to satisfy an incompatible request.",
+          "For batches, width must be a positive integer under the accepted input contract. The remainder a.size % width must be zero. With width fixed and valid, reshape(-1, width) infers the number of complete rows. An empty sequence can form zero rows of a positive width."
+        ]
+      },
+      {
+        "title": "Separate refilling a layout from exchanging axes",
+        "paragraphs": [
+          "Under default C-order traversal, reshaping [0, 1, 2, 3, 4, 5] to (2, 3) fills the first row with 0, 1, 2 and the second with 3, 4, 5. Transposing that table yields columns as rows: [0, 3], [1, 4], [2, 5].",
+          "Reshaping the same original sequence directly to (3, 2) instead groups [0, 1], [2, 3], [4, 5]. The final dimensions match the transposed table, but the element relationships differ. Shape equality does not prove equivalent data meaning."
+        ]
+      },
+      {
+        "title": "Preserve sample boundaries during flattening",
+        "paragraphs": [
+          "For data shaped (samples, height, width), flattening all axes would lose the explicit sample boundary. The advanced task keeps shape[0] and combines only the remaining dimensions into a feature count. np.prod(x.shape[1:]) multiplies those trailing lengths.",
+          "Using an explicit feature count supports zero-sized sample axes without relying on an ambiguous inferred dimension. The advanced output also calls copy because its contract promises independence. The beginner batching task makes no such promise, so it may return a view."
+        ]
+      },
+      {
+        "title": "Choose assembly by the intended axis",
+        "paragraphs": [
+          "Use concatenate when arrays extend an axis already present, such as adding more sample rows with matching feature columns. Use stack when each input should become a member along a newly created axis. Describe the expected output shape before deciding which operation fits.",
+          "The experiment with np.split divides a four-row table into two two-row pieces along axis 0. Splitting changes how the data is presented, not the meaning of the stored observations. Check sharing before modifying pieces if preserving their source matters."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "np.arange(6)",
+        "Create [0, 1, 2, 3, 4, 5]; the stop value six is excluded."
+      ],
+      [
+        "a.reshape(2, 3)",
+        "Return a two-axis arrangement containing the same six elements in the requested traversal order."
+      ],
+      [
+        "b.T",
+        "Read the transpose of b. It is an attribute, so no call parentheses are needed."
+      ],
+      [
+        "a.size % width",
+        "Calculate how many elements remain after complete groups of width. Reject nonzero remainder."
+      ],
+      [
+        "a.reshape(-1, width)",
+        "Infer the row count while fixing the column count. -1 here is an instruction to infer, not “last element”."
+      ],
+      [
+        "np.prod(x.shape[1:])",
+        "Multiply the lengths after the sample axis to calculate each sample’s flattened feature count."
+      ],
+      [
+        "np.concatenate([a, b]) and np.stack([a, b])",
+        "Join along an existing axis, or create a new one. These are different output-shape contracts."
+      ],
+      [
+        "np.split(x, 2, axis=0)",
+        "Divide the first axis into two equal parts; return a list of those arrays."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why are reshape(3, 2) and the transpose of a (2, 3) table generally different?",
+        "answer": "Reshape follows traversal order to fill a layout. Transpose exchanges coordinate axes, producing different element pairings."
+      },
+      {
+        "question": "Does reshape guarantee separate storage?",
+        "answer": "No. It can reuse storage as a view. Use an explicit copy when independence is promised."
+      },
+      {
+        "question": "What must stay separate when flattening samples?",
+        "answer": "Axis 0: each original sample must still correspond to one output row."
+      }
+    ],
+    "focus": {
+      "problem": "You have six values in order. You want two rows of three, then want to look at those rows as columns. Are those the same kind of change?",
+      "explanation": [
+        "Reshape puts the same number of values into a new layout. Transpose exchanges axis roles: each old row becomes a column.",
+        "The two operations can produce the same dimensions with different value arrangements. Decide which relationships you want to preserve before choosing one."
+      ],
+      "bridge": "Remember: shape lengths multiply to the element count. Six values can fit (2, 3), but cannot fill (4, 2) without extra data.",
+      "terms": [
+        [
+          "Reshape",
+          "Change layout while keeping the element count."
+        ],
+        [
+          "Transpose",
+          "Reorder axes, such as exchanging rows and columns."
+        ],
+        [
+          "Batch",
+          "A group processed together; here, one row of a chosen width."
+        ]
+      ],
+      "worked": "np.arange(6) creates values 0 through 5. reshape(2, 3) groups them into rows; .T exchanges the table’s axes. Compare the actual positions after each operation.",
+      "practice": "A positive width must divide the element count with no remainder; % checks that remainder. reshape(-1, width) infers the row count. The later flattening task preserves the sample axis and explicitly copies its result."
+    }
+  }
+}

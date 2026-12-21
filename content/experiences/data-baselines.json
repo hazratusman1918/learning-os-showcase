@@ -1,0 +1,381 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-baselines",
+  "why": "A complicated model is 91% correct. Should we celebrate if always choosing the common class gets 90%?",
+  "simple": [
+    "A score needs a fair comparison. A simple available rule can reveal whether complexity earns its cost.",
+    "Compute the same metric on the same held-out observations for both rules."
+  ],
+  "mentalModel": "A baseline is a simple relevant comparator, such as a training mean, yesterday’s value or the majority class. It must obey the same information and evaluation boundaries as the candidate.",
+  "takeaway": "A baseline is a simple relevant comparator, such as a training mean, yesterday’s value or the majority class. It must obey the same information and evaluation boundaries as the candidate.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "baselines",
+      "A baseline is a simple relevant comparator, such as a training mean, yesterday’s value or the majority class. It must obey the same information and evaluation boundaries as the candidate."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A complex rule ties the simple baseline on untouched data but costs more. Does complexity alone justify adoption? Answer yes or no.",
+    "reference": "The added cost needs a demonstrated benefit."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-baselines:prediction",
+        "data-baselines:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-baselines:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-baselines:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-baselines:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-baselines:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "Fit a simple rule",
+        "text": "Training demand totals 2+4+6=12 across three days, so its mean is 4. Use no held-out target in that estimate."
+      },
+      {
+        "title": "Evaluate fairly",
+        "text": "On targets 3 and 5, predictions 4 and 4 have squared errors 1 and 1. Their mean is 1."
+      },
+      {
+        "title": "Measure a relative improvement",
+        "text": "For a separate delivery study, MAE falls from 20 to 15: reduction 5 divided by original 20 gives .25, or 25%. Keep this separate from percentage-point changes in accuracy. Apply the method to the different values in the independent task."
+      },
+      {
+        "title": "Inspect missed cases and cost",
+        "text": "With 95 negatives and 5 positives, always-negative accuracy is .95 but it finds no positives. A more complex tied score is not automatically preferable if it costs more."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Held-out targets 3,5, prediction 4. MSE?",
+          "answer": {
+            "type": "number",
+            "value": 1
+          },
+          "options": [
+            "Residual squares are both 1.",
+            "Average signed residuals."
+          ],
+          "correct": 0,
+          "explanation": "Residual squares are both 1.",
+          "hints": [
+            "Fit the comparator using only permitted information, then compare the same metric and cases.",
+            "Method cue: Residual squares are both 1.",
+            "Reasoning check: Residual squares are both 1. Expected answer: 1. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Training targets 2,4,6. Mean baseline?",
+          "answer": {
+            "type": "number",
+            "value": 4
+          },
+          "options": [
+            "Fit using the three training outcomes.",
+            "Include test targets in the mean."
+          ],
+          "correct": 0,
+          "explanation": "Fit using the three training outcomes.",
+          "hints": [
+            "Fit the comparator using only permitted information, then compare the same metric and cases.",
+            "Method cue: Fit using the three training outcomes.",
+            "Reasoning check: Fit using the three training outcomes. Expected answer: 4. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner uses the test-set mean to define the constant baseline. Is that permitted for an untouched evaluation: yes or no? Explain which fitting decision read the reserved outcomes.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Simple models cannot leak.",
+            "That learns from the outcomes being evaluated."
+          ],
+          "correct": 1,
+          "explanation": "That learns from the outcomes being evaluated.",
+          "hints": [
+            "Fit the comparator using only permitted information, then compare the same metric and cases.",
+            "Method cue: That learns from the outcomes being evaluated.",
+            "Reasoning check: That learns from the outcomes being evaluated. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "With 95 negatives and 5 positives, majority predictor accuracy?",
+          "answer": {
+            "type": "number",
+            "value": 0.95
+          },
+          "options": [
+            "This proves useful positive detection.",
+            "95/100, but positive recall is zero."
+          ],
+          "correct": 1,
+          "explanation": "95/100, but positive recall is zero.",
+          "hints": [
+            "Fit the comparator using only permitted information, then compare the same metric and cases.",
+            "Method cue: 95/100, but positive recall is zero.",
+            "Reasoning check: 95/100, but positive recall is zero. Expected answer: 0.95. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Baseline MAE=10, candidate MAE=8. Relative error reduction?",
+          "answer": {
+            "type": "number",
+            "value": 0.2
+          },
+          "options": [
+            "8/10 is the reduction.",
+            "(10−8)/10=.2."
+          ],
+          "correct": 1,
+          "explanation": "(10−8)/10=.2.",
+          "hints": [
+            "Fit the comparator using only permitted information, then compare the same metric and cases.",
+            "Method cue: (10−8)/10=.2.",
+            "Reasoning check: (10−8)/10=.2. Expected answer: 0.2. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A complex rule ties the simple baseline on untouched data but costs more. Does complexity alone justify adoption? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "More parameters imply more learning.",
+            "The added cost needs a demonstrated benefit."
+          ],
+          "correct": 1,
+          "explanation": "The added cost needs a demonstrated benefit.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The added cost needs a demonstrated benefit.",
+            "Reasoning check: The added cost needs a demonstrated benefit. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "A row has only two days of follow-up for a seven-day target. Is no observed failure a confirmed negative? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Unobserved outcomes equal zero.",
+            "The outcome window is incomplete."
+          ],
+          "correct": 1,
+          "explanation": "The outcome window is incomplete.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The outcome window is incomplete.",
+            "Reasoning check: The outcome window is incomplete. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One service-day, identified by date.",
+        "Available past demand and a later total for the prediction day.",
+        "Calendar facts and completed earlier demand are available before opening.",
+        "Demand during the upcoming day.",
+        "The target and closing revenue are known after that day ends.",
+        "Using same-day totals or an aggregate including future demand can supply the answer too early."
+      ],
+      "table": {
+        "label": "Small demand comparison",
+        "type": "Teaching table",
+        "columns": [
+          "Role",
+          "Demand values",
+          "Constant prediction"
+        ],
+        "rows": [
+          [
+            "Train",
+            "2, 4, 6",
+            "Fit from these"
+          ],
+          [
+            "Check",
+            "3, 5",
+            "Use frozen rule"
+          ]
+        ],
+        "index": [
+          "1",
+          "2"
+        ],
+        "shape": [
+          2,
+          3
+        ]
+      },
+      "tableMeaning": "Each displayed row summarizes a partition; the comma-separated values are the individual daily outcomes.",
+      "prediction": "Which values may choose the constant? Would a constant fitted to the check outcomes be a fair baseline?",
+      "experiment": "Use the training mean 4 to predict both check rows. Their errors are 1 and −1, giving squared-error mean 1. Separately compare 91 correct versus 90 correct in the same 100-case classification batch; report the one additional correct case rather than the headline alone.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "bar",
+          "title": "Classification comparison on the same 100 cases",
+          "xLabel": "Case",
+          "yLabel": "Correct cases",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Correct cases",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 90,
+                  "label": "Majority rule"
+                },
+                {
+                  "x": 1,
+                  "y": 91,
+                  "label": "Candidate"
+                }
+              ]
+            }
+          ],
+          "yDomain": [
+            0,
+            100
+          ],
+          "yTicks": [
+            0,
+            25,
+            50,
+            75,
+            100
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "The demand baseline predicts 4 without reading check targets. The classification candidate improves by one correct case in 100, but whether that matters depends on which mistake changes and what the model costs. These are separate regression and classification examples.",
+      "meaning": "A baseline is a simple relevant comparator, such as a training mean, yesterday’s value or the majority class. It must obey the same information and evaluation boundaries as the candidate.",
+      "deeper": [
+        "Mean absolute error (MAE) averages absolute prediction errors in target units. Mean squared error (MSE) averages squared errors. Each comparator must suit the task and be evaluated consistently."
+      ]
+    }
+  }
+}

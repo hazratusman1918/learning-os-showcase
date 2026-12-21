@@ -1,0 +1,725 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-groupby",
+  "simple": [
+    "Grouping puts records with the same key into conceptual buckets. It does not immediately calculate a summary.",
+    "Choose the values to summarize, then choose a calculation. The result has one entry per group rather than one entry per original row."
+  ],
+  "why": "An overall average can conceal differences between departments. Grouped summaries answer questions at the right level.",
+  "takeaway": "Split by a key → select a quantity → reduce each group → combine results.",
+  "objectives": [
+    "Explain and implement a grouped summary as separate operations.",
+    "Return mean salary by department as a Series sorted by department label. Do not mutate df."
+  ],
+  "mentalModel": "Split by a key → select a quantity → reduce each group → combine results.",
+  "vocabulary": [
+    [
+      "GroupBy object",
+      "A description of groups awaiting an operation."
+    ],
+    [
+      "Group key",
+      "The value that decides a record’s group."
+    ],
+    [
+      "Aggregation",
+      "Combine multiple values into a summary."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "groupby alone returns group means.",
+      "correction": "It creates a grouping object; mean or another operation performs the calculation."
+    },
+    {
+      "belief": "count and size always agree.",
+      "correction": "size counts rows; count excludes missing values in the selected column."
+    }
+  ],
+  "depth": {
+    "detailed": "grouped = df.groupby(\"department\") defines groups. salaries = grouped[\"salary\"] chooses each group’s salary values. means = salaries.mean() combines them. Only after understanding those pieces, read df.groupby(\"department\")[\"salary\"].mean().",
+    "technical": "Missing group keys are excluded by default; dropna=False retains them as a group. For categorical groupers, specify observed intentionally. Always report group sizes and coverage when comparing means."
+  },
+  "worked": {
+    "filename": "pd-groupby.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"A\", \"A\", \"B\", \"B\", \"A\"], \"salary\": [100, 200, 300, 300, 300]})\ngrouped = df.groupby(\"department\")\nsalaries = grouped[\"salary\"]\nmeans = salaries.mean()\nprint(means.to_dict())",
+    "output": "{'A': 200.0, 'B': 300.0}",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "It creates a grouping object; mean or another operation performs the calculation."
+      },
+      {
+        "title": "Create employees belonging to two departments.",
+        "syntax": "Create employees belonging to two departments.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "size counts rows; count excludes missing values in the selected column."
+      },
+      {
+        "title": "Split conceptually by department; no salaries have been averaged yet.",
+        "syntax": "Split conceptually by department; no salaries have been averaged yet.",
+        "state": "Inspect df and [object Object] and [object Object]. This line does not mutate the source table.",
+        "returned": "DataFrameGroupBy",
+        "misunderstanding": "size counts rows; count excludes missing values in the selected column."
+      },
+      {
+        "title": "Select salary within each group, still without reducing it.",
+        "syntax": "Select salary within each group, still without reducing it.",
+        "state": "Inspect [object Object] and [object Object]. This line does not mutate the source table.",
+        "returned": "SeriesGroupBy",
+        "misunderstanding": "size counts rows; count excludes missing values in the selected column."
+      },
+      {
+        "title": "Calculate one arithmetic mean from observed salaries in each department.",
+        "syntax": "Calculate one arithmetic mean from observed salaries in each department.",
+        "state": "means is a Series with A → 200 and B → 300. Five original records become two group summaries.",
+        "returned": "Series",
+        "misunderstanding": "It creates a grouping object; mean or another operation performs the calculation.",
+        "before": "A contains three salaries and B contains two; the source still has five rows."
+      },
+      {
+        "title": "Print group labels and their mean salaries.",
+        "syntax": "Print group labels and their mean salaries.",
+        "state": "Inspect means. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "size counts rows; count excludes missing values in the selected column."
+      }
+    ],
+    "notice": [
+      "means is a Series with A → 200 and B → 300. Five original records become two group summaries.",
+      "Split by a key → select a quantity → reduce each group → combine results."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Split by a key → select a quantity → reduce each group → combine results.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [
+            "department"
+          ],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create employees belonging to two departments.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "department",
+                "salary"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "A",
+                  100
+                ],
+                [
+                  "A",
+                  200
+                ],
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "A",
+                  300
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "department"
+          ],
+          "layout": "transform",
+          "change": "Create employees belonging to two departments."
+        },
+        {
+          "operation": "Split conceptually by department; no salaries have been averaged yet.",
+          "returned": "DataFrameGroupBy",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "department",
+                "salary"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "A",
+                  100
+                ],
+                [
+                  "A",
+                  200
+                ],
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "A",
+                  300
+                ]
+              ]
+            },
+            {
+              "label": "Group A",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "department",
+                "salary"
+              ],
+              "index": [
+                "0",
+                "1",
+                "4"
+              ],
+              "rows": [
+                [
+                  "A",
+                  100
+                ],
+                [
+                  "A",
+                  200
+                ],
+                [
+                  "A",
+                  300
+                ]
+              ]
+            },
+            {
+              "label": "Group B",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                2
+              ],
+              "columns": [
+                "department",
+                "salary"
+              ],
+              "index": [
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "B",
+                  300
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "department"
+          ],
+          "layout": "groups",
+          "change": "Split conceptually by department; no salaries have been averaged yet."
+        },
+        {
+          "operation": "Select salary within each group, still without reducing it.",
+          "returned": "SeriesGroupBy",
+          "modified": false,
+          "tables": [
+            {
+              "label": "A salaries",
+              "type": "Series",
+              "shape": [
+                3
+              ],
+              "columns": [
+                "salary"
+              ],
+              "index": [
+                "0",
+                "1",
+                "4"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  300
+                ]
+              ]
+            },
+            {
+              "label": "B salaries",
+              "type": "Series",
+              "shape": [
+                2
+              ],
+              "columns": [
+                "salary"
+              ],
+              "index": [
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  300
+                ],
+                [
+                  300
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "department"
+          ],
+          "layout": "groups",
+          "change": "Select salary within each group, still without reducing it."
+        },
+        {
+          "operation": "Calculate one arithmetic mean from observed salaries in each department.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "department",
+                "salary"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "A",
+                  100
+                ],
+                [
+                  "A",
+                  200
+                ],
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "B",
+                  300
+                ],
+                [
+                  "A",
+                  300
+                ]
+              ]
+            },
+            {
+              "label": "means",
+              "type": "Series",
+              "shape": [
+                2
+              ],
+              "columns": [
+                "salary"
+              ],
+              "index": [
+                "A",
+                "B"
+              ],
+              "rows": [
+                [
+                  200
+                ],
+                [
+                  300
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "department"
+          ],
+          "layout": "transform",
+          "change": "Calculate one arithmetic mean from observed salaries in each department."
+        },
+        {
+          "operation": "Print group labels and their mean salaries.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "means",
+              "type": "Series",
+              "shape": [
+                2
+              ],
+              "columns": [
+                "salary"
+              ],
+              "index": [
+                "A",
+                "B"
+              ],
+              "rows": [
+                [
+                  200
+                ],
+                [
+                  300
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [
+            "department"
+          ],
+          "layout": "transform",
+          "change": "Print group labels and their mean salaries."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the department totals instead of means.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"A\", \"A\", \"B\", \"B\", \"A\"], \"salary\": [100, 200, 300, 300, 300]})\ngrouped = df.groupby(\"department\")\nsalaries = grouped[\"salary\"]\nmeans = salaries.sum()\nprint(means.to_dict())",
+    "output": "{'A': 600, 'B': 600}",
+    "tests": "assert True",
+    "options": [
+      "A has 100+200+300 and B has 300+300; both total 600.",
+      "Each group keeps its mean regardless of the reduction."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A has 100+200+300 and B has 300+300; both total 600.",
+      "A has 100+200+300 and B has 300+300; both total 600."
+    ]
+  },
+  "implementation": {
+    "goal": "Return mean salary by department as a Series sorted by department label. Do not mutate df.",
+    "known": [
+      "NumPy reductions",
+      "Selecting a column"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return mean salary by department as a Series sorted by department label. Do not mutate df.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Define department groups.",
+      "Select salaries inside those groups.",
+      "Return one mean per department."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    grouped = df.groupby(\"department\", sort=True)\n    salaries = grouped[\"salary\"]\n    return salaries.mean()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"B\", \"A\", \"A\"], \"salary\": [30., 10., 20.]})\nbefore = df.copy()\nassert solve(df).to_dict() == {\"A\": 15., \"B\": 30.}\nassert solve(df).index.tolist() == [\"A\", \"B\"]\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df).to_dict() == {\"A\": 15., \"B\": 30.}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df).index.tolist() == [\"A\", \"B\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Split rows into groups sharing a department. Apply the same calculation inside each group. Combine the answers into one labeled result."
+      },
+      {
+        "title": "Direction",
+        "text": "Define department groups."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Define department groups.\nSelect salaries inside those groups.\nReturn one mean per department."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    grouped = df.groupby(\"department\", sort=True)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Keep the three stages separate while coding. sort=True orders the result’s department labels. In the experiment size counts rows, count counts available salaries, and dropna=False keeps missing department labels as their own group."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return salary size, count, sum, min, max and mean per department, including missing department keys.",
+    "known": [
+      "NumPy reductions",
+      "Selecting a column"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return salary size, count, sum, min, max and mean per department, including missing department keys.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Group with an explicit missing-key policy.",
+      "Apply named reductions to salary.",
+      "Compare size with observed count before interpreting mean."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    grouped = df.groupby(\"department\", dropna=False)[\"salary\"]\n    return grouped.agg([\"size\", \"count\", \"sum\", \"min\", \"max\", \"mean\"])",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"A\", \"A\", None], \"salary\": [10., None, 30.]})\nr = solve(df)\nassert r.loc[\"A\", \"size\"] == 2\nassert r.loc[\"A\", \"count\"] == 1\nassert r.loc[\"A\", \"mean\"] == 10\nassert len(r) == 2",
+    "checks": [
+      {
+        "code": "assert r.loc[\"A\", \"size\"] == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.loc[\"A\", \"count\"] == 1",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.loc[\"A\", \"mean\"] == 10",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(r) == 2",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Split by a key → select a quantity → reduce each group → combine results."
+      },
+      {
+        "title": "Direction",
+        "text": "Group with an explicit missing-key policy."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Group with an explicit missing-key policy.\nApply named reductions to salary.\nCompare size with observed count before interpreting mean."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    grouped = df.groupby(\"department\", dropna=False)[\"salary\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "An overall average can conceal differences between departments. Grouped summaries answer questions at the right level. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Missing salary versus missing key",
+      "question": "size counts rows; count counts nonmissing salary values. dropna=False retains a missing department as a group. Separate a missing measurement inside A from a missing grouping key. Why does department A have size 2 but count 1?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"A\", \"A\", None], \"salary\": [10, None, 30]})\ng = df.groupby(\"department\", dropna=False)[\"salary\"]\nprint(g.size().tolist())\nprint(g.count().tolist())",
+      "tests": "assert g.size().iloc[0] == 2\nassert g.count().iloc[0] == 1\nassert len(g.size()) == 2"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df.groupby(\"department\")[\"salary\"].sum()\ndf = pd.DataFrame({\"department\": [\"A\", \"A\"], \"salary\": [10, 20]})\nprint(solve(df).to_dict())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df.groupby(\"department\")[\"salary\"].sum()",
+    "observedOutput": "{'A': 30}",
+    "prompt": "The reported “mean” is 30. Trace the chosen aggregation.",
+    "explanation": "sum answers total salary, not average salary. The group split is correct but the reduction answers a different question."
+  },
+  "reflection": "Explain each intermediate object in a GroupBy mean without using a method chain.",
+  "reflectionChecks": [
+    "Explain and implement a grouped summary as separate operations.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What does groupby create before aggregation?",
+    "options": [
+      "A table of averages.",
+      "A grouping object that describes which rows belong together.",
+      "A permanently reordered source."
+    ],
+    "correct": 1,
+    "explanation": "A grouping object that describes which rows belong together."
+  },
+  "relatedLesson": "axes",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/groupby.html"
+    }
+  ],
+  "review": {
+    "kind": "code",
+    "prompt": "Closed book: Return mean salary by department as a Series sorted by department label. Do not mutate df. Write a complete solve(df) function, including the Pandas import.",
+    "reference": "import pandas as pd\ndef solve(df):\n    grouped = df.groupby(\"department\", sort=True)\n    salaries = grouped[\"salary\"]\n    return salaries.mean()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"department\": [\"B\", \"A\", \"A\"], \"salary\": [30., 10., 20.]})\nbefore = df.copy()\nassert solve(df).to_dict() == {\"A\": 15., \"B\": 30.}\nassert solve(df).index.tolist() == [\"A\", \"B\"]\nassert df.equals(before)"
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Departments A and B have different salaries. One average for the entire table would hide that difference.",
+      "explanation": [
+        "Split rows into groups sharing a department. Apply the same calculation inside each group. Combine the answers into one labeled result.",
+        "A has salaries 100, 200 and 300: their mean is 600 ÷ 3 = 200. B has 300 and 300: its mean is 600 ÷ 2 = 300. Grouping alone has not calculated either answer."
+      ],
+      "bridge": "Remember a NumPy reduction: many values become one answer. Here we reduce each department’s salaries separately.",
+      "terms": [
+        [
+          "Group",
+          "Rows sharing the same chosen label."
+        ],
+        [
+          "Grouping key",
+          "The column determining group membership."
+        ],
+        [
+          "Aggregation",
+          "A calculation reducing several values to one summary."
+        ]
+      ],
+      "worked": "Compare mean salary by department. groupby(\"department\") establishes membership; [\"salary\"] selects the measurement; .mean() calculates one average per group. The result index contains department labels.",
+      "practice": "Keep the three stages separate while coding. sort=True orders the result’s department labels. In the experiment size counts rows, count counts available salaries, and dropna=False keeps missing department labels as their own group.",
+      "tables": [
+        {
+          "title": "Split → apply → combine",
+          "explanation": "Rows need not be adjacent to share a group. Collect their values, calculate within each group, and label the answers.",
+          "operation": "Apply mean inside each department",
+          "result": "Combine: A → 200; B → 300. Group labels become the result index.",
+          "tables": [
+            {
+              "label": "Split · values belonging to each group",
+              "columns": [
+                "salary values",
+                "calculation"
+              ],
+              "rows": [
+                [
+                  "100, 200, 300",
+                  "600 ÷ 3 = 200"
+                ],
+                [
+                  "300, 300",
+                  "600 ÷ 2 = 300"
+                ]
+              ],
+              "index": [
+                "A",
+                "B"
+              ],
+              "type": "Teaching sketch",
+              "shape": [
+                2,
+                2
+              ]
+            },
+            {
+              "label": "Combine · means Series",
+              "columns": [
+                "salary"
+              ],
+              "rows": [
+                [
+                  200
+                ],
+                [
+                  300
+                ]
+              ],
+              "index": [
+                "A",
+                "B"
+              ],
+              "type": "Series",
+              "shape": [
+                2
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

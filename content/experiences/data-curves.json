@@ -1,0 +1,414 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-curves",
+  "why": "Should we collect more data, or is something else holding the system back?",
+  "simple": [
+    "Compare the same training procedure at several data sizes. A shrinking gap and two flat high curves suggest different next experiments.",
+    "Keep the metric and validation population fixed so that differences across sizes have a consistent meaning."
+  ],
+  "mentalModel": "A learning curve compares performance as the amount of training data changes. It is a diagnostic experiment: it helps choose what to investigate next, while uncertainty and comparable evaluation still matter.",
+  "takeaway": "A learning curve compares performance as the amount of training data changes. It is a diagnostic experiment: it helps choose what to investigate next, while uncertainty and comparable evaluation still matter.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "curves",
+      "A learning curve compares performance as the amount of training data changes. It is a diagnostic experiment: it helps choose what to investigate next, while uncertainty and comparable evaluation still matter."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A gap narrows over three sizes. Is repeating splits useful before buying data? Answer yes or no.",
+    "reference": "Repeated evidence helps distinguish a stable pattern from one sample fluctuation."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-curves:prediction",
+        "data-curves:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-curves:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-curves:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-curves:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-curves:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "curves",
+    "labQuestion": "This separate lab actually refits a degree-5 curve to noisy synthetic x² measurements at sizes 8,16,24,40,64,96. Each plotted point is a whole run, not an individual observation. Keep the protocol fixed, predict what increased noise will do, then reveal. Its fixed synthetic realization can contain reversals. Identify a next experiment and a limitation, rather than extrapolating a guaranteed future score.",
+    "worked": [
+      {
+        "title": "Hold the procedure fixed",
+        "text": "Use the same input definitions, fitting procedure, metric and held-out population at each size. Otherwise changing size is not the only explanation."
+      },
+      {
+        "title": "Compare gaps and levels",
+        "text": "At size 20, .5−.1=.4. At size 80, .3−.2=.1. The gap narrows while new-case error also falls in this illustration."
+      },
+      {
+        "title": "Choose a changed-case action",
+        "text": "If both curves are high and flat, test a feature or capacity hypothesis and audit targets. Unlimited data is not the only justified response."
+      },
+      {
+        "title": "Check stability before spending",
+        "text": "Repeat comparable samples where feasible and report variability. A single noisy curve can reverse at one size; use development data for these choices and retain a separate final check."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "At larger n, train .2 and validation .3: new gap?",
+          "answer": {
+            "type": "number",
+            "value": 0.1
+          },
+          "options": [
+            "Training error must always decrease with n.",
+            "The observed gap narrowed to .1."
+          ],
+          "correct": 1,
+          "explanation": "The observed gap narrowed to .1.",
+          "hints": [
+            "Read error level and the train/validation gap together, then select a next test rather than a certainty.",
+            "Method cue: The observed gap narrowed to .1.",
+            "Reasoning check: The observed gap narrowed to .1. Expected answer: 0.1. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Train error .1, validation .5: gap?",
+          "answer": {
+            "type": "number",
+            "value": 0.4
+          },
+          "options": [
+            "The difference is irreducible noise exactly.",
+            "Compare errors under the same protocol."
+          ],
+          "correct": 1,
+          "explanation": "Compare errors under the same protocol.",
+          "hints": [
+            "Read error level and the train/validation gap together, then select a next test rather than a certainty.",
+            "Method cue: Compare errors under the same protocol.",
+            "Reasoning check: Compare errors under the same protocol. Expected answer: 0.4. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner says every larger sample must give lower validation error. Is that guaranteed: yes or no? Explain how noise and sample composition can interrupt the pattern.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Expected trends are guarantees for each sample.",
+            "Finite samples and fitting variability can cause reversals."
+          ],
+          "correct": 1,
+          "explanation": "Finite samples and fitting variability can cause reversals.",
+          "hints": [
+            "Read error level and the train/validation gap together, then select a next test rather than a certainty.",
+            "Method cue: Finite samples and fitting variability can cause reversals.",
+            "Reasoning check: Finite samples and fitting variability can cause reversals. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Should the final test be repeatedly used to select training size? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Data-size tuning is not model selection.",
+            "Size selection uses development feedback."
+          ],
+          "correct": 1,
+          "explanation": "Size selection uses development feedback.",
+          "hints": [
+            "Read error level and the train/validation gap together, then select a next test rather than a certainty.",
+            "Method cue: Size selection uses development feedback.",
+            "Reasoning check: Size selection uses development feedback. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Both curves high and flat. Is unlimited data the only justified next action? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Features, capacity, labels and target noise may constrain performance.",
+            "More data cures every failure."
+          ],
+          "correct": 0,
+          "explanation": "Features, capacity, labels and target noise may constrain performance.",
+          "hints": [
+            "Read error level and the train/validation gap together, then select a next test rather than a certainty.",
+            "Method cue: Features, capacity, labels and target noise may constrain performance.",
+            "Reasoning check: Features, capacity, labels and target noise may constrain performance. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A gap narrows over three sizes. Is repeating splits useful before buying data? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "One curve fixes the exact future benefit.",
+            "Repeated evidence helps distinguish a stable pattern from one sample fluctuation."
+          ],
+          "correct": 1,
+          "explanation": "Repeated evidence helps distinguish a stable pattern from one sample fluctuation.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Repeated evidence helps distinguish a stable pattern from one sample fluctuation.",
+            "Reasoning check: Repeated evidence helps distinguish a stable pattern from one sample fluctuation. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "FN=4 with cost 10 each, FP=12 with cost 1 each. Total cost?",
+          "answer": {
+            "type": "number",
+            "value": 52
+          },
+          "options": [
+            "Optimize accuracy regardless of costs.",
+            "4×10+12×1=52."
+          ],
+          "correct": 1,
+          "explanation": "4×10+12×1=52.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: 4×10+12×1=52.",
+            "Reasoning check: 4×10+12×1=52. Expected answer: 52. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One independent synthetic input/output measurement.",
+        "Input x and a later measured response y.",
+        "x is available when the prediction is requested.",
+        "The response y; in the lab its underlying mean is x².",
+        "y is generated after the prediction; random measurement noise is added in the adjustable lab.",
+        "Using check-only responses to choose the curve turns them into development information."
+      ],
+      "table": {
+        "label": "Illustrative development curve",
+        "type": "Teaching table",
+        "columns": [
+          "Training rows",
+          "Train MSE",
+          "Validation MSE"
+        ],
+        "rows": [
+          [
+            20,
+            0.1,
+            0.5
+          ],
+          [
+            40,
+            0.15,
+            0.38
+          ],
+          [
+            80,
+            0.2,
+            0.3
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each displayed row summarizes a run at one training size; it does not represent one measurement.",
+      "prediction": "Does the narrowing gap justify promising that twice as much data will always improve the next score? What would you do if both curves stayed high and flat?",
+      "experiment": "Calculate the gap at each size: .4, .23 and .1. Compare with a changed case where train errors are .5,.5,.5 and validation errors .6,.6,.6. Choose a next investigation for each case.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "line",
+          "title": "A narrowing development gap",
+          "xLabel": "Training observations",
+          "yLabel": "Mean squared error",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Train",
+              "points": [
+                {
+                  "x": 20,
+                  "y": 0.1
+                },
+                {
+                  "x": 40,
+                  "y": 0.15
+                },
+                {
+                  "x": 80,
+                  "y": 0.2
+                }
+              ]
+            },
+            {
+              "name": "Validation",
+              "points": [
+                {
+                  "x": 20,
+                  "y": 0.5
+                },
+                {
+                  "x": 40,
+                  "y": 0.38
+                },
+                {
+                  "x": 80,
+                  "y": 0.3
+                }
+              ]
+            }
+          ],
+          "xTicks": [
+            20,
+            40,
+            80
+          ],
+          "yDomain": [
+            0,
+            0.6
+          ],
+          "yTicks": [
+            0,
+            0.2,
+            0.4,
+            0.6
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "The first pattern makes a larger-data experiment plausible. The flat high case also calls for inspecting features, labels, noise and whether the rule can express the pattern. Neither chart guarantees that a particular purchase of more data will help.",
+      "meaning": "A learning curve compares performance as the amount of training data changes. It is a diagnostic experiment: it helps choose what to investigate next, while uncertainty and comparable evaluation still matter.",
+      "deeper": [
+        "The historical lab regenerates deterministic samples for each size; its validation samples are comparable draws, not identical rows at every size. Treat the curve as a demonstration and do not infer a precise causal gain from one adjacent pair."
+      ]
+    }
+  }
+}

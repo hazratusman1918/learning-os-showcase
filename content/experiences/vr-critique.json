@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-critique",
+  "simple": [
+    "How would you repair this comparison without changing the data?",
+    "The source compares 98 and 102 orders using bars that start at 90. Your job is to communicate the size of the difference honestly."
+  ],
+  "why": "A polished chart can still hide context or exaggerate a difference.",
+  "takeaway": "Explain the problem and why the repair helps.",
+  "objectives": [
+    "Recreate the underlying counts and redesign misleading bars using zero baseline.",
+    "Use explicitly restricted-range point positions for the same counts; explain why this is more defensible than truncated lengths."
+  ],
+  "mentalModel": "Group names run along the bottom. Order counts run up the side. The bars begin at 90, so the eye compares 8 with 12 instead of 98 with 102.",
+  "vocabulary": [
+    [
+      "Critique",
+      "A reasoned account of what a chart communicates well or distorts."
+    ],
+    [
+      "Redesign",
+      "Changing the representation while preserving the underlying observations."
+    ],
+    [
+      "Encoding",
+      "The visual property carrying the information; bar length here."
+    ],
+    [
+      "Baseline",
+      "The numeric reference from which bar length is measured."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A redesign may alter values to improve the story.",
+      "correction": "The count ratio is about 1.04, smaller than the apparent truncated-length ratio."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A polished graphic can conceal a missing denominator, transformed scale or selectively chosen observations. The redesigned graphic changed an observation from 102 to 110. Preserve the source values.",
+    "technical": "Question → emphasis → potential distortion → encoding fitness → redesign with the same underlying evidence. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-critique.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [98,102]\nfig, ax = plt.subplots()\nax.bar(['A','B'],data)\nax.set_ylim(0,120)\nax.set(xlabel='Group',ylabel='Orders',title='Same data, honest baseline')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert [p.get_height() for p in ax.patches]==[98,102]\nassert ax.get_ylim()[0]==0",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [98,102] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [98,102]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.bar(['A','B'],data) — Map values to visible marks.",
+        "state": "The bars retain [98,102]. The subsequent zero-baseline setting changes their visible lengths without changing either observation.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      },
+      {
+        "title": "Make the baseline explicit",
+        "syntax": "ax.set_ylim(0,120) — Make the baseline explicit.",
+        "state": "Before: the bars exist. After: the visible vertical range is 0 to 120. Neither 98 nor 102 changes.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Group',ylabel='Orders',title='Same data, honest baseline') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "Replacing 102 by 110 is data alteration, not a redesign of the same evidence."
+      }
+    ],
+    "notice": [
+      "Worked critique: it compares group counts; B looks much bigger first; the cut-off baseline exaggerates the ratio; restore zero; then lengths match amounts. Labeled dots with explicit bounds can be useful when the question is the small difference itself.",
+      "A prettier chart is not automatically more honest. Changing or removing observations to make the redesign persuasive would change the evidence.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Worked repair: same counts, zero baseline",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "Completed output of the worked code: A=98 and B=102 on a 0–120 scale. Compare with the flawed source below; only the axis range changes.",
+      "yDomain": [
+        0,
+        120
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "What would you change first, and what must stay exactly the same?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(102/98)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "1.0408163265306123",
+    "options": [
+      "The count ratio is about 1.04, smaller than the apparent truncated-length ratio.",
+      "A redesign may alter values to improve the story."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The count ratio is about 1.04, smaller than the apparent truncated-length ratio.",
+      "Revisit the state: The count ratio is about 1.04, smaller than the apparent truncated-length ratio."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Recreate the underlying counts and redesign misleading bars using zero baseline.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Recreate the underlying counts and redesign misleading bars using zero baseline.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(0,120)\n    ax.set(xlabel='Group',ylabel='Orders',title='Same data, honest baseline')\n    return ax",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert [p.get_height() for p in ax.patches]==[98,102]\nassert ax.get_ylim()[0]==0",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert [p.get_height() for p in ax.patches]==[98,102]",
+        "meaning": "Checks the promised observable behavior: [p.get_height() for p in ax.patches]==[98,102]"
+      },
+      {
+        "code": "assert ax.get_ylim()[0]==0",
+        "meaning": "Checks the promised observable behavior: ax.get_ylim()[0]==0"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Predict one mark",
+        "text": "List the two values before editing. Which single axis change should reduce the exaggerated difference? What must remain unchanged?"
+      },
+      {
+        "title": "Choose the mapping",
+        "text": "Recreate the original counts first, then change the baseline to zero. Compare data coordinates before and after to verify that the redesign did not alter the observations."
+      },
+      {
+        "title": "Verify before styling",
+        "code": "Create fig, ax\nMap the original observations to marks\nLabel quantities and units\nCheck coordinates, counts and scale\nReturn ax"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Use explicitly restricted-range point positions for the same counts; explain why this is more defensible than truncated lengths.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Use explicitly restricted-range point positions for the same counts; explain why this is more defensible than truncated lengths.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter(range(len(data)),data)\n    ax.set_ylim(90,110)\n    ax.set(xlabel='Group',ylabel='Orders',title='Restricted-range positions; values 98 and 102')\n    return ax",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_offsets()[:,1])==[98,102]\nassert ax.get_ylim()==(90,110)",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_offsets()[:,1])==[98,102]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_offsets()[:,1])==[98,102]"
+      },
+      {
+        "code": "assert ax.get_ylim()==(90,110)",
+        "meaning": "Checks the promised observable behavior: ax.get_ylim()==(90,110)"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Use explicitly restricted-range point positions for the same counts; explain why this is more defensible than truncated lengths."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "After recreating the bars, try dots at the same 98 and 102 values with labeled bounds. Predict which comparison becomes easier. Explain when dots are better than bars and when a zero-baseline overview is more useful.",
+      "code": "import matplotlib.pyplot as plt\ndata = [98,102]\nfig, ax = plt.subplots()\nax.bar(['A','B'],data)\nax.set_ylim(0,120)\nax.set(xlabel='Group',ylabel='Orders',title='Same data, honest baseline')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert [p.get_height() for p in ax.patches]==[98,102]\nassert ax.get_ylim()[0]==0"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.bar(['A','B'],[98,110])\n    ax.set(xlabel='Group',ylabel='Orders')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.bar(['A','B'],[98,110])\n    ax.set(xlabel='Group',ylabel='Orders')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The redesigned graphic changed an observation from 102 to 110. Preserve the source values.",
+    "explanation": "The redesigned graphic changed an observation from 102 to 110. Preserve the source values.",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert [p.get_height() for p in ax.patches]==[98,102]\nassert ax.get_ylim()[0]==0"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Recreation tests your understanding of the data mapping; critique tests whether the mapping serves the question honestly.",
+    "Give a counterexample to: A redesign may alter values to improve the story.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "The count ratio is about 1.04, smaller than the apparent truncated-length ratio.",
+      "A redesign may alter values to improve the story."
+    ],
+    "correct": 0,
+    "explanation": "The count ratio is about 1.04, smaller than the apparent truncated-length ratio."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Use explicitly restricted-range point positions for the same counts; explain why this is more defensible than truncated lengths.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter(range(len(data)),data)\n    ax.set_ylim(90,110)\n    ax.set(xlabel='Group',ylabel='Orders',title='Restricted-range positions; values 98 and 102')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Recreate & critique a visualization",
+  "chartLab": {
+    "kind": "comparison",
+    "title": "Critique and redesign",
+    "question": "Answer all five critique questions, then choose an honest redesign.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Truncated bars exaggerate difference",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "The values differ by 4; visible bar lengths are 8 and 12 (a 1.5× ratio) because the baseline starts at 90.",
+      "yDomain": [
+        90,
+        110
+      ]
+    },
+    "variants": [
+      {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Truncated bars exaggerate difference",
+        "xLabel": "Group",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Orders",
+            "points": [
+              {
+                "x": 0,
+                "y": 98,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 102,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "The values differ by 4; visible bar lengths are 8 and 12 (a 1.5× ratio) because the baseline starts at 90.",
+        "yDomain": [
+          90,
+          110
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Zero-baseline comparison",
+        "xLabel": "Group",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Orders",
+            "points": [
+              {
+                "x": 0,
+                "y": 98,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 102,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "The same 98 and 102 counts with zero baseline. Position labels preserve the small absolute difference.",
+        "yDomain": [
+          0,
+          120
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "Restricted positions with explicit bounds",
+        "xLabel": "Group",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Orders",
+            "points": [
+              {
+                "x": 0,
+                "y": 98,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 102,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "Same A=98 and B=102 shown as dots on an explicit 90–110 range. Dot position supports reading the four-order difference; there is no bar length to compare with zero.",
+        "yDomain": [
+          90,
+          110
+        ],
+        "xTicks": [
+          0,
+          1
+        ],
+        "pointLabels": true,
+        "xDomain": [
+          -0.3,
+          1.3
+        ]
+      }
+    ],
+    "defaults": {
+      "view": "0"
+    },
+    "controls": [
+      {
+        "key": "view",
+        "label": "Representation",
+        "options": [
+          {
+            "value": "0",
+            "label": "Truncated bars exaggerate difference"
+          },
+          {
+            "value": "1",
+            "label": "Zero-baseline comparison"
+          },
+          {
+            "value": "2",
+            "label": "Restricted positions with explicit bounds"
+          }
+        ]
+      }
+    ],
+    "guidance": "Use the five critique questions below. Cite a number, describe the misleading impression, and justify your repair for the intended reader. Then answer the independent changed-case task without copying this example.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "Choose a second view. Predict what will look different and identify the data values that must stay the same."
+  },
+  "track": "visual",
+  "extensions": [],
+  "visualReading": {
+    "question": "How would you repair this comparison without changing the data?",
+    "data": "The source compares 98 and 102 orders using bars that start at 90. Your job is to communicate the size of the difference honestly.",
+    "bridge": "Reuse the baseline idea from Misleading visualizations. First describe the problem in ordinary words; chart vocabulary can come afterward.",
+    "meaning": "Group names run along the bottom. Order counts run up the side. The bars begin at 90, so the eye compares 8 with 12 instead of 98 with 102.",
+    "terminology": "A critique explains a specific communication problem. A redesign changes the representation while preserving the evidence relevant to the question.",
+    "observe": "Worked critique: it compares group counts; B looks much bigger first; the cut-off baseline exaggerates the ratio; restore zero; then lengths match amounts. Labeled dots with explicit bounds can be useful when the question is the small difference itself.",
+    "limit": "A prettier chart is not automatically more honest. Changing or removing observations to make the redesign persuasive would change the evidence.",
+    "predict": "What would you change first, and what must stay exactly the same?",
+    "visual": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Truncated bars exaggerate difference",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "Same observations A=98, B=102. Baseline 90 makes visible lengths 8 and 12: B looks 1.5 times as long. Actual count ratio is 102/98 ≈ 1.041.",
+      "yDomain": [
+        90,
+        110
+      ]
+    }
+  }
+}

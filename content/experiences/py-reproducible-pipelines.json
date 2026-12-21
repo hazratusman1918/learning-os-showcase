@@ -1,0 +1,1884 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-reproducible-pipelines",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A reproducible pipeline makes inputs, transformations, outputs and assumptions explicit.",
+      "explanation": [
+        "A reproducible pipeline makes inputs, transformations, outputs and assumptions explicit."
+      ],
+      "bridge": "Trace data through pure steps and distinguish a random seed from identical results across every environment.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Pipeline",
+          "Sequence of data transformations."
+        ],
+        [
+          "Deterministic",
+          "Same defined inputs and environment produce the same result."
+        ],
+        [
+          "Seed",
+          "Starting state for a pseudorandom generator."
+        ],
+        [
+          "Provenance",
+          "Where data came from and how it was transformed."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A repeatable pipeline makes its inputs, transformations and randomness explicit.",
+    "AI/ML results are difficult to compare when hidden state, changing inputs or unrecorded randomness changes the output. A seed helps repeat random choices, while input identity, parameters and runtime details complete the record."
+  ],
+  "why": "AI/ML results are difficult to compare when hidden state, changing inputs or unrecorded randomness changes the output. A seed helps repeat random choices, while input identity, parameters and runtime details complete the record.",
+  "takeaway": "A repeatable pipeline makes its inputs, transformations and randomness explicit.",
+  "objectives": [
+    "deterministic transformations",
+    "random seed",
+    "pipeline stages",
+    "provenance",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The list is the declared input. Filtering and transformation form ordered stages. A local Random instance controls a sample without changing global random state. Recording the seed and input lets another run explain where the result came from.",
+  "vocabulary": [
+    [
+      "Pipeline",
+      "Ordered steps that turn input data into a result."
+    ],
+    [
+      "Deterministic",
+      "The same declared inputs and conditions produce the same output."
+    ],
+    [
+      "Seed",
+      "An initial value used to make pseudo-random choices repeatable."
+    ],
+    [
+      "Provenance",
+      "A record of input, settings, code and environment behind a result."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A seed guarantees every future Python version produces identical results.",
+      "correction": "A seed helps repeat a pseudo-random sequence in a controlled environment; record versions and inputs too."
+    },
+    {
+      "belief": "A seeded result is reproducible if the source data changes.",
+      "correction": "Reproduction also needs the same input data and transformation rules."
+    },
+    {
+      "belief": "random.seed is the only way to control randomness.",
+      "correction": "A dedicated random.Random instance avoids changing shared global state."
+    }
+  ],
+  "depth": {
+    "detailed": "A repeatable pipeline makes its inputs, transformations and randomness explicit. AI/ML results are difficult to compare when hidden state, changing inputs or unrecorded randomness changes the output. A seed helps repeat random choices, while input identity, parameters and runtime details complete the record.",
+    "technical": "Examples use the bundled Python runtime and local values. The list is the declared input. Filtering and transformation form ordered stages. A local Random instance controls a sample without changing global random state. Recording the seed and input lets another run explain where the result came from. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-reproducible-pipelines.py",
+    "code": "import random\nreadings = [3, -1, 4, 2]\nseed = 17\nrng = random.Random(seed)\naccepted = [value for value in readings if value >= 0]\nscaled = [value * 10 for value in accepted]\nsample = rng.choice(scaled)\nprint(scaled)\nprint(sample)",
+    "output": "[30, 40, 20]\n20",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[30, 40, 20]\",\"20\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import generator",
+        "syntax": "random supplies pseudo-random utilities.",
+        "state": "The module is available.",
+        "returned": "No sample has been chosen.",
+        "misunderstanding": "Pseudo-randomness is algorithmic."
+      },
+      {
+        "title": "Declare input",
+        "syntax": "The source list is fixed for this run.",
+        "state": "Values and order are visible.",
+        "returned": "Later stages read this list.",
+        "misunderstanding": "Changing input changes downstream results."
+      },
+      {
+        "title": "Record seed",
+        "syntax": "17 is an explicit run parameter.",
+        "state": "The seed has a descriptive name.",
+        "returned": "It can initialize a local generator.",
+        "misunderstanding": "A seed alone is not full provenance."
+      },
+      {
+        "title": "Create local generator",
+        "syntax": "Random(seed) starts a repeatable sequence.",
+        "state": "Its state is separate from global random state.",
+        "returned": "choice can consume its sequence.",
+        "misunderstanding": "Repeatedly recreating it resets the sequence."
+      },
+      {
+        "title": "Filter input",
+        "syntax": "The comprehension keeps values at least zero.",
+        "state": "Accepted values are 3, 4, 2.",
+        "returned": "Original input remains unchanged.",
+        "misunderstanding": "The negative value is excluded intentionally."
+      },
+      {
+        "title": "Transform values",
+        "syntax": "Each accepted reading is multiplied by ten.",
+        "state": "The transformed list is 30, 40, 20.",
+        "returned": "A new list holds the results.",
+        "misunderstanding": "Keep each pipeline stage explicit."
+      },
+      {
+        "title": "Choose sample",
+        "syntax": "The local generator chooses one scaled value.",
+        "state": "This seed and input choose 20.",
+        "returned": "The chosen value is stored.",
+        "misunderstanding": "Record runtime details for strict long-term reproduction."
+      },
+      {
+        "title": "Display pipeline result",
+        "syntax": "The transformed list is reported.",
+        "state": "It can be compared with the declared steps.",
+        "returned": "Print shows the list.",
+        "misunderstanding": "Output is evidence, not a provenance record."
+      },
+      {
+        "title": "Display sample",
+        "syntax": "The chosen value is reported.",
+        "state": "It is tied to the explicit run setting.",
+        "returned": "Print shows 20.",
+        "misunderstanding": "Retain input identity, code and relevant versions too."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A repeatable pipeline makes its inputs, transformations and randomness explicit.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import generator",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import random"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 1"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "random supplies pseudo-random",
+                "utilities."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "The module is available."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "The module is available."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import random",
+            "syntax": "random supplies pseudo-random utilities.",
+            "state": "The module is available.",
+            "returned": "No sample has been chosen.",
+            "misunderstanding": "Pseudo-randomness is algorithmic."
+          }
+        },
+        {
+          "description": "Declare input",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "readings = [3, -1, 4, 2]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 2"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "The source list is fixed for this run."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "Values and order are visible."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "Values and order are visible."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "readings = [3, -1, 4, 2]",
+            "syntax": "The source list is fixed for this run.",
+            "state": "Values and order are visible.",
+            "returned": "Later stages read this list.",
+            "misunderstanding": "Changing input changes downstream results."
+          }
+        },
+        {
+          "description": "Record seed",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "seed = 17"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 3"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "17 is an explicit run parameter."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "The seed has a descriptive name."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "The seed has a descriptive name."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "seed = 17",
+            "syntax": "17 is an explicit run parameter.",
+            "state": "The seed has a descriptive name.",
+            "returned": "It can initialize a local generator.",
+            "misunderstanding": "A seed alone is not full provenance."
+          }
+        },
+        {
+          "description": "Create local generator",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "rng = random.Random(seed)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "Random(seed) starts a repeatable",
+                "sequence."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "Its state is separate from global",
+                "random state."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "Its state is separate from global",
+                "random state."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "rng = random.Random(seed)",
+            "syntax": "Random(seed) starts a repeatable sequence.",
+            "state": "Its state is separate from global random state.",
+            "returned": "choice can consume its sequence.",
+            "misunderstanding": "Repeatedly recreating it resets the sequence."
+          }
+        },
+        {
+          "description": "Filter input",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "accepted = [value for value in",
+                "readings if value >= 0]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 5"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "The comprehension keeps values at",
+                "least zero."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "Accepted values are 3, 4, 2."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "Accepted values are 3, 4, 2."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "accepted = [value for value in readings if value >= 0]",
+            "syntax": "The comprehension keeps values at least zero.",
+            "state": "Accepted values are 3, 4, 2.",
+            "returned": "Original input remains unchanged.",
+            "misunderstanding": "The negative value is excluded intentionally."
+          }
+        },
+        {
+          "description": "Transform values",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "scaled = [value * 10 for value in",
+                "accepted]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 6"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "Each accepted reading is multiplied by",
+                "ten."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "The transformed list is 30, 40, 20."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "The transformed list is 30, 40, 20."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "scaled = [value * 10 for value in accepted]",
+            "syntax": "Each accepted reading is multiplied by ten.",
+            "state": "The transformed list is 30, 40, 20.",
+            "returned": "A new list holds the results.",
+            "misunderstanding": "Keep each pipeline stage explicit."
+          }
+        },
+        {
+          "description": "Choose sample",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "sample = rng.choice(scaled)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 7"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "The local generator chooses one scaled",
+                "value."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "This seed and input choose 20."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "This seed and input choose 20."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "sample = rng.choice(scaled)",
+            "syntax": "The local generator chooses one scaled value.",
+            "state": "This seed and input choose 20.",
+            "returned": "The chosen value is stored.",
+            "misunderstanding": "Record runtime details for strict long-term reproduction."
+          }
+        },
+        {
+          "description": "Display pipeline result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(scaled)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 8"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "The transformed list is reported."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "It can be compared with the declared",
+                "steps."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "It can be compared with the declared",
+                "steps."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(scaled)",
+            "syntax": "The transformed list is reported.",
+            "state": "It can be compared with the declared steps.",
+            "returned": "Print shows the list.",
+            "misunderstanding": "Output is evidence, not a provenance record."
+          }
+        },
+        {
+          "description": "Display sample",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(sample)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Declared input",
+              "lines": [
+                "source line 9"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Transformation stages",
+              "lines": [
+                "The chosen value is reported."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Seed / provenance",
+              "lines": [
+                "It is tied to the explicit run",
+                "setting."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible output",
+              "lines": [
+                "It is tied to the explicit run",
+                "setting."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "flows through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "are applied in order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "records assumptions for",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "can be compared across runs",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(sample)",
+            "syntax": "The chosen value is reported.",
+            "state": "It is tied to the explicit run setting.",
+            "returned": "Print shows 20.",
+            "misunderstanding": "Retain input identity, code and relevant versions too."
+          }
+        }
+      ]
+    },
+    "question": "At what stage could a negative reading still influence the sample?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import random\nrng = random.Random(5)\nfirst = rng.choice([\"red\", \"blue\"])\nagain = random.Random(5).choice([\"red\", \"blue\"])\nprint(first == again)",
+    "output": "True",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\"], 'Check the output values and order.'",
+    "prompt": "What does reusing the same seed and choices let us expect?",
+    "options": [
+      "The first choices match.",
+      "The choices must differ.",
+      "The seed changes the list."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. Each local generator starts from the same state.",
+      "The same controlled initial state produces the same first choice.",
+      "A seed controls generator state, not input values."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Filter values, transform them and report a sample from an explicitly seeded generator.",
+    "filename": "py-reproducible-pipelines.py",
+    "known": [
+      "Lists preserve order.",
+      "A comprehension can filter or transform.",
+      "random.Random accepts a seed."
+    ],
+    "before": [
+      "deterministic transformations",
+      "random seed",
+      "pipeline stages"
+    ],
+    "plan": [
+      "State the input contract.",
+      "Apply the transformation in named steps.",
+      "Report an inspectable result."
+    ],
+    "starter": "import random\nreadings = [5, -2, 1]\nseed = 4\n# TODO: filter, scale, then choose with random.Random(seed)",
+    "solution": "import random\nreadings = [5, -2, 1]\nseed = 4\naccepted = [value for value in readings if value >= 0]\nscaled = [value * 2 for value in accepted]\nsample = random.Random(seed).choice(scaled)\nprint(scaled)\nprint(sample)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[10, 2]\",\"10\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"[10, 2]\",\"10\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Stages",
+        "text": "Name the filtered list before scaling."
+      },
+      {
+        "title": "Seeded RNG",
+        "text": "Construct random.Random(seed)."
+      },
+      {
+        "title": "Selection",
+        "text": "Call choice on the transformed list."
+      },
+      {
+        "title": "Small example",
+        "code": "scaled = [value * 2 for value in accepted]"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Keep input, transformation and random setting visible."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Build and print a metadata dictionary mapping input to input_name, seed to seed and code_version to code_version, in this order. Begin with input_name = 'sensor-week-01.csv', then seed = 4, then code_version = '0.1.0'. Give each its own line. Checks vary these starting values. Write the starting data as literals.",
+    "filename": "independent-py-reproducible-pipelines.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "Same seed, different row order. Is the sampled value guaranteed to stay the same?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "input_name = \"sensor-week-01.csv\"\nseed = 4\ncode_version = \"0.1.0\"\nmetadata = {\"input\": input_name, \"seed\": seed, \"code_version\": code_version}\nprint(metadata)",
+    "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for input_name, seed, code_version, in [['sensor-week-01.csv', 4, '0.1.0'], ('new.csv', 0, '2.0'), ('x', 17, 'dev')]:\n        _patch=dict(zip(['input_name', 'seed', 'code_version'],(input_name, seed, code_version,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[dict(input=input_name,seed=seed,code_version=code_version)])), 'Recheck the output after changing input_name seed code_version.'\n        assert g['metadata']==dict(input=input_name,seed=seed,code_version=code_version), 'Check the resulting data for the changed case.'\n_replay()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Build and print a metadata dictionary mapping input to input_name, seed to seed and code_version to code_version, in this order. Begin with input_name = 'sensor-week-01.csv', then seed = 4, then code_version = '0.1.0'. Give each its own line. Checks vary these starting values."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Inputs",
+        "text": "Record which source data was used."
+      },
+      {
+        "title": "Settings",
+        "text": "Include the seed and code version."
+      },
+      {
+        "title": "Mapping",
+        "text": "Use named keys for readable metadata."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Try seed zero. It is still a valid setting to record."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Record input identity, seed and code version together."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change one reproducibility condition",
+      "question": "Change the seed, then change the source list. Which change affects the sample and which affects the transformed output?",
+      "code": "import random\nreadings = [3, -1, 4, 2]\nseed = 17\nscaled = [value * 10 for value in readings if value >= 0]\nprint(scaled)\nprint(random.Random(seed).choice(scaled))",
+      "output": "[30, 40, 20]\n20",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"[30, 40, 20]\",\"20\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "import random\ndef pick(readings,seed):\n    return random.choice(readings)\nprint(pick([3,4,2],17))",
+    "starter": "import random\ndef pick(readings,seed):\n    return random.choice(readings)\nprint(pick([3,4,2],17))",
+    "observedOutput": "Repeated calls may differ and advance the global generator.",
+    "prompt": "Use a local generator seeded by the argument to pick(readings, seed). Preserve the global generator.",
+    "explanation": "Create random.Random(seed) and choose through it; retain the input and runtime details as well.",
+    "tests": "import random\n_state=random.getstate()\nfor _seed in [17,3,8,0]:\n    _items=list(range(20))\n    assert pick(_items,_seed)==random.Random(_seed).choice(_items)\nassert random.getstate()==_state"
+  },
+  "reflection": "Which information besides a random seed should a team retain to make an ML data run explainable and repeatable?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Same seed, different row order. Is the sampled value guaranteed to stay the same?",
+    "correct": 0,
+    "options": [
+      "No",
+      "Yes"
+    ],
+    "explanation": "A repeated index can now point to a different observation."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python random — Generate pseudo-random numbers",
+      "url": "https://docs.python.org/3/library/random.html"
+    },
+    {
+      "title": "Python venv — Creation of virtual environments",
+      "url": "https://docs.python.org/3/library/venv.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Which information besides a random seed should a team retain to make an ML data run explainable and repeatable?",
+    "reference": "The list is the declared input. Filtering and transformation form ordered stages. A local Random instance controls a sample without changing global random state. Recording the seed and input lets another run explain where the result came from. A repeatable pipeline makes its inputs, transformations and randomness explicit.",
+    "transfer": {
+      "goal": "Print a single run identifier made from input_name, code_version and seed, in that order, separated by /. Begin with input_name = 'day', then seed = 2, then code_version = 'v1'. Give each its own line. Checks vary these starting values. Write the starting data as literals.",
+      "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for input_name, seed, code_version, in [('day', 2, 'v1'), ('night', 0, 'v5')]:\n        _patch=dict(zip(['input_name', 'seed', 'code_version'],(input_name, seed, code_version,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[f\"{input_name}/{code_version}/{seed}\"])), 'Recheck the output after changing input_name seed code_version.'\n        assert True, 'Check the resulting data for the changed case.'\n_replay()"
+    }
+  }
+}

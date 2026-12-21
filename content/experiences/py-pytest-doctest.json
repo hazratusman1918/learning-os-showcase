@@ -1,0 +1,1392 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-pytest-doctest",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Different test tools express a shared behavior contract with different workflows.",
+      "explanation": [
+        "Different test tools express a shared behavior contract with different workflows."
+      ],
+      "bridge": "Compare pytest tests with doctest examples and identify which runner belongs in the project environment.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "pytest",
+          "Third-party test runner with concise assertions and discovery."
+        ],
+        [
+          "doctest",
+          "Standard-library tool that checks examples in docstrings."
+        ],
+        [
+          "Discovery",
+          "Rules a test runner uses to find tests."
+        ],
+        [
+          "Collection",
+          "The tests selected before execution."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "pytest and doctest can check behavior, but they differ in installation, discovery and how examples are authored.",
+    "A team should choose test tools that fit its project. pytest offers concise functions and ecosystem plugins; doctest turns carefully chosen documentation examples into executable checks."
+  ],
+  "why": "A team should choose test tools that fit its project. pytest offers concise functions and ecosystem plugins; doctest turns carefully chosen documentation examples into executable checks.",
+  "takeaway": "pytest and doctest can check behavior, but they differ in installation, discovery and how examples are authored.",
+  "objectives": [
+    "pytest",
+    "doctest",
+    "test discovery",
+    "example-based documentation",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Keep the behavior independent of the runner. Express the same example as a pytest assertion or an interactive prompt in a docstring, then run the chosen test command.",
+  "vocabulary": [
+    [
+      "pytest",
+      "A third-party test runner with concise test functions and discovery."
+    ],
+    [
+      "doctest",
+      "Standard-library tool that checks interactive examples in docstrings."
+    ],
+    [
+      "Discovery",
+      "Rules that decide which tests are collected."
+    ],
+    [
+      "Fixture",
+      "Reusable setup supplied to tests."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "pytest is included in every Python install.",
+      "correction": "It is a third-party package; a project declares and installs it in its environment."
+    },
+    {
+      "belief": "A doctest is a complete test strategy.",
+      "correction": "Doctests are useful for small examples but do not replace focused behavioral suites."
+    },
+    {
+      "belief": "Changing test runner changes the contract.",
+      "correction": "The expected behavior should remain the same across runners."
+    }
+  ],
+  "depth": {
+    "detailed": "pytest and doctest can check behavior, but they differ in installation, discovery and how examples are authored. A team should choose test tools that fit its project. pytest offers concise functions and ecosystem plugins; doctest turns carefully chosen documentation examples into executable checks.",
+    "technical": "Examples use the bundled Python runtime and local values. Keep the behavior independent of the runner. Express the same example as a pytest assertion or an interactive prompt in a docstring, then run the chosen test command. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-pytest-doctest.py",
+    "code": "def double(value):\n    \"\"\"Return twice a number.\n    >>> double(3)\n    6\n    \"\"\"\n    return value * 2\nprint(double(3))",
+    "output": "6",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"6\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define documented function",
+        "syntax": "The function owns behavior; its docstring contains a runnable example.",
+        "state": "The example describes a small contract.",
+        "returned": "The function body follows.",
+        "misunderstanding": "Documentation should stay concise and accurate."
+      },
+      {
+        "title": "Describe result",
+        "syntax": "The first docstring line tells a caller what the function does.",
+        "state": "It becomes __doc__ text.",
+        "returned": "A reader can inspect it.",
+        "misunderstanding": "Docstrings are not automatically type enforcement."
+      },
+      {
+        "title": "Write example prompt",
+        "syntax": "The >>> line states the call a reader can try.",
+        "state": "doctest recognizes the prompt format.",
+        "returned": "The tool can execute this call.",
+        "misunderstanding": "Examples should be deterministic."
+      },
+      {
+        "title": "State expected result",
+        "syntax": "The next docstring line is the displayed expected value.",
+        "state": "doctest compares output.",
+        "returned": "A mismatch is reported.",
+        "misunderstanding": "Whitespace and representation matter to doctest."
+      },
+      {
+        "title": "Close docstring",
+        "syntax": "The triple quote ends documentation text.",
+        "state": "The function body starts below.",
+        "returned": "No output occurs.",
+        "misunderstanding": "Indentation keeps the docstring in the function."
+      },
+      {
+        "title": "Implement behavior",
+        "syntax": "The function returns twice its input.",
+        "state": "double(3) returns 6.",
+        "returned": "The caller receives an integer.",
+        "misunderstanding": "The doc example should match implementation behavior."
+      },
+      {
+        "title": "Call function",
+        "syntax": "The local preview runs the same call.",
+        "state": "Actual result is 6.",
+        "returned": "Displays 6.",
+        "misunderstanding": "Real command `python -m doctest -v file.py` checks doc examples."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "pytest and doctest can check behavior, but they differ in installation, discovery and how examples are authored.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define documented function",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def double(value):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "double function"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Define API"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "The example describes a small",
+                "contract."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "Function ready"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def double(value):",
+            "syntax": "The function owns behavior; its docstring contains a runnable example.",
+            "state": "The example describes a small contract.",
+            "returned": "The function body follows.",
+            "misunderstanding": "Documentation should stay concise and accurate."
+          }
+        },
+        {
+          "description": "Describe result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "\"\"\"Return twice a number."
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "docstring"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Add summary"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "It becomes __doc__ text."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "Text available"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    \"\"\"Return twice a number.",
+            "syntax": "The first docstring line tells a caller what the function does.",
+            "state": "It becomes __doc__ text.",
+            "returned": "A reader can inspect it.",
+            "misunderstanding": "Docstrings are not automatically type enforcement."
+          }
+        },
+        {
+          "description": "Write example prompt",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                ">>> double(3)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "double(3)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Add prompt"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "doctest recognizes the prompt format."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "Example input"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    >>> double(3)",
+            "syntax": "The >>> line states the call a reader can try.",
+            "state": "doctest recognizes the prompt format.",
+            "returned": "The tool can execute this call.",
+            "misunderstanding": "Examples should be deterministic."
+          }
+        },
+        {
+          "description": "State expected result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "6"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "expected 6"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Add output"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "doctest compares output."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "Expected result"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    6",
+            "syntax": "The next docstring line is the displayed expected value.",
+            "state": "doctest compares output.",
+            "returned": "A mismatch is reported.",
+            "misunderstanding": "Whitespace and representation matter to doctest."
+          }
+        },
+        {
+          "description": "Close docstring",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "\"\"\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "docstring end"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Close string"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "The function body starts below."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "Definition continues"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    \"\"\"",
+            "syntax": "The triple quote ends documentation text.",
+            "state": "The function body starts below.",
+            "returned": "No output occurs.",
+            "misunderstanding": "Indentation keeps the docstring in the function."
+          }
+        },
+        {
+          "description": "Implement behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "return value * 2"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "value"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Multiply"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "double(3) returns 6."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "6"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return value * 2",
+            "syntax": "The function returns twice its input.",
+            "state": "double(3) returns 6.",
+            "returned": "The caller receives an integer.",
+            "misunderstanding": "The doc example should match implementation behavior."
+          }
+        },
+        {
+          "description": "Call function",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(double(3))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Behavior example",
+              "lines": [
+                "3"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "pytest test function",
+              "lines": [
+                "Call"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "doctest example",
+              "lines": [
+                "Actual result is 6."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Runner discovery",
+              "lines": [
+                "6"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "can be expressed as",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "is collected by",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "is collected by",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(double(3))",
+            "syntax": "The local preview runs the same call.",
+            "state": "Actual result is 6.",
+            "returned": "Displays 6.",
+            "misunderstanding": "Real command `python -m doctest -v file.py` checks doc examples."
+          }
+        }
+      ]
+    },
+    "question": "Does printing the answer also execute the example in the docstring?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def triple(value):\n    \"\"\"Return three times a value.\n    >>> triple(2)\n    6\n    \"\"\"\n    return value * 3\nprint(triple(2))",
+    "output": "6",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"6\"], 'Check the output values and order.'",
+    "prompt": "Which value should the doctest expect from triple(2)?",
+    "options": [
+      "5",
+      "6",
+      "9"
+    ],
+    "correct": 1,
+    "feedback": [
+      "Triple means multiply by three.",
+      "Correct. 2 * 3 is 6.",
+      "9 would correspond to a different input."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Add a deterministic example to a function docstring and keep it consistent with the output.",
+    "filename": "py-pytest-doctest.py",
+    "known": [
+      "A docstring documents a function.",
+      "doctest recognizes >>> prompts and expected output.",
+      "pytest can also assert the same behavior in a test function."
+    ],
+    "before": [
+      "Choose a small stable example.",
+      "Put expected output directly after the prompt.",
+      "Keep the prose and behavior aligned."
+    ],
+    "plan": [
+      "Define a simple conversion function.",
+      "Add a docstring example.",
+      "Call it once in the lesson preview."
+    ],
+    "starter": "def to_minutes(seconds):\n    \"\"\"TODO: explain and add a doctest example.\"\"\"\n    return seconds // 60\nprint(to_minutes(125))",
+    "solution": "def to_minutes(seconds):\n    \"\"\"Return whole minutes.\n    >>> to_minutes(125)\n    2\n    \"\"\"\n    return seconds // 60\nprint(to_minutes(125))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Example",
+        "text": "Choose an input with a clear expected result."
+      },
+      {
+        "title": "Prompt",
+        "text": "Write >>> followed by the call."
+      },
+      {
+        "title": "Expected line",
+        "text": "Write the exact displayed value next."
+      },
+      {
+        "title": "Small example",
+        "code": ">>> to_minutes(125)\n2"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Keep docstring example and function behavior consistent."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define normalize(text) to strip outer whitespace and lowercase. Include a passing doctest and a separate top-level assert calling normalize on mixed case with padding.",
+    "filename": "independent-py-pytest-doctest.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "A doctest expects 3 but the actual displayed value is 3.0. What happens by default?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def normalize(text):\n    \"\"\"\n    >>> normalize(\" CAT \")\n    'cat'\n    \"\"\"\n    return text.strip().lower()\nassert normalize(\" Ready \")==\"ready\"",
+    "tests": "assert normalize(' A B\\n')=='a b' and normalize('')=='' and normalize(' xY ')=='xy'\nimport doctest,io\n_examples=doctest.DocTestParser().get_doctest(normalize.__doc__ or '',globals(),'normalize','<example>',0)\nassert any('normalize(' in x.source and x.want for x in _examples.examples)\nassert doctest.DocTestRunner().run(_examples,out=io.StringIO().write).failed==0\nimport ast\nassert any(isinstance(s,ast.Assert) and any(isinstance(c,ast.Call) and getattr(c.func,'id','')=='normalize' for c in ast.walk(s)) for s in ast.parse(__learning_source__).body)\n",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define normalize(text) to strip outer whitespace and lowercase. Include a passing doctest and a separate top-level assert calling normalize on mixed case with padding."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Choose one input and exact result."
+      },
+      {
+        "title": "pytest style",
+        "text": "A plain assert can express the condition."
+      },
+      {
+        "title": "Doctest",
+        "text": "The same call and result can appear in a docstring."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Copy the call from your docstring into a fresh assertion and compare case."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Keep one behavior expectation and two runner expressions."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Run the documented example",
+      "question": "Change the function to return value * 4. What mismatch would doctest detect?",
+      "code": "def double(value):\n    \"\"\"Return twice.\n    >>> double(3)\n    6\n    \"\"\"\n    return value * 4\nprint(double(3))",
+      "output": "12",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"12\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def double(value):\n    \"\"\"Return twice.\n    >>> double(3)\n    7\n    \"\"\"\n    return value * 2\nprint(double(3))",
+    "starter": "def double(value):\n    \"\"\"Return twice.\n    >>> double(3)\n    7\n    \"\"\"\n    return value * 2\nprint(double(3))",
+    "observedOutput": "The documented expected output 7 disagrees with the function result 6.",
+    "prompt": "Fix the doctest for double(3), preserving the function.",
+    "explanation": "The implementation returns six for double(3). Update the expected example output to 6.",
+    "tests": "import doctest,io\n_examples=doctest.DocTestParser().get_doctest(double.__doc__ or '',globals(),'double','<example>',0)\nassert any('double(' in x.source and x.want for x in _examples.examples)\nassert doctest.DocTestRunner().run(_examples,out=io.StringIO().write).failed==0\nassert double(4)==8 and double(3)==6 and any(\"double(3)\" in x.source for x in _examples.examples)"
+  },
+  "reflection": "When is a doctest helpful, and when should a project use a dedicated test suite such as pytest or unittest?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A doctest expects 3 but the actual displayed value is 3.0. What happens by default?",
+    "correct": 0,
+    "options": [
+      "The example fails",
+      "The values match numerically"
+    ],
+    "explanation": "Doctest compares the displayed representation."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "doctest — Test interactive Python examples",
+      "url": "https://docs.python.org/3/library/doctest.html"
+    },
+    {
+      "title": "pytest Getting Started",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "When is a doctest helpful, and when should a project use a dedicated test suite such as pytest or unittest?",
+    "reference": "Keep the behavior independent of the runner. Express the same example as a pytest assertion or an interactive prompt in a docstring, then run the chosen test command. pytest and doctest can check behavior, but they differ in installation, discovery and how examples are authored.",
+    "transfer": {
+      "goal": "Define words(text) returning the number of whitespace-separated tokens. Include a passing doctest calling words.",
+      "tests": "assert words('')==0 and words('  x\\ny  z ')==3\nimport doctest,io\n_examples=doctest.DocTestParser().get_doctest(words.__doc__ or '',globals(),'words','<example>',0)\nassert any('words(' in x.source and x.want for x in _examples.examples)\nassert doctest.DocTestRunner().run(_examples,out=io.StringIO().write).failed==0"
+    }
+  }
+}

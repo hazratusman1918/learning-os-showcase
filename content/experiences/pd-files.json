@@ -1,0 +1,816 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-files",
+  "simple": [
+    "A file is a representation of data, not a guarantee about its types or quality. read_csv parses a text file into a DataFrame.",
+    "The runner mounts bundled datasets under /datasets. These are local virtual files. Files you export during a run last only for that run; they do not overwrite files on your computer."
+  ],
+  "why": "Accidental index columns, wrong separators or wrong encodings can alter a dataset before analysis even begins.",
+  "takeaway": "A file boundary needs a format contract: path, separator, header, encoding and index.",
+  "objectives": [
+    "Read and write offline files with explicit format assumptions.",
+    "Read a CSV path and return its DataFrame. Preserve identifier text in order_id by explicitly requesting a string dtype."
+  ],
+  "mentalModel": "A file boundary needs a format contract: path, separator, header, encoding and index.",
+  "vocabulary": [
+    [
+      "CSV",
+      "Text records separated into fields, often by commas."
+    ],
+    [
+      "Encoding",
+      "How text characters are represented as bytes."
+    ],
+    [
+      "Round trip",
+      "Write data and read it back to check what was preserved."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "to_csv never writes the index.",
+      "correction": "It writes the index by default. Use index=False when it is not part of the dataset."
+    },
+    {
+      "belief": "A browser path is a Windows disk path.",
+      "correction": "This sandbox uses virtual /datasets paths and cannot read arbitrary host files."
+    }
+  ],
+  "depth": {
+    "detailed": "read_csv(\"/datasets/students.csv\", sep=\",\", encoding=\"utf-8\") uses the header row as column names. For headerless data, specify header=None and names. Use dtype when identifiers must stay text. CSV does not preserve every dtype; inspect after a round trip.",
+    "technical": "read_json and to_json support several orientations; use matching orientations on each side. Excel read_excel/to_excel require an engine such as openpyxl, which is not bundled in this offline runner. Export a worksheet to CSV or use a separately configured local environment for Excel files."
+  },
+  "worked": {
+    "filename": "pd-files.py",
+    "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/students.csv\")\nselected = df[[\"name\", \"score\"]]\nselected.to_csv(\"/datasets/selected.csv\", index=False)\nloaded = pd.read_csv(\"/datasets/selected.csv\")\nprint(loaded.columns.tolist())",
+    "output": "['name', 'score']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "It writes the index by default. Use index=False when it is not part of the dataset."
+      },
+      {
+        "title": "Read the bundled UTF-8 comma-separated student file using its header.",
+        "syntax": "Read the bundled UTF-8 comma-separated student file using its header.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "This sandbox uses virtual /datasets paths and cannot read arbitrary host files."
+      },
+      {
+        "title": "Choose the columns intended for export.",
+        "syntax": "Choose the columns intended for export.",
+        "state": "Inspect df and selected. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "This sandbox uses virtual /datasets paths and cannot read arbitrary host files."
+      },
+      {
+        "title": "Write a virtual CSV without adding the DataFrame index as a column.",
+        "syntax": "Write a virtual CSV without adding the DataFrame index as a column.",
+        "state": "Inspect df and selected. This line does not mutate the source table.",
+        "returned": "None",
+        "misunderstanding": "This sandbox uses virtual /datasets paths and cannot read arbitrary host files."
+      },
+      {
+        "title": "Read it back during this same run.",
+        "syntax": "Read it back during this same run.",
+        "state": "loaded has exactly name and score. Check the round trip by reading the file.",
+        "returned": "DataFrame",
+        "misunderstanding": "It writes the index by default. Use index=False when it is not part of the dataset.",
+        "before": "selected.csv was written with name and score, without an index column."
+      },
+      {
+        "title": "Check that no accidental index column appeared.",
+        "syntax": "Check that no accidental index column appeared.",
+        "state": "Inspect loaded. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "This sandbox uses virtual /datasets paths and cannot read arbitrary host files."
+      }
+    ],
+    "notice": [
+      "loaded has exactly name and score. Check the round trip by reading the file.",
+      "A file boundary needs a format contract: path, separator, header, encoding and index.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "A file boundary needs a format contract: path, separator, header, encoding and index.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Read the bundled UTF-8 comma-separated student file using its header.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "name",
+                "score",
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82,
+                  "Lahore"
+                ],
+                [
+                  "Ahmed",
+                  61,
+                  "Karachi"
+                ],
+                [
+                  "Sara",
+                  91,
+                  "Lahore"
+                ],
+                [
+                  "Usman",
+                  74,
+                  "Islamabad"
+                ],
+                [
+                  "Noor",
+                  88,
+                  "Karachi"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read the bundled UTF-8 comma-separated student file using its header."
+        },
+        {
+          "operation": "Choose the columns intended for export.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "name",
+                "score",
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82,
+                  "Lahore"
+                ],
+                [
+                  "Ahmed",
+                  61,
+                  "Karachi"
+                ],
+                [
+                  "Sara",
+                  91,
+                  "Lahore"
+                ],
+                [
+                  "Usman",
+                  74,
+                  "Islamabad"
+                ],
+                [
+                  "Noor",
+                  88,
+                  "Karachi"
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Choose the columns intended for export."
+        },
+        {
+          "operation": "Write a virtual CSV without adding the DataFrame index as a column.",
+          "returned": "None",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "name",
+                "score",
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82,
+                  "Lahore"
+                ],
+                [
+                  "Ahmed",
+                  61,
+                  "Karachi"
+                ],
+                [
+                  "Sara",
+                  91,
+                  "Lahore"
+                ],
+                [
+                  "Usman",
+                  74,
+                  "Islamabad"
+                ],
+                [
+                  "Noor",
+                  88,
+                  "Karachi"
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Write a virtual CSV without adding the DataFrame index as a column."
+        },
+        {
+          "operation": "Read it back during this same run.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "loaded",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read it back during this same run."
+        },
+        {
+          "operation": "Check that no accidental index column appeared.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "loaded",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Check that no accidental index column appeared."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Which column labels appear when the index is exported too?",
+    "code": "import pandas as pd\ndf = pd.read_csv(\"/datasets/students.csv\")\nselected = df[[\"name\", \"score\"]]\nselected.to_csv(\"/datasets/selected.csv\", index=True)\nloaded = pd.read_csv(\"/datasets/selected.csv\")\nprint(loaded.columns.tolist())",
+    "output": "['Unnamed: 0', 'name', 'score']",
+    "tests": "assert True",
+    "options": [
+      "The unnamed index becomes an extra CSV column.",
+      "The CSV reader always discards exported index values."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The unnamed index becomes an extra CSV column.",
+      "The unnamed index becomes an extra CSV column."
+    ]
+  },
+  "implementation": {
+    "goal": "Read a CSV path and return its DataFrame. Preserve identifier text in order_id by explicitly requesting a string dtype.",
+    "known": [
+      "DataFrames and inspection",
+      "Basic file paths"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Read a CSV path and return its DataFrame. Preserve identifier text in order_id by explicitly requesting a string dtype.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Read the supplied path or file-like input.",
+      "Declare order_id as text so leading zeros survive."
+    ],
+    "starter": "import pandas as pd\ndef solve(path):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(path):\n    return pd.read_csv(path, dtype={\"order_id\": \"string\"})",
+    "tests": "import pandas as pd\nfrom io import StringIO\nr = solve(StringIO(\"order_id,amount\\n001,10\\n002,20\\n\"))\nassert r[\"order_id\"].tolist() == [\"001\", \"002\"]\nassert r[\"amount\"].tolist() == [10, 20]",
+    "checks": [
+      {
+        "code": "assert r[\"order_id\"].tolist() == [\"001\", \"002\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"amount\"].tolist() == [10, 20]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "CSV stores a table as text: lines contain records and separators divide fields. read_csv builds a DataFrame and infers representations; inspect the result."
+      },
+      {
+        "title": "Direction",
+        "text": "Read the supplied path or file-like input."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Read the supplied path or file-like input.\nDeclare order_id as text so leading zeros survive."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(path):\n    types = {\"order_id\": \"string\"}\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The task needs order_id as text so an ID like 001 stays 001. Pass dtype={\"order_id\": \"string\"} to read_csv. CSV does not preserve all types by itself; inspect the imported table."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Export a table to a CSV string without its index, then read it back and return the loaded table.",
+    "known": [
+      "DataFrames and inspection",
+      "Basic file paths"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Export a table to a CSV string without its index, then read it back and return the loaded table.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Export without row labels.",
+      "Use a file-like text stream to read the CSV string.",
+      "Inspect the reloaded schema."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    from io import StringIO\n    text = df.to_csv(index=False)\n    return pd.read_csv(StringIO(text))",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"x\": [1, 2]}, index=[7, 9])\nr = solve(df)\nassert r.columns.tolist() == [\"x\"]\nassert r[\"x\"].tolist() == [1, 2]\nassert df.index.tolist() == [7, 9]",
+    "checks": [
+      {
+        "code": "assert r.columns.tolist() == [\"x\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"x\"].tolist() == [1, 2]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.index.tolist() == [7, 9]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "A file boundary needs a format contract: path, separator, header, encoding and index."
+      },
+      {
+        "title": "Direction",
+        "text": "Export without row labels."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Export without row labels.\nUse a file-like text stream to read the CSV string.\nInspect the reloaded schema."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    from io import StringIO\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Accidental index columns, wrong separators or wrong encodings can alter a dataset before analysis even begins. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "JSON and a custom separator",
+      "question": "StringIO lets Python read text like an in-memory file. sep=\";\" declares a semicolon separator. JSON orient=\"records\" represents rows as named-field objects; use the same orientation when reading them back. Which arguments describe the file format rather than the meaning of its values?",
+      "code": "import pandas as pd\nfrom io import StringIO\ndf = pd.read_csv(StringIO(\"name;score\\nAli;82\\n\"), sep=\";\")\ntext = df.to_json(orient=\"records\")\nloaded = pd.read_json(StringIO(text), orient=\"records\")\nprint(loaded[\"score\"].tolist())",
+      "tests": "assert loaded[\"name\"].tolist() == [\"Ali\"]\nassert loaded[\"score\"].tolist() == [82]"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(path):\n    return pd.read_csv(path)\nfrom io import StringIO\nprint(solve(StringIO(\"order_id,amount\\n001,10\\n\"))[\"order_id\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(path):\n    return pd.read_csv(path)",
+    "observedOutput": "[1]",
+    "prompt": "The identifier lost its leading zeros. What type was inferred?",
+    "explanation": "Automatic numeric inference treated order_id as a quantity. Read it as text when its formatting is part of identity."
+  },
+  "reflection": "Write a file-reading checklist for a teammate using a CSV from an unfamiliar source.",
+  "reflectionChecks": [
+    "Read and write offline files with explicit format assumptions.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Where does an exported runner CSV persist?",
+    "options": [
+      "Permanently on the E: drive.",
+      "Only in the current isolated run unless separately downloaded by an explicit feature.",
+      "Automatically in GitHub."
+    ],
+    "correct": 1,
+    "explanation": "Only in the current isolated run unless separately downloaded by an explicit feature."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/io.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "What should be checked after a CSV round trip?",
+    "reference": "Column names, index handling, row count, dtypes, missingness and identifiers. CSV does not carry a full Pandas schema."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Load a local student CSV, keep two columns, and write a small table that can be read again.",
+      "explanation": [
+        "CSV stores a table as text: lines contain records and separators divide fields. read_csv builds a DataFrame and infers representations; inspect the result.",
+        "Reloading checks what crossed the file boundary. index=False avoids writing row labels as an extra data column."
+      ],
+      "bridge": "Remember paths name file locations. /datasets holds practice files in the isolated Python worker, not arbitrary host files.",
+      "terms": [
+        [
+          "CSV",
+          "Text records separated into fields."
+        ],
+        [
+          "Import",
+          "Read external data into a table."
+        ],
+        [
+          "Export",
+          "Write a table into a file format."
+        ]
+      ],
+      "worked": "Load students.csv, select name and score, export selected.csv, then reload and check column names. This temporary file exists only during this execution.",
+      "practice": "The task needs order_id as text so an ID like 001 stays 001. Pass dtype={\"order_id\": \"string\"} to read_csv. CSV does not preserve all types by itself; inspect the imported table.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "selected.csv was written with name and score, without an index column.",
+          "operation": "loaded = pd.read_csv(\"/datasets/selected.csv\")",
+          "result": "loaded has exactly name and score. Check the round trip by reading the file.",
+          "tables": [
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "loaded",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

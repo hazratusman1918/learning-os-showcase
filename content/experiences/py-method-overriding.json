@@ -1,0 +1,1878 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-method-overriding",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Different object types can answer the same method call in a specialized way.",
+      "explanation": [
+        "Different object types can answer the same method call in a specialized way."
+      ],
+      "bridge": "A subclass inherits a method unless it defines the same method name. Follow dynamic method selection and see how super() can extend the inherited behavior.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Override",
+          "Define a same-named method in a subclass."
+        ],
+        [
+          "Dynamic dispatch",
+          "Select a method implementation using the object’s runtime type."
+        ],
+        [
+          "super()",
+          "Continue method lookup through the method resolution order."
+        ],
+        [
+          "Polymorphism",
+          "Use a common operation with type-specific behavior."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A subclass can replace one inherited method and use super() to preserve and extend the parent behavior.",
+    "Overriding lets a subtype respond to the same method call in a specialized way. Calling super() can reuse the parent’s work, reducing duplication while leaving a common interface for callers."
+  ],
+  "why": "Overriding lets a subtype respond to the same method call in a specialized way. Calling super() can reuse the parent’s work, reducing duplication while leaving a common interface for callers.",
+  "takeaway": "A subclass can replace one inherited method and use super() to preserve and extend the parent behavior.",
+  "objectives": [
+    "method overriding",
+    "dynamic dispatch",
+    "super()",
+    "specialized behavior",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Both objects respond to describe(). Python chooses the implementation based on the object’s class. The Dog implementation calls super().describe() and adds one detail; callers still use the same method name.",
+  "vocabulary": [
+    [
+      "Override",
+      "Define a method in a subclass with the same name as an inherited method."
+    ],
+    [
+      "Dynamic dispatch",
+      "Select the method implementation using the runtime object type."
+    ],
+    [
+      "super()",
+      "Access the next implementation in the method resolution order."
+    ],
+    [
+      "Polymorphism",
+      "Use a common operation with different implementations on different object types."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The parent method disappears from the class hierarchy when overridden.",
+      "correction": "The child method is selected first; super() can call the next implementation."
+    },
+    {
+      "belief": "super() always means “call my direct parent class by name.”",
+      "correction": "It follows the method resolution order, which matters in multiple inheritance."
+    },
+    {
+      "belief": "Every override should call super().",
+      "correction": "Call super when you intend to preserve or extend parent behavior; sometimes a full replacement is intentional."
+    }
+  ],
+  "depth": {
+    "detailed": "A subclass can replace one inherited method and use super() to preserve and extend the parent behavior. Overriding lets a subtype respond to the same method call in a specialized way. Calling super() can reuse the parent’s work, reducing duplication while leaving a common interface for callers.",
+    "technical": "Examples use the bundled Python runtime and local values. Both objects respond to describe(). Python chooses the implementation based on the object’s class. The Dog implementation calls super().describe() and adds one detail; callers still use the same method name. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-method-overriding.py",
+    "code": "class Animal:\n    def describe(self):\n        return \"an animal\"\nclass Dog(Animal):\n    def describe(self):\n        base = super().describe()\n        return f\"a dog, {base}\"\nanimals = [Animal(), Dog()]\nfor animal in animals:\n    print(animal.describe())",
+    "output": "an animal\na dog, an animal",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"an animal\",\"a dog, an animal\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define common type",
+        "syntax": "Animal provides an operation shared by animal objects.",
+        "state": "Animal defines describe.",
+        "returned": "No output occurs.",
+        "misunderstanding": "A base method establishes behavior that subclasses may reuse."
+      },
+      {
+        "title": "Define parent behavior",
+        "syntax": "This instance method returns a general description.",
+        "state": "Animal.describe returns text.",
+        "returned": "The caller receives the string.",
+        "misunderstanding": "The method is not automatically printed."
+      },
+      {
+        "title": "Return the base description",
+        "syntax": "A literal string is the result for an Animal.",
+        "state": "The value is fixed for this general example.",
+        "returned": "Later a caller may print it.",
+        "misunderstanding": "A return statement sends a value back."
+      },
+      {
+        "title": "Declare Dog subtype",
+        "syntax": "Dog inherits Animal’s method and may specialize it.",
+        "state": "A Dog can be used where Animal behavior is expected.",
+        "returned": "Dog currently inherits describe.",
+        "misunderstanding": "Inheritance models is-a here."
+      },
+      {
+        "title": "Override describe",
+        "syntax": "The same method name defines specialized behavior for Dog.",
+        "state": "Dog.describe is selected for Dog instances.",
+        "returned": "The parent method remains available through super.",
+        "misunderstanding": "Overriding does not erase the base implementation."
+      },
+      {
+        "title": "Ask for parent behavior",
+        "syntax": "super().describe() resolves the next describe implementation in the MRO.",
+        "state": "The general description is reused.",
+        "returned": "Returns \"an animal\" to the local name base.",
+        "misunderstanding": "super() is cooperative lookup, not an extra instance."
+      },
+      {
+        "title": "Extend the result",
+        "syntax": "The f-string adds dog-specific context around the returned parent text.",
+        "state": "Dog describes itself with both pieces.",
+        "returned": "Returns \"a dog, an animal\".",
+        "misunderstanding": "Use super when extension is desired; do not duplicate parent text manually."
+      },
+      {
+        "title": "Create two types",
+        "syntax": "The list stores a base instance and a subclass instance.",
+        "state": "Both values can be handled through Animal’s interface.",
+        "returned": "The loop visits them in order.",
+        "misunderstanding": "A shared interface does not mean identical runtime types."
+      },
+      {
+        "title": "Begin common iteration",
+        "syntax": "The loop variable refers to the next object.",
+        "state": "First animal is an Animal instance.",
+        "returned": "The indented call runs once per item.",
+        "misunderstanding": "The method choice depends on the current object."
+      },
+      {
+        "title": "Call dynamically selected method",
+        "syntax": "animal.describe() resolves according to the object’s runtime class.",
+        "state": "First call uses Animal; next call uses Dog.",
+        "returned": "Displays both lines in sequence.",
+        "misunderstanding": "The caller can use one method call without an if/else type check."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A subclass can replace one inherited method and use super() to preserve and extend the parent behavior.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define common type",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Animal:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Animal class"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Define common API"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "Animal defines describe."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "describe available"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Animal:",
+            "syntax": "Animal provides an operation shared by animal objects.",
+            "state": "Animal defines describe.",
+            "returned": "No output occurs.",
+            "misunderstanding": "A base method establishes behavior that subclasses may reuse."
+          }
+        },
+        {
+          "description": "Define parent behavior",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def describe(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Animal instance"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Return base wording"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "Animal.describe returns text."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "an animal"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def describe(self):",
+            "syntax": "This instance method returns a general description.",
+            "state": "Animal.describe returns text.",
+            "returned": "The caller receives the string.",
+            "misunderstanding": "The method is not automatically printed."
+          }
+        },
+        {
+          "description": "Return the base description",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "return \"an animal\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Base method"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Return string"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "The value is fixed for this general",
+                "example."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "Parent behavior"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return \"an animal\"",
+            "syntax": "A literal string is the result for an Animal.",
+            "state": "The value is fixed for this general example.",
+            "returned": "Later a caller may print it.",
+            "misunderstanding": "A return statement sends a value back."
+          }
+        },
+        {
+          "description": "Declare Dog subtype",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "class Dog(Animal):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Animal"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Create Dog subtype"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "A Dog can be used where Animal",
+                "behavior is expected."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "Inherited method"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Dog(Animal):",
+            "syntax": "Dog inherits Animal’s method and may specialize it.",
+            "state": "A Dog can be used where Animal behavior is expected.",
+            "returned": "Dog currently inherits describe.",
+            "misunderstanding": "Inheritance models is-a here."
+          }
+        },
+        {
+          "description": "Override describe",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "def describe(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Dog type"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Define override"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "Dog.describe is selected for Dog",
+                "instances."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "Specialized dispatch"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def describe(self):",
+            "syntax": "The same method name defines specialized behavior for Dog.",
+            "state": "Dog.describe is selected for Dog instances.",
+            "returned": "The parent method remains available through super.",
+            "misunderstanding": "Overriding does not erase the base implementation."
+          }
+        },
+        {
+          "description": "Ask for parent behavior",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "base = super().describe()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Dog instance"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Call next implementation"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "The general description is reused."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "base = an animal"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        base = super().describe()",
+            "syntax": "super().describe() resolves the next describe implementation in the MRO.",
+            "state": "The general description is reused.",
+            "returned": "Returns \"an animal\" to the local name base.",
+            "misunderstanding": "super() is cooperative lookup, not an extra instance."
+          }
+        },
+        {
+          "description": "Extend the result",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return f\"a dog, {base}\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "base value"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Combine parent and child"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "Dog describes itself with both pieces."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "a dog, an animal"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return f\"a dog, {base}\"",
+            "syntax": "The f-string adds dog-specific context around the returned parent text.",
+            "state": "Dog describes itself with both pieces.",
+            "returned": "Returns \"a dog, an animal\".",
+            "misunderstanding": "Use super when extension is desired; do not duplicate parent text manually."
+          }
+        },
+        {
+          "description": "Create two types",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "animals = [Animal(), Dog()]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Animal(), Dog()"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Build mixed list"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "Both values can be handled through",
+                "Animal’s interface."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "Two objects"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "animals = [Animal(), Dog()]",
+            "syntax": "The list stores a base instance and a subclass instance.",
+            "state": "Both values can be handled through Animal’s interface.",
+            "returned": "The loop visits them in order.",
+            "misunderstanding": "A shared interface does not mean identical runtime types."
+          }
+        },
+        {
+          "description": "Begin common iteration",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "for animal in animals:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "First list item"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Bind animal"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "First animal is an Animal instance."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "Animal instance"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "for animal in animals:",
+            "syntax": "The loop variable refers to the next object.",
+            "state": "First animal is an Animal instance.",
+            "returned": "The indented call runs once per item.",
+            "misunderstanding": "The method choice depends on the current object."
+          }
+        },
+        {
+          "description": "Call dynamically selected method",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(animal.describe())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Method call",
+              "lines": [
+                "Current object"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Runtime object type",
+              "lines": [
+                "Dispatch describe()"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Selected implementation",
+              "lines": [
+                "First call uses Animal; next call uses",
+                "Dog."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Returned behavior",
+              "lines": [
+                "Different appropriate result"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "dispatches by type",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "selects override or base",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "may continue through super()",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(animal.describe())",
+            "syntax": "animal.describe() resolves according to the object’s runtime class.",
+            "state": "First call uses Animal; next call uses Dog.",
+            "returned": "Displays both lines in sequence.",
+            "misunderstanding": "The caller can use one method call without an if/else type check."
+          }
+        }
+      ]
+    },
+    "question": "When the dog calls super, which method runs next?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "class Base:\n    def label(self):\n        return \"base\"\nclass Special(Base):\n    def label(self):\n        return super().label() + \" + special\"\nitem = Special()\nprint(item.label())",
+    "output": "base + special",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"base + special\"], 'Check the output values and order.'",
+    "prompt": "What string returns when the subclass calls super().label() and adds its own text?",
+    "options": [
+      "special",
+      "base + special",
+      "base"
+    ],
+    "correct": 1,
+    "feedback": [
+      "The method appends the specialized text to the parent result.",
+      "Correct. super().label() returns base and the subclass adds + special.",
+      "base is the parent result before the subclass extends it."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Override a base notification method and extend its message with a child-specific channel.",
+    "filename": "py-method-overriding.py",
+    "known": [
+      "A subclass inherits methods.",
+      "super() can call the next implementation.",
+      "A list can hold objects with a shared interface."
+    ],
+    "before": [
+      "Identify what every notification should say.",
+      "Choose what the email subtype adds.",
+      "Trace the override and the parent result."
+    ],
+    "plan": [
+      "Define Notification.message.",
+      "Override message in EmailNotification.",
+      "Use super().message() and append the address.",
+      "Call both objects through the same method name."
+    ],
+    "starter": "# TODO: define Notification.message returning \"Notice\"\n# TODO: override EmailNotification.message and append its address\n# TODO: call message() and print the result",
+    "solution": "class Notification:\n    def message(self):\n        return \"Notice\"\nclass EmailNotification(Notification):\n    def __init__(self, address):\n        self.address = address\n    def message(self):\n        return f\"{super().message()} to {self.address}\"\nemail = EmailNotification(\"reader@example.test\")\nprint(email.message())",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Notice to reader@example.test\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Notice to reader@example.test\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Shared behavior",
+        "text": "The base method should return the common word Notice."
+      },
+      {
+        "title": "Override",
+        "text": "Define message again inside EmailNotification."
+      },
+      {
+        "title": "Reuse",
+        "text": "Call super().message() inside the f-string."
+      },
+      {
+        "title": "Small example",
+        "code": "def message(self):\n    return f\"{super().message()} to {self.address}\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "Store the address on the email instance, extend the parent message and print it."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Event(title).summary() returns \"Event: \" plus the title. Subclasses Alarm(title, level) and Reminder(title) must call the parent summary and append \" [level N]\" with the supplied level or \" [reminder]\" respectively.",
+    "filename": "independent-py-method-overriding.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "method overriding",
+      "dynamic dispatch",
+      "super()"
+    ],
+    "plan": [
+      "method overriding",
+      "dynamic dispatch",
+      "super()",
+      "specialized behavior"
+    ],
+    "starter": "# Define Event.summary() for shared wording.\n# Override summary() in Alarm and Reminder.\n# Use super() to keep shared wording, then add subtype-specific data.\n# Put both in a list and call summary() in a loop.",
+    "solution": "class Event:\n    def __init__(self, title):\n        self.title = title\n    def summary(self):\n        return f\"Event: {self.title}\"\nclass Alarm(Event):\n    def __init__(self, title, level):\n        super().__init__(title)\n        self.level = level\n    def summary(self):\n        return f\"{super().summary()} [level {self.level}]\"\nclass Reminder(Event):\n    def summary(self):\n        return f\"{super().summary()} [reminder]\"\nevents = [Alarm(\"Pressure\", 2), Reminder(\"Check filter\")]\nfor event in events:\n    print(event.summary())",
+    "tests": "assert callable(globals().get('Event')), 'Define Event before checking.'\n_a, _r = Alarm('Cold', 7), Reminder('Refill')\nassert isinstance(_a, Event) and isinstance(_r, Event) and Event('Go').summary() == 'Event: Go'\nassert [_x.summary() for _x in (_a, _r)] == ['Event: Cold [level 7]', 'Event: Refill [reminder]']\n_old_method = Event.summary\ntry:\n    Event.summary = lambda self: 'Updated'\n    assert Alarm('Test', 0).summary() == 'Updated [level 0]' and Reminder('Check').summary() == 'Updated [reminder]', 'Reuse the parent wording.'\nfinally:\n    Event.summary = _old_method",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Event')), 'Define Event before checking.'\n_a, _r = Alarm('Cold', 7), Reminder('Refill')\nassert isinstance(_a, Event) and isinstance(_r, Event) and Event('Go').summary() == 'Event: Go'\nassert [_x.summary() for _x in (_a, _r)] == ['Event: Cold [level 7]', 'Event: Refill [reminder]']\n_old_method = Event.summary\ntry:\n    Event.summary = lambda self: 'Updated'\n    assert Alarm('Test', 0).summary() == 'Updated [level 0]' and Reminder('Check').summary() == 'Updated [reminder]', 'Reuse the parent wording.'\nfinally:\n    Event.summary = _old_method",
+        "meaning": "Event(title).summary() returns \"Event: \" plus the title. Subclasses Alarm(title, level) and Reminder(title) must call the parent summary and append \" [level N]\" with the supplied level or \" [reminder]\" respectively."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Shared contract",
+        "text": "Keep summary as the common operation."
+      },
+      {
+        "title": "Parent state",
+        "text": "Initialize title once through Event."
+      },
+      {
+        "title": "Overrides",
+        "text": "Each subtype should return a tailored string."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Suppose Event switches its prefix to “Today”. Check whether both specializations would pick up the change without editing their methods."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create both event types and loop over them calling the same method."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Replace extension with full override",
+      "question": "Change Dog.describe so it does not call super(). How does the output change, and when would full replacement be appropriate?",
+      "code": "class Animal:\n    def describe(self):\n        return \"an animal\"\nclass Dog(Animal):\n    def describe(self):\n        return \"a dog\"\nprint(Dog().describe())",
+      "output": "a dog",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"a dog\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "class Message:\n    def text(self):\n        return \"hello\"\nclass Alert(Message):\n    def text(self):\n        return f\"ALERT: {super.text()}\"\nprint(Alert().text())",
+    "starter": "class Message:\n    def text(self):\n        return \"hello\"\nclass Alert(Message):\n    def text(self):\n        return f\"ALERT: {super.text()}\"\nprint(Alert().text())",
+    "observedOutput": "AttributeError: type object super has no attribute text",
+    "prompt": "Fix the cooperative parent call so the overridden method can reuse the next text implementation.",
+    "explanation": "Call super() to obtain the proxy for this instance’s method resolution order, then call .text() on it. The parentheses after super are required for this instance-method pattern.",
+    "tests": "assert issubclass(Alert, Message) and Alert().text() == 'ALERT: hello'\n_old_method = Message.text\ntry:\n    Message.text = lambda self: 'again'\n    assert Alert().text() == 'ALERT: again'\nfinally:\n    Message.text = _old_method"
+  },
+  "reflection": "Explain how Python chooses between Animal.describe and Dog.describe, and what super() contributes in the overriding method.",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Inside an override of show(), why can calling self.show() be dangerous?",
+    "options": [
+      "It creates a fresh parent object.",
+      "Lookup can select the same override again.",
+      "Python disables method lookup inside methods."
+    ],
+    "correct": 1,
+    "explanation": "The receiver is still the subclass instance. Calling super().show() continues lookup after the defining class."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Inheritance",
+      "url": "https://docs.python.org/3/tutorial/classes.html#inheritance"
+    },
+    {
+      "title": "Python Data Model: Method Resolution Order",
+      "url": "https://docs.python.org/3/reference/datamodel.html#customizing-class-creation"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain how Python chooses between Animal.describe and Dog.describe, and what super() contributes in the overriding method.",
+    "reference": "Both objects respond to describe(). Python chooses the implementation based on the object’s class. The Dog implementation calls super().describe() and adds one detail; callers still use the same method name. A subclass can replace one inherited method and use super() to preserve and extend the parent behavior.",
+    "transfer": {
+      "goal": "Fare(amount).cost() returns the amount. Define StudentFare as its subclass. Override cost() to return half of what the parent method currently returns.",
+      "tests": "assert callable(globals().get('Fare')), 'Define Fare before checking.'\nassert issubclass(StudentFare, Fare) and Fare(9).cost() == 9\nassert StudentFare(5).cost() == 2.5 and StudentFare(0).cost() == 0\n_old_method = Fare.cost\ntry:\n    Fare.cost = lambda self: 18\n    assert StudentFare(4).cost() == 9\nfinally:\n    Fare.cost = _old_method"
+    }
+  }
+}

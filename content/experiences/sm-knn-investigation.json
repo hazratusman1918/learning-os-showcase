@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-knn-investigation",
+  "why": "Can nearby known components help classify a new component?",
+  "simple": [
+    "Find similar examples using a stated distance ruler, then inspect and count their labels.",
+    "The ruler and neighborhood size determine which examples can influence a query."
+  ],
+  "mentalModel": "New query → distance → nearest examples → labels → vote → prediction.",
+  "takeaway": "Nearest depends on the feature ruler; useful neighborhoods are neither automatically the smallest nor the largest.",
+  "objectives": [
+    "Trace a query through distances, stable neighbor ordering and a majority vote.",
+    "Compare local versus broad neighborhoods and their decision regions.",
+    "Demonstrate how training-only scaling changes neighbor selection.",
+    "Diagnose noisy neighbors and local groups overwhelmed by large k.",
+    "Implement the mechanism and connect it to offline sklearn before investigating changed geometry."
+  ],
+  "vocabulary": [
+    [
+      "Query",
+      "The observation needing a prediction."
+    ],
+    [
+      "Neighbor",
+      "A training example selected by distance."
+    ]
+  ],
+  "sources": [
+    "Original synthetic component datasets and authored activities.",
+    "Locally bundled sklearn implementation, checked against explicit distances and votes."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Retrieve distance, neighbors, vote, scale and timing of work on changed examples.",
+    "reference": "Use the same training-only ruler for known examples and a new query. Inspect which labels actually vote."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-knn-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-knn-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-knn-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-knn-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-knn-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "knn",
+    "status": "canonical",
+    "lessonNumber": 4,
+    "knnPrimer": true,
+    "question": "If a new component resembles known components, can nearby examples help classify it?",
+    "stages": {
+      "question": {
+        "title": "Start with resemblance",
+        "text": "Measurements are available before inspection. Known components have later PASS/FAIL labels; the new component does not. Which examples would you consult?"
+      },
+      "mechanism": {
+        "title": "Follow one query through its neighborhood",
+        "text": "First look at across/up gaps and the straight-line distance. Then inspect the ordered training examples, their labels and the vote. The query never becomes a training row."
+      },
+      "experiment": {
+        "title": "Neighborhood Laboratory",
+        "text": "One synthetic row is one component, measured before inspection: flex x is on a 0–10 index, vibration z on a 0–1000 index. The later inspection label is PASS=0 or FAIL=1. Fifteen training rows supply neighbors; six held-aside rows check mistakes. Predict before revealing k or ruler changes. Selecting points and held-aside queries is ungated practice."
+      },
+      "diagnosis": {
+        "title": "Too close to noise, or too far from the local pattern?",
+        "text": "Inspect two failures of the same query. Identify which labels controlled the answer before proposing a repair. More neighbors is not a universal improvement."
+      },
+      "code": {
+        "title": "Build distance, ordering and the vote",
+        "text": "Reproduce the raw-coordinate mechanism before using a library. Input two measurements, calculate distances, return ordered positions, then vote. The raw code can differ from a scaled workspace: it deliberately uses a different ruler."
+      },
+      "library": {
+        "title": "Recognize the mechanism inside KNeighborsClassifier",
+        "text": "After the mechanism checks, use the real local library to prepare training data and query its neighbors. Compare distances, labels and proportions with the same ruler and k."
+      },
+      "independent": {
+        "title": "New geometry, different units, small groups",
+        "text": "These components come from a different process. x is load on a 0–1000 index; z is seal strength on a 0–10 index. Both are measured before inspection, with labels revealed later. The training collection has two FAIL and thirteen PASS observations. Inspect whether the minority forms meaningful local groups. Choose a ruler and compare at least two k values; use the six development rows to diagnose errors. Justify the choice and what could overturn it. Repeated choices on this tiny split are not an untouched final-test estimate."
+      },
+      "retrieval": {
+        "title": "Retrieve the neighborhood reasoning",
+        "text": "Reason from these changed examples. Immediate guided completion remains practice; the existing evidence and delayed-review rules govern Demonstrated and Retained status."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "The audited r0 label is wrong and k=1 follows it. What explains the prediction?",
+        "options": [
+          "The query label was used in training",
+          "The nearest stored label supplies the entire vote",
+          "A learned coefficient became negative"
+        ],
+        "correct": 1,
+        "explanation": "One neighbor has every vote at k=1."
+      },
+      {
+        "prompt": "With k=15 the local PASS query becomes FAIL again. Why?",
+        "options": [
+          "Farther FAIL examples overwhelm the meaningful nearby PASS group",
+          "Larger k always fixes noise",
+          "The distance formula changed automatically"
+        ],
+        "correct": 0,
+        "explanation": "Broad neighborhoods can erase useful local structure."
+      },
+      {
+        "prompt": "What should follow a promising validation comparison?",
+        "options": [
+          "Claim all future components will be correct",
+          "Audit suspicious labels and evaluate the final chosen rule on untouched examples",
+          "Insert the validation labels into neighbor lookup"
+        ],
+        "correct": 1,
+        "explanation": "Repeated development choices require an untouched estimate later."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "How should this changed case guide the choice of k?",
+        "options": [
+          "Always copy guided k=3",
+          "Inspect local groups and held-aside mistakes under several k values",
+          "Use every training row regardless of geometry"
+        ],
+        "correct": 1,
+        "explanation": "Useful locality depends on the changed data."
+      },
+      {
+        "prompt": "Which rows may fit the feature ruler?",
+        "options": [
+          "Training and validation together",
+          "Training only, then reuse it for validation and query",
+          "Only the query"
+        ],
+        "correct": 1,
+        "explanation": "The query and held-aside data must not influence learned preprocessing."
+      },
+      {
+        "prompt": "What does a low error on these six development rows establish?",
+        "options": [
+          "A candidate worth further checking, not universal accuracy",
+          "That minority labels are all noise",
+          "That future performance is guaranteed"
+        ],
+        "correct": 0,
+        "explanation": "Small samples and repeated choices limit the conclusion."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "Query is (0,0). A=(3,4), B=(1,1), C=(0,3). Which is closest?",
+        "options": [
+          "A",
+          "B",
+          "C"
+        ],
+        "correct": 1,
+        "explanation": "Distances are 5, square root of 2, and 3."
+      },
+      {
+        "prompt": "Ordered distances are D=0.2 FAIL, B=0.5 PASS, A=0.8 PASS, C=1.1 FAIL. At k=3, which vote wins?",
+        "options": [
+          "D,B,A: PASS wins 2–1",
+          "D,B,C: FAIL wins",
+          "All four vote"
+        ],
+        "correct": 0,
+        "explanation": "Select the three smallest distances first."
+      },
+      {
+        "prompt": "Increasing k from 3 to 9 does what?",
+        "options": [
+          "Relearns a coefficient",
+          "Includes a broader neighborhood, which can change the vote",
+          "Always improves validation accuracy"
+        ],
+        "correct": 1,
+        "explanation": "The decision becomes less local, with no accuracy guarantee."
+      },
+      {
+        "prompt": "Why can k=1 react strongly to one mislabeled nearby example?",
+        "options": [
+          "That example alone supplies the vote",
+          "Distance ignores all features",
+          "k=1 always chooses the majority of the entire dataset"
+        ],
+        "correct": 0,
+        "explanation": "There is no second label to counter the noisy neighbor."
+      },
+      {
+        "prompt": "A small FAIL island sits within many PASS examples. Why can very large k miss it?",
+        "options": [
+          "Distant PASS votes can overwhelm the local FAIL group",
+          "Large k only includes FAIL labels",
+          "Scaling always deletes the island"
+        ],
+        "correct": 0,
+        "explanation": "Excessively broad voting can smooth away local structure."
+      },
+      {
+        "prompt": "One gap is 2 units and another is 400 units. What can raw Euclidean distance do?",
+        "options": [
+          "Give the 400-unit gap much greater influence; scaling can change neighbors",
+          "Automatically treat both gaps equally",
+          "Ignore the larger gap"
+        ],
+        "correct": 0,
+        "explanation": "Squared raw gaps contribute 4 versus 160000."
+      },
+      {
+        "prompt": "Why can an irrelevant feature hurt a neighbor rule?",
+        "options": [
+          "Its differences can pull useful matches apart even though they do not explain the label",
+          "All extra features necessarily improve similarity",
+          "It changes known labels"
+        ],
+        "correct": 0,
+        "explanation": "Distance is only useful when the feature space represents relevant similarity."
+      },
+      {
+        "prompt": "What does fit mainly do for this kNN classifier?",
+        "options": [
+          "Learns line coefficients",
+          "Stores/prepares training examples; neighbor lookup happens for queries",
+          "Predicts every possible future query in advance"
+        ],
+        "correct": 1,
+        "explanation": "This timing of work motivates the name lazy learning."
+      },
+      {
+        "prompt": "Four neighbors split 2 PASS and 2 FAIL. Under our explicit rule, what happens?",
+        "options": [
+          "Class 0/PASS wins the tie",
+          "Random choice on every click",
+          "The query is added to break the tie"
+        ],
+        "correct": 0,
+        "explanation": "Deterministic ties prevent unexplained changes."
+      }
+    ],
+    "hints": [
+      "Start with one query. Read the smallest displayed distance and its label before thinking about the whole boundary.",
+      "Hold the ruler fixed and compare k=1,3,7, then the entire training set. Count which extra labels entered.",
+      "Raw numerical gaps and scaled gaps can rank the same rows differently. Fit minima and ranges only on training rows.",
+      "Sort a new list of training positions by (distance, original position); count labels only after selection. Reassess the changed geometry rather than copying guided settings."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement distance(a,b), nearest(training,query,k) returning ordered training positions, and vote(training,indices). Use raw Euclidean distance, stable input-order distance ties, class 0 vote ties, valid integer k and no input mutation.",
+        "starter": "import math\n\n# Input: two [x,z] points. Output: their straight-line distance.\n# Subtract coordinates, square the gaps, add, then take the square root.\ndef distance(a, b):\n    return 0.0\n\n# Input: training row dictionaries, query [x,z], integer k.\n# Output: k TRAINING positions ordered by (distance, original position).\n# Reject k outside 1..len(training) with ValueError; never reorder training.\ndef nearest(training, query, k):\n    return []\n\n# Input: rows and selected positions. Output: class 0 or 1.\n# More 1 labels -> 1; equal votes -> 0.\ndef vote(training, indices):\n    return 0\n\nprint('3 across and 4 up gives distance:', distance([1,1],[4,5]))\n",
+        "solution": "import math\n\ndef distance(a, b):\n    return math.hypot(a[0]-b[0], a[1]-b[1])\n\ndef nearest(training, query, k):\n    if not isinstance(k, int) or not 1 <= k <= len(training):\n        raise ValueError('k must select between 1 and all training rows')\n    # Sort a new list of positions, not the original rows.\n    # The second key makes equal-distance behavior explicit.\n    return sorted(range(len(training)), key=lambda i:\n        (distance([training[i]['x'], training[i]['z']], query), i))[:k]\n\ndef vote(training, indices):\n    ones = sum(training[i]['y'] == 1 for i in indices)\n    return int(ones > len(indices)/2)  # Equal votes -> class 0.\n\n# One raw-coordinate example. Scaling comes in the independent implementation.\ntraining = [r for r in rows if r['split'] == 'train']\nquery = [settings['qx'], settings['qz']]\nindices = nearest(training, query, settings['k'])\nprint('RAW ruler neighbors:', [training[i]['id'] for i in indices])\nprint('Distances:', [distance([training[i]['x'],training[i]['z']],query) for i in indices])\nprint('Vote:', vote(training, indices))\n",
+        "tests": "import copy, math\nassert math.isclose(distance([1,1],[4,5]),5), 'Combine both coordinate gaps.'\nassert math.isclose(distance([-2,3],[2,0]),5)\nassert distance([2,7],[2,7])==0\nt=[{'x':-1,'z':0,'y':1},{'x':1,'z':0,'y':0},{'x':0,'z':2,'y':1},{'x':4,'z':4,'y':0}]\nbefore=copy.deepcopy(t)\nassert nearest(t,[0,0],3)==[0,1,2], 'Equal distances keep training input order.'\nassert nearest(t,[0,1.9],1)==[2]\nassert t==before, 'Do not mutate or sort the training rows in place.'\nassert vote(t,[0,1])==0, 'Equal class votes choose class 0.'\nassert vote(t,[0,1,2])==1 and vote(t,[1,3])==0\nfor bad in [0,5,1.5]:\n    try: nearest(t,[0,0],bad)\n    except ValueError: pass\n    else: assert False, 'Reject invalid k.'\n"
+      },
+      "library": {
+        "goal": "Inspect the supplied executable bridge: train-only MinMaxScaler, n_neighbors, Euclidean kneighbors, uniform votes and class proportions. Check the same query and ruler, including explicit cutoff-tie disclosure.",
+        "starter": "import numpy as np\nfrom sklearn.preprocessing import MinMaxScaler\nfrom sklearn.neighbors import KNeighborsClassifier\n\ntraining = [r for r in rows if r['split'] == 'train']\nX = np.array([[r['x'],r['z']] for r in training], dtype=float)\ny = np.array([r['y'] for r in training])\nquery = np.array([[settings['qx'],settings['qz']]], dtype=float)\nscaler = MinMaxScaler().fit(X)  # Never fit on validation or the query.\nXt = scaler.transform(X) if settings['scaled'] else X\nqt = scaler.transform(query) if settings['scaled'] else query\nmodel = KNeighborsClassifier(n_neighbors=settings['k'], metric='euclidean', weights='uniform', algorithm='brute').fit(Xt,y)\ndistances, indices = model.kneighbors(qt)\nprobabilities = model.predict_proba(qt)\nprediction = model.predict(qt)\nall_distances, _ = model.kneighbors(qt, n_neighbors=len(training))\nk = settings['k']\ncutoff_tie = k < len(training) and np.isclose(all_distances[0,k-1],all_distances[0,k],rtol=0,atol=1e-12)\nprint('Neighbors:', [training[i]['id'] for i in indices[0]])\nprint('Distances:', distances[0])\nprint('Labels:', y[indices[0]])\nprint('Classes:', model.classes_, 'neighbor proportions:', probabilities[0])\nprint('Prediction:', prediction[0])\nprint('Equal distances across the k cutoff:', bool(cutoff_tie))\nif cutoff_tie: print('Library may choose a different tied subset from our stable input-order rule. Inspect its returned neighbors.')\n",
+        "solution": "import numpy as np\nfrom sklearn.preprocessing import MinMaxScaler\nfrom sklearn.neighbors import KNeighborsClassifier\n\ntraining = [r for r in rows if r['split'] == 'train']\nX = np.array([[r['x'],r['z']] for r in training], dtype=float)\ny = np.array([r['y'] for r in training])\nquery = np.array([[settings['qx'],settings['qz']]], dtype=float)\nscaler = MinMaxScaler().fit(X)  # Never fit on validation or the query.\nXt = scaler.transform(X) if settings['scaled'] else X\nqt = scaler.transform(query) if settings['scaled'] else query\nmodel = KNeighborsClassifier(n_neighbors=settings['k'], metric='euclidean', weights='uniform', algorithm='brute').fit(Xt,y)\ndistances, indices = model.kneighbors(qt)\nprobabilities = model.predict_proba(qt)\nprediction = model.predict(qt)\nall_distances, _ = model.kneighbors(qt, n_neighbors=len(training))\nk = settings['k']\ncutoff_tie = k < len(training) and np.isclose(all_distances[0,k-1],all_distances[0,k],rtol=0,atol=1e-12)\nprint('Neighbors:', [training[i]['id'] for i in indices[0]])\nprint('Distances:', distances[0])\nprint('Labels:', y[indices[0]])\nprint('Classes:', model.classes_, 'neighbor proportions:', probabilities[0])\nprint('Prediction:', prediction[0])\nprint('Equal distances across the k cutoff:', bool(cutoff_tie))\nif cutoff_tie: print('Library may choose a different tied subset from our stable input-order rule. Inspect its returned neighbors.')\n",
+        "tests": "import numpy as np\nfrom sklearn.neighbors import KNeighborsClassifier as _K\nfrom sklearn.preprocessing import MinMaxScaler as _S\ntrain=[r for r in rows if r['split']=='train']\nraw=np.array([[r['x'],r['z']] for r in train],dtype=float)\nassert len(training)==len(train) and [r['id'] for r in training]==[r['id'] for r in train], 'Store training rows only.'\nexpected_scaler=_S().fit(raw)\nassert np.allclose(scaler.data_min_,expected_scaler.data_min_) and np.allclose(scaler.data_max_,expected_scaler.data_max_), 'Fit preprocessing on training only.'\nexpected=expected_scaler.transform(raw) if settings['scaled'] else raw\neq=expected_scaler.transform([[settings['qx'],settings['qz']]]) if settings['scaled'] else np.array([[settings['qx'],settings['qz']]])\nassert np.allclose(model._fit_X,expected)\nassert model.n_neighbors==settings['k'] and model.weights=='uniform' and model.metric=='euclidean'\nd=np.linalg.norm(expected-eq[0],axis=1)\norder=sorted(range(len(train)),key=lambda i:(d[i],i))\nassert np.allclose(distances[0],sorted(d)[:settings['k']],atol=1e-10)\nassert np.allclose(distances[0],d[indices[0]],atol=1e-10)\nif not cutoff_tie: assert set(indices[0])==set(order[:settings['k']])\nones=sum(train[i]['y'] for i in indices[0]); n=settings['k']\nassert list(model.classes_)==[0,1]\nassert np.allclose(probabilities[0],[1-ones/n,ones/n])\nassert prediction[0]==int(ones>n/2)\ntie=_K(n_neighbors=2,metric='euclidean',weights='uniform').fit([[0,0],[3,0]],[1,0])\nassert tie.predict([[1,0]])[0]==0 and np.allclose(tie.predict_proba([[1,0]])[0],[.5,.5])\n"
+      },
+      "independent": {
+        "goal": "Implement distance, nearest, vote and classify_rows(rows,query,k,scaled). Return ordered neighbor IDs and predicted class; fit any scaling on training only, preserve inputs, handle constant features and ties. Use your workspace k and ruler; the development criterion is error at most 1/6. Compare choices in the investigation before assessing them.",
+        "starter": "import math\n\n# Implement the same distance, nearest and vote contracts from the mechanism.\ndef distance(a,b):\n    raise NotImplementedError('Use both gaps')\n\ndef nearest(training,query,k):\n    raise NotImplementedError('Return stable ordered positions; preserve inputs')\n\ndef vote(training,indices):\n    raise NotImplementedError('Use class 0 for equal votes')\n\n# Return (ordered neighbor ID list, predicted class).\n# Only rows with split == 'train' may supply neighbors or preprocessing.\n# If scaled: (value - training minimum) / training range for each feature.\n# A zero range is replaced with 1. Transform the query with those SAME values.\n# Do not mutate rows or use query/validation labels to predict.\ndef classify_rows(rows,query,k,scaled):\n    raise NotImplementedError('Choose neighbors using the requested ruler')\n\nfor r in rows:\n    if r['split']=='validation':\n        print(r['id'],classify_rows(rows,[r['x'],r['z']],settings['k'],settings['scaled']), 'actual',r['y'])\n",
+        "solution": "import math\n\ndef distance(a, b):\n    return math.hypot(a[0]-b[0], a[1]-b[1])\n\ndef nearest(training, query, k):\n    if not isinstance(k, int) or not 1 <= k <= len(training):\n        raise ValueError('k must select between 1 and all training rows')\n    # Sort a new list of positions, not the original rows.\n    # The second key makes equal-distance behavior explicit.\n    return sorted(range(len(training)), key=lambda i:\n        (distance([training[i]['x'], training[i]['z']], query), i))[:k]\n\ndef vote(training, indices):\n    ones = sum(training[i]['y'] == 1 for i in indices)\n    return int(ones > len(indices)/2)  # Equal votes -> class 0.\n\ndef classify_rows(rows, query, k, scaled):\n    train = [r for r in rows if r['split'] == 'train']\n    # Fit the ruler ONLY on training features. A constant feature uses range 1.\n    minima = [min(r[f] for r in train) for f in ['x','z']]\n    ranges = [max(r[f] for r in train)-minima[j] or 1\n              for j,f in enumerate(['x','z'])]\n    def transform(pair):\n        return [(pair[j]-minima[j])/ranges[j] for j in range(2)] if scaled else list(pair)\n    transformed = []\n    for r in train:\n        x,z = transform([r['x'],r['z']])\n        transformed.append({'x':x,'z':z,'y':r['y']})\n    indices = nearest(transformed, transform(query), k)\n    return [train[i]['id'] for i in indices], vote(transformed, indices)\n\nprint('Chosen k/ruler:', settings['k'], settings['scaled'])\nfor r in rows:\n    if r['split']=='validation':\n        ids, prediction=classify_rows(rows,[r['x'],r['z']],settings['k'],settings['scaled'])\n        print(r['id'],ids,'prediction',prediction,'actual',r['y'])\n",
+        "tests": "import copy, math\nassert math.isclose(distance([1,1],[4,5]),5), 'Combine both coordinate gaps.'\nassert math.isclose(distance([-2,3],[2,0]),5)\nassert distance([2,7],[2,7])==0\nt=[{'x':-1,'z':0,'y':1},{'x':1,'z':0,'y':0},{'x':0,'z':2,'y':1},{'x':4,'z':4,'y':0}]\nbefore=copy.deepcopy(t)\nassert nearest(t,[0,0],3)==[0,1,2], 'Equal distances keep training input order.'\nassert nearest(t,[0,1.9],1)==[2]\nassert t==before, 'Do not mutate or sort the training rows in place.'\nassert vote(t,[0,1])==0, 'Equal class votes choose class 0.'\nassert vote(t,[0,1,2])==1 and vote(t,[1,3])==0\nfor bad in [0,5,1.5]:\n    try: nearest(t,[0,0],bad)\n    except ValueError: pass\n    else: assert False, 'Reject invalid k.'\n\n# Independent reference on altered data, not only the visible case.\ndef reference(rows,query,k,scaled):\n    t=[r for r in rows if r['split']=='train']\n    lo=[min(r[f] for r in t) for f in ['x','z']]\n    spans=[max(r[f] for r in t)-lo[j] or 1 for j,f in enumerate(['x','z'])]\n    distances=[math.hypot(*[(r[f]-query[j])/(spans[j] if scaled else 1)\n                           for j,f in enumerate(['x','z'])]) for r in t]\n    ix=sorted(range(len(t)),key=lambda i:(distances[i],i))[:k]\n    return [t[i]['id'] for i in ix],int(sum(t[i]['y'] for i in ix)>k/2)\nbefore=copy.deepcopy(rows)\nfor ruler in [False,True]:\n    for k in [1,3,7]:\n        for query in [[200,8],[800,2],[500,5]]:\n            assert classify_rows(rows,query,k,ruler)==reference(rows,query,k,ruler)\nchanged=copy.deepcopy(rows)\nfor r in changed:\n    if r['split']=='validation': r.update(x=99999,z=-99999,y=1-r['y'])\nassert classify_rows(changed,[220,8.05],3,True)==reference(rows,[220,8.05],3,True), 'Held-aside rows must not fit the ruler or become neighbors.'\nconstant=[{'id':'a','x':5,'z':0,'y':1,'split':'train'},{'id':'b','x':5,'z':2,'y':0,'split':'train'}]\nassert classify_rows(constant,[5,1],1,True)==(['a'],1)\nassert classify_rows(constant,[5,1],2,True)==(['a','b'],0)\nassert rows==before, 'Preserve original row order and values.'\nvalidation=[r for r in rows if r['split']=='validation']\nmistakes=sum(classify_rows(rows,[r['x'],r['z']],settings['k'],settings['scaled'])[1]!=r['y'] for r in validation)\nassert mistakes/len(validation)<=1/6, 'Return to your experiment and reconsider the local groups and ruler; meet the stated development criterion.'\n"
+      }
+    }
+  }
+}

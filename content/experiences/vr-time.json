@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-time",
+  "simple": [
+    "When did demand rise, fall, and peak?",
+    "At hours 0 through 5, orders were 12, 15, 14, 22, 18 and 24. The timestamps matter as much as the counts."
+  ],
+  "why": "Averages can hide short peaks. An unmeasured hour is not an hour with zero orders.",
+  "takeaway": "Preserve timestamps and say which observations were averaged.",
+  "objectives": [
+    "Plot raw ordered hourly observations without collapsing time.",
+    "Compute and plot a three-observation trailing mean with shorter windows at the beginning, and label the transformation."
+  ],
+  "mentalModel": "Time increases along the bottom; order count increases up the side. Dots are the measured hours. Joining them helps the eye follow the sequence.",
+  "vocabulary": [
+    [
+      "Time series",
+      "Measurements associated with ordered times."
+    ],
+    [
+      "Window",
+      "The observations used for one rolling calculation, such as the current and previous two."
+    ],
+    [
+      "Aggregation",
+      "Combining observations into a coarser summary, such as a multi-hour average."
+    ],
+    [
+      "Grain",
+      "What one observation represents: here one hour’s count."
+    ],
+    [
+      "Missing observation",
+      "An unrecorded measurement; it is not a measured zero."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Smoothing recovers missing measurements.",
+      "correction": "The trailing window at hour 2 contains hours 0, 1 and 2."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "Weekly averages can hide daily outages; filling a missing period with zero invents an observation. Swapping values and timestamps contradicts the axes. Validate coordinates, not just the presence of a line.",
+    "technical": "Raw points are measurements; smoothing and aggregation are transformations with a window and a grain. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-time.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [(0,12),(1,15),(2,14),(3,22),(4,18),(5,24)]\nfig, ax = plt.subplots()\nax.plot([r[0] for r in data],[r[1] for r in data],marker='o')\nax.set(xlabel='Hour',ylabel='Orders',title='Raw hourly demand')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert list(ax.lines[0].get_xdata())==[0,1,2,3,4,5]",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting counts would destroy chronology. A missing hour is not evidence of zero demand or a directly observed straight-line transition."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [(0,12),(1,15),(2,14),(3,22),(4,18),(5,24)] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [(0,12),(1,15),(2,14),(3,22),(4,18),(5,24)]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "Sorting counts would destroy chronology. A missing hour is not evidence of zero demand or a directly observed straight-line transition."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting counts would destroy chronology. A missing hour is not evidence of zero demand or a directly observed straight-line transition."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.plot([r[0] for r in data],[r[1] for r in data],marker='o') — Map values to visible marks.",
+        "state": "The original hour/count pairs become a line with markers. x stays 0 through 5; y stays 12,15,14,22,18,24. Connecting in time order lets the reader follow changes.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting counts would destroy chronology. A missing hour is not evidence of zero demand or a directly observed straight-line transition."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Hour',ylabel='Orders',title='Raw hourly demand') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting counts would destroy chronology. A missing hour is not evidence of zero demand or a directly observed straight-line transition."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "Sorting counts would destroy chronology. A missing hour is not evidence of zero demand or a directly observed straight-line transition."
+      }
+    ],
+    "notice": [
+      "Demand rises from 14 to 22, falls to 18, then reaches 24 at hour 5. Sorting the counts would erase those changes.",
+      "Six hours do not prove tomorrow will follow the same pattern. The joining line does not mean we measured every instant between hours.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "line",
+      "title": "Hourly demand",
+      "xLabel": "Hour",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 0,
+              "y": 12
+            },
+            {
+              "x": 1,
+              "y": 15
+            },
+            {
+              "x": 2,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 4,
+              "y": 18
+            },
+            {
+              "x": 5,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "Six consecutive synthetic hours. Connected positions show ordered change, not evidence of causation.",
+      "xTicks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "yTicks": [
+        10,
+        15,
+        20,
+        25
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Which hour has the highest count? Does the count increase at every hour?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print((12+15+14)/3)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "13.666666666666666",
+    "options": [
+      "The trailing window at hour 2 contains hours 0, 1 and 2.",
+      "Smoothing recovers missing measurements."
+    ],
+    "correct": 0,
+    "feedback": [
+      "The trailing window at hour 2 contains hours 0, 1 and 2.",
+      "Revisit the state: The trailing window at hour 2 contains hours 0, 1 and 2."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Plot raw ordered hourly observations without collapsing time.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Plot raw ordered hourly observations without collapsing time.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot([r[0] for r in data],[r[1] for r in data],marker='o')\n    ax.set(xlabel='Hour',ylabel='Orders',title='Raw hourly demand')\n    return ax",
+    "tests": "ax=make_plot([(0,12),(1,15),(2,14),(3,22),(4,18),(5,24)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.lines[0].get_xdata())==[0,1,2,3,4,5]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.lines[0].get_xdata())==[0,1,2,3,4,5]",
+        "meaning": "Checks the promised observable behavior: list(ax.lines[0].get_xdata())==[0,1,2,3,4,5]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Predict one mark",
+        "text": "Which hour has the largest count? If you replace each value by a trailing average, will the peak become sharper or smaller?"
+      },
+      {
+        "title": "Choose the mapping",
+        "text": "Keep timestamp and count paired. Pass timestamps as x and counts as y; use markers to identify observations and retain all hours."
+      },
+      {
+        "title": "Verify before styling",
+        "code": "Create fig, ax\nMap the original observations to marks\nLabel quantities and units\nCheck coordinates, counts and scale\nReturn ax"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Compute and plot a three-observation trailing mean with shorter windows at the beginning, and label the transformation.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Compute and plot a three-observation trailing mean with shorter windows at the beginning, and label the transformation.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    values=[sum(data[max(0,i-2):i+1])/len(data[max(0,i-2):i+1]) for i in range(len(data))]\n    ax.plot(range(len(values)),values)\n    ax.set(xlabel='Hour',ylabel='Trailing mean orders',title='Three-hour trailing mean')\n    return ax",
+    "tests": "ax=make_plot([12,15,14,22,18,24])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.lines[0].get_ydata())==6\nassert abs(ax.lines[0].get_ydata()[2]-41/3)<1e-9",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.lines[0].get_ydata())==6",
+        "meaning": "Checks the promised observable behavior: len(ax.lines[0].get_ydata())==6"
+      },
+      {
+        "code": "assert abs(ax.lines[0].get_ydata()[2]-41/3)<1e-9",
+        "meaning": "Checks the promised observable behavior: abs(ax.lines[0].get_ydata()[2]-41/3)<1e-9"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Compute and plot a three-observation trailing mean with shorter windows at the beginning, and label the transformation."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Remove the (3,22) pair, keeping the remaining timestamps. Predict the gap in measurements and the line across it; Run. Explain why a connected line can hide missing time and why zero would invent an observation.",
+      "code": "import matplotlib.pyplot as plt\ndata = [(0,12),(1,15),(2,14),(3,22),(4,18),(5,24)]\nfig, ax = plt.subplots()\nax.plot([r[0] for r in data],[r[1] for r in data],marker='o')\nax.set(xlabel='Hour',ylabel='Orders',title='Raw hourly demand')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert list(ax.lines[0].get_xdata())==[0,1,2,3,4,5]"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.plot([r[1] for r in data],[r[0] for r in data])\n    ax.set(xlabel='Hour',ylabel='Orders')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.plot([r[1] for r in data],[r[0] for r in data])\n    ax.set(xlabel='Hour',ylabel='Orders')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Swapping values and timestamps contradicts the axes. Validate coordinates, not just the presence of a line.",
+    "explanation": "Swapping values and timestamps contradicts the axes. Validate coordinates, not just the presence of a line.",
+    "tests": "ax=make_plot([(0,12),(1,15),(2,14),(3,22),(4,18),(5,24)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.lines[0].get_xdata())==[0,1,2,3,4,5]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Time order, gaps and aggregation choices affect the story; smoothing can conceal peaks and lag changes.",
+    "Give a counterexample to: Smoothing recovers missing measurements.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "The trailing window at hour 2 contains hours 0, 1 and 2.",
+      "Smoothing recovers missing measurements."
+    ],
+    "correct": 0,
+    "explanation": "The trailing window at hour 2 contains hours 0, 1 and 2."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Compute and plot a three-observation trailing mean with shorter windows at the beginning, and label the transformation.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    values=[sum(data[max(0,i-2):i+1])/len(data[max(0,i-2):i+1]) for i in range(len(data))]\n    ax.plot(range(len(values)),values)\n    ax.set(xlabel='Hour',ylabel='Trailing mean orders',title='Three-hour trailing mean')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Time series laboratory",
+  "chartLab": {
+    "kind": "time",
+    "title": "Time-series laboratory",
+    "question": "Start with window 1, aggregation 1 and no missing hours. Change only the trailing window to 3 before trying the other controls.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "line",
+      "title": "Hourly demand",
+      "xLabel": "Hour",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 0,
+              "y": 12
+            },
+            {
+              "x": 1,
+              "y": 15
+            },
+            {
+              "x": 2,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 22
+            },
+            {
+              "x": 4,
+              "y": 18
+            },
+            {
+              "x": 5,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "Six consecutive synthetic hours. Connected positions show ordered change, not evidence of causation.",
+      "xDomain": [
+        -1,
+        48
+      ],
+      "xTicks": [
+        0,
+        12,
+        24,
+        36,
+        47
+      ]
+    },
+    "defaults": {
+      "window": "1",
+      "interval": "1",
+      "missing": "no"
+    },
+    "controls": [
+      {
+        "key": "window",
+        "label": "Trailing window (observations)",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "3",
+            "label": "3"
+          },
+          {
+            "value": "7",
+            "label": "7"
+          }
+        ]
+      },
+      {
+        "key": "interval",
+        "label": "Aggregation interval (hours)",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "6",
+            "label": "6"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          }
+        ]
+      },
+      {
+        "key": "missing",
+        "label": "Omit hours 18–25",
+        "options": [
+          {
+            "value": "no",
+            "label": "no"
+          },
+          {
+            "value": "yes",
+            "label": "yes"
+          }
+        ]
+      }
+    ],
+    "guidance": "Window means the last available observations; aggregation combines observations into hour groups and reports their mean, not their total. At window 1 you see raw values. When hours are missing, dots are disconnected and a three-observation window may span more than three hours. Reset the other controls when comparing one effect.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "Will averaging the last three observed values flatten short peaks? Will it create any new measurements?"
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "When did demand rise, fall, and peak?",
+    "data": "At hours 0 through 5, orders were 12, 15, 14, 22, 18 and 24. The timestamps matter as much as the counts.",
+    "bridge": "Keep timestamps attached to their values, just as you preserve a Pandas row when sorting by date.",
+    "meaning": "Time increases along the bottom; order count increases up the side. Dots are the measured hours. Joining them helps the eye follow the sequence.",
+    "terminology": "An ordered sequence of measurements over time is a time series. Its broad direction is a trend; shorter rises and falls are still part of the evidence.",
+    "observe": "Demand rises from 14 to 22, falls to 18, then reaches 24 at hour 5. Sorting the counts would erase those changes.",
+    "limit": "Six hours do not prove tomorrow will follow the same pattern. The joining line does not mean we measured every instant between hours.",
+    "predict": "Which hour has the highest count? Does the count increase at every hour?"
+  }
+}

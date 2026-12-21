@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-svr-investigation",
+  "why": "Can tolerating small errors produce a useful numerical prediction?",
+  "simple": [
+    "Inspect sensor calibration errors.",
+    "Balance function flatness against excess errors."
+  ],
+  "mentalModel": "Input → training-fitted coordinates → kernel similarities → dual-weighted sum → target-unit tolerance.",
+  "takeaway": "Epsilon is a loss tolerance, not uncertainty; support identities and generalization must be inspected.",
+  "objectives": [
+    "Calculate epsilon-insensitive loss and a linear SVR objective.",
+    "Reconstruct predictions from genuine support vectors.",
+    "Compare C, epsilon, gamma and scaling on fixed splits.",
+    "Diagnose convergence and generalization limits.",
+    "Transfer SVR to two-feature heating demand."
+  ],
+  "vocabulary": [
+    [
+      "Epsilon",
+      "Target-unit tolerance in the loss."
+    ],
+    [
+      "Support vector",
+      "Training observation with nonzero fitted dual coefficient."
+    ],
+    [
+      "Gamma",
+      "RBF locality parameter in fitted input coordinates."
+    ]
+  ],
+  "sources": [
+    "Original deterministic sensor and facility scenarios.",
+    "Bundled sklearn 1.6.1 SVR runtime."
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "How does tolerance differ from uncertainty, and how do supports reconstruct predictions?",
+    "reference": "Epsilon defines zero excess loss; prediction sums signed dual coefficients times kernels in fitted coordinates plus intercept. Coverage is not implied."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-svr-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-svr-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-svr-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-svr-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-svr-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "svr",
+    "status": "canonical",
+    "lessonNumber": 13,
+    "svrPrimer": true,
+    "question": "Can we tolerate small numerical errors while penalizing larger ones?",
+    "stages": {
+      "question": {
+        "title": "Which errors deserve attention?",
+        "text": "Inspect the fitted calibration baseline and its residuals."
+      },
+      "mechanism": {
+        "title": "From residual to epsilon loss",
+        "text": "Calculate before revealing, then connect tolerance to the fitting objective."
+      },
+      "experiment": {
+        "title": "ε-Tube & Support Vector Laboratory",
+        "text": "Predict changes and inspect genuinely fitted support-vector models."
+      },
+      "diagnosis": {
+        "title": "Diagnose SVR failure",
+        "text": "Compare computed evidence before attempting explanations."
+      },
+      "code": {
+        "title": "Build loss and kernel prediction",
+        "text": "Implement mechanisms without writing a constrained optimizer."
+      },
+      "library": {
+        "title": "Professional offline SVR",
+        "text": "Fit the actual bundled pipeline and inspect solver attributes."
+      },
+      "independent": {
+        "title": "Changed case: facility heating",
+        "text": "Plan, compare models, reconstruct predictions and justify the evidence."
+      },
+      "retrieval": {
+        "title": "Retrieve and transfer",
+        "text": "Use changed contexts; delayed retention remains authoritative."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "A wide tube has few violations but worse MSE. What should be checked?",
+        "options": [
+          "Tolerance may ignore useful target variation",
+          "Few violations prove high accuracy",
+          "The tube gives 95% coverage"
+        ],
+        "correct": 0,
+        "explanation": "Compare epsilon=5 with epsilon=1 on the fixed data and inspect both errors."
+      },
+      {
+        "prompt": "Small epsilon admits many supports. Does this prove failure?",
+        "options": [
+          "No; inspect noise, fitting and development behavior",
+          "Yes, every support is a mislabeled row",
+          "Yes, supports must be few"
+        ],
+        "correct": 0,
+        "explanation": "Small tolerance can chase measurement noise but the computed held-aside result matters."
+      },
+      {
+        "prompt": "C=.1 leaves high training and development errors. What test is useful?",
+        "options": [
+          "Increase C on the same split and compare",
+          "Train on development targets",
+          "Ignore training error"
+        ],
+        "correct": 0,
+        "explanation": "The evidence supports testing an overly strong flatness preference."
+      },
+      {
+        "prompt": "C=100 reduces training error. Is it necessarily the best choice?",
+        "options": [
+          "No; compare development errors and stability",
+          "Yes",
+          "Only support count matters"
+        ],
+        "correct": 0,
+        "explanation": "Strong penalties can fit noise; the observed trade-off is case-specific."
+      },
+      {
+        "prompt": "Linear residuals curve while RBF errors improve. What does that support?",
+        "options": [
+          "The linear representation may be inadequate",
+          "A guarantee for all future temperatures",
+          "Classification is required"
+        ],
+        "correct": 0,
+        "explanation": "Use a held-aside comparison; nonlinear fit can help here."
+      },
+      {
+        "prompt": "Very local gamma changes fit and held-aside errors. What next?",
+        "options": [
+          "Compare locality settings with C and scaling fixed",
+          "Always maximize gamma",
+          "Call gamma a target tolerance"
+        ],
+        "correct": 0,
+        "explanation": "Gamma controls similarity in fitted input coordinates."
+      },
+      {
+        "prompt": "Occupancy is hundreds while temperature is tens. Why inspect scaling?",
+        "options": [
+          "Raw distances may be dominated by occupancy units",
+          "Scaling must use all rows",
+          "Scaling changes epsilon to input units"
+        ],
+        "correct": 0,
+        "explanation": "Fit StandardScaler on training inputs only."
+      },
+      {
+        "prompt": "A new target falls outside the epsilon tube. Has a 95% interval failed?",
+        "options": [
+          "No calibrated coverage was established",
+          "Yes",
+          "Only if C is large"
+        ],
+        "correct": 0,
+        "explanation": "Epsilon is a loss tolerance in target units."
+      },
+      {
+        "prompt": "A query is beyond the observed temperature range. What is justified?",
+        "options": [
+          "Treat the prediction as unverified extrapolation",
+          "RBF proves physical truth there",
+          "Low training loss verifies it"
+        ],
+        "correct": 0,
+        "explanation": "Obtain observations in the new regime before claiming reliability."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "How should the heating scaler be fitted?",
+        "options": [
+          "Only on training temperature and occupancy",
+          "On both splits",
+          "On targets"
+        ],
+        "correct": 0,
+        "explanation": "Different feature scales require training-only treatment."
+      },
+      {
+        "prompt": "Which coordinates belong in kernel reconstruction?",
+        "options": [
+          "Query and supports in the same fitted coordinate system",
+          "Raw query with scaled supports",
+          "Targets as coordinates"
+        ],
+        "correct": 0,
+        "explanation": "Use training means and scales."
+      },
+      {
+        "prompt": "What supports a model choice?",
+        "options": [
+          "Recorded comparisons, numerical errors and stated limits",
+          "Largest C",
+          "Smallest epsilon"
+        ],
+        "correct": 0,
+        "explanation": "No single parameter setting is prescribed."
+      },
+      {
+        "prompt": "What must be separated from machine checks?",
+        "options": [
+          "Self-reviewed written reasoning",
+          "Numerical loss",
+          "Support indices"
+        ],
+        "correct": 0,
+        "explanation": "The system verifies computations, not semantic truth of prose."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "A humidity target is 7, prediction 5, epsilon 2. Loss?",
+        "options": [
+          "0",
+          "2",
+          "4"
+        ],
+        "correct": 0,
+        "explanation": "Boundary loss is zero."
+      },
+      {
+        "prompt": "A load target is 12, prediction 8, epsilon 1. Loss?",
+        "options": [
+          "3",
+          "4",
+          "1"
+        ],
+        "correct": 0,
+        "explanation": "Subtract tolerance from absolute error."
+      },
+      {
+        "prompt": "Does an epsilon tube quantify uncertainty?",
+        "options": [
+          "No, it defines an objective tolerance",
+          "Yes, 95%",
+          "Yes, always calibrated"
+        ],
+        "correct": 0,
+        "explanation": "Coverage needs separate validation."
+      },
+      {
+        "prompt": "What does increasing C do?",
+        "options": [
+          "Increases the penalty weight on excess errors",
+          "Always improves generalization",
+          "Changes target units"
+        ],
+        "correct": 0,
+        "explanation": "It changes the flatness/error trade-off."
+      },
+      {
+        "prompt": "What is a support vector in SVR?",
+        "options": [
+          "A training row with a solver-assigned nonzero dual coefficient",
+          "Any development error",
+          "Every row outside a plot axis"
+        ],
+        "correct": 0,
+        "explanation": "Read support_ from the fitted solver."
+      },
+      {
+        "prompt": "Can a boundary row be a support vector?",
+        "options": [
+          "Yes",
+          "Never",
+          "Only in classification"
+        ],
+        "correct": 0,
+        "explanation": "Numerical tolerances matter."
+      },
+      {
+        "prompt": "What makes RBF more local?",
+        "options": [
+          "Larger gamma in fixed coordinates",
+          "Larger epsilon",
+          "More target units"
+        ],
+        "correct": 0,
+        "explanation": "Similarity decays faster with distance."
+      },
+      {
+        "prompt": "Where should scaling be fitted?",
+        "options": [
+          "Training inputs within the pipeline",
+          "Combined splits",
+          "Final test targets"
+        ],
+        "correct": 0,
+        "explanation": "Protect evaluation boundaries."
+      },
+      {
+        "prompt": "Does feature scaling change target epsilon units?",
+        "options": [
+          "No",
+          "Always",
+          "Only for RBF"
+        ],
+        "correct": 0,
+        "explanation": "Targets are not scaled here."
+      },
+      {
+        "prompt": "How is a kernel prediction reconstructed?",
+        "options": [
+          "Sum signed dual times kernel, plus intercept",
+          "Count supports",
+          "Average targets without weights"
+        ],
+        "correct": 0,
+        "explanation": "Use fitted coordinates."
+      },
+      {
+        "prompt": "Can a large training/development gap have multiple causes?",
+        "options": [
+          "Yes; investigate sampling and fitting",
+          "No, always one cause",
+          "No, ignore it"
+        ],
+        "correct": 0,
+        "explanation": "A symptom is evidence, not proof of cause."
+      },
+      {
+        "prompt": "What should a nonzero fit_status_ trigger?",
+        "options": [
+          "Inspect convergence warnings and revise configuration",
+          "Hide the warning",
+          "Claim exact optimum"
+        ],
+        "correct": 0,
+        "explanation": "Do not present unconverged fitting as verified."
+      },
+      {
+        "prompt": "How does RBF differ from polynomial expansion?",
+        "options": [
+          "It uses similarity to supports rather than explicit polynomial columns",
+          "It is the same transformation",
+          "It cannot curve"
+        ],
+        "correct": 0,
+        "explanation": "Both can model nonlinear relationships by different representations."
+      },
+      {
+        "prompt": "After tuning repeatedly on development scores, what is needed?",
+        "options": [
+          "A fresh final evaluation",
+          "Call development an untouched test",
+          "Pick lowest training loss"
+        ],
+        "correct": 0,
+        "explanation": "Selection uses held-aside information."
+      }
+    ],
+    "hints": [
+      "Subtract epsilon from absolute residual, then clamp below at zero.",
+      "Use training-fitted coordinates for both supports and queries.",
+      "Compare fixed-split errors and convergence, not support count alone."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement signed residual, absolute error, epsilon loss, aggregate loss, linear prediction, objective, RBF and kernel reconstruction. Validate inputs without mutating them.",
+        "starter": "import math\ndef residual(actual, predicted):\n    if not all(math.isfinite(x) for x in [actual,predicted]): raise ValueError('Finite values required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef absolute_error(actual, predicted):\n    raise NotImplementedError(\"Implement this mechanism\")\ndef epsilon_loss(actual, predicted, epsilon):\n    if not math.isfinite(epsilon) or epsilon<0: raise ValueError('Nonnegative finite epsilon required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef aggregate_loss(actual, predicted, epsilon):\n    if not actual or len(actual)!=len(predicted): raise ValueError('Matching nonempty observations required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef linear_predict(features, weights, intercept):\n    if not features or len(features)!=len(weights): raise ValueError('Matching dimensions required')\n    if not all(math.isfinite(x) for x in [*features,*weights,intercept]): raise ValueError('Finite values required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef linear_objective(weights, actual, predicted, C, epsilon):\n    if not math.isfinite(C) or C<=0: raise ValueError('Positive C required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef rbf(a,b,gamma):\n    if not a or len(a)!=len(b) or not math.isfinite(gamma) or gamma<=0: raise ValueError('Valid dimensions and gamma required')\n    if not all(math.isfinite(x) for x in [*a,*b]): raise ValueError('Finite coordinates required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef reconstruct(query, supports, dual, intercept, gamma):\n    if len(supports)!=len(dual): raise ValueError('One dual coefficient per support required')\n    raise NotImplementedError(\"Implement this mechanism\")\n",
+        "solution": "import math\ndef residual(actual, predicted):\n    if not all(math.isfinite(x) for x in [actual,predicted]): raise ValueError('Finite values required')\n    return actual-predicted\ndef absolute_error(actual, predicted):\n    return abs(residual(actual,predicted))\ndef epsilon_loss(actual, predicted, epsilon):\n    if not math.isfinite(epsilon) or epsilon<0: raise ValueError('Nonnegative finite epsilon required')\n    return max(0,absolute_error(actual,predicted)-epsilon)\ndef aggregate_loss(actual, predicted, epsilon):\n    if not actual or len(actual)!=len(predicted): raise ValueError('Matching nonempty observations required')\n    return sum(epsilon_loss(y,p,epsilon) for y,p in zip(actual,predicted))\ndef linear_predict(features, weights, intercept):\n    if not features or len(features)!=len(weights): raise ValueError('Matching dimensions required')\n    if not all(math.isfinite(x) for x in [*features,*weights,intercept]): raise ValueError('Finite values required')\n    return sum(x*w for x,w in zip(features,weights))+intercept\ndef linear_objective(weights, actual, predicted, C, epsilon):\n    if not math.isfinite(C) or C<=0: raise ValueError('Positive C required')\n    return .5*sum(w*w for w in weights)+C*aggregate_loss(actual,predicted,epsilon)\ndef rbf(a,b,gamma):\n    if not a or len(a)!=len(b) or not math.isfinite(gamma) or gamma<=0: raise ValueError('Valid dimensions and gamma required')\n    if not all(math.isfinite(x) for x in [*a,*b]): raise ValueError('Finite coordinates required')\n    return math.exp(-gamma*sum((x-y)**2 for x,y in zip(a,b)))\ndef reconstruct(query, supports, dual, intercept, gamma):\n    if len(supports)!=len(dual): raise ValueError('One dual coefficient per support required')\n    return intercept+sum(d*rbf(s,query,gamma) for s,d in zip(supports,dual))\n",
+        "tests": "\nimport copy\nassert residual(4,6)==-2 and absolute_error(4,6)==2\nassert epsilon_loss(10,8,1)==1 and epsilon_loss(9,8,1)==0 and epsilon_loss(8.5,8,1)==0\nassert aggregate_loss([10,9,8],[8,8,8],1)==1\nassert linear_predict([2,3],[4,-1],5)==10\nassert linear_objective([2,-1],[10,9],[8,8],3,1)==5.5\nassert abs(rbf([0,0],[1,2],.5)-math.exp(-2.5))<1e-12\nassert abs(reconstruct([1],[[0],[2]],[2,-1],3,.5)-(3+math.exp(-.5)))<1e-12\n_x=[2,3];_old=copy.deepcopy(_x);linear_predict(_x,[4,-1],5);assert _x==_old\nfor _fn in [lambda:epsilon_loss(1,2,-1),lambda:aggregate_loss([],[],1),lambda:aggregate_loss([1],[1,2],1),lambda:linear_predict([1],[1,2],0),lambda:rbf([1],[1,2],1),lambda:rbf([1],[2],0),lambda:reconstruct([1],[[1]],[],0,1),lambda:epsilon_loss(float('nan'),1,1)]:\n    try: _fn();raise AssertionError('Invalid input accepted')\n    except ValueError: pass\n"
+      },
+      "library": {
+        "goal": "Fit training-only StandardScaler/SVR and verify actual support identities, reconstruction, convergence and leakage isolation.",
+        "starter": "import numpy as np\nimport warnings\nfrom sklearn.svm import SVR\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\ndef fit_training(rows, settings):\n    training=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in training]); y=np.array([r['y'] for r in training])\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('svr',SVR(kernel=settings['kernel'],C=settings['C'],epsilon=settings['epsilon'],gamma=settings['gamma'],tol=1e-6,max_iter=200000))])\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always');model.fit(X,y)\n    for warning in caught: print('FIT WARNING:',str(warning.message))\n    if model.named_steps['svr'].fit_status_!=0: raise ValueError('SVR did not converge; change settings')\n    return model\nmodel=fit_training(rows,settings)\nsvr=model.named_steps['svr']; X=np.array([r['features'] for r in rows])\ncoordinates=model.named_steps['scale'].transform(X) if settings['scaled'] else X\nK=coordinates@svr.support_vectors_.T if settings['kernel']=='linear' else np.exp(-settings['gamma']*np.sum((coordinates[:,None,:]-svr.support_vectors_[None,:,:])**2,axis=2))\nreconstructed=K@svr.dual_coef_[0]+svr.intercept_[0]\nprint('Support training indices:',svr.support_)\nprint('Support count:',svr.n_support_,'status:',svr.fit_status_,'iterations:',svr.n_iter_)\nprint('Predictions:',model.predict(X))\nprint('Maximum reconstruction error:',np.max(np.abs(model.predict(X)-reconstructed)))\nif settings['kernel']=='linear': print('Linear weights:',svr.coef_)\n",
+        "solution": "import numpy as np\nimport warnings\nfrom sklearn.svm import SVR\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\ndef fit_training(rows, settings):\n    training=[r for r in rows if r['split']=='train']\n    X=np.array([r['features'] for r in training]); y=np.array([r['y'] for r in training])\n    model=Pipeline([('scale',StandardScaler() if settings['scaled'] else 'passthrough'),('svr',SVR(kernel=settings['kernel'],C=settings['C'],epsilon=settings['epsilon'],gamma=settings['gamma'],tol=1e-6,max_iter=200000))])\n    with warnings.catch_warnings(record=True) as caught:\n        warnings.simplefilter('always');model.fit(X,y)\n    for warning in caught: print('FIT WARNING:',str(warning.message))\n    if model.named_steps['svr'].fit_status_!=0: raise ValueError('SVR did not converge; change settings')\n    return model\nmodel=fit_training(rows,settings)\nsvr=model.named_steps['svr']; X=np.array([r['features'] for r in rows])\ncoordinates=model.named_steps['scale'].transform(X) if settings['scaled'] else X\nK=coordinates@svr.support_vectors_.T if settings['kernel']=='linear' else np.exp(-settings['gamma']*np.sum((coordinates[:,None,:]-svr.support_vectors_[None,:,:])**2,axis=2))\nreconstructed=K@svr.dual_coef_[0]+svr.intercept_[0]\nprint('Support training indices:',svr.support_)\nprint('Support count:',svr.n_support_,'status:',svr.fit_status_,'iterations:',svr.n_iter_)\nprint('Predictions:',model.predict(X))\nprint('Maximum reconstruction error:',np.max(np.abs(model.predict(X)-reconstructed)))\nif settings['kernel']=='linear': print('Linear weights:',svr.coef_)\n",
+        "tests": "\nimport copy\nassert np.allclose(model.predict(X),reconstructed,atol=1e-7)\nassert svr.fit_status_==0\nassert len(svr.support_)==len(svr.dual_coef_[0])==svr.n_support_[0]\n_changed=copy.deepcopy(rows)\nfor _r in _changed:\n    if _r['split']=='validation': _r['features']=[x+1000 for x in _r['features']];_r['y']+=10000\n_second=fit_training(_changed,settings)\nassert np.allclose(model.predict(X),_second.predict(X),atol=1e-9)\nassert np.array_equal(svr.support_,_second.named_steps['svr'].support_)\nif settings['scaled']:\n    assert np.allclose(model.named_steps['scale'].mean_,np.mean([r['features'] for r in rows if r['split']=='train'],axis=0))\n"
+      },
+      "independent": {
+        "goal": "Implement heating-specific coordinate transformation, epsilon loss and prediction reconstruction on changed scales. Written interpretation is checked separately by self-review.",
+        "starter": "import math\ndef residual(actual, predicted):\n    if not all(math.isfinite(x) for x in [actual,predicted]): raise ValueError('Finite values required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef absolute_error(actual, predicted):\n    raise NotImplementedError(\"Implement this mechanism\")\ndef epsilon_loss(actual, predicted, epsilon):\n    if not math.isfinite(epsilon) or epsilon<0: raise ValueError('Nonnegative finite epsilon required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef aggregate_loss(actual, predicted, epsilon):\n    if not actual or len(actual)!=len(predicted): raise ValueError('Matching nonempty observations required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef linear_predict(features, weights, intercept):\n    if not features or len(features)!=len(weights): raise ValueError('Matching dimensions required')\n    if not all(math.isfinite(x) for x in [*features,*weights,intercept]): raise ValueError('Finite values required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef linear_objective(weights, actual, predicted, C, epsilon):\n    if not math.isfinite(C) or C<=0: raise ValueError('Positive C required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef rbf(a,b,gamma):\n    if not a or len(a)!=len(b) or not math.isfinite(gamma) or gamma<=0: raise ValueError('Valid dimensions and gamma required')\n    if not all(math.isfinite(x) for x in [*a,*b]): raise ValueError('Finite coordinates required')\n    raise NotImplementedError(\"Implement this mechanism\")\ndef reconstruct(query, supports, dual, intercept, gamma):\n    if len(supports)!=len(dual): raise ValueError('One dual coefficient per support required')\n    raise NotImplementedError(\"Implement this mechanism\")\n\ndef heating_coordinates(temperature,occupancy,means,scales):\n    if len(means)!=2 or len(scales)!=2 or any(x<=0 for x in scales): raise ValueError('Two positive training scales required')\n    raise NotImplementedError(\"Changed-case calculation\")\ndef heating_predict(temperature,occupancy,means,scales,supports,dual,intercept,gamma):\n    raise NotImplementedError(\"Changed-case calculation\")\n",
+        "solution": "import math\ndef residual(actual, predicted):\n    if not all(math.isfinite(x) for x in [actual,predicted]): raise ValueError('Finite values required')\n    return actual-predicted\ndef absolute_error(actual, predicted):\n    return abs(residual(actual,predicted))\ndef epsilon_loss(actual, predicted, epsilon):\n    if not math.isfinite(epsilon) or epsilon<0: raise ValueError('Nonnegative finite epsilon required')\n    return max(0,absolute_error(actual,predicted)-epsilon)\ndef aggregate_loss(actual, predicted, epsilon):\n    if not actual or len(actual)!=len(predicted): raise ValueError('Matching nonempty observations required')\n    return sum(epsilon_loss(y,p,epsilon) for y,p in zip(actual,predicted))\ndef linear_predict(features, weights, intercept):\n    if not features or len(features)!=len(weights): raise ValueError('Matching dimensions required')\n    if not all(math.isfinite(x) for x in [*features,*weights,intercept]): raise ValueError('Finite values required')\n    return sum(x*w for x,w in zip(features,weights))+intercept\ndef linear_objective(weights, actual, predicted, C, epsilon):\n    if not math.isfinite(C) or C<=0: raise ValueError('Positive C required')\n    return .5*sum(w*w for w in weights)+C*aggregate_loss(actual,predicted,epsilon)\ndef rbf(a,b,gamma):\n    if not a or len(a)!=len(b) or not math.isfinite(gamma) or gamma<=0: raise ValueError('Valid dimensions and gamma required')\n    if not all(math.isfinite(x) for x in [*a,*b]): raise ValueError('Finite coordinates required')\n    return math.exp(-gamma*sum((x-y)**2 for x,y in zip(a,b)))\ndef reconstruct(query, supports, dual, intercept, gamma):\n    if len(supports)!=len(dual): raise ValueError('One dual coefficient per support required')\n    return intercept+sum(d*rbf(s,query,gamma) for s,d in zip(supports,dual))\n\ndef heating_coordinates(temperature,occupancy,means,scales):\n    if len(means)!=2 or len(scales)!=2 or any(x<=0 for x in scales): raise ValueError('Two positive training scales required')\n    return [(temperature-means[0])/scales[0],(occupancy-means[1])/scales[1]]\ndef heating_predict(temperature,occupancy,means,scales,supports,dual,intercept,gamma):\n    return reconstruct(heating_coordinates(temperature,occupancy,means,scales),supports,dual,intercept,gamma)\n",
+        "tests": "\nimport copy\nassert residual(4,6)==-2 and absolute_error(4,6)==2\nassert epsilon_loss(10,8,1)==1 and epsilon_loss(9,8,1)==0 and epsilon_loss(8.5,8,1)==0\nassert aggregate_loss([10,9,8],[8,8,8],1)==1\nassert linear_predict([2,3],[4,-1],5)==10\nassert linear_objective([2,-1],[10,9],[8,8],3,1)==5.5\nassert abs(rbf([0,0],[1,2],.5)-math.exp(-2.5))<1e-12\nassert abs(reconstruct([1],[[0],[2]],[2,-1],3,.5)-(3+math.exp(-.5)))<1e-12\n_x=[2,3];_old=copy.deepcopy(_x);linear_predict(_x,[4,-1],5);assert _x==_old\nfor _fn in [lambda:epsilon_loss(1,2,-1),lambda:aggregate_loss([],[],1),lambda:aggregate_loss([1],[1,2],1),lambda:linear_predict([1],[1,2],0),lambda:rbf([1],[1,2],1),lambda:rbf([1],[2],0),lambda:reconstruct([1],[[1]],[],0,1),lambda:epsilon_loss(float('nan'),1,1)]:\n    try: _fn();raise AssertionError('Invalid input accepted')\n    except ValueError: pass\n\nassert heating_coordinates(10,200,[5,100],[5,50])==[1,2]\nassert abs(heating_predict(10,200,[5,100],[5,50],[[0,0],[1,2]],[2,-1],20,.5)-(19+2*math.exp(-2.5)))<1e-10\nassert epsilon_loss(23,20,1)==2\ntry: heating_coordinates(1,2,[0,0],[0,1]);raise AssertionError('Zero scale accepted')\nexcept ValueError: pass\n"
+      }
+    }
+  }
+}

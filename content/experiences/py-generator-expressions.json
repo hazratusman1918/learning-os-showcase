@@ -1,0 +1,920 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-generator-expressions",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A generator expression describes a filtered transformation whose values are produced on demand.",
+      "explanation": [
+        "A generator expression describes a filtered transformation whose values are produced on demand."
+      ],
+      "bridge": "Compare a parenthesized generator expression with a list comprehension: both describe values, but the generator delays producing them until iteration.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Generator expression",
+          "A parenthesized expression that creates a lazy iterator."
+        ],
+        [
+          "Filter clause",
+          "An if condition that keeps only matching source values."
+        ],
+        [
+          "Lazy evaluation",
+          "Delay calculating each result until it is requested."
+        ],
+        [
+          "Exhaustion",
+          "An iterator has no remaining values after its source is consumed."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A generator expression filters and transforms source values while producing each result only when requested.",
+    "A lazy expression can avoid building an intermediate list when a program consumes values once. It saves intermediate storage but remains one-shot and still performs work as values are requested."
+  ],
+  "why": "A lazy expression can avoid building an intermediate list when a program consumes values once. It saves intermediate storage but remains one-shot and still performs work as values are requested.",
+  "takeaway": "A generator expression filters and transforms source values while producing each result only when requested.",
+  "objectives": [
+    "generator expressions",
+    "filtering",
+    "lazy transformation",
+    "iterator exhaustion",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The expression checks each source value, skips values failing the if condition and squares matching values. next requests one result at a time.",
+  "vocabulary": [
+    [
+      "Generator expression",
+      "A parenthesized lazy iterator expression."
+    ],
+    [
+      "Filter",
+      "A condition that keeps selected source values."
+    ],
+    [
+      "Transformation",
+      "A calculation applied to selected values."
+    ],
+    [
+      "Exhaustion",
+      "An iterator has no values left."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Parentheses create a list.",
+      "correction": "Parentheses here create a generator; brackets create a list comprehension."
+    },
+    {
+      "belief": "The if clause transforms the value.",
+      "correction": "The expression before for transforms; if filters."
+    },
+    {
+      "belief": "A generator can be traversed repeatedly.",
+      "correction": "It is a one-shot iterator; create another one for another pass."
+    }
+  ],
+  "depth": {
+    "detailed": "A generator expression filters and transforms source values while producing each result only when requested. A lazy expression can avoid building an intermediate list when a program consumes values once. It saves intermediate storage but remains one-shot and still performs work as values are requested.",
+    "technical": "Examples use the bundled Python runtime and local values. The expression checks each source value, skips values failing the if condition and squares matching values. next requests one result at a time. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-generator-expressions.py",
+    "code": "values = [2, 3, 4, 5]\nsquares = (value * value for value in values if value % 2 == 0)\nprint(next(squares))\nprint(next(squares))",
+    "output": "4\n16",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"4\",\"16\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Create source",
+        "syntax": "The list stores four ordered integers.",
+        "state": "All source values are ready.",
+        "returned": "No filtering has run yet.",
+        "misunderstanding": "The source is eager; squares is lazy."
+      },
+      {
+        "title": "Describe pipeline",
+        "syntax": "The expression keeps even values and squares each one.",
+        "state": "squares is a generator object.",
+        "returned": "No square is calculated until requested.",
+        "misunderstanding": "Parentheses do not materialize a list."
+      },
+      {
+        "title": "Request first match",
+        "syntax": "2 passes the even test and is squared.",
+        "state": "Cursor advances beyond 2.",
+        "returned": "Displays 4.",
+        "misunderstanding": "The generator stops when one requested result is ready."
+      },
+      {
+        "title": "Request next match",
+        "syntax": "3 is skipped; 4 passes and is squared.",
+        "state": "Cursor continues after prior result.",
+        "returned": "Displays 16.",
+        "misunderstanding": "next resumes the existing iterator."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A generator expression filters and transforms source values while producing each result only when requested.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Create source",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "values = [2, 3, 4, 5]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source iterable",
+              "lines": [
+                "2,3,4,5"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Filter condition",
+              "lines": [
+                "Store values"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transformation",
+              "lines": [
+                "All source values are ready."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Requested value",
+              "lines": [
+                "Source ready"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supplies values to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps matching items",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calculates each result when asked",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "values = [2, 3, 4, 5]",
+            "syntax": "The list stores four ordered integers.",
+            "state": "All source values are ready.",
+            "returned": "No filtering has run yet.",
+            "misunderstanding": "The source is eager; squares is lazy."
+          }
+        },
+        {
+          "description": "Describe pipeline",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "squares = (value * value for value in",
+                "values if value % 2 == 0)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source iterable",
+              "lines": [
+                "values"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Filter condition",
+              "lines": [
+                "Filter then transform"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transformation",
+              "lines": [
+                "squares is a generator object."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Requested value",
+              "lines": [
+                "Lazy iterator"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supplies values to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps matching items",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calculates each result when asked",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "squares = (value * value for value in values if value % 2 == 0)",
+            "syntax": "The expression keeps even values and squares each one.",
+            "state": "squares is a generator object.",
+            "returned": "No square is calculated until requested.",
+            "misunderstanding": "Parentheses do not materialize a list."
+          }
+        },
+        {
+          "description": "Request first match",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "print(next(squares))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source iterable",
+              "lines": [
+                "source 2"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Filter condition",
+              "lines": [
+                "Filter and square"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transformation",
+              "lines": [
+                "Cursor advances beyond 2."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Requested value",
+              "lines": [
+                "4"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supplies values to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps matching items",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calculates each result when asked",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(next(squares))",
+            "syntax": "2 passes the even test and is squared.",
+            "state": "Cursor advances beyond 2.",
+            "returned": "Displays 4.",
+            "misunderstanding": "The generator stops when one requested result is ready."
+          }
+        },
+        {
+          "description": "Request next match",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "print(next(squares))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source iterable",
+              "lines": [
+                "source 3 then 4"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Filter condition",
+              "lines": [
+                "Skip then square"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Lazy transformation",
+              "lines": [
+                "Cursor continues after prior result."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Requested value",
+              "lines": [
+                "16"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "supplies values to",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps matching items",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calculates each result when asked",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(next(squares))",
+            "syntax": "3 is skipped; 4 passes and is squared.",
+            "state": "Cursor continues after prior result.",
+            "returned": "Displays 16.",
+            "misunderstanding": "next resumes the existing iterator."
+          }
+        }
+      ]
+    },
+    "question": "How many source values are consumed to produce two squares?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "values = [1, 2, 3, 4]\ndoubles = (value * 2 for value in values if value > 2)\nprint(next(doubles))",
+    "output": "6",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"6\"], 'Check the output values and order.'",
+    "prompt": "Which matching source value is transformed first?",
+    "options": [
+      "2",
+      "4",
+      "6"
+    ],
+    "correct": 2,
+    "feedback": [
+      "2 fails the condition.",
+      "3 is the matching source value, and its transformed result is 6.",
+      "Correct. The first source value greater than two is 3; doubled it is 6."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Lazily create labels for scores at or above a threshold.",
+    "filename": "py-generator-expressions.py",
+    "known": [
+      "A generator expression creates an iterator.",
+      "An if clause filters.",
+      "list consumes an iterator."
+    ],
+    "before": [
+      "Put the output expression before for.",
+      "Put the condition after the source.",
+      "Remember consumption advances the iterator."
+    ],
+    "plan": [
+      "Create scores.",
+      "Build a generator expression filtering scores >= 70.",
+      "Format each selected value.",
+      "Consume it with list."
+    ],
+    "starter": "scores = [55, 72, 91, 68]\n# TODO: lazily create pass labels for scores >= 70\nlabels = None\nprint(list(labels))",
+    "solution": "scores = [55, 72, 91, 68]\nlabels = (f\"pass:{score}\" for score in scores if score >= 70)\nprint(list(labels))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"['pass:72', 'pass:91']\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"['pass:72', 'pass:91']\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Transform",
+        "text": "Build a label from each selected score."
+      },
+      {
+        "title": "Filter",
+        "text": "Keep values at least 70."
+      },
+      {
+        "title": "Lazy form",
+        "text": "Use parentheses around expression for item in source if condition."
+      },
+      {
+        "title": "Small example",
+        "code": "labels = (score * 2 for score in scores if score >= 70)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Materialize the labels with list(labels)."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write labels(records) for (name, value) pairs. Return an iterator of \"name=value\" strings where value is at least 10. Pull only through the next qualifying record, preserving order.",
+    "filename": "independent-py-generator-expressions.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "generator expressions",
+      "filtering",
+      "lazy transformation"
+    ],
+    "plan": [
+      "generator expressions",
+      "filtering",
+      "lazy transformation",
+      "iterator exhaustion"
+    ],
+    "starter": "def labels(records):\n    # TODO\n    pass\nprint(list(labels([('A',12), ('B',7), ('C',15)])))",
+    "solution": "def labels(records):\n    return (f\"{name}={value}\" for name, value in records if value >= 10)\nprint(list(labels([('A',12), ('B',7), ('C',15)])))",
+    "tests": "assert callable(globals().get('labels')), 'Define labels before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [('z', 9), ('w', 10), ('d', -1), ('w', 13)]:\n        _seen.append(_item)\n        yield _item\n_stream = labels(_feed())\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == 'w=10' and len(_seen) == 2, 'Read only through the first requested match.'\nassert list(islice(_stream, 3)) == ['w=13'], 'Preserve the remaining order.'\nassert next(labels([('x',1)]),'end') == 'end' and next(labels([]),'end') == 'end'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('labels')), 'Define labels before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [('z', 9), ('w', 10), ('d', -1), ('w', 13)]:\n        _seen.append(_item)\n        yield _item\n_stream = labels(_feed())\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == 'w=10' and len(_seen) == 2, 'Read only through the first requested match.'\nassert list(islice(_stream, 3)) == ['w=13'], 'Preserve the remaining order.'\nassert next(labels([('x',1)]),'end') == 'end' and next(labels([]),'end') == 'end'",
+        "meaning": "Write labels(records) for (name, value) pairs. Return an iterator of \"name=value\" strings where value is at least 10. Pull only through the next qualifying record, preserving order."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Unpack",
+        "text": "Each record contains a name and value."
+      },
+      {
+        "title": "Filter",
+        "text": "Keep records with values at least ten."
+      },
+      {
+        "title": "Format",
+        "text": "Build text before the for clause."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Sketch two columns for (A, 9) and (B, 10). Mark qualifying pairs first. Which names and values need formatting at all?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Leave list conversion to the caller."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare lazy and eager forms",
+      "question": "Compare the types of the parenthesized generator and bracketed list comprehension.",
+      "code": "values = [2, 3, 4]\nlazy = (value * 2 for value in values)\neager = [value * 2 for value in values]\nprint(type(lazy).__name__)\nprint(type(eager).__name__)",
+      "output": "generator\nlist",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"generator\",\"list\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "values = [1, 2, 3]\nsquares = (value * value for value in values)\nprint(squares[0])",
+    "starter": "values = [1, 2, 3]\nsquares = (value * value for value in values)\nprint(squares[0])",
+    "observedOutput": "TypeError: generator object is not subscriptable",
+    "prompt": "Read the iterator by consuming values instead of indexing it. Print only the first square. Keep the generator named squares. Keep values and leave the rest of squares available for a later call.",
+    "explanation": "A generator expression creates an iterator, not a list. Use next for one result or list when you need to materialize every result.",
+    "tests": "assert __learning_stdout__.strip() == '1' and list(squares) in ([4,9], [])\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='values')\n    stmt.value=ast.parse('[-3,0,5]',mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert lines==['9'] and type(g['squares']) is types.GeneratorType and list(g['squares'])==[0,25], 'Keep the same behavior after changing values.'\n_variant()"
+  },
+  "reflection": "Which part filters, which part transforms, and when does a generator expression calculate a result?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "In (convert(x) for x in records if valid(x)), how many calls to convert does a rejected item cause?",
+    "options": [
+      "One before the filter",
+      "Zero",
+      "Two, once per clause"
+    ],
+    "correct": 1,
+    "explanation": "For each source item the filter runs first. Only a passing item reaches convert."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Generator Expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#generator-expressions"
+    },
+    {
+      "title": "Python Tutorial: List Comprehensions",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Which part filters, which part transforms, and when does a generator expression calculate a result?",
+    "reference": "The expression checks each source value, skips values failing the if condition and squares matching values. next requests one result at a time. A generator expression filters and transforms source values while producing each result only when requested.",
+    "transfer": {
+      "goal": "Define overdue(entries) over (name, days) pairs. Return a lazy iterator of names in uppercase for strictly positive days. Read only through the next qualifying entry.",
+      "tests": "assert callable(globals().get('overdue')), 'Define overdue before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [('top', 0), ('May', 2), ('No', -2), ('fox', 1)]:\n        _seen.append(_item)\n        yield _item\n_stream = overdue(_feed())\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == 'MAY' and len(_seen) == 2, 'Read only through the first requested match.'\nassert list(islice(_stream, 3)) == ['FOX'], 'Preserve the remaining order.'\nassert next(overdue([]),'end') == 'end'"
+    }
+  }
+}

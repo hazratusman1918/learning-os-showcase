@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-matplotlib",
+  "simple": [
+    "How can we draw three hourly counts with readable labels?",
+    "At hours 0, 1 and 2, we observed 2, 5 and 4 orders. We need a picture that shows the rise and then the small fall."
+  ],
+  "why": "Names and units make a plotted line understandable to someone who has not read your code.",
+  "takeaway": "Build a labeled picture, then check it against its values.",
+  "objectives": [
+    "Build an explicit labeled Axes with a line and legend; return ax.",
+    "Add a labeled horizontal target of 4 without replacing the observed series."
+  ],
+  "mentalModel": "Hours run along the bottom and orders up the side. Dots locate the three observations; the line follows their time order.",
+  "vocabulary": [
+    [
+      "Contract",
+      "Inputs, outputs and failure behavior promised by a component."
+    ],
+    [
+      "Evidence",
+      "An observation that distinguishes competing explanations."
+    ],
+    [
+      "Boundary",
+      "A condition where an assumption stops holding."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Every artist is an independent dataset.",
+      "correction": "Observed data and a reference line are two different plotted artists."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "Explicit ax methods make multi-panel plots predictable and avoid accidental edits to the current axes. A line without quantity labels or legend does not communicate its contract.",
+    "technical": "This app uses the noninteractive Agg backend and displays locally generated PNG figures after Run/Check. Open figures are captured; plt.show is unnecessary. Axes methods and artist values are behaviorally checked. The editor is not a GUI plotting IDE."
+  },
+  "worked": {
+    "filename": "vr-matplotlib.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [2,5,4]\nfig, ax = plt.subplots()\nax.plot(range(len(data)),data,marker='o',label='Demand')\nax.set(xlabel='Hour',ylabel='Orders',title='Observed demand')\nax.legend()\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert list(ax.lines[0].get_ydata())==[2,5,4]\nassert ax.get_legend() is not None",
+    "steps": [
+      {
+        "title": "Line 1: import matplotlib.pyplot as plt",
+        "syntax": "import matplotlib.pyplot as plt",
+        "state": "Trace this statement in order; function bodies run only when called. fig is the canvas; ax is a coordinate system; artists are data marks and annotations.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Every artist is an independent dataset."
+      },
+      {
+        "title": "Define the observations",
+        "syntax": "A local deterministic dataset is assigned to data.",
+        "state": "data = [2,5,4]",
+        "returned": "The literal becomes an input value.",
+        "misunderstanding": "These are synthetic teaching data, not a population estimate."
+      },
+      {
+        "title": "Line 2: fig, ax = plt.subplots()",
+        "syntax": "fig, ax = plt.subplots()",
+        "state": "Trace this statement in order; function bodies run only when called. fig is the canvas; ax is a coordinate system; artists are data marks and annotations.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Every artist is an independent dataset."
+      },
+      {
+        "title": "Line 3: ax.plot(range(len(data)),data,marker='o',lab",
+        "syntax": "ax.plot(range(len(data)),data,marker='o',label='Demand')",
+        "state": "Trace this statement in order; function bodies run only when called. fig is the canvas; ax is a coordinate system; artists are data marks and annotations.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Every artist is an independent dataset."
+      },
+      {
+        "title": "Line 4: ax.set(xlabel='Hour',ylabel='Orders',title='",
+        "syntax": "ax.set(xlabel='Hour',ylabel='Orders',title='Observed demand')",
+        "state": "Trace this statement in order; function bodies run only when called. fig is the canvas; ax is a coordinate system; artists are data marks and annotations.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Every artist is an independent dataset."
+      },
+      {
+        "title": "Line 5: ax.legend()",
+        "syntax": "ax.legend()",
+        "state": "Trace this statement in order; function bodies run only when called. fig is the canvas; ax is a coordinate system; artists are data marks and annotations.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Every artist is an independent dataset."
+      },
+      {
+        "title": "Line 6: print(\"figure ready\")",
+        "syntax": "print(\"figure ready\")",
+        "state": "Trace this statement in order; function bodies run only when called. fig is the canvas; ax is a coordinate system; artists are data marks and annotations.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Every artist is an independent dataset."
+      }
+    ],
+    "notice": [
+      "The highest count is 5 at hour 1. The legend names the line Demand. Labels make the same three values understandable to someone who did not see the code.",
+      "The line does not measure between hours or predict future orders. “figure ready” only says the program reached its last line."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "line",
+      "title": "Hourly demand",
+      "xLabel": "Hour",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Demand",
+          "points": [
+            {
+              "x": 0,
+              "y": 2
+            },
+            {
+              "x": 1,
+              "y": 5
+            },
+            {
+              "x": 2,
+              "y": 4
+            }
+          ]
+        }
+      ],
+      "caption": "The completed worked figure uses exactly [2,5,4] at hours 0, 1 and 2. Markers identify the observations; the line follows their order.",
+      "xTicks": [
+        0,
+        1,
+        2
+      ],
+      "yDomain": [
+        1,
+        6
+      ],
+      "yTicks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Where should the highest point be, and which labels would a reader need to interpret it?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(len([[2,5,4],[4,4]]))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "2",
+    "options": [
+      "Observed data and a reference line are two different plotted artists.",
+      "Every artist is an independent dataset."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Observed data and a reference line are two different plotted artists.",
+      "Revisit the state: Observed data and a reference line are two different plotted artists."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Build an explicit labeled Axes with a line and legend; return ax.",
+    "known": [
+      "Keep observations in their original pairs or groups.",
+      "You can define a function and return its result; here the result is a labeled plotting area."
+    ],
+    "before": [
+      "Build an explicit labeled Axes with a line and legend; return ax.",
+      "First name the values, the visual property carrying them, and a conclusion the chart must not imply."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,marker='o',label='Demand')\n    ax.set(xlabel='Hour',ylabel='Orders',title='Observed demand')\n    ax.legend()\n    return ax",
+    "tests": "ax=make_plot([2,5,4])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.lines[0].get_ydata())==[2,5,4]\nassert ax.get_legend() is not None",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.lines[0].get_ydata())==[2,5,4]",
+        "meaning": "Checks the promised observable behavior: list(ax.lines[0].get_ydata())==[2,5,4]"
+      },
+      {
+        "code": "assert ax.get_legend() is not None",
+        "meaning": "Checks the promised observable behavior: ax.get_legend() is not None"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Build an explicit labeled Axes with a line and legend; return ax."
+      },
+      {
+        "title": "Direction",
+        "text": "Create fig, ax with plt.subplots(). Use data coordinates for the requested marks. Label the quantities and units; return ax."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create fig, ax with plt.subplots().\nUse data coordinates for the requested marks.\nLabel the quantities and units; return ax."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Add a labeled horizontal target of 4 without replacing the observed series.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Add a labeled horizontal target of 4 without replacing the observed series.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,label='Observed')\n    ax.axhline(4,label='Target',linestyle='--')\n    ax.set(xlabel='Hour',ylabel='Orders',title='Demand vs target')\n    ax.legend()\n    return ax",
+    "tests": "ax=make_plot([2,5,4])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.lines)==2\nassert list(ax.lines[1].get_ydata())==[4,4]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.lines)==2",
+        "meaning": "Checks the promised observable behavior: len(ax.lines)==2"
+      },
+      {
+        "code": "assert list(ax.lines[1].get_ydata())==[4,4]",
+        "meaning": "Checks the promised observable behavior: list(ax.lines[1].get_ydata())==[4,4]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Add a labeled horizontal target of 4 without replacing the observed series."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,label='Observed')"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Change the final value from 4 to 7. Predict which point moves and whether the peak changes. Run, then distinguish editing data from editing a title. Original checks still expect [2,5,4].",
+      "code": "import matplotlib.pyplot as plt\ndata = [2,5,4]\nfig, ax = plt.subplots()\nax.plot(range(len(data)),data,marker='o',label='Demand')\nax.set(xlabel='Hour',ylabel='Orders',title='Observed demand')\nax.legend()\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert list(ax.lines[0].get_ydata())==[2,5,4]\nassert ax.get_legend() is not None"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.plot(data)\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.plot(data)\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. A line without quantity labels or legend does not communicate its contract.",
+    "explanation": "A line without quantity labels or legend does not communicate its contract.",
+    "tests": "ax=make_plot([2,5,4])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.lines[0].get_ydata())==[2,5,4]\nassert ax.get_legend() is not None"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "A Figure contains Axes; use the Axes object to control marks, labels and scales.",
+    "Give a counterexample to: Every artist is an independent dataset.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Observed data and a reference line are two different plotted artists.",
+      "Every artist is an independent dataset."
+    ],
+    "correct": 0,
+    "explanation": "Observed data and a reference line are two different plotted artists."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Add a labeled horizontal target of 4 without replacing the observed series.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,label='Observed')\n    ax.axhline(4,label='Target',linestyle='--')\n    ax.set(xlabel='Hour',ylabel='Orders',title='Demand vs target')\n    ax.legend()\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Matplotlib foundations",
+  "track": "visual",
+  "visualReading": {
+    "question": "How can we draw three hourly counts with readable labels?",
+    "data": "At hours 0, 1 and 2, we observed 2, 5 and 4 orders. We need a picture that shows the rise and then the small fall.",
+    "bridge": "You already know lists and method calls. Now the calls will add marks and labels to a picture instead of changing a table.",
+    "meaning": "Hours run along the bottom and orders up the side. Dots locate the three observations; the line follows their time order.",
+    "terminology": "Matplotlib is the plotting library. fig is the whole canvas (Figure); ax is a plotting area (Axes) inside it. ax.plot adds this line; ax.set adds the labels.",
+    "observe": "The highest count is 5 at hour 1. The legend names the line Demand. Labels make the same three values understandable to someone who did not see the code.",
+    "limit": "The line does not measure between hours or predict future orders. “figure ready” only says the program reached its last line.",
+    "predict": "Where should the highest point be, and which labels would a reader need to interpret it?"
+  }
+}

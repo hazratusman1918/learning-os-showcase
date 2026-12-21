@@ -1,0 +1,1250 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-api",
+  "simple": [
+    "An API is an agreed way for software components to communicate. In a web API, the response status and response data answer different questions. Understand both before extracting a number from a response body.",
+    "A successful status is only the first layer. The body might be invalid JSON, contain a different top-level type, omit a required field or include an invalid amount. Keep protocol status, parsing and application validation separate so an error can be explained at the right layer.",
+    "The worked example starts with authored JSON text and demonstrates decoding one field. It does not make an HTTP request or validate a complete API response. body is a Python string containing JSON syntax; record becomes a Python dictionary only after json.loads runs."
+  ],
+  "why": "A successful request can contain missing fields or invalid values.",
+  "takeaway": "Check status, decode text, then validate structure and values.",
+  "objectives": [
+    "Explain api (application programming interface), client and server, http, request, method and endpoint before using them.",
+    "Implement amounts(status, body): require 200, decode JSON object with items list, return amount values; reject nonnumeric or negative amounts. Offline response fixture only.",
+    "Implement retry_delay(status, attempt): exponential 2**attempt capped at 60 for 429 or 503; return None for other status codes, reject negative attempts."
+  ],
+  "mentalModel": "JSON is a text format for that data. Parsing turns it into Python values; checking those values is a separate step. A successful response status does not prove that every amount is valid.",
+  "vocabulary": [
+    [
+      "API (application programming interface)",
+      "A contract for interacting with software: what requests or calls it accepts and what responses it promises. Not every API uses the web."
+    ],
+    [
+      "Client and server",
+      "A client requests an operation or resource. A server receives a request and supplies a response. These are roles, not necessarily separate physical computers."
+    ],
+    [
+      "HTTP",
+      "A protocol describing web requests and responses, including methods, status codes, headers and bodies."
+    ],
+    [
+      "Request, method and endpoint",
+      "A request asks for an operation. A method describes its kind, such as GET for retrieval. An endpoint is the address at which the operation is offered."
+    ],
+    [
+      "Response status",
+      "A numeric result category sent with an HTTP response. 200 commonly indicates success; it does not prove the body matches the application’s data contract."
+    ],
+    [
+      "Header and body",
+      "Headers carry metadata such as content type. The body carries response content. Its bytes must be interpreted according to an agreed format."
+    ],
+    [
+      "JSON",
+      "A text data format containing objects, arrays, strings, numbers, booleans and null. JSON is data, not executable Python."
+    ],
+    [
+      "Deserialization (decoding JSON)",
+      "Turning JSON text into language values. Python json.loads produces dictionaries, lists and other corresponding values."
+    ],
+    [
+      "Schema",
+      "A description of expected data structure and types, such as an object with an items list containing numeric amount fields."
+    ],
+    [
+      "Fixture",
+      "Controlled sample input used for teaching or tests. The status and body in this lesson are offline fixtures, not live network responses."
+    ],
+    [
+      "Retry and backoff",
+      "A retry repeats an operation after failure. Backoff increases the wait between attempts, reducing repeated pressure on a struggling service."
+    ],
+    [
+      "429, 503 and idempotency",
+      "429 indicates too many requests; 503 indicates temporary service unavailability. Idempotency means repeating an operation has the same intended effect as doing it once; it matters when deciding whether a real request is safe to retry."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "JSON null is a missing HTTP response.",
+      "correction": "JSON null maps to None, not the string null."
+    },
+    {
+      "belief": "Does status 200 prove every amount is usable?",
+      "correction": "No. It describes HTTP success. Parsing, required structure and domain values still need checking."
+    }
+  ],
+  "depth": {
+    "detailed": "The implementation accepts a status and body fixture. After requiring status 200, decode the body, inspect items and extract amounts. Values must be numeric and nonnegative. Booleans need an explicit rejection because bool is a subclass of int in Python; True is not a meaningful sales amount here. Malformed JSON raises a decoding error. Missing fields or wrong container shapes also fail, but the supplied exercise does not promise a uniform custom error message for every possible malformed structure. Do not describe these limited checks as a complete production schema validator or as a guarantee of finite numeric values.",
+    "technical": "The advanced task returns a delay for statuses 429 or 503. Starting at attempt zero, 2**attempt gives 1, 2, 4, 8 and so on; min caps it at 60. Other statuses return None to indicate that this policy does not request a retry. Negative attempts are invalid. A real retry policy also needs a retry limit, consideration of server guidance, request side effects and often random variation in waits. This function only computes one delay under an explicit policy. It neither sleeps nor sends a request, and its output must not be confused with confirmation that a retry is safe."
+  },
+  "worked": {
+    "filename": "dev-api.py",
+    "code": "import json\nbody='{\"count\":3}'\nrecord=json.loads(body)\nprint(record['count'])",
+    "output": "3",
+    "tests": "assert record[\"count\"]==3",
+    "steps": [
+      {
+        "title": "Import the data decoder",
+        "syntax": "import binds the standard-library json module.",
+        "state": "json is available; no request is sent.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. It parses JSON data. This is fundamentally different from exec."
+      },
+      {
+        "title": "Store JSON text",
+        "syntax": "The outer quotes create a Python string containing a JSON object representation.",
+        "state": "body is text, not yet a dictionary.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. It parses JSON data. This is fundamentally different from exec."
+      },
+      {
+        "title": "Decode into Python values",
+        "syntax": "json.loads parses body and assignment binds the resulting dictionary to record.",
+        "state": "record maps count to the integer 3. body remains the original text.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. It parses JSON data. This is fundamentally different from exec."
+      },
+      {
+        "title": "Read the decoded field",
+        "syntax": "Look up the count key and display its value.",
+        "state": "The screen shows 3. Decoding and dictionary lookup are distinct steps.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 3. Decoding and dictionary lookup are distinct steps.",
+        "misunderstanding": "No. It describes HTTP success. Parsing, required structure and domain values still need checking."
+      }
+    ],
+    "notice": [
+      "An HTTP response has status and body; JSON parsing and domain validation are separate steps.",
+      "Offline fixture: status → decode → validate schema → domain result. No live requests or credentials.",
+      "Iterating an object returns keys, not item amounts. Check status first and then validate domain values."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "JSON text → Python structure",
+      "caption": "Quotes around the complete body mean text. After decoding, count is a dictionary key and 3 is an integer. Decoding and validation are different operations.",
+      "frames": [
+        {
+          "description": "After line 1: Load the JSON decoder",
+          "nodes": [
+            {
+              "id": "text",
+              "label": "Body: str",
+              "lines": [
+                "not assigned yet"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "dict",
+              "label": "record: dict",
+              "lines": [
+                "not decoded yet"
+              ],
+              "x": 195,
+              "y": 160,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "value",
+              "label": "Lookup count",
+              "lines": [
+                "not read yet"
+              ],
+              "x": 195,
+              "y": 310,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "text",
+              "to": "dict",
+              "label": "json.loads",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  160
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 131,
+              "dashed": false
+            },
+            {
+              "from": "dict",
+              "to": "value",
+              "label": "record[\"count\"]",
+              "points": [
+                [
+                  320,
+                  245
+                ],
+                [
+                  320,
+                  310
+                ]
+              ],
+              "labelX": 430,
+              "labelY": 281,
+              "dashed": false
+            }
+          ],
+          "height": 410
+        },
+        {
+          "description": "After line 2: Store the response body",
+          "nodes": [
+            {
+              "id": "text",
+              "label": "Body: str",
+              "lines": [
+                "'{\"count\":3}'"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "dict",
+              "label": "record: dict",
+              "lines": [
+                "not decoded yet"
+              ],
+              "x": 195,
+              "y": 160,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "value",
+              "label": "Lookup count",
+              "lines": [
+                "not read yet"
+              ],
+              "x": 195,
+              "y": 310,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "text",
+              "to": "dict",
+              "label": "json.loads",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  160
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 131,
+              "dashed": false
+            },
+            {
+              "from": "dict",
+              "to": "value",
+              "label": "record[\"count\"]",
+              "points": [
+                [
+                  320,
+                  245
+                ],
+                [
+                  320,
+                  310
+                ]
+              ],
+              "labelX": 430,
+              "labelY": 281,
+              "dashed": false
+            }
+          ],
+          "height": 410
+        },
+        {
+          "description": "After line 3: Decode the structure",
+          "nodes": [
+            {
+              "id": "text",
+              "label": "Body: str",
+              "lines": [
+                "'{\"count\":3}'"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "dict",
+              "label": "record: dict",
+              "lines": [
+                "count → 3 (int)"
+              ],
+              "x": 195,
+              "y": 160,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "value",
+              "label": "Lookup count",
+              "lines": [
+                "not read yet"
+              ],
+              "x": 195,
+              "y": 310,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "text",
+              "to": "dict",
+              "label": "json.loads",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  160
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 131,
+              "dashed": false
+            },
+            {
+              "from": "dict",
+              "to": "value",
+              "label": "record[\"count\"]",
+              "points": [
+                [
+                  320,
+                  245
+                ],
+                [
+                  320,
+                  310
+                ]
+              ],
+              "labelX": 430,
+              "labelY": 281,
+              "dashed": false
+            }
+          ],
+          "height": 410
+        },
+        {
+          "description": "After line 4: Read a domain value",
+          "nodes": [
+            {
+              "id": "text",
+              "label": "Body: str",
+              "lines": [
+                "'{\"count\":3}'"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "file",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "dict",
+              "label": "record: dict",
+              "lines": [
+                "count → 3 (int)"
+              ],
+              "x": 195,
+              "y": 160,
+              "kind": "table",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "value",
+              "label": "Lookup count",
+              "lines": [
+                "3 → printed output"
+              ],
+              "x": 195,
+              "y": 310,
+              "kind": "state",
+              "w": 250,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "text",
+              "to": "dict",
+              "label": "json.loads",
+              "points": [
+                [
+                  320,
+                  95
+                ],
+                [
+                  320,
+                  160
+                ]
+              ],
+              "labelX": 405,
+              "labelY": 131,
+              "dashed": false
+            },
+            {
+              "from": "dict",
+              "to": "value",
+              "label": "record[\"count\"]",
+              "points": [
+                [
+                  320,
+                  245
+                ],
+                [
+                  320,
+                  310
+                ]
+              ],
+              "labelX": 430,
+              "labelY": 281,
+              "dashed": false
+            }
+          ],
+          "height": 410
+        }
+      ]
+    },
+    "question": "When does text become a Python dictionary?",
+    "predict": "Before json.loads, can body[\"count\"] work? After decoding, is the count a string or a number?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import json\nprint(type(json.loads('null')).__name__)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "NoneType",
+    "options": [
+      "JSON null maps to None, not the string null.",
+      "JSON null is a missing HTTP response."
+    ],
+    "correct": 0,
+    "feedback": [
+      "JSON null maps to None, not the string null.",
+      "Revisit the state: JSON null maps to None, not the string null."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement amounts(status, body): require 200, decode JSON object with items list, return amount values; reject nonnumeric or negative amounts. Offline response fixture only.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "json.loads(body): Parse a string containing JSON. loads means load from a string; it does not fetch a URL.",
+      "'{\"count\":3}': The outer single quotes delimit the Python string; the inner double quotes belong to JSON’s object-key syntax.",
+      "record['count']: Read count from the parsed Python dictionary. This returns the number 3 rather than the text of the JSON document.",
+      "isinstance(v, bool), isinstance(v, (int, float)): Check a value against a single type or a tuple of allowed types. Reject booleans before accepting numeric types.",
+      "min(60, 2**attempt): ** means exponentiation. min chooses the smaller value to cap the wait at 60."
+    ],
+    "before": [
+      "Implement amounts(status, body): require 200, decode JSON object with items list, return amount values; reject nonnumeric or negative amounts. Offline response fixture only.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def amounts(status,body):\n    pass",
+    "solution": "import json\ndef amounts(status,body):\n    if status!=200: raise ValueError('HTTP status')\n    record=json.loads(body)\n    values=[r['amount'] for r in record['items']]\n    if any(isinstance(v,bool) or not isinstance(v,(int,float)) or v<0 for v in values): raise ValueError('invalid amount')\n    return values",
+    "tests": "assert amounts(200,'{\"items\":[{\"amount\":2}]}')==[2]\nassert amounts(200,'{\"items\":[]}')==[]\nfor status,body in [(404,'{}'),(200,'{\"items\":[{\"amount\":-1}]}')]:\n    try: amounts(status,body)\n    except ValueError: pass\n    else: raise AssertionError('invalid response')",
+    "checks": [
+      {
+        "code": "assert amounts(200,'{\"items\":[{\"amount\":2}]}')==[2]",
+        "meaning": "Checks the promised observable behavior: amounts(200,'{\"items\":[{\"amount\":2}]}')==[2]"
+      },
+      {
+        "code": "assert amounts(200,'{\"items\":[]}')==[]",
+        "meaning": "Checks the promised observable behavior: amounts(200,'{\"items\":[]}')==[]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "Try status=200 and body containing {\"items\":[{\"amount\":2}]}; the result should be [2]. Then try a failing status with that same body."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Reject the status before decoding. Require an object with an items list, then inspect each item and amount; reject nonnumeric, boolean or negative amounts."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "check status\ndecode JSON\ncheck object and items list\nvalidate each amount\nreturn amounts"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import json\ndef amounts(status,body):\n    if status!=200: raise ValueError('HTTP status')"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement retry_delay(status, attempt): exponential 2**attempt capped at 60 for 429 or 503; return None for other status codes, reject negative attempts.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement retry_delay(status, attempt): exponential 2**attempt capped at 60 for 429 or 503; return None for other status codes, reject negative attempts.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def retry_delay(status,attempt):\n    pass",
+    "solution": "def retry_delay(status,attempt):\n    if attempt<0: raise ValueError('negative attempt')\n    return min(60,2**attempt) if status in (429,503) else None",
+    "tests": "assert retry_delay(429,3)==8\nassert retry_delay(503,9)==60\nassert retry_delay(400,2) is None\nassert retry_delay(200,0) is None",
+    "checks": [
+      {
+        "code": "assert retry_delay(429,3)==8",
+        "meaning": "Checks the promised observable behavior: retry_delay(429,3)==8"
+      },
+      {
+        "code": "assert retry_delay(503,9)==60",
+        "meaning": "Checks the promised observable behavior: retry_delay(503,9)==60"
+      },
+      {
+        "code": "assert retry_delay(400,2) is None",
+        "meaning": "Checks the promised observable behavior: retry_delay(400,2) is None"
+      },
+      {
+        "code": "assert retry_delay(200,0) is None",
+        "meaning": "Checks the promised observable behavior: retry_delay(200,0) is None"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement retry_delay(status, attempt): exponential 2**attempt capped at 60 for 429 or 503; return None for other status codes, reject negative attempts."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def retry_delay(status,attempt):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "import json\nbody='{\"count\":3}'\nrecord=json.loads(body)\nprint(record['count'])",
+      "tests": "assert record[\"count\"]==3"
+    }
+  ],
+  "debug": {
+    "code": "import json\ndef amounts(status,body):\n    return list(json.loads(body))",
+    "starter": "import json\ndef amounts(status,body):\n    return list(json.loads(body))",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Iterating an object returns keys, not item amounts. Check status first and then validate domain values.",
+    "explanation": "Iterating an object returns keys, not item amounts. Check status first and then validate domain values.",
+    "tests": "assert amounts(200,'{\"items\":[{\"amount\":2}]}')==[2]\nassert amounts(200,'{\"items\":[]}')==[]\nfor status,body in [(404,'{}'),(200,'{\"items\":[{\"amount\":-1}]}')]:\n    try: amounts(status,body)\n    except ValueError: pass\n    else: raise AssertionError('invalid response')"
+  },
+  "reflection": "Explain http, apis & json to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "An HTTP response has status and body; JSON parsing and domain validation are separate steps.",
+    "Give a counterexample to: JSON null is a missing HTTP response.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "JSON null maps to None, not the string null.",
+      "JSON null is a missing HTTP response."
+    ],
+    "correct": 0,
+    "explanation": "JSON null maps to None, not the string null."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement retry_delay(status, attempt): exponential 2**attempt capped at 60 for 429 or 503; return None for other status codes, reject negative attempts.",
+    "reference": "def retry_delay(status,attempt):\n    if attempt<0: raise ValueError('negative attempt')\n    return min(60,2**attempt) if status in (429,503) else None"
+  },
+  "sources": [
+    "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+    "https://docs.python.org/3.12/library/json.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "extensions": [
+    {
+      "title": "Where the body comes from",
+      "explanation": "This offline fixture stands in for one HTTP response. Check status first, decode second, inspect the structure third, and validate amounts last. A response containing valid JSON such as {\"error\":\"unavailable\"} still does not have the items your calculation requires.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Request and response sequence",
+        "caption": "The worked example isolates decoding. The implementation task takes status and body as arguments rather than contacting a real server.",
+        "frames": [
+          {
+            "description": "Saved HTTP exchange, read from top to bottom",
+            "nodes": [
+              {
+                "id": "client",
+                "label": "Client",
+                "lines": [
+                  "asks for /items"
+                ],
+                "x": 20,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "server",
+                "label": "Server",
+                "lines": [
+                  "prepares response"
+                ],
+                "x": 390,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "received",
+                "label": "Client receives",
+                "lines": [
+                  "status: 200",
+                  "body: JSON text"
+                ],
+                "x": 20,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "sent",
+                "label": "Response",
+                "lines": [
+                  "status + body"
+                ],
+                "x": 390,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "client",
+                "to": "server",
+                "label": "1. request GET /items",
+                "points": [
+                  [
+                    250,
+                    52
+                  ],
+                  [
+                    390,
+                    52
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 30,
+                "dashed": false
+              },
+              {
+                "from": "server",
+                "to": "sent",
+                "label": "2. construct",
+                "points": [
+                  [
+                    505,
+                    95
+                  ],
+                  [
+                    505,
+                    200
+                  ]
+                ],
+                "labelX": 505,
+                "labelY": 155,
+                "dashed": false
+              },
+              {
+                "from": "sent",
+                "to": "received",
+                "label": "3. response",
+                "points": [
+                  [
+                    390,
+                    255
+                  ],
+                  [
+                    250,
+                    255
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 237,
+                "dashed": false
+              }
+            ],
+            "height": 325
+          },
+          {
+            "description": "Saved HTTP exchange, read from top to bottom",
+            "nodes": [
+              {
+                "id": "client",
+                "label": "Client",
+                "lines": [
+                  "asks for /items"
+                ],
+                "x": 20,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "server",
+                "label": "Server",
+                "lines": [
+                  "prepares response"
+                ],
+                "x": 390,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "received",
+                "label": "Client receives",
+                "lines": [
+                  "status: 200",
+                  "body: JSON text"
+                ],
+                "x": 20,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "sent",
+                "label": "Response",
+                "lines": [
+                  "status + body"
+                ],
+                "x": 390,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "client",
+                "to": "server",
+                "label": "1. request GET /items",
+                "points": [
+                  [
+                    250,
+                    52
+                  ],
+                  [
+                    390,
+                    52
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 30,
+                "dashed": false
+              },
+              {
+                "from": "server",
+                "to": "sent",
+                "label": "2. construct",
+                "points": [
+                  [
+                    505,
+                    95
+                  ],
+                  [
+                    505,
+                    200
+                  ]
+                ],
+                "labelX": 505,
+                "labelY": 155,
+                "dashed": false
+              },
+              {
+                "from": "sent",
+                "to": "received",
+                "label": "3. response",
+                "points": [
+                  [
+                    390,
+                    255
+                  ],
+                  [
+                    250,
+                    255
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 237,
+                "dashed": false
+              }
+            ],
+            "height": 325
+          },
+          {
+            "description": "Saved HTTP exchange, read from top to bottom",
+            "nodes": [
+              {
+                "id": "client",
+                "label": "Client",
+                "lines": [
+                  "asks for /items"
+                ],
+                "x": 20,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "server",
+                "label": "Server",
+                "lines": [
+                  "prepares response"
+                ],
+                "x": 390,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "received",
+                "label": "Client receives",
+                "lines": [
+                  "status: 200",
+                  "body: JSON text"
+                ],
+                "x": 20,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "sent",
+                "label": "Response",
+                "lines": [
+                  "status + body"
+                ],
+                "x": 390,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "client",
+                "to": "server",
+                "label": "1. request GET /items",
+                "points": [
+                  [
+                    250,
+                    52
+                  ],
+                  [
+                    390,
+                    52
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 30,
+                "dashed": false
+              },
+              {
+                "from": "server",
+                "to": "sent",
+                "label": "2. construct",
+                "points": [
+                  [
+                    505,
+                    95
+                  ],
+                  [
+                    505,
+                    200
+                  ]
+                ],
+                "labelX": 505,
+                "labelY": 155,
+                "dashed": false
+              },
+              {
+                "from": "sent",
+                "to": "received",
+                "label": "3. response",
+                "points": [
+                  [
+                    390,
+                    255
+                  ],
+                  [
+                    250,
+                    255
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 237,
+                "dashed": false
+              }
+            ],
+            "height": 325
+          },
+          {
+            "description": "Saved HTTP exchange, read from top to bottom",
+            "nodes": [
+              {
+                "id": "client",
+                "label": "Client",
+                "lines": [
+                  "asks for /items"
+                ],
+                "x": 20,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "server",
+                "label": "Server",
+                "lines": [
+                  "prepares response"
+                ],
+                "x": 390,
+                "y": 10,
+                "kind": "boundary",
+                "w": 230,
+                "h": 85,
+                "active": false
+              },
+              {
+                "id": "received",
+                "label": "Client receives",
+                "lines": [
+                  "status: 200",
+                  "body: JSON text"
+                ],
+                "x": 20,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              },
+              {
+                "id": "sent",
+                "label": "Response",
+                "lines": [
+                  "status + body"
+                ],
+                "x": 390,
+                "y": 200,
+                "kind": "table",
+                "w": 230,
+                "h": 105,
+                "active": false
+              }
+            ],
+            "edges": [
+              {
+                "from": "client",
+                "to": "server",
+                "label": "1. request GET /items",
+                "points": [
+                  [
+                    250,
+                    52
+                  ],
+                  [
+                    390,
+                    52
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 30,
+                "dashed": false
+              },
+              {
+                "from": "server",
+                "to": "sent",
+                "label": "2. construct",
+                "points": [
+                  [
+                    505,
+                    95
+                  ],
+                  [
+                    505,
+                    200
+                  ]
+                ],
+                "labelX": 505,
+                "labelY": 155,
+                "dashed": false
+              },
+              {
+                "from": "sent",
+                "to": "received",
+                "label": "3. response",
+                "points": [
+                  [
+                    390,
+                    255
+                  ],
+                  [
+                    250,
+                    255
+                  ]
+                ],
+                "labelX": 320,
+                "labelY": 237,
+                "dashed": false
+              }
+            ],
+            "height": 325
+          }
+        ]
+      }
+    }
+  ],
+  "foundation": {
+    "revision": 2,
+    "orientation": "An API is an agreed way for software components to communicate. In a web API, the response status and response data answer different questions. Understand both before extracting a number from a response body.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Read the response in layers",
+        "paragraphs": [
+          "A successful status is only the first layer. The body might be invalid JSON, contain a different top-level type, omit a required field or include an invalid amount. Keep protocol status, parsing and application validation separate so an error can be explained at the right layer.",
+          "The worked example starts with authored JSON text and demonstrates decoding one field. It does not make an HTTP request or validate a complete API response. body is a Python string containing JSON syntax; record becomes a Python dictionary only after json.loads runs."
+        ]
+      },
+      {
+        "title": "Validate what the exercise actually promises",
+        "paragraphs": [
+          "The implementation accepts a status and body fixture. After requiring status 200, decode the body, inspect items and extract amounts. Values must be numeric and nonnegative. Booleans need an explicit rejection because bool is a subclass of int in Python; True is not a meaningful sales amount here.",
+          "Malformed JSON raises a decoding error. Missing fields or wrong container shapes also fail, but the supplied exercise does not promise a uniform custom error message for every possible malformed structure. Do not describe these limited checks as a complete production schema validator or as a guarantee of finite numeric values."
+        ]
+      },
+      {
+        "title": "Model waiting without sending requests",
+        "paragraphs": [
+          "The advanced task returns a delay for statuses 429 or 503. Starting at attempt zero, 2**attempt gives 1, 2, 4, 8 and so on; min caps it at 60. Other statuses return None to indicate that this policy does not request a retry. Negative attempts are invalid.",
+          "A real retry policy also needs a retry limit, consideration of server guidance, request side effects and often random variation in waits. This function only computes one delay under an explicit policy. It neither sleeps nor sends a request, and its output must not be confused with confirmation that a retry is safe."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "json.loads(body)",
+        "Parse a string containing JSON. loads means load from a string; it does not fetch a URL."
+      ],
+      [
+        "'{\"count\":3}'",
+        "The outer single quotes delimit the Python string; the inner double quotes belong to JSON’s object-key syntax."
+      ],
+      [
+        "record['count']",
+        "Read count from the parsed Python dictionary. This returns the number 3 rather than the text of the JSON document."
+      ],
+      [
+        "isinstance(v, bool), isinstance(v, (int, float))",
+        "Check a value against a single type or a tuple of allowed types. Reject booleans before accepting numeric types."
+      ],
+      [
+        "min(60, 2**attempt)",
+        "** means exponentiation. min chooses the smaller value to cap the wait at 60."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Does status 200 prove every amount is usable?",
+        "answer": "No. It describes HTTP success. Parsing, required structure and domain values still need checking."
+      },
+      {
+        "question": "Does json.loads execute the text as Python code?",
+        "answer": "No. It parses JSON data. This is fundamentally different from exec."
+      }
+    ],
+    "focus": {
+      "problem": "A service sends back the text {\"count\":3}. How can your program use 3 as a number instead of treating the whole response as text?",
+      "explanation": [
+        "An API is an agreed way for software to communicate. A web response has a status describing the request outcome and a body containing data.",
+        "JSON is a text format for that data. Parsing turns it into Python values; checking those values is a separate step. A successful response status does not prove that every amount is valid."
+      ],
+      "bridge": "Remember: a Python dictionary stores values under keys. After decoding the JSON object, count is a dictionary key.",
+      "terms": [
+        [
+          "API",
+          "An agreed interface for communicating with software."
+        ],
+        [
+          "Response",
+          "The result sent back after a request."
+        ],
+        [
+          "JSON",
+          "A text format for structured data."
+        ]
+      ],
+      "worked": "Decode an offline JSON string with json.loads, then read record['count']. No request is sent. loads parses data; it does not execute the text as Python code.",
+      "practice": "Require status 200, decode the body, then check each amount is numeric and nonnegative. Reject booleans explicitly because Python also treats them as integers. The later retry task computes a wait; it does not send a request."
+    }
+  }
+}

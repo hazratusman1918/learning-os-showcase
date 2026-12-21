@@ -1,0 +1,685 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-testing",
+  "simple": [
+    "A test is an executable question about behavior. Before writing assertions, decide what a correct result means, which input should reveal a mistake, and which properties must stay unchanged.",
+    "The worked mean function divides total by count. For [1, 2], a hand calculation gives 3 / 2 = 1.5. This is a useful expectation because it distinguishes true division from floor division. A test whose expected result is calculated with the same wrong operator could agree with a bug.",
+    "The worked function is intentionally minimal: it does not implement the empty-input policy required of a fully conforming mean in the exercise. Separate illustrating a calculation from satisfying a complete contract. A result of 1.5 for one example does not establish error handling or input preservation."
+  ],
+  "why": "A test that repeats the implementation can repeat its bug.",
+  "takeaway": "A useful assertion rejects a plausible wrong implementation.",
+  "objectives": [
+    "Explain test case, assertion, test oracle, unit test before using them.",
+    "Write check_mean(fn): assertions for fractional mean, input preservation and empty-input ValueError; return True on success.",
+    "Implement check_sort(fn): require ascending values, preserved multiplicities and unchanged input. Return True; use [3,1,3,2]."
+  ],
+  "mentalModel": "Also check what should stay unchanged and which inputs should fail. A test is a question about one promise, not a guarantee about every possible input.",
+  "vocabulary": [
+    [
+      "Test case",
+      "A chosen input, an operation and an expected outcome. A case should make clear which promised behavior it checks."
+    ],
+    [
+      "Assertion",
+      "A statement claiming that a condition must be true. Python assert raises AssertionError when the condition is false and assertions are enabled."
+    ],
+    [
+      "Test oracle",
+      "The source of the expected answer: a contract, hand calculation or independent trusted method. Copying the implementation’s reasoning can repeat its bug."
+    ],
+    [
+      "Unit test",
+      "A focused check of a small component in controlled conditions. The boundary of the component should be explicit."
+    ],
+    [
+      "Boundary case",
+      "An input at the edge of accepted behavior, such as empty data, one item or a fractional result."
+    ],
+    [
+      "Invariant",
+      "A property that must remain true during or after an operation, such as leaving the caller’s input list unchanged."
+    ],
+    [
+      "Mutation",
+      "Changing an existing object. A function that returns a correct number can still violate its contract by modifying its input."
+    ],
+    [
+      "Tolerance",
+      "An allowed numerical difference for an approximate result. It must be chosen relative to the computation’s needs, not used to excuse arbitrary error."
+    ],
+    [
+      "Exception expectation",
+      "A promise that certain input must fail with a specific error. A test must fail if the operation unexpectedly succeeds."
+    ],
+    [
+      "Callable and test double",
+      "A callable can be invoked like a function. A test double is a controlled substitute; here, deliberately faulty functions show whether your checker detects defects."
+    ],
+    [
+      "Multiplicity",
+      "How many times a value occurs. Sorting must preserve repeated values rather than collapsing them."
+    ],
+    [
+      "Regression",
+      "A previously correct behavior that breaks after a change. Regression tests keep known requirements visible."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "All decimal computations compare exactly.",
+      "correction": "Floating-point results can require a tolerance."
+    },
+    {
+      "belief": "Can a function return 1.5 and still fail the mean contract?",
+      "correction": "Yes. It might mutate its input or mishandle empty data. Test those properties separately."
+    }
+  ],
+  "depth": {
+    "detailed": "check_mean receives another function as fn and exercises it. First compare the returned value with 1.5 using a small absolute tolerance. Then compare the input list with its original contents. These two assertions answer different questions: was the answer correct, and did the function leave its caller’s data intact? For empty input, catch ValueError as the expected behavior. The else attached to try runs when no exception was raised; use it to raise AssertionError because unexpected success violates the contract. A different exception should remain a failure, not be accepted as “some error happened”.",
+    "technical": "A checker that always returns True is useless. Run it against correct behavior and intentionally broken alternatives: floor division, input mutation, or accepting empty input. It should pass the correct function and reject each covered defect. This is evidence that the assertions exercise their intended properties. The sorting task uses repeated values [3, 1, 3, 2]. The expected ordered result [1, 2, 3, 3] checks order and multiplicity together, while a second assertion checks the original input. Python can disable assert under optimization, so ordinary application input validation should use explicit conditions and exceptions instead."
+  },
+  "worked": {
+    "filename": "dev-testing.py",
+    "code": "def mean(xs): return sum(xs)/len(xs)\nprint(mean([1,2]))",
+    "output": "1.5",
+    "tests": "assert mean([1,2])==1.5",
+    "steps": [
+      {
+        "title": "Define a minimal mean",
+        "syntax": "def binds a function whose body will total xs, count xs and divide when called.",
+        "state": "mean exists, but no mean has been calculated yet. This body has no empty-input guard.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "It catches implementations that incorrectly remove duplicates, such as converting to a set before sorting."
+      },
+      {
+        "title": "Observe the fractional case",
+        "syntax": "Call mean with one list argument; 3 / 2 returns 1.5 and print displays it.",
+        "state": "The screen shows 1.5. This one observation does not establish input preservation or empty-input behavior.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 1.5. This one observation does not establish input preservation or empty-input behavior.",
+        "misunderstanding": "Yes. It might mutate its input or mishandle empty data. Test those properties separately."
+      }
+    ],
+    "notice": [
+      "Useful tests separate correct behavior from plausible mistakes using boundaries and invariants.",
+      "Arrange input → act → assert an observable contract. Failed assertions are evidence, not a personal grade.",
+      "An integer-only example misses floor division. Add a fractional result and explicit invalid-input test."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A result becomes a test",
+      "caption": "The code prints a result; this diagram shows the test you will write next. Passing one test does not prove the entire function correct.",
+      "frames": [
+        {
+          "description": "Line 1: Define a mean function — then turn the observation into a check",
+          "nodes": [
+            {
+              "id": "arrange",
+              "label": "Arrange",
+              "lines": [
+                "xs = [1, 2]",
+                "expected = 1.5"
+              ],
+              "x": 20,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "act",
+              "label": "Act",
+              "lines": [
+                "actual = fn(xs)"
+              ],
+              "x": 370,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "fail",
+              "label": "Assert: actual == 1.5",
+              "lines": [
+                "// gives 1 → FAIL",
+                "/ gives 1.5 → PASS"
+              ],
+              "x": 370,
+              "y": 210,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "repair",
+              "label": "Repair and rerun",
+              "lines": [
+                "keep this failing input",
+                "also check [] and mutation"
+              ],
+              "x": 20,
+              "y": 210,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "arrange",
+              "to": "act",
+              "label": "call",
+              "points": [
+                [
+                  270,
+                  70
+                ],
+                [
+                  370,
+                  70
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 54,
+              "dashed": false
+            },
+            {
+              "from": "act",
+              "to": "fail",
+              "label": "compare",
+              "points": [
+                [
+                  495,
+                  125
+                ],
+                [
+                  495,
+                  210
+                ]
+              ],
+              "labelX": 555,
+              "labelY": 173,
+              "dashed": false
+            },
+            {
+              "from": "fail",
+              "to": "repair",
+              "label": "if failed",
+              "points": [
+                [
+                  370,
+                  262
+                ],
+                [
+                  270,
+                  262
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 245,
+              "dashed": false
+            },
+            {
+              "from": "repair",
+              "to": "arrange",
+              "label": "rerun same test",
+              "points": [
+                [
+                  145,
+                  210
+                ],
+                [
+                  145,
+                  125
+                ]
+              ],
+              "labelX": 145,
+              "labelY": 173,
+              "dashed": false
+            }
+          ],
+          "height": 335
+        },
+        {
+          "description": "Line 2: Observe one fractional result — then turn the observation into a check",
+          "nodes": [
+            {
+              "id": "arrange",
+              "label": "Arrange",
+              "lines": [
+                "xs = [1, 2]",
+                "expected = 1.5"
+              ],
+              "x": 20,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "act",
+              "label": "Act",
+              "lines": [
+                "actual = fn(xs)"
+              ],
+              "x": 370,
+              "y": 20,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "fail",
+              "label": "Assert: actual == 1.5",
+              "lines": [
+                "// gives 1 → FAIL",
+                "/ gives 1.5 → PASS"
+              ],
+              "x": 370,
+              "y": 210,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            },
+            {
+              "id": "repair",
+              "label": "Repair and rerun",
+              "lines": [
+                "keep this failing input",
+                "also check [] and mutation"
+              ],
+              "x": 20,
+              "y": 210,
+              "kind": "state",
+              "w": 250,
+              "h": 105,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "arrange",
+              "to": "act",
+              "label": "call",
+              "points": [
+                [
+                  270,
+                  70
+                ],
+                [
+                  370,
+                  70
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 54,
+              "dashed": false
+            },
+            {
+              "from": "act",
+              "to": "fail",
+              "label": "compare",
+              "points": [
+                [
+                  495,
+                  125
+                ],
+                [
+                  495,
+                  210
+                ]
+              ],
+              "labelX": 555,
+              "labelY": 173,
+              "dashed": false
+            },
+            {
+              "from": "fail",
+              "to": "repair",
+              "label": "if failed",
+              "points": [
+                [
+                  370,
+                  262
+                ],
+                [
+                  270,
+                  262
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 245,
+              "dashed": false
+            },
+            {
+              "from": "repair",
+              "to": "arrange",
+              "label": "rerun same test",
+              "points": [
+                [
+                  145,
+                  210
+                ],
+                [
+                  145,
+                  125
+                ]
+              ],
+              "labelX": 145,
+              "labelY": 173,
+              "dashed": false
+            }
+          ],
+          "height": 335
+        }
+      ]
+    },
+    "question": "What does this example demonstrate—and what does it not test?",
+    "predict": "Predict mean([1,2]). If / became //, what assertion would fail? What separate check would show that the function changed the input list?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(abs(0.1+0.2-0.3) < 1e-9)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "True",
+    "options": [
+      "Floating-point results can require a tolerance.",
+      "All decimal computations compare exactly."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Floating-point results can require a tolerance.",
+      "Revisit the state: Floating-point results can require a tolerance."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Write check_mean(fn): assertions for fractional mean, input preservation and empty-input ValueError; return True on success.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "fn(values): Call the function supplied to the checker. fn is a parameter, not one fixed global implementation.",
+      "abs(actual - expected) < 1e-9: Measure absolute error and require it below one billionth. This is a stated tolerance for this small numeric case.",
+      "assert values == [1, 2]: Check that the list still has the same values in the same order after the call.",
+      "try / except / else: except handles the named exception; else executes only when the try block completed without an exception.",
+      "raise AssertionError('message'): Explicitly report that the tested behavior violated an expectation, such as failing to reject empty input."
+    ],
+    "before": [
+      "Write check_mean(fn): assertions for fractional mean, input preservation and empty-input ValueError; return True on success.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def check_mean(fn):\n    pass",
+    "solution": "def check_mean(fn):\n    values=[1,2]\n    assert abs(fn(values)-1.5)<1e-9\n    assert values==[1,2]\n    try: fn([])\n    except ValueError: pass\n    else: raise AssertionError('empty input must be rejected')\n    return True",
+    "tests": "def good(xs):\n    if not xs: raise ValueError('empty')\n    return sum(xs)/len(xs)\nassert check_mean(good)\nfor bad in [lambda xs: 1,lambda xs: sum(xs)//len(xs) if xs else 0]:\n    try: check_mean(bad)\n    except AssertionError: pass\n    else: raise AssertionError('test failed to catch mutant')",
+    "checks": [
+      {
+        "code": "assert check_mean(good)",
+        "meaning": "Checks the promised observable behavior: check_mean(good)"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "Call the supplied fn, not a mean implementation you write yourself. Choose [1,2] so floor division fails."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Copy the input before calling fn and compare it afterward. For [], catch ValueError; if no error occurs, explicitly fail the check."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "assert fractional mean\nassert input equals saved copy\ntry empty input; require ValueError\nreturn True"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def check_mean(fn):\n    values=[1,2]\n    assert abs(fn(values)-1.5)<1e-9\n    assert values==[1,2]"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement check_sort(fn): require ascending values, preserved multiplicities and unchanged input. Return True; use [3,1,3,2].",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement check_sort(fn): require ascending values, preserved multiplicities and unchanged input. Return True; use [3,1,3,2].",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def check_sort(fn):\n    pass",
+    "solution": "def check_sort(fn):\n    data=[3,1,3,2]; result=fn(data)\n    assert result==[1,2,3,3]\n    assert data==[3,1,3,2]\n    return True",
+    "tests": "assert check_sort(sorted)\ntry: check_sort(lambda xs: sorted(set(xs)))\nexcept AssertionError: pass\nelse: raise AssertionError('duplicates lost')",
+    "checks": [
+      {
+        "code": "assert check_sort(sorted)",
+        "meaning": "Checks the promised observable behavior: check_sort(sorted)"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement check_sort(fn): require ascending values, preserved multiplicities and unchanged input. Return True; use [3,1,3,2]."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def check_sort(fn):\n    data=[3,1,3,2]; result=fn(data)"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "def mean(xs): return sum(xs)/len(xs)\nprint(mean([1,2]))",
+      "tests": "assert mean([1,2])==1.5"
+    }
+  ],
+  "debug": {
+    "code": "def check_mean(fn):\n    assert fn([2,4])==3\n    return True",
+    "starter": "def check_mean(fn):\n    assert fn([2,4])==3\n    return True",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. An integer-only example misses floor division. Add a fractional result and explicit invalid-input test.",
+    "explanation": "An integer-only example misses floor division. Add a fractional result and explicit invalid-input test.",
+    "tests": "def good(xs):\n    if not xs: raise ValueError('empty')\n    return sum(xs)/len(xs)\nassert check_mean(good)\nfor bad in [lambda xs: 1,lambda xs: sum(xs)//len(xs) if xs else 0]:\n    try: check_mean(bad)\n    except AssertionError: pass\n    else: raise AssertionError('test failed to catch mutant')"
+  },
+  "reflection": "Explain testing & assertions to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Useful tests separate correct behavior from plausible mistakes using boundaries and invariants.",
+    "Give a counterexample to: All decimal computations compare exactly.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Floating-point results can require a tolerance.",
+      "All decimal computations compare exactly."
+    ],
+    "correct": 0,
+    "explanation": "Floating-point results can require a tolerance."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement check_sort(fn): require ascending values, preserved multiplicities and unchanged input. Return True; use [3,1,3,2].",
+    "reference": "def check_sort(fn):\n    data=[3,1,3,2]; result=fn(data)\n    assert result==[1,2,3,3]\n    assert data==[3,1,3,2]\n    return True"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/library/unittest.html",
+    "https://docs.python.org/3.12/tutorial/floatingpoint.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "A test is an executable question about behavior. Before writing assertions, decide what a correct result means, which input should reveal a mistake, and which properties must stay unchanged.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Derive a test from the promise",
+        "paragraphs": [
+          "The worked mean function divides total by count. For [1, 2], a hand calculation gives 3 / 2 = 1.5. This is a useful expectation because it distinguishes true division from floor division. A test whose expected result is calculated with the same wrong operator could agree with a bug.",
+          "The worked function is intentionally minimal: it does not implement the empty-input policy required of a fully conforming mean in the exercise. Separate illustrating a calculation from satisfying a complete contract. A result of 1.5 for one example does not establish error handling or input preservation."
+        ]
+      },
+      {
+        "title": "Check output, preservation and failure separately",
+        "paragraphs": [
+          "check_mean receives another function as fn and exercises it. First compare the returned value with 1.5 using a small absolute tolerance. Then compare the input list with its original contents. These two assertions answer different questions: was the answer correct, and did the function leave its caller’s data intact?",
+          "For empty input, catch ValueError as the expected behavior. The else attached to try runs when no exception was raised; use it to raise AssertionError because unexpected success violates the contract. A different exception should remain a failure, not be accepted as “some error happened”."
+        ]
+      },
+      {
+        "title": "Test the checker as well as the checked function",
+        "paragraphs": [
+          "A checker that always returns True is useless. Run it against correct behavior and intentionally broken alternatives: floor division, input mutation, or accepting empty input. It should pass the correct function and reject each covered defect. This is evidence that the assertions exercise their intended properties.",
+          "The sorting task uses repeated values [3, 1, 3, 2]. The expected ordered result [1, 2, 3, 3] checks order and multiplicity together, while a second assertion checks the original input. Python can disable assert under optimization, so ordinary application input validation should use explicit conditions and exceptions instead."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "fn(values)",
+        "Call the function supplied to the checker. fn is a parameter, not one fixed global implementation."
+      ],
+      [
+        "abs(actual - expected) < 1e-9",
+        "Measure absolute error and require it below one billionth. This is a stated tolerance for this small numeric case."
+      ],
+      [
+        "assert values == [1, 2]",
+        "Check that the list still has the same values in the same order after the call."
+      ],
+      [
+        "try / except / else",
+        "except handles the named exception; else executes only when the try block completed without an exception."
+      ],
+      [
+        "raise AssertionError('message')",
+        "Explicitly report that the tested behavior violated an expectation, such as failing to reject empty input."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Can a function return 1.5 and still fail the mean contract?",
+        "answer": "Yes. It might mutate its input or mishandle empty data. Test those properties separately."
+      },
+      {
+        "question": "Why include a repeated 3 when testing sorting?",
+        "answer": "It catches implementations that incorrectly remove duplicates, such as converting to a set before sorting."
+      }
+    ],
+    "focus": {
+      "problem": "A function returns the right average for [2, 4]. Is that enough evidence that it works correctly?",
+      "explanation": [
+        "Choose a case that would expose a plausible mistake. [1, 2] needs a fractional answer, so it can catch accidental floor division.",
+        "Also check what should stay unchanged and which inputs should fail. A test is a question about one promise, not a guarantee about every possible input."
+      ],
+      "bridge": "Remember: return gives a value to the caller. A test can inspect that value and the input list after the call.",
+      "terms": [
+        [
+          "Test case",
+          "An input, an action and an expected outcome."
+        ],
+        [
+          "Assertion",
+          "A condition the test requires to be true."
+        ],
+        [
+          "Boundary case",
+          "An input at the edge of a stated rule."
+        ]
+      ],
+      "worked": "Observe the minimal mean function on [1, 2]. It returns 1.5, but this demonstration alone does not establish its empty-input behavior.",
+      "practice": "Your checker receives a function as fn. Call it with a fractional case, check input preservation, and require ValueError for empty input. A tolerance permits a small numeric difference; it should be chosen deliberately."
+    }
+  }
+}

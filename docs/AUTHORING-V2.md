@@ -1,0 +1,13 @@
+# Canonical authoring model — Phase 6
+
+One logical Lesson definition is assembled by `scripts/lesson-definitions.mjs`: authored metadata in `content/lesson-manifest.json` plus teaching content in `content/experiences/<id>.json`. These files hold different concerns, not duplicate exercise text. `content/curriculum.json` owns module/chapter/project structure. Experience schema 2 and manifest schema 1 are explicit versioned contracts; manifest JSON Schema is published under content/schema, while the shared experience validator enforces the richer teaching/visual/task invariants in browser and authoring checks.
+
+`node scripts/build-catalogue.mjs` derives the compatibility lessons.json, runtime catalogue.json and search-index.json from those definitions. Do not hand-edit generated copies. `npm run validate` detects drift. The complete previous lessons.json is preserved at docs/archive/legacy-lessons-v0.4.json so no older teaching material is discarded. Actual runtime lesson content, IDs, task contracts and content versions were not changed by this metadata migration.
+
+Add a stable metadata entry and a matching authored experience, then regenerate and validate. Set conceptual prerequisites explicitly. recommendedPrevious is separate sequence guidance; it does not become a prerequisite or hard lock. competenciesRequired can refer to a named competency in another lesson and is validated independently. Existing prerequisite relationships were preserved rather than silently reinterpreted. Default competency contracts derive from actual shared tasks; semantic requirements are authored explicitly in the experience.
+
+The Pandas path now records eight conceptual chapter groupings around its existing ordered modules. Module/lesson IDs and links remain intact. This adds hierarchy without inventing content or forcing hundreds of tiny top-level modules.
+
+Legacy foundation/integration rebuilders are guarded once the canonical manifest exists: they cannot silently overwrite current authored work. Pandas payload generation remains a draft/audit aid. Authoring functions are historical scaffolds; they are not a second source to rerun over reviewed lessons. Pedagogical meaning—why, state changes, mental models, misconceptions, edge cases, shape/type changes—must remain explicit and human-reviewable. Validation checks structure and consistency, not teaching quality or factual correctness.
+
+Decision: retain per-lesson experience files for reviewability and lazy loading rather than replacing them with a monolithic curriculum file. Maintain one shared definition loader and generated projections. No new runtime package or backend is required.

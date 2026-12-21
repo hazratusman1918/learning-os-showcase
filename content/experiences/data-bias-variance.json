@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-bias-variance",
+  "why": "One rule is wrong in the same way every time; another changes wildly when we replace its learning sample. Are these the same problem?",
+  "simple": [
+    "Keep the prediction input fixed and imagine fitting the same procedure to several independent samples. Compare its predictions before naming the behavior.",
+    "Variance describes spread around a mean; here the values are predictions from repeated fits, not repeated individual outcomes."
+  ],
+  "mentalModel": "Bias describes systematic error in the average prediction across hypothetical samples. Variance describes how fitted predictions change with the sample. Outcome noise can remain even when the average prediction is correct.",
+  "takeaway": "Bias describes systematic error in the average prediction across hypothetical samples. Variance describes how fitted predictions change with the sample. Outcome noise can remain even when the average prediction is correct.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "bias variance",
+      "Bias describes systematic error in the average prediction across hypothetical samples. Variance describes how fitted predictions change with the sample. Outcome noise can remain even when the average prediction is correct."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "More flexibility reduces training loss but increases variation across samples. Does this prove it is always worse? Answer yes or no.",
+    "reference": "The net future error depends on the full tradeoff and task."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-bias-variance:prediction",
+        "data-bias-variance:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-bias-variance:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-bias-variance:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-bias-variance:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-bias-variance:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "generalization",
+    "labQuestion": "The existing lab fits one fixed synthetic sample of noisy x² data. Size, noise and degree are controls; it has no independent-sample seed control. Predict a one-factor change, reveal, and inspect fit and both errors. Use the separate repeated-prediction table above for the variance calculation; do not claim that changing degree alone measures variance across independent samples.",
+    "worked": [
+      {
+        "title": "Hold the question fixed",
+        "text": "Use the same prediction input and the same learning procedure across independent training samples. Otherwise changes in predictions may have another explanation."
+      },
+      {
+        "title": "Describe before labeling",
+        "text": "Predictions 1,1,1 miss a true mean of 4 consistently. Predictions 2,4,6 are unstable even though their average is 4."
+      },
+      {
+        "title": "Compute the existing variance task",
+        "text": "For 2,4,6, mean is 12/3=4. Deviations −2,0,2 square to 4,0,4; their population variance is 8/3."
+      },
+      {
+        "title": "Limit the conclusion",
+        "text": "These three fits illustrate behavior, not an exact population decomposition. A single split cannot uniquely separate bias, variance and irreducible noise. More flexibility can trade one behavior against another."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Predictions 2,4,6 across samples have mean?",
+          "answer": {
+            "type": "number",
+            "value": 4
+          },
+          "options": [
+            "Use the final estimate alone.",
+            "Average the repeated estimates."
+          ],
+          "correct": 1,
+          "explanation": "Average the repeated estimates.",
+          "hints": [
+            "Keep the prediction input fixed and distinguish consistently wrong predictions from changes across fitted samples.",
+            "Method cue: Average the repeated estimates.",
+            "Reasoning check: Average the repeated estimates. Expected answer: 4. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Do different fitted predictions across independent samples indicate estimator variability? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Only measurement noise can change a prediction.",
+            "The training sample changes the estimated rule."
+          ],
+          "correct": 1,
+          "explanation": "The training sample changes the estimated rule.",
+          "hints": [
+            "Keep the prediction input fixed and distinguish consistently wrong predictions from changes across fitted samples.",
+            "Method cue: The training sample changes the estimated rule.",
+            "Reasoning check: The training sample changes the estimated rule. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner reads one train/validation gap and claims an exact bias–variance decomposition. Can one split uniquely identify it: yes or no? Explain which repeated-sample information is missing.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "The decomposition concerns repetition over samples and an underlying process.",
+            "The training gap directly equals variance."
+          ],
+          "correct": 0,
+          "explanation": "The decomposition concerns repetition over samples and an underlying process.",
+          "hints": [
+            "Keep the prediction input fixed and distinguish consistently wrong predictions from changes across fitted samples.",
+            "Method cue: The decomposition concerns repetition over samples and an underlying process.",
+            "Reasoning check: The decomposition concerns repetition over samples and an underlying process. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Can a rigid linear rule systematically miss a curved mean? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "All error disappears with more rows.",
+            "Its representational restriction can cause systematic error."
+          ],
+          "correct": 1,
+          "explanation": "Its representational restriction can cause systematic error.",
+          "hints": [
+            "Keep the prediction input fixed and distinguish consistently wrong predictions from changes across fitted samples.",
+            "Method cue: Its representational restriction can cause systematic error.",
+            "Reasoning check: Its representational restriction can cause systematic error. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "A new demand experiment gives predictions 1,3,5 from three independently fitted samples at one fixed input. What is their population variance? Explain why shifting all predictions by a constant does not change spread.",
+          "answer": {
+            "type": "number",
+            "value": 2.6666666666666665
+          },
+          "options": [
+            "Squared deviations 4,0,4 average to 8/3.",
+            "Average signed deviations."
+          ],
+          "correct": 0,
+          "explanation": "Squared deviations 4,0,4 average to 8/3.",
+          "hints": [
+            "Keep the prediction input fixed and distinguish consistently wrong predictions from changes across fitted samples.",
+            "Method cue: Squared deviations 4,0,4 average to 8/3.",
+            "Reasoning check: Squared deviations 4,0,4 average to 8/3. Expected answer: 2.6666666666666665. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "More flexibility reduces training loss but increases variation across samples. Does this prove it is always worse? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "The net future error depends on the full tradeoff and task.",
+            "One trend determines all objectives."
+          ],
+          "correct": 0,
+          "explanation": "The net future error depends on the full tradeoff and task.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The net future error depends on the full tradeoff and task.",
+            "Reasoning check: The net future error depends on the full tradeoff and task. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Errors 0 and 4. MSE?",
+          "answer": {
+            "type": "number",
+            "value": 8
+          },
+          "options": [
+            "(0+16)/2=8.",
+            "Square mean absolute error."
+          ],
+          "correct": 0,
+          "explanation": "(0+16)/2=8.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: (0+16)/2=8.",
+            "Reasoning check: (0+16)/2=8. Expected answer: 8. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One synthetic input/output measurement inside an independently generated training sample.",
+        "Available input x and later response y; each fit is then asked about the same fixed x.",
+        "The fixed prediction input is known, but its future noisy outcome is not.",
+        "Response at that fixed input; its underlying mean is 4 in this teaching example.",
+        "Outcomes used for evaluation are revealed after predictions.",
+        "Choosing which fitted runs to show by their final-test scores hides instability and leaks selection information."
+      ],
+      "table": {
+        "label": "Predictions at the same input; one row per fitted sample",
+        "type": "Teaching table",
+        "columns": [
+          "Training sample",
+          "Rigid rule",
+          "Sensitive rule"
+        ],
+        "rows": [
+          [
+            "A",
+            1,
+            2
+          ],
+          [
+            "B",
+            1,
+            4
+          ],
+          [
+            "C",
+            1,
+            6
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each displayed row is one fitted training sample’s predictions at the same fixed input, not one individual outcome.",
+      "prediction": "Which procedure consistently misses the underlying mean 4? Which reacts more strongly to the sampled learning records?",
+      "experiment": "Average each prediction column and inspect its spread. The rigid rule always gives 1. The sensitive predictions 2,4,6 average to 4 but change substantially across samples.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "scatter",
+          "title": "Behavior across repeated fitted samples",
+          "xLabel": "Training sample",
+          "yLabel": "Prediction at fixed input",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Rigid",
+              "points": [
+                {
+                  "x": 1,
+                  "y": 1
+                },
+                {
+                  "x": 2,
+                  "y": 1
+                },
+                {
+                  "x": 3,
+                  "y": 1
+                }
+              ]
+            },
+            {
+              "name": "Sensitive",
+              "points": [
+                {
+                  "x": 1,
+                  "y": 2
+                },
+                {
+                  "x": 2,
+                  "y": 4
+                },
+                {
+                  "x": 3,
+                  "y": 6
+                }
+              ]
+            }
+          ],
+          "xTicks": [
+            1,
+            2,
+            3
+          ],
+          "yDomain": [
+            0,
+            7
+          ],
+          "yTicks": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "reference": 4,
+          "referenceLabel": "Underlying mean 4"
+        }
+      ],
+      "diagrams": [],
+      "observation": "The rigid predictions repeatedly miss by −3. The sensitive predictions center on 4 but have squared deviations 4,0,4, whose average is 8/3. Neither behavior is diagnosed uniquely by one training/validation gap.",
+      "meaning": "Bias describes systematic error in the average prediction across hypothetical samples. Variance describes how fitted predictions change with the sample. Outcome noise can remain even when the average prediction is correct.",
+      "deeper": [
+        "The decomposition formula is deliberately not required here. Three supplied predictions make the behavior and variance calculation visible without claiming that one observed gap estimates all components."
+      ]
+    }
+  }
+}

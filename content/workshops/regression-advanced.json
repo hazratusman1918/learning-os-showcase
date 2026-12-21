@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "regression-advanced",
+  "version": 1,
+  "kind": "project",
+  "title": "Regression experiment · Advanced",
+  "objective": "Build a reusable training-only standardized regression pipeline, compare regularization on validation data, and repair an evaluation metric with counterexamples.",
+  "starterCode": "import numpy as np\nraw = np.genfromtxt('/datasets/regression-energy.csv', delimiter=',', names=True, dtype=None, encoding='utf-8')\nraw_copy = raw.copy()\ntrain = raw[raw['split'] == 'train'].copy()\nvalidation = raw[raw['split'] == 'validation'].copy()\ntest = raw[raw['split'] == 'test'].copy()\nfeature_names = ('temp_c', 'occupancy')\ndef features(rows):\n    return np.column_stack([rows[name] for name in feature_names])\n\ndef fit_model(X, y, alpha=0.0):\n    raise NotImplementedError('Implement the training contract')\n\ndef predict_model(model, X):\n    raise NotImplementedError('Apply the saved training transformation')\n\ndef repair_rmse(actual, predicted):\n    # Defect: signed residuals cancel before squaring.\n    return float(np.sqrt(np.mean(np.asarray(actual)-np.asarray(predicted))**2))\n\n# Build models, scores, selected_alpha, final_predictions, final_mae and baseline_mae.\n",
+  "steps": [
+    {
+      "id": "pipeline",
+      "title": "Build and compare independent pipelines",
+      "instruction": "Implement fit_model(X,y,alpha=0.0): require finite nonempty 2D X and finite 1D y with matching rows and at least one feature; finite alpha >= 0. Return dict mean, scale, coef, offset. Fit population mean/std on X alone, replacing zero std by 1. Center y at offset=y.mean(). Fit standardized coefficients minimizing sum squared error + alpha*sum(coef**2); do not penalize the intercept. Use an augmented least-squares system or a mathematically equivalent method. predict_model(model,X) must apply saved parameters, accept a finite 2D matrix with matching feature count (including zero rows), and never refit or mutate inputs. Raise ValueError for invalid inputs. On the bundled fixed splits, build models keyed 0.0 and 10.0, scores of validation MAE, selected_alpha with lowest score (ties choose smaller alpha), final_predictions and final_mae on test, and validation baseline_mae from the training mean. Do not use after_close_kwh or targets as features. Keep the provided loader/feature function. Write your model-choice rationale before using final test results; test reruns are not locked.",
+      "concept": "Regularization controls standardized coefficient size. All learned transformations belong to training; validation selects the candidate.",
+      "why": "Refitting scaling on each evaluation batch changes the model and leaks information. Final test labels cannot choose alpha.",
+      "expected": "General validated fit/predict functions and a reproducible two-candidate comparison with a final test report.",
+      "checks": [
+        {
+          "label": "General fitting contract, constant columns and untouched inputs",
+          "code": "for _X,_y in [(np.array([[0.,5.],[1.,5.],[2.,5.],[3.,5.]]),np.array([2.,4.,6.,8.])),(np.array([[1.,2.],[2.,-1.],[3.,4.],[7.,0.]]),np.array([3.,1.,8.,5.]))]:\n    _copy=_X.copy();_yc=_y.copy()\n    for _alpha in [0.,10.]:\n        _m=fit_model(_X,_y,_alpha);_mu=_X.mean(axis=0);_sc=_X.std(axis=0);_sc[_sc==0]=1\n        _z=(_X-_mu)/_sc;_coef=np.linalg.lstsq(np.vstack([_z,np.sqrt(_alpha)*np.eye(_X.shape[1])]),np.r_[_y-_y.mean(),np.zeros(_X.shape[1])],rcond=None)[0]\n        np.testing.assert_allclose(_m['mean'],_mu);np.testing.assert_allclose(_m['scale'],_sc);np.testing.assert_allclose(_m['coef'],_coef,atol=1e-8);assert np.isclose(_m['offset'],_y.mean())\n        _new=np.array([[20.,-4.],[-3.,10.]])\n        np.testing.assert_allclose(predict_model(_m,_new),((_new-_mu)/_sc)@_coef+_y.mean())\n        assert predict_model(_m,np.empty((0,2))).shape==(0,)\n    np.testing.assert_array_equal(_X,_copy);np.testing.assert_array_equal(_y,_yc)",
+          "feedback": "Test unseen rows and constant features. Fit preprocessing only on training inputs; do not refit it during prediction."
+        },
+        {
+          "label": "Explicit invalid-input handling",
+          "code": "for _X,_y,_a in [(np.empty((0,2)),np.array([]),0), (np.ones((2,2)),np.ones(3),0), (np.array([[np.nan,1.]]),np.ones(1),0), (np.ones((2,2)),np.array([1.,np.inf]),0), (np.ones((2,2)),np.ones(2),-1), (np.ones(2),np.ones(2),0), (np.ones((2,2)),np.ones((2,1)),0)]:\n    try: fit_model(_X,_y,_a)\n    except ValueError: pass\n    else: raise AssertionError('Expected ValueError for invalid training input')\n_m=fit_model(np.array([[0.,1.],[1.,2.]]),np.array([1.,3.]))\nfor _X in [np.ones((2,3)),np.ones(2),np.array([[np.nan,1.]])]:\n    try: predict_model(_m,_X)\n    except ValueError: pass\n    else: raise AssertionError('Expected ValueError for invalid prediction input')",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        },
+        {
+          "label": "Fixed-split model comparison and final report",
+          "code": "_source=np.genfromtxt('/datasets/regression-energy.csv',delimiter=',',names=True,dtype=None,encoding='utf-8')\nnp.testing.assert_array_equal(raw,_source)\nfor _name,_part in [('train',train),('validation',validation),('test',test)]: np.testing.assert_array_equal(_part,_source[_source['split']==_name])\nassert tuple(feature_names)==('temp_c','occupancy')\nassert set(models)=={0.,10.} and set(scores)=={0.,10.}\nfor _a in [0.,10.]:\n    _expected=fit_model(features(train),train['energy_kwh'],_a)\n    for _key in ['mean','scale','coef','offset']: np.testing.assert_allclose(models[_a][_key],_expected[_key])\n    assert np.isclose(scores[_a],np.mean(np.abs(validation['energy_kwh']-predict_model(_expected,features(validation)))))\nassert selected_alpha==min(scores,key=lambda a:(scores[a],a))\nnp.testing.assert_allclose(final_predictions,predict_model(models[selected_alpha],features(test)))\nassert np.isclose(final_mae,np.mean(np.abs(test['energy_kwh']-final_predictions)))\nassert np.isclose(baseline_mae,np.mean(np.abs(validation['energy_kwh']-train['energy_kwh'].mean())))",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        }
+      ],
+      "hints": [
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice."
+      ]
+    },
+    {
+      "id": "debug",
+      "title": "Repair a misleading metric and defend the result",
+      "instruction": "Repair repair_rmse(actual,predicted) to return sqrt(mean((actual-predicted)**2)). Require finite, nonempty one-dimensional arrays of equal shape; otherwise raise ValueError. Do not mutate inputs. Explain a signed-error cancellation counterexample and a broadcasting counterexample in your report. Explain whether either candidate beats the baseline, what test MAE does and does not prove, and how the after-close feature would leak future information.",
+      "concept": "Squaring before averaging prevents cancellation; shape checks prevent accidental broadcasting.",
+      "why": "A convincing model comparison is only trustworthy when its metric is correct.",
+      "expected": "The pipeline and metric pass unseen inputs; the written report remains self-reviewed.",
+      "checks": [
+        {
+          "label": "RMSE cancellation, shape and finite-value contracts",
+          "code": "for _a,_p in [(np.array([1.,-1.]),np.zeros(2)),(np.array([2.,8.,3.]),np.array([1.,4.,5.])),(np.array([4.]),np.array([4.]))]:\n    _ac=_a.copy();_pc=_p.copy();assert np.isclose(repair_rmse(_a,_p),np.sqrt(np.mean((_a-_p)**2)));np.testing.assert_array_equal(_a,_ac);np.testing.assert_array_equal(_p,_pc)\nfor _a,_p in [([],[]),([1,2],[1]),([[1],[2]],[1,2]),([np.nan],[1]),([1],[np.inf])]:\n    try: repair_rmse(_a,_p)\n    except ValueError: pass\n    else: raise AssertionError('Expected ValueError for invalid metric input')",
+          "feedback": "Compare your outputs with the stated contract. Preserve the source and use only the specified split."
+        }
+      ],
+      "hints": [
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice.",
+        "This independent project has no solution reveal. Return to Beginner for guided practice."
+      ]
+    }
+  ]
+}

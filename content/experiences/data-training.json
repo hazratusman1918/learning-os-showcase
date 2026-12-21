@@ -1,0 +1,512 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-training",
+  "why": "We learned a center from values 2 and 4. Should a new input 9 be allowed to change that center?",
+  "simple": [
+    "Separate learning a reusable rule from applying it to a new record. Otherwise two batches can silently receive different transformations.",
+    "Developer Foundations distinguished stored configuration from running code. A fitted value is part of the saved experiment."
+  ],
+  "mentalModel": "Training estimates fitted values from permitted learning data. Inference applies the resulting saved pipeline to available new inputs. Feature selection, centering and missing-value filling can all be training operations.",
+  "takeaway": "Training estimates fitted values from permitted learning data. Inference applies the resulting saved pipeline to available new inputs. Feature selection, centering and missing-value filling can all be training operations.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "training",
+      "Training estimates fitted values from permitted learning data. Inference applies the resulting saved pipeline to available new inputs. Feature selection, centering and missing-value filling can all be training operations."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A service recomputes its scaler on each request batch. Does it apply the identical frozen pipeline? Answer yes or no.",
+    "reference": "The transformation now depends on the request batch."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-training:prediction",
+        "data-training:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-training:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-training:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-training:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-training:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "preprocessing",
+    "labQuestion": "This separate lab uses training inputs 0,2 and held-out inputs 8,10, rather than the 2,4,9 example above. Predict the valid center 1 and held-out transformed values 7,9. Change “all observations” to 0 before revealing; compare with the invalid all-data center. This illustrates fitting boundaries, not a complete outcome prediction model.",
+    "worked": [
+      {
+        "title": "Fit only on learning values",
+        "text": "2+4=6, divided by two gives center 3. Save which values produced it."
+      },
+      {
+        "title": "Freeze the definition",
+        "text": "Store the center, feature names and their order together. The same numbers in a different order can mean a different prediction."
+      },
+      {
+        "title": "Apply to the new record",
+        "text": "Subtract the stored 3 from new input 9 to get 6. The new input does not refit the center."
+      },
+      {
+        "title": "Audit a changed procedure",
+        "text": "If each request batch recomputes its mean, declare and evaluate that different procedure explicitly. The future target is never an available input for filling a feature at prediction time."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Center new value 9 using that mean. Result?",
+          "answer": {
+            "type": "number",
+            "value": 6
+          },
+          "options": [
+            "Center the new singleton at its own mean.",
+            "Apply 9−3 without refitting."
+          ],
+          "correct": 1,
+          "explanation": "Apply 9−3 without refitting.",
+          "hints": [
+            "Decide whether the operation estimates a new value or applies a saved training value.",
+            "Method cue: Apply 9−3 without refitting.",
+            "Reasoning check: Apply 9−3 without refitting. Expected answer: 6. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Training values 2,4 have mean?",
+          "answer": {
+            "type": "number",
+            "value": 3
+          },
+          "options": [
+            "Fit from training observations.",
+            "Each new value changes the training mean automatically."
+          ],
+          "correct": 0,
+          "explanation": "Fit from training observations.",
+          "hints": [
+            "Decide whether the operation estimates a new value or applies a saved training value.",
+            "Method cue: Fit from training observations.",
+            "Reasoning check: Fit from training observations. Expected answer: 3. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner fills a missing input using the future target while serving a prediction. May inference use that target: yes or no? State when it becomes available.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "The target is unavailable when predicting.",
+            "Imputation is exempt from timing rules."
+          ],
+          "correct": 0,
+          "explanation": "The target is unavailable when predicting.",
+          "hints": [
+            "Decide whether the operation estimates a new value or applies a saved training value.",
+            "Method cue: The target is unavailable when predicting.",
+            "Reasoning check: The target is unavailable when predicting. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Should feature order be stored with the fitted artifact? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Column names and ordering never matter.",
+            "Coefficients need the same input meanings and order."
+          ],
+          "correct": 1,
+          "explanation": "Coefficients need the same input meanings and order.",
+          "hints": [
+            "Decide whether the operation estimates a new value or applies a saved training value.",
+            "Method cue: Coefficients need the same input meanings and order.",
+            "Reasoning check: Coefficients need the same input meanings and order. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Is feature selection from labels a training operation? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Only coefficient optimization counts as training.",
+            "It learns choices from observed outcomes."
+          ],
+          "correct": 1,
+          "explanation": "It learns choices from observed outcomes.",
+          "hints": [
+            "Decide whether the operation estimates a new value or applies a saved training value.",
+            "Method cue: It learns choices from observed outcomes.",
+            "Reasoning check: It learns choices from observed outcomes. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A service recomputes its scaler on each request batch. Does it apply the identical frozen pipeline? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Only estimator weights define the pipeline.",
+            "The transformation now depends on the request batch."
+          ],
+          "correct": 1,
+          "explanation": "The transformation now depends on the request batch.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The transformation now depends on the request batch.",
+            "Reasoning check: The transformation now depends on the request batch. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Does a new auto-close policy potentially change labels without changing user experience? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Labels are objective and immutable.",
+            "The measurement process changed."
+          ],
+          "correct": 1,
+          "explanation": "The measurement process changed.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The measurement process changed.",
+            "Reasoning check: The measurement process changed. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One numeric input measurement used before predicting its later response.",
+        "Training input values 2 and 4, followed by new input 9.",
+        "Each input is known at its prediction time.",
+        "A later response; this small experiment isolates the centering step rather than inventing a fitted outcome model.",
+        "The future response is unavailable when input 9 is processed.",
+        "Using future targets for filling inputs, or refitting on each new batch without declaring it, changes the intended pipeline."
+      ],
+      "table": {
+        "label": "Learning then applying",
+        "type": "Teaching table",
+        "columns": [
+          "Input",
+          "Role",
+          "Action"
+        ],
+        "rows": [
+          [
+            2,
+            "Learn",
+            "Fit center"
+          ],
+          [
+            4,
+            "Learn",
+            "Fit center"
+          ],
+          [
+            9,
+            "New record",
+            "Apply saved center"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one input measurement. The Role column determines whether it may fit the center.",
+      "prediction": "Should the transformed new value be 9−3 or zero? What hidden refitting step would produce zero?",
+      "experiment": "Fit center (2+4)/2=3 once. Freeze it and apply to 9: 9−3=6. Contrast with computing a new one-row batch mean of 9, which would force that new value to zero.",
+      "charts": [],
+      "diagrams": [
+        {
+          "type": "mechanism",
+          "title": "Learn once, apply the saved transformation",
+          "caption": "Arrows show the stated sequence or allowed information flow; compare them with the accompanying records and timing rules.",
+          "frames": [
+            {
+              "description": "Learn once, apply the saved transformation",
+              "height": 400,
+              "nodes": [
+                {
+                  "id": "n0_0",
+                  "kind": "table",
+                  "label": "Training inputs",
+                  "lines": [
+                    "2 and 4"
+                  ],
+                  "x": 20,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_1",
+                  "kind": "state",
+                  "label": "Fit center",
+                  "lines": [
+                    "Save mean = 3"
+                  ],
+                  "x": 20,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_2",
+                  "kind": "state",
+                  "label": "Frozen artifact",
+                  "lines": [
+                    "Keep mean and order"
+                  ],
+                  "x": 20,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_0",
+                  "kind": "table",
+                  "label": "New input",
+                  "lines": [
+                    "9 is available"
+                  ],
+                  "x": 320,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_1",
+                  "kind": "state",
+                  "label": "Apply saved mean",
+                  "lines": [
+                    "9 − 3 = 6"
+                  ],
+                  "x": 320,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_2",
+                  "kind": "state",
+                  "label": "Then predict",
+                  "lines": [
+                    "Do not read future y"
+                  ],
+                  "x": 320,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                }
+              ],
+              "edges": [
+                {
+                  "from": "n0_0",
+                  "to": "n0_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      105
+                    ],
+                    [
+                      160,
+                      145
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 130
+                },
+                {
+                  "from": "n0_1",
+                  "to": "n0_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      240
+                    ],
+                    [
+                      160,
+                      280
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 265
+                },
+                {
+                  "from": "n1_0",
+                  "to": "n1_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      105
+                    ],
+                    [
+                      460,
+                      145
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 130
+                },
+                {
+                  "from": "n1_1",
+                  "to": "n1_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      240
+                    ],
+                    [
+                      460,
+                      280
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 265
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "observation": "Using the saved mean yields 6. Recomputing from each incoming batch defines a different procedure; it is not the same frozen transformation.",
+      "meaning": "Training estimates fitted values from permitted learning data. Inference applies the resulting saved pipeline to available new inputs. Feature selection, centering and missing-value filling can all be training operations.",
+      "deeper": [
+        "A changed fitted artifact needs its own version and evaluation record. A seed alone does not specify the data, fitted transformations or feature order."
+      ]
+    }
+  }
+}

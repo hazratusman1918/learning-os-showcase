@@ -1,0 +1,950 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-decisions-and-loops",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A small program can read a score, choose a label and repeat a message using that choice.",
+      "explanation": [
+        "A small program can read a score, choose a label and repeat a message using that choice."
+      ],
+      "bridge": "Unit 01 introduced input and number conversion; this unit added decisions and loops. Review how these pieces fit together before the combined example.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "input(...)",
+          "Receives the sample score as text."
+        ],
+        [
+          "int(...)",
+          "Converts the score text to a whole-number value."
+        ],
+        [
+          "if / else",
+          "Chooses which status label to store."
+        ],
+        [
+          "for and range(...)",
+          "Repeats the message for the supplied session values."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A decision can choose a message, and a loop can repeat that message for several steps. Together, conditions and repetition describe many useful small programs.",
+    "Predict the result, trace each decision or repeated pass, and then run the example to compare your reasoning with Python."
+  ],
+  "why": "This lesson combines the Unit 02 ideas with variables, input, conversion and output from Unit 01. You will trace data through a complete program.",
+  "takeaway": "A decision can choose a message, and a loop can repeat that message for several steps. Together, conditions and repetition describe many useful small programs.",
+  "objectives": [
+    "conditionals",
+    "for loops",
+    "Predict and explain a changed case",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Follow the score into one branch, then follow the selected message through each loop pass. The branch chooses what to say; the loop chooses how many times to say it.",
+  "vocabulary": [
+    [
+      "control flow",
+      "The order in which a program chooses and repeats instructions."
+    ],
+    [
+      "branch",
+      "The selected path of a conditional."
+    ],
+    [
+      "loop body",
+      "The indented statements repeated by a loop."
+    ],
+    [
+      "trace",
+      "A step-by-step record of values and decisions during execution."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A comparison changes the value it checks.",
+      "correction": "Comparisons return True or False; they do not assign to or alter the compared values."
+    },
+    {
+      "belief": "A loop repeats automatically until I stop it.",
+      "correction": "A for loop visits supplied values; a while loop repeats while its condition stays True. Trace the loop state and stopping point."
+    }
+  ],
+  "depth": {
+    "detailed": "A decision can choose a message, and a loop can repeat that message for several steps. Together, conditions and repetition describe many useful small programs. This lesson combines the Unit 02 ideas with variables, input, conversion and output from Unit 01. You will trace data through a complete program.",
+    "technical": "These examples use built-in Boolean comparisons, conditional statements and deterministic loops. They assume small inputs and do not add input validation, collections or function decomposition; those topics come later in the roadmap."
+  },
+  "worked": {
+    "filename": "py-decisions-and-loops.py",
+    "code": "score = int(input(\"Score: \"))\nif score >= 80:\n    status = \"ready\"\nelse:\n    status = \"review\"\nfor session in range(1, 3):\n    print(f\"Session {session}: {status}\")",
+    "output": "Session 1: ready\nSession 2: ready",
+    "tests": "import ast\n_status = 'ready' if int(__learning_inputs__[0]) >= 80 else 'review'\n_lines = __learning_stdout__.strip().splitlines()\nassert _lines == [f\"Session {i}: {_status}\" for i in range(1, 3)], 'Check the chosen status and both loop passes for the current sample score.'\n_tree = ast.parse(__learning_source__)\n_nodes = list(ast.walk(_tree))\nassert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'input' for n in _nodes), 'Read the sample score with input().'\nassert any(isinstance(n, ast.If) for n in _nodes), 'Use a conditional branch to select the status.'\nassert any(isinstance(n, (ast.For, ast.While)) for n in _nodes), 'Repeat the selected message with a loop.'",
+    "steps": [
+      {
+        "title": "Read and convert",
+        "syntax": "The sample text 84 is converted to integer 84.",
+        "state": "score is 84.",
+        "returned": "No output yet.",
+        "misunderstanding": "input returns text, so int is needed for a numeric comparison."
+      },
+      {
+        "title": "Check the threshold",
+        "syntax": "Python evaluates score >= 80.",
+        "state": "84 >= 80 is True.",
+        "returned": "The if branch is selected.",
+        "misunderstanding": "The comparison produces a Boolean value."
+      },
+      {
+        "title": "Set the selected label",
+        "syntax": "The selected branch assigns ready to status.",
+        "state": "status now contains ready.",
+        "returned": "No output yet.",
+        "misunderstanding": "Only the chosen branch runs."
+      },
+      {
+        "title": "Alternative path",
+        "syntax": "else would assign review if the score were below 80.",
+        "state": "It is skipped for score 84.",
+        "returned": "No output.",
+        "misunderstanding": "else runs only when the if condition is False."
+      },
+      {
+        "title": "Set fallback label",
+        "syntax": "The indented assignment under else would set status to review.",
+        "state": "It is skipped because the if condition was True.",
+        "returned": "status remains ready.",
+        "misunderstanding": "The branch body runs only when its condition path is selected."
+      },
+      {
+        "title": "Repeat two sessions",
+        "syntax": "range(1, 3) supplies session values 1 and 2.",
+        "state": "The loop runs twice.",
+        "returned": "No output at the loop header.",
+        "misunderstanding": "The range stop value 3 is excluded."
+      },
+      {
+        "title": "Display each result",
+        "syntax": "The f-string inserts the current session and status.",
+        "state": "Output shows Session 1 and Session 2, both ready.",
+        "returned": "Two labeled lines are displayed.",
+        "misunderstanding": "The print line repeats because it is indented inside the for loop."
+      }
+    ],
+    "notice": [
+      "Trace conditions and changing values before you run the example.",
+      "Loop examples are finite and use small ranges so every pass can be inspected."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A chosen status flows through two loop passes",
+      "caption": "The score selects a label, and each session prints that same choice.",
+      "frames": [
+        {
+          "description": "Read and convert",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "input text \"84\" → int 84"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "not selected"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "score = int(input(\"Score: \"))",
+            "syntax": "The sample text 84 is converted to integer 84.",
+            "state": "score is 84.",
+            "returned": "No output yet.",
+            "misunderstanding": "input returns text, so int is needed for a numeric comparison."
+          }
+        },
+        {
+          "description": "Check the threshold",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "84 >= 80 → True"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "if branch selected"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "if score >= 80:",
+            "syntax": "Python evaluates score >= 80.",
+            "state": "84 >= 80 is True.",
+            "returned": "The if branch is selected.",
+            "misunderstanding": "The comparison produces a Boolean value."
+          }
+        },
+        {
+          "description": "Set the selected label",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "84"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "ready"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "    status = \"ready\"",
+            "syntax": "The selected branch assigns ready to status.",
+            "state": "status now contains ready.",
+            "returned": "No output yet.",
+            "misunderstanding": "Only the chosen branch runs."
+          }
+        },
+        {
+          "description": "Alternative path",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "84"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "ready"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "else:",
+            "syntax": "else would assign review if the score were below 80.",
+            "state": "It is skipped for score 84.",
+            "returned": "No output.",
+            "misunderstanding": "else runs only when the if condition is False."
+          }
+        },
+        {
+          "description": "Set fallback label",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "84"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "ready"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "    status = \"review\"",
+            "syntax": "The indented assignment under else would set status to review.",
+            "state": "It is skipped because the if condition was True.",
+            "returned": "status remains ready.",
+            "misunderstanding": "The branch body runs only when its condition path is selected."
+          }
+        },
+        {
+          "description": "Repeat two sessions",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "84"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "ready"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "1 and 2"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "for session in range(1, 3):",
+            "syntax": "range(1, 3) supplies session values 1 and 2.",
+            "state": "The loop runs twice.",
+            "returned": "No output at the loop header.",
+            "misunderstanding": "The range stop value 3 is excluded."
+          }
+        },
+        {
+          "description": "Display each result",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "score",
+              "kind": "state",
+              "label": "Input score",
+              "lines": [
+                "84"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "status",
+              "kind": "state",
+              "label": "Chosen status",
+              "lines": [
+                "ready"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "sessions",
+              "kind": "table",
+              "label": "Repeated output",
+              "lines": [
+                "two labeled lines"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "score",
+              "to": "status",
+              "label": "selects",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "status",
+              "to": "sessions",
+              "label": "used for",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "    print(f\"Session {session}: {status}\")",
+            "syntax": "The f-string inserts the current session and status.",
+            "state": "Output shows Session 1 and Session 2, both ready.",
+            "returned": "Two labeled lines are displayed.",
+            "misunderstanding": "The print line repeats because it is indented inside the for loop."
+          }
+        }
+      ]
+    },
+    "question": "Will the program choose the status once or once per session?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "score = 65\nif score >= 80:\n    status = \"ready\"\nelse:\n    status = \"review\"\nfor session in range(1, 3):\n    print(f\"{session}: {status}\")",
+    "output": "1: review\n2: review",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"1: review\",\"2: review\"], 'Check the displayed lines and their order.'",
+    "prompt": "The score is 65. Which status is selected, and how many output lines appear?",
+    "options": [
+      "ready, one line",
+      "review, two lines",
+      "review, three lines"
+    ],
+    "correct": 1,
+    "feedback": [
+      "65 >= 80 is False, so the status is review; range(1, 3) repeats twice.",
+      "Correct: else selects review, and the loop values are 1 and 2.",
+      "The range stop value 3 is excluded."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Read a score using the sample response field. Convert it to an integer, set status to ready at 80 or more and review otherwise, then print the status for sessions 1 and 2.",
+    "filename": "py-decisions-and-loops.py",
+    "known": [
+      "Variables store values for later lines.",
+      "Comparisons produce True or False.",
+      "Indentation marks a code block."
+    ],
+    "before": [
+      "Underline the conditions and predict whether each is True or False.",
+      "Trace which statements run and how many times.",
+      "Use Run to observe; use Check to verify the result."
+    ],
+    "plan": [
+      "Write the initial values and condition first.",
+      "Indent the statements that belong to each branch or loop.",
+      "Trace the changed state, run, and explain the output."
+    ],
+    "starter": "# Read score, choose a status, and repeat a message",
+    "solution": "score = int(input(\"Score: \"))\nif score >= 80:\n    status = \"ready\"\nelse:\n    status = \"review\"\nfor session in range(1, 3):\n    print(f\"Session {session}: {status}\")",
+    "tests": "import ast\n_status = 'ready' if int(__learning_inputs__[0]) >= 80 else 'review'\n_lines = __learning_stdout__.strip().splitlines()\nassert _lines == [f\"Session {i}: {_status}\" for i in range(1, 3)], 'Check the chosen status and both loop passes for the current sample score.'\n_tree = ast.parse(__learning_source__)\n_nodes = list(ast.walk(_tree))\nassert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'input' for n in _nodes), 'Read the sample score with input().'\nassert any(isinstance(n, ast.If) for n in _nodes), 'Use a conditional branch to select the status.'\nassert any(isinstance(n, (ast.For, ast.While)) for n in _nodes), 'Repeat the selected message with a loop.'",
+    "checks": [
+      {
+        "code": "import ast\n_status = 'ready' if int(__learning_inputs__[0]) >= 80 else 'review'\n_lines = __learning_stdout__.strip().splitlines()\nassert _lines == [f\"Session {i}: {_status}\" for i in range(1, 3)], 'Check the chosen status and both loop passes for the current sample score.'\n_tree = ast.parse(__learning_source__)\n_nodes = list(ast.walk(_tree))\nassert any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == 'input' for n in _nodes), 'Read the sample score with input().'\nassert any(isinstance(n, ast.If) for n in _nodes), 'Use a conditional branch to select the status.'\nassert any(isinstance(n, (ast.For, ast.While)) for n in _nodes), 'Repeat the selected message with a loop.'",
+        "meaning": "The visible checks verify the selected path, repeated results and required Python structures."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Translate the task into a condition, a path or a repeated action."
+      },
+      {
+        "title": "Direction",
+        "text": "Write the comparison as a yes-or-no question before adding the branch or loop."
+      },
+      {
+        "title": "Plan",
+        "text": "Trace the value at the start of each branch or loop pass."
+      },
+      {
+        "title": "Small example",
+        "code": "score = int(input(\"Score: \"))\nif score >= 80:\n    status = \"ready\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guided practice. Return later and attempt the changed case without help for independent evidence."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Read an integer score. Choose Ready at 80 or above, Review below. Use a while loop to print 1: LABEL and 2: LABEL on separate lines.",
+    "filename": "py-decisions-and-loops-advanced.py",
+    "known": [
+      "Use the same control-flow idea with a changed case."
+    ],
+    "before": [
+      "Start from the changed values and boundary.",
+      "Plan the condition and repetition before coding.",
+      "Predict the output for every pass."
+    ],
+    "plan": [
+      "Choose a clear condition.",
+      "Make every repeated block finite.",
+      "Print the result so the chosen path can be inspected."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "score = int(input(\"Score: \"))\nif score >= 80:\n    label = \"Ready\"\nelse:\n    label = \"Review\"\ncount = 1\nwhile count <= 2:\n    print(f\"{count}: {label}\")\n    count = count + 1",
+    "tests": "def _samples():\n    import contextlib, io\n    for raw in [__learning_inputs__[0],*['80', '79', '0', '100']]:\n        feed=iter([raw])\n        with contextlib.redirect_stdout(io.StringIO()) as out:\n            exec(__learning_source__,{'input':lambda *args:next(feed)})\n        assert next(feed,None) is None, 'Read one response with input().'\n        assert out.getvalue().splitlines()==[f\"{n}: \"+(\"Ready\" if int(raw)>=80 else \"Review\") for n in (1,2)], 'Check the line format for input '+repr(raw)\n_samples()\nimport ast\nassert any(isinstance(n,ast.While) for n in ast.walk(ast.parse(__learning_source__))), 'Practise using While here.'",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Read an integer score. Choose Ready at 80 or above, Review below. Use a while loop to print 1: LABEL and 2: LABEL on separate lines."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Identify what changes between the two possible outcomes."
+      },
+      {
+        "title": "Test a small case",
+        "text": "Choose the status once, then let only the counter change between lines."
+      },
+      {
+        "title": "Plan",
+        "text": "Will the program choose the status once or once per session? Contrast the worked example with your task."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "On paper, repeat the loop for one score on each side of the threshold."
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is provided for guidance; independent mastery requires a later unaided attempt."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the score",
+      "question": "Change the sample response from 84 to 79. Which branch is selected?",
+      "code": "score = int(input(\"Score: \"))\nif score >= 80:\n    print(\"Ready\")\nelse:\n    print(\"Review\")",
+      "tests": "assert True"
+    },
+    {
+      "title": "Change the repetition",
+      "question": "Change the range stop from 3 to 4. How many messages appear?",
+      "code": "for session in range(1, 3):\n    print(session)",
+      "tests": "assert True"
+    },
+    {
+      "title": "Trace both structures",
+      "question": "Write down the status before tracing the loop values.",
+      "code": "score = 65\nif score >= 80:\n    status = \"ready\"\nelse:\n    status = \"review\"\nfor session in range(1, 3):\n    print(f\"{session}: {status}\")",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "score = int(input(\"Score: \"))\nif score > 80:\n    status = \"ready\"\nelse:\n    status = \"review\"\nfor session in range(1, 3):\n    print(f\"Session {session}: {status}\")",
+    "starter": "score = int(input(\"Score: \"))\nif score > 80:\n    status = \"ready\"\nelse:\n    status = \"review\"\nfor session in range(1, 3):\n    print(f\"Session {session}: {status}\")",
+    "observedOutput": "Session 1: review\nSession 2: review",
+    "prompt": "At exactly 80 the label should be ready. Below 80 use review. Keep the two Session lines. Test both sides.",
+    "explanation": "The requirement includes 80, so the comparison must be >= 80. With > 80, a score of exactly 80 incorrectly falls into the review branch. The loop repeats the selected status for sessions 1 and 2.",
+    "tests": "def _samples():\n    import contextlib, io\n    for raw in [__learning_inputs__[0],*['80', '79', '0', '100']]:\n        feed=iter([raw])\n        with contextlib.redirect_stdout(io.StringIO()) as out:\n            exec(__learning_source__,{'input':lambda *args:next(feed)})\n        assert next(feed,None) is None, 'Read one response with input().'\n        assert out.getvalue().splitlines()==[f\"Session {n}: \"+(\"ready\" if int(raw)>=80 else \"review\") for n in (1,2)], 'Check the line format for input '+repr(raw)\n_samples()"
+  },
+  "reflection": "Trace the chosen branch and each loop pass. State how the result changes for a score of 79, and name one limitation of this small program.",
+  "reflectionChecks": [
+    "Did I trace each condition before deciding which block runs?",
+    "Did I state how many times the loop body executes?",
+    "Did I explain how the values change and why the loop stops?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A label depends only on one starting score. Which work can move before the reporting loop?",
+    "correct": 0,
+    "options": [
+      "Choosing the label",
+      "Displaying each changing session number"
+    ],
+    "explanation": "The input stays fixed, while the iteration number changes."
+  },
+  "connections": [
+    "Unit 02 extends the values, input, conversion and output learned in Unit 01.",
+    "Collections and data transformations come next in Unit 03."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: More Control Flow Tools",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "From memory, write a program that makes one if/else choice and repeats a labeled message twice. Explain the order of the decision and loop.",
+    "reference": "Follow the score into one branch, then follow the selected message through each loop pass. The branch chooses what to say; the loop chooses how many times to say it. A decision can choose a message, and a loop can repeat that message for several steps. Together, conditions and repetition describe many useful small programs.",
+    "transfer": {
+      "goal": "Read a score. Print Try twice on separate lines below 50 and Pass once otherwise. Use a loop.",
+      "tests": "def _samples():\n    import contextlib, io\n    for raw in [__learning_inputs__[0],*['80', '79', '0', '100', '49', '50']]:\n        feed=iter([raw])\n        with contextlib.redirect_stdout(io.StringIO()) as out:\n            exec(__learning_source__,{'input':lambda *args:next(feed)})\n        assert next(feed,None) is None, 'Read one response with input().'\n        assert out.getvalue().splitlines()==([\"Try\"]*2 if int(raw)<50 else [\"Pass\"]), 'Check the line format for input '+repr(raw)\n_samples()\nimport ast\nassert any(isinstance(n,ast.For | ast.While) for n in ast.walk(ast.parse(__learning_source__))), 'Practise using For | ast.While here.'",
+      "sample": "49"
+    }
+  },
+  "input": {
+    "label": "Sample score for input()",
+    "value": "84"
+  }
+}

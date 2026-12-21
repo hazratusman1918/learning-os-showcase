@@ -1,0 +1,510 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "random",
+  "simple": [
+    "A random-number generator keeps an internal state. Each draw advances that state. A seed initializes it so you can repeat an experiment in a compatible runtime.",
+    "A permutation is a rearrangement of positions. Use the same positions to shuffle features and their labels together.",
+    "Sorting values and sorting their positions are different: argsort returns indices, which you can apply to related arrays."
+  ],
+  "why": "Shuffling labels separately from features destroys the examples your model is supposed to learn from. A fixed seed makes a mistake repeatable, but it does not make the experiment valid.",
+  "takeaway": "Reorder related data with one shared index array; record the seed and runtime.",
+  "objectives": [
+    "Explain randomness, sorting & reproducibility using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "Shuffling follows the same principle: generate one shared order, then move each pair together. Independent rearrangements would break the relationships.",
+  "vocabulary": [
+    [
+      "Pseudorandom generator",
+      "An algorithmic source of random-looking values with an internal state. Its draws are not independent of how it was initialized and previously used."
+    ],
+    [
+      "Generator state",
+      "The internal information that determines subsequent draws. Drawing values advances the state."
+    ],
+    [
+      "Seed",
+      "Initialization information supplied to a generator. It is not an instruction that every call must return the same value."
+    ],
+    [
+      "default_rng",
+      "NumPy’s constructor for a local Generator using its default generator setup. Keeping that object local avoids altering a shared legacy global generator."
+    ],
+    [
+      "Permutation",
+      "A rearrangement including each position once. It changes order without duplicating or dropping positions."
+    ],
+    [
+      "Aligned pair",
+      "Arrays whose corresponding rows describe the same observation, such as features x and targets y. Their relationship must survive reordering."
+    ],
+    [
+      "Target or label",
+      "A value associated with a sample, often the quantity a model should predict. Shuffling it independently from features corrupts the pairing."
+    ],
+    [
+      "argsort",
+      "Return the positions that would put values into sorted order. The result contains indices, not the sorted values themselves."
+    ],
+    [
+      "Stable sorting",
+      "Sorting that preserves the original relative order of equal keys. This matters when associated records have meaningful order within ties."
+    ],
+    [
+      "Sort key",
+      "The value used to determine order. Associated values are rearranged using that key’s order rather than sorted independently."
+    ],
+    [
+      "Reproducibility",
+      "Repeating a specified process under sufficiently recorded conditions. Seed, generator choice, call sequence and compatible runtime all matter."
+    ],
+    [
+      "Sampling with and without replacement",
+      "With replacement, a selected item may be drawn again. Without replacement, it is not repeated within the selection. A full permutation is a reordering without replacement."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Generator",
+      "An object that produces a sequence of pseudorandom draws."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Call shuffle independently on x and y.",
+      "correction": "Independent permutations break feature-label correspondence. Use one order for both."
+    },
+    {
+      "belief": "Repeated calls on one seeded generator repeat the same draw.",
+      "correction": "The generator advances. Recreating a generator with that seed restarts the sequence."
+    },
+    {
+      "belief": "A fixed seed proves a model is reliable.",
+      "correction": "It controls one source of variation. Leakage, sampling bias and bad evaluation remain possible."
+    }
+  ],
+  "depth": {
+    "detailed": "default_rng(seed) creates a local generator. permutation(n) produces a rearrangement of 0 through n-1. x[order] uses advanced indexing to create a reordered copy.",
+    "technical": "Bit-for-bit repeatability depends on generator algorithm, library version, call order and sometimes platform. Record these, not just the seed. Stable sorting preserves the relative order of equal keys. A permutation can legitimately equal the original order, especially for short arrays."
+  },
+  "worked": {
+    "filename": "random.py",
+    "code": "import numpy as np\nx = np.array([30, 10, 20])\ny = np.array([300, 100, 200])\norder = np.argsort(x)\nprint(order.tolist())\nprint(x[order].tolist())\nprint(y[order].tolist())",
+    "output": "[1, 2, 0]\n[10, 20, 30]\n[100, 200, 300]",
+    "tests": "assert order.tolist() == [1, 2, 0]\nnp.testing.assert_array_equal(y[order], x[order]*10)",
+    "steps": [
+      {
+        "title": "Import NumPy",
+        "syntax": "np provides index sorting and local generators.",
+        "state": "np → index operations",
+        "returned": "No output.",
+        "misunderstanding": "Importing does not choose a seed."
+      },
+      {
+        "title": "Store features",
+        "syntax": "x contains three observations.",
+        "state": "row: 0  1  2\nx:  30 10 20",
+        "returned": "A 1D feature array is returned.",
+        "misunderstanding": "The current order is meaningful because labels align with it."
+      },
+      {
+        "title": "Store corresponding labels",
+        "syntax": "y holds a label for each matching row of x.",
+        "state": "x: 30  10  20\ny:300 100 200",
+        "returned": "A matching label array is returned.",
+        "misunderstanding": "y is not an unrelated bag of values."
+      },
+      {
+        "title": "Find a sorted order",
+        "syntax": "argsort returns source positions from smallest to largest x.",
+        "state": "x[1] < x[2] < x[0]\norder: [1, 2, 0]",
+        "returned": "An integer index array is returned.",
+        "misunderstanding": "argsort returns positions, not sorted values."
+      },
+      {
+        "title": "Inspect positions",
+        "syntax": "Print the source positions in the new order.",
+        "state": "[1, 2, 0]",
+        "returned": "print returns None.",
+        "misunderstanding": "Use this same index array for both fields."
+      },
+      {
+        "title": "Reorder features",
+        "syntax": "Integer-array indexing gathers the chosen positions.",
+        "state": "x[order]: [10, 20, 30]",
+        "returned": "A reordered copy is displayed.",
+        "misunderstanding": "x itself is unchanged."
+      },
+      {
+        "title": "Reorder labels",
+        "syntax": "Apply the identical positions to y.",
+        "state": "y[order]: [100, 200, 300]\nEach pair still matches.",
+        "returned": "A reordered label copy is displayed.",
+        "misunderstanding": "Sorting or shuffling y independently could destroy pairings."
+      }
+    ],
+    "notice": [
+      "The permutation contains positions rather than feature values.",
+      "One shared order preserves relationships.",
+      "For random shuffling, replace argsort with a generator permutation."
+    ],
+    "visual": {
+      "type": "sorting",
+      "title": "One order, linked records",
+      "data": {
+        "x": [
+          30,
+          10,
+          20
+        ],
+        "y": [
+          300,
+          100,
+          200
+        ]
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Create feature values",
+          "phase": "features"
+        },
+        {
+          "label": "Pair labels by position",
+          "phase": "labels"
+        },
+        {
+          "label": "Find the sorting permutation",
+          "phase": "argsort"
+        },
+        {
+          "label": "Print the positions",
+          "phase": "print-order"
+        },
+        {
+          "label": "Reorder x",
+          "phase": "gather-features"
+        },
+        {
+          "label": "Reorder y with identical positions",
+          "phase": "gather-labels"
+        }
+      ],
+      "caption": "Read the “from index” column to follow each record. Paired features and labels must travel together."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\nx = np.array([10, 20, 30])\ny = np.array([1, 2, 3])\norder = np.array([2, 0, 1])\nprint(x[order].tolist())\nprint(y[order].tolist())",
+    "output": "[30, 10, 20]\n[3, 1, 2]",
+    "prompt": "Trace the given permutation by hand. Which label belongs to feature 30 afterward?",
+    "options": [
+      "Label 1 because it becomes the first position.",
+      "Label 3 because the same source position is selected.",
+      "A random label because order changes."
+    ],
+    "correct": 1,
+    "feedback": [
+      "New position does not change the record’s original label.",
+      "Correct: source row 2 moves as a linked pair.",
+      "A shared permutation preserves correspondence exactly."
+    ],
+    "tests": "assert x[order][0] == 30 and y[order][0] == 3"
+  },
+  "implementation": {
+    "goal": "Implement shuffle_pair(x, y, seed) for arrays with matching first-axis lengths. Use a local generator and one shared permutation. Return aligned shuffled copies and reject unequal lengths.",
+    "known": [
+      "len gives the row count.",
+      "default_rng(seed) creates a local generator.",
+      "Integer-array indexing gathers selected rows into a copy."
+    ],
+    "before": [
+      "Input: related arrays and a seed.",
+      "Output: two aligned copies with every row present once.",
+      "Do not mutate inputs or global random state.",
+      "Empty and one-row inputs are valid; unequal lengths must fail."
+    ],
+    "plan": [
+      "Reject different row counts.",
+      "Create a local seeded generator.",
+      "Generate one permutation of the row count.",
+      "Index both arrays with the same permutation and return them."
+    ],
+    "starter": "import numpy as np\ndef shuffle_pair(x, y, seed):\n    # Reject unequal lengths. Return shuffled copies aligned by row.\n    pass",
+    "solution": "import numpy as np\ndef shuffle_pair(x, y, seed):\n    if len(x) != len(y):\n        raise ValueError(\"length mismatch\")\n    order = np.random.default_rng(seed).permutation(len(x))\n    return x[order], y[order]",
+    "tests": "x = np.arange(20)\na, b = shuffle_pair(x, x * 10, 42)\nnp.testing.assert_array_equal(b, a * 10)\nc, d = shuffle_pair(x, x * 10, 42)\nnp.testing.assert_array_equal(a, c)\nnp.testing.assert_array_equal(np.sort(a), x)\nassert shuffle_pair(np.array([]), np.array([]), 1)[0].size == 0\ntry:\n    shuffle_pair(np.ones(2), np.ones(3), 1)\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"reject unequal lengths\")\nx = np.arange(5)\na, b = shuffle_pair(x, x*10, 9)\nassert not np.shares_memory(x, a)",
+    "checks": [
+      {
+        "code": "np.testing.assert_array_equal(b, a * 10)",
+        "meaning": "Labels must follow their original feature rows."
+      },
+      {
+        "code": "np.testing.assert_array_equal(a, c)",
+        "meaning": "Fresh calls with the same seed and inputs repeat within this runtime."
+      },
+      {
+        "code": "np.testing.assert_array_equal(np.sort(a), x)",
+        "meaning": "Shuffling must not drop or duplicate rows."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Think of features and labels as one record split across arrays."
+      },
+      {
+        "title": "Direction",
+        "text": "Generate the permutation once, then reuse it."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Reject different row counts.\nCreate a local seeded generator.\nGenerate one permutation of the row count.\nIndex both arrays with the same permutation and return them."
+      },
+      {
+        "title": "Partial code",
+        "code": "rng = np.random.default_rng(seed)\norder = rng.permutation(len(x))\n# Use order for both results."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The seed initializes a local sequence. A single order preserves pairing, and advanced indexing creates shuffled copies."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement stable_sort_pair(keys, values): sort 1D keys ascending, reorder associated rows, and preserve the relative order of duplicate keys. Reject unequal row counts.",
+    "before": [
+      "keys is 1D; values has a corresponding first axis.",
+      "Return sorted keys and aligned values.",
+      "Do not mutate either input.",
+      "Equal keys must retain their original order."
+    ],
+    "plan": [
+      "Validate equal row counts.",
+      "Compute argsort with kind=\"stable\".",
+      "Apply the order to both arrays."
+    ],
+    "starter": "import numpy as np\ndef stable_sort_pair(keys, values):\n    pass",
+    "solution": "import numpy as np\ndef stable_sort_pair(keys, values):\n    if len(keys) != len(values):\n        raise ValueError(\"length mismatch\")\n    order = np.argsort(keys, kind=\"stable\")\n    return keys[order], values[order]",
+    "tests": "keys = np.array([2, 1, 2, 1])\nvalues = np.array([\"a\", \"b\", \"c\", \"d\"])\nk, v = stable_sort_pair(keys, values)\nassert k.tolist() == [1, 1, 2, 2]\nassert v.tolist() == [\"b\", \"d\", \"a\", \"c\"]\nassert values.tolist() == [\"a\", \"b\", \"c\", \"d\"]\ntry:\n    stable_sort_pair(np.ones(2), np.ones(1))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"length mismatch\")",
+    "checks": [
+      {
+        "code": "assert v.tolist() == [\"b\", \"d\", \"a\", \"c\"]",
+        "meaning": "Among the tied keys, original row order must remain unchanged."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Duplicates need a policy, not just ascending values."
+      },
+      {
+        "title": "Direction",
+        "text": "argsort accepts kind=\"stable\"."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Validate equal row counts.\nCompute argsort with kind=\"stable\".\nApply the order to both arrays."
+      },
+      {
+        "title": "Partial code",
+        "code": "order = np.argsort(keys, kind=\"stable\")\n# Apply the order to both arrays."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Stable sorting keeps ties in their prior order while shared indexing preserves label alignment."
+      }
+    ],
+    "known": [
+      "len gives the row count.",
+      "default_rng(seed) creates a local generator.",
+      "Integer-array indexing gathers selected rows into a copy."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Restart a generator",
+      "question": "Will fresh generators with the same seed produce the same permutation?",
+      "code": "import numpy as np\na = np.random.default_rng(7).permutation(6)\nb = np.random.default_rng(7).permutation(6)\nprint(np.array_equal(a, b))",
+      "tests": "assert np.array_equal(a, b)"
+    },
+    {
+      "title": "Advance the state",
+      "question": "How does drawing before permuting change the procedure?",
+      "code": "import numpy as np\nrng = np.random.default_rng(7)\nfirst = rng.integers(0, 10, size=4)\nsecond = rng.integers(0, 10, size=4)\nprint(first.tolist())\nprint(second.tolist())",
+      "tests": "assert first.shape == second.shape == (4,)"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef shuffle_pair(x, y, seed):\n    order = np.random.default_rng(seed).permutation(len(x))\n    return x[order], y\na, b = shuffle_pair(np.arange(6), np.arange(6)*10, 7)\nprint(np.array_equal(b, a*10))",
+    "starter": "import numpy as np\ndef shuffle_pair(x, y, seed):\n    order = np.random.default_rng(seed).permutation(len(x))\n    return x[order], y",
+    "observedOutput": "False",
+    "prompt": "The features move but their labels do not. Repair alignment, ownership and length validation.",
+    "explanation": "Index y with the same order as x. Returning y directly both loses alignment and violates the copy contract. Reject unequal lengths first."
+  },
+  "reflection": "Explain why the same permutation must be reused, how a seed initializes generator state, and why repeatability alone does not make evaluation trustworthy.",
+  "reflectionChecks": [
+    "Did I preserve sample-label pairs?",
+    "Did I distinguish restarting from advancing a generator?",
+    "Did I name a validity risk that a seed cannot fix?"
+  ],
+  "connections": [
+    "Reproducible training splits and minibatches.",
+    "Ranking records while keeping identifiers and labels aligned."
+  ],
+  "checkpoint": {
+    "id": "random-quiz",
+    "type": "single",
+    "prompt": "How should features and labels be shuffled together?",
+    "options": [
+      "Use independent permutations",
+      "Use one shared permutation",
+      "Sort each independently"
+    ],
+    "correct": 1,
+    "explanation": "Generate one index permutation and apply it to both arrays, preserving correspondence."
+  },
+  "sources": [
+    "https://numpy.org/doc/2.0/reference/random/generator.html",
+    "https://numpy.org/doc/2.0/reference/random/compatibility.html",
+    "https://numpy.org/doc/2.0/reference/generated/numpy.argsort.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "debug",
+    "prompt": "Diagnose shuffling features while leaving labels unchanged. What must be recorded to reproduce the experiment?",
+    "reference": "Create one permutation and index both arrays with it. Record the seed, generator/runtime versions and procedure including draw order. Repeatability does not rule out leakage or biased sampling."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "Random-looking choices still follow a procedure. Learn generator state, seeds and permutations before shuffling. Then distinguish sorting values from sorting their positions so related records stay aligned.",
+    "prerequisites": [
+      "A row position identifies an observation. Related arrays can store different fields for that same observation.",
+      "Integer-array indexing gathers rows in a requested order and returns a numeric copy.",
+      "A function can create an object that keeps internal state between calls."
+    ],
+    "sections": [
+      {
+        "title": "Separate initialization from the sequence of draws",
+        "paragraphs": [
+          "Creating two compatible generators with the same seed and making the same calls in the same order can repeat a sequence. Making two consecutive calls on one generator instead advances its state between them. The second call is not a restart merely because the object originally received a seed.",
+          "A repeated output can still occur by chance, especially in a small outcome space. Do not use “these two draws differed” as the definition of correct randomness. Record the actual initialization and operations when the goal is reproducibility."
+        ]
+      },
+      {
+        "title": "Generate one order for related arrays",
+        "paragraphs": [
+          "The beginner task checks that x and y have the same number of rows, creates one local generator, and obtains one permutation of those positions. Apply that same index array to both inputs. Each feature row then remains paired with its original label even though the pair has moved.",
+          "Calling separate permutations for x and y would usually produce different rearrangements and corrupt the relationship. Even generating the same seed twice is a less direct way of expressing alignment than using one shared order. Integer-array indexing gathers copied output arrays, preserving the originals."
+        ]
+      },
+      {
+        "title": "Read argsort before sorting values",
+        "paragraphs": [
+          "In the worked x = [30, 10, 20], the smallest value is at position 1, then position 2, then position 0. np.argsort(x) therefore returns [1, 2, 0]. x[order] becomes [10, 20, 30], while y[order] rearranges the associated rows in exactly that sequence.",
+          "The numbers in order are positions, not the original measurements. Sorting x and y independently would pair unrelated values even if both arrays ended up increasing. Whenever several fields describe one observation, derive a single ordering rule and apply it consistently."
+        ]
+      },
+      {
+        "title": "State what ties and reproducibility require",
+        "paragraphs": [
+          "The advanced task uses kind=\"stable\" so equal keys retain their earlier relative order. A duplicate key does not mean the associated rows are duplicates. Stable sorting preserves their within-key order without inventing a second ranking rule.",
+          "A seed alone is not a promise of identical results across every future NumPy version or generator algorithm. Record the environment and call sequence when an exact stream matters. Randomization also does not automatically remove bias or prevent data leakage; those depend on the problem and how records were gathered."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "np.argsort(x)",
+        "Return integer positions that would sort x; x itself is not changed."
+      ],
+      [
+        "x[order], y[order]",
+        "Gather both arrays using the same sequence of row positions. The comma here can form a returned pair."
+      ],
+      [
+        "np.random.default_rng(seed)",
+        "Construct a local generator initialized from the supplied seed."
+      ],
+      [
+        "rng.permutation(len(x))",
+        "Generate a rearrangement of integers from zero through len(x)-1, each appearing exactly once."
+      ],
+      [
+        "np.argsort(keys, kind=\"stable\")",
+        "Derive ascending key positions while preserving the original order within equal keys."
+      ],
+      [
+        "rng.integers(0, 10, size=4)",
+        "Draw four integers with lower bound included and upper bound excluded: values from 0 through 9."
+      ],
+      [
+        "np.array_equal(a, b)",
+        "Return one Boolean indicating equal shapes and elements for the arrays compared in this experiment."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why must x and y use the same permutation?",
+        "answer": "Their row positions describe paired observations. One shared permutation moves whole pairs without changing their relationships."
+      },
+      {
+        "question": "What does argsort([30, 10, 20]) contain?",
+        "answer": "Positions [1, 2, 0], not values [10, 20, 30]. Use those positions to gather the desired order."
+      },
+      {
+        "question": "Does drawing twice from one seeded generator restart it?",
+        "answer": "No. Each draw advances its state. Restarting requires a newly initialized or deliberately restored generator state."
+      }
+    ],
+    "focus": {
+      "problem": "You sort student scores, but names are stored in another array. How can you move the names with their matching scores?",
+      "explanation": [
+        "First calculate the order of positions, then apply that same order to both arrays. argsort returns those positions rather than the sorted scores themselves.",
+        "Shuffling follows the same principle: generate one shared order, then move each pair together. Independent rearrangements would break the relationships."
+      ],
+      "bridge": "Remember: integer-array indexing gathers values in the requested position order. [1, 2, 0] means second, third, then first.",
+      "terms": [
+        [
+          "argsort",
+          "The positions that would sort values."
+        ],
+        [
+          "Permutation",
+          "A rearrangement using each position exactly once."
+        ],
+        [
+          "Seed",
+          "Information used to initialize a random generator."
+        ]
+      ],
+      "worked": "Find the sorting positions for [30, 10, 20], then apply them to both x and its associated y values. Watch the pairs move together.",
+      "practice": "default_rng(seed) creates a local pseudorandom generator. Its permutation produces one order for both arrays; each draw advances its state. The later stable sort preserves the original relative order of rows whose keys tie."
+    }
+  }
+}

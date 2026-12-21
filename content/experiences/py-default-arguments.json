@@ -1,0 +1,1002 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-default-arguments",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A default value makes an argument optional when the common case is predictable.",
+      "explanation": [
+        "A default value makes an argument optional when the common case is predictable."
+      ],
+      "bridge": "See how Python uses a default only when a call leaves that parameter out.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Default parameter",
+          "A parameter with a value after = in the definition."
+        ],
+        [
+          "Omitted argument",
+          "A value the caller does not supply."
+        ],
+        [
+          "Override",
+          "A supplied argument replaces the default for that call."
+        ],
+        [
+          "Call site",
+          "The line where code calls the function."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A parameter can have a default value after = in the definition. A caller may omit that argument or provide a different value for that call.",
+    "Predict the result, trace each call and returned value, then run the example to compare your reasoning with Python."
+  ],
+  "why": "Defaults make common calls shorter while keeping less common choices available.",
+  "takeaway": "A parameter can have a default value after = in the definition. A caller may omit that argument or provide a different value for that call.",
+  "objectives": [
+    "default parameter values",
+    "overriding defaults",
+    "call behavior",
+    "Predict and explain a changed case",
+    "Build a short program independently"
+  ],
+  "mentalModel": "The function keeps a fallback value ready; a supplied argument replaces it for that call.",
+  "vocabulary": [
+    [
+      "default",
+      "A value used when an argument is omitted."
+    ],
+    [
+      "optional argument",
+      "An argument that a caller may leave out."
+    ],
+    [
+      "override",
+      "A supplied value that replaces the default."
+    ],
+    [
+      "fallback",
+      "A ready value used when no alternative is supplied."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Defining a function runs its body immediately.",
+      "correction": "A definition creates the function; its body runs when the function is called."
+    },
+    {
+      "belief": "A function that prints a value has returned that value.",
+      "correction": "print displays text and returns None. Use return when a caller needs the computed value."
+    },
+    {
+      "belief": "A parameter changes an outside variable with the same spelling.",
+      "correction": "Parameters and assignments inside a function are local to that call."
+    },
+    {
+      "belief": "A mutable default such as [] is created fresh on every call.",
+      "correction": "Python evaluates a default once when it defines the function. Use None as the default and create a new list inside when calls need separate lists."
+    }
+  ],
+  "depth": {
+    "detailed": "A parameter can have a default value after = in the definition. A caller may omit that argument or provide a different value for that call. Defaults make common calls shorter while keeping less common choices available.",
+    "technical": "These examples use small deterministic inputs and standard Python functions. They introduce function calls, explicit values and returned results; exceptions, recursion, decorators and mutable default arguments are reserved for later units."
+  },
+  "worked": {
+    "filename": "py-default-arguments.py",
+    "code": "def greet(name, greeting=\"Hello\"):\n    print(f\"{greeting}, {name}!\")\ngreet(\"Ari\")\ngreet(\"Bea\", \"Welcome\")",
+    "output": "Hello, Ari!\nWelcome, Bea!",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Hello, Ari!\",\"Welcome, Bea!\"], 'Check each displayed line and its order.'",
+    "steps": [
+      {
+        "title": "Set a required parameter",
+        "syntax": "name has no default and must be supplied.",
+        "state": "Every valid call needs a name.",
+        "returned": "No output yet.",
+        "misunderstanding": "Parameters without defaults are required."
+      },
+      {
+        "title": "Set a default",
+        "syntax": "greeting=\"Hello\" prepares a fallback greeting.",
+        "state": "A caller may omit greeting.",
+        "returned": "The definition itself does not display anything.",
+        "misunderstanding": "The default is used for calls that leave this argument out."
+      },
+      {
+        "title": "Omit the optional argument",
+        "syntax": "The call supplies Ari but no greeting.",
+        "state": "Python uses Hello for greeting.",
+        "returned": "The function prints Hello, Ari!.",
+        "misunderstanding": "The default applies only because the argument was omitted."
+      },
+      {
+        "title": "Override the default",
+        "syntax": "The second call supplies Welcome explicitly.",
+        "state": "This call uses Welcome instead of Hello.",
+        "returned": "The function prints Welcome, Bea!.",
+        "misunderstanding": "A supplied value does not change the function definition default."
+      }
+    ],
+    "notice": [
+      "A definition prepares work; a call runs it.",
+      "Trace arguments into the function, then follow returned values back to the caller."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Default or supplied argument",
+      "caption": "Each call either uses the fallback or supplies its own value.",
+      "frames": [
+        {
+          "description": "Set a required parameter",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def greet(name, greeting=\"Hello\"):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Call supplies",
+              "lines": [
+                "name is required"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Required + optional parameters",
+              "lines": [
+                "greeting default = Hello"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Argument / default state",
+              "lines": [
+                "Every valid call needs a name."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Greeting returned",
+              "lines": [
+                "valid call needs name"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "binds supplied values",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "uses fallback when omitted",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forms the message",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns to caller",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def greet(name, greeting=\"Hello\"):",
+            "syntax": "name has no default and must be supplied.",
+            "state": "Every valid call needs a name.",
+            "returned": "No output yet.",
+            "misunderstanding": "Parameters without defaults are required."
+          }
+        },
+        {
+          "description": "Set a default",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "print(f\"{greeting}, {name}!\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Call supplies",
+              "lines": [
+                "greeting=\"Hello\""
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Required + optional parameters",
+              "lines": [
+                "fallback ready"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Argument / default state",
+              "lines": [
+                "A caller may omit greeting."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Greeting returned",
+              "lines": [
+                "no output yet"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "binds supplied values",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "uses fallback when omitted",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forms the message",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns to caller",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(f\"{greeting}, {name}!\")",
+            "syntax": "greeting=\"Hello\" prepares a fallback greeting.",
+            "state": "A caller may omit greeting.",
+            "returned": "The definition itself does not display anything.",
+            "misunderstanding": "The default is used for calls that leave this argument out."
+          }
+        },
+        {
+          "description": "Omit the optional argument",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "greet(\"Ari\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Call supplies",
+              "lines": [
+                "greet(\"Ari\")"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Required + optional parameters",
+              "lines": [
+                "uses default Hello"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Argument / default state",
+              "lines": [
+                "Python uses Hello for greeting."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Greeting returned",
+              "lines": [
+                "Hello, Ari!"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "binds supplied values",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "uses fallback when omitted",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forms the message",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns to caller",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "greet(\"Ari\")",
+            "syntax": "The call supplies Ari but no greeting.",
+            "state": "Python uses Hello for greeting.",
+            "returned": "The function prints Hello, Ari!.",
+            "misunderstanding": "The default applies only because the argument was omitted."
+          }
+        },
+        {
+          "description": "Override the default",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "greet(\"Bea\", \"Welcome\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Call supplies",
+              "lines": [
+                "greet(\"Bea\", \"Welcome\")"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Required + optional parameters",
+              "lines": [
+                "uses supplied Welcome"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Argument / default state",
+              "lines": [
+                "This call uses Welcome instead of",
+                "Hello."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Greeting returned",
+              "lines": [
+                "Welcome, Bea!"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "binds supplied values",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "uses fallback when omitted",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "forms the message",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "returns to caller",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "greet(\"Bea\", \"Welcome\")",
+            "syntax": "The second call supplies Welcome explicitly.",
+            "state": "This call uses Welcome instead of Hello.",
+            "returned": "The function prints Welcome, Bea!.",
+            "misunderstanding": "A supplied value does not change the function definition default."
+          }
+        }
+      ]
+    },
+    "question": "When is the default greeting used, and when is it replaced?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def banner(text, ending=\"!\"):\n    print(text + ending)\nbanner(\"Go\")\nbanner(\"Stop\", \".\")",
+    "output": "Go!\nStop.",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Go!\",\"Stop.\"], 'Check each displayed line and its order.'",
+    "prompt": "Which ending does each call use?",
+    "options": [
+      "Both use !.",
+      "The first uses ! and the second uses .",
+      "The first uses no ending and the second uses !."
+    ],
+    "correct": 1,
+    "feedback": [
+      "The second call supplies a different ending.",
+      "Correct: the first uses the default; the second overrides it.",
+      "The default is used only when ending is omitted."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Define a message function with required name and optional greeting defaulting to Hi. Call once with the default and once with a supplied greeting.",
+    "filename": "py-default-arguments.py",
+    "known": [
+      "Names store values for later statements.",
+      "Lists and loops can organize and process data.",
+      "print displays a value; functions can return one."
+    ],
+    "before": [
+      "Underline each function name, parameter and call.",
+      "Predict which values enter a function and what returns.",
+      "Run the example, then use Check to compare exact output."
+    ],
+    "plan": [
+      "Define each function before calling it.",
+      "Keep parameters and returned values explicit.",
+      "Call the functions in order and display the final result."
+    ],
+    "starter": "# Add an optional greeting parameter",
+    "solution": "def message(name, greeting=\"Hi\"):\n    print(f\"{greeting}, {name}\")\n\nmessage(\"Ari\")\nmessage(\"Bea\", \"Welcome\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Hi, Ari\",\"Welcome, Bea\"], 'Check each displayed line and its order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Hi, Ari\",\"Welcome, Bea\"], 'Check each displayed line and its order.'",
+        "meaning": "The visible check verifies the requested output and sequence."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name each small job before writing its body."
+      },
+      {
+        "title": "Inputs",
+        "text": "List the values each job needs and make them parameters."
+      },
+      {
+        "title": "Result",
+        "text": "Use return for a value the caller must reuse."
+      },
+      {
+        "title": "Small example",
+        "code": "def message(name, greeting=\"Hi\"):\n    print(f\"{greeting}, {name}\")\n"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use the solution after a genuine attempt; later retrieval should be completed without it."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define format_label(word, suffix=\"?\") to print the joined text. Show Ready with the default, then Done with !.",
+    "filename": "py-default-arguments-advanced.py",
+    "known": [
+      "Reuse the same function idea with changed values."
+    ],
+    "before": [
+      "Start with the changed values and desired result.",
+      "Predict each call and returned value.",
+      "Keep the new case readable and testable."
+    ],
+    "plan": [
+      "Choose a clear function responsibility.",
+      "Pass required data as arguments.",
+      "Return or display the result as the task requires."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def format_label(word, suffix=\"?\"):\n    print(word + suffix)\n\nformat_label(\"Ready\")\nformat_label(\"Done\", \"!\")",
+    "tests": "assert __learning_stdout__.splitlines()==['Ready?', 'Done!'], 'Check the displayed lines and their order.'\ndef _check_calls():\n    import contextlib,io\n    def shows(fn,*args,**kw):\n        with contextlib.redirect_stdout(io.StringIO()) as buf:fn(*args,**kw)\n        return buf.getvalue().splitlines()\n    assert shows(format_label,\"Go\")==[\"Go?\"] and shows(format_label,\"Go\",suffix=\"\")==[\"Go\"]\n_check_calls()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define format_label(word, suffix=\"?\") to print the joined text. Show Ready with the default, then Done with !."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Decide what work belongs inside the function and what belongs at the call site."
+      },
+      {
+        "title": "Test a small case",
+        "text": "Omit the suffix once. An empty suffix would be an explicit choice."
+      },
+      {
+        "title": "Plan",
+        "text": "When is the default greeting used, and when is it replaced? Contrast the worked example with your task."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "An empty suffix is still a choice. Compare with omitting the second argument."
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guidance; independent mastery requires a later unaided attempt."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Override the default",
+      "question": "Change the second argument and compare both calls.",
+      "code": "def greet(name, greeting=\"Hello\"):\n    print(greeting, name)\ngreet(\"Ari\")\ngreet(\"Bea\", \"Welcome\")",
+      "tests": "assert True"
+    },
+    {
+      "title": "Choose a different default",
+      "question": "Change the default and leave the call unchanged.",
+      "code": "def label(text, ending=\".\"):\n    print(text + ending)\nlabel(\"Ready\")",
+      "tests": "assert True"
+    },
+    {
+      "title": "Keep required first",
+      "question": "Add a required parameter before an optional parameter.",
+      "code": "def describe(item, prefix=\"Item\"):\n    print(prefix, item)\ndescribe(\"book\")",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "def repeat(word, times=2):\n    print(word * times)\nrepeat()",
+    "starter": "def repeat(word, times=2):\n    print(word * times)\nrepeat()",
+    "observedOutput": "TypeError: missing required argument",
+    "prompt": "times has a default, but word is still required. Supply word at the call. Call repeat with ha.",
+    "explanation": "A default makes only that parameter optional. Call repeat(\"ha\") to use the default count.",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"haha\"], 'Check each displayed line and its order.'\ndef _check_calls():\n    import contextlib,io\n    def shows(fn,*args,**kw):\n        with contextlib.redirect_stdout(io.StringIO()) as buf:fn(*args,**kw)\n        return buf.getvalue().splitlines()\n    assert shows(repeat,\"x\")==[\"xx\"] and shows(repeat,\"a\",3)==[\"aaa\"]\n_check_calls()"
+  },
+  "reflection": "Explain when Python uses a default and how one call can override it. Why does the required name still need an argument?",
+  "reflectionChecks": [
+    "Did I distinguish definition from call?",
+    "Did I trace arguments and local names into the function?",
+    "Did I explain what value returned to the caller?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A default is 5 and the caller supplies 0. Which value reaches the function?",
+    "correct": 0,
+    "options": [
+      "0",
+      "5"
+    ],
+    "explanation": "An explicit zero is still an argument."
+  },
+  "connections": [
+    "Unit 04 builds on collections, decisions, loops, variables and formatted output from Units 01–03.",
+    "Unit 05 will use functions when working with files and errors."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Defining Functions",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+    },
+    {
+      "title": "Python Built-in Functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Write a function with one required and one optional parameter. Demonstrate both call forms.",
+    "reference": "The function keeps a fallback value ready; a supplied argument replaces it for that call. A parameter can have a default value after = in the definition. A caller may omit that argument or provide a different value for that call.",
+    "transfer": {
+      "goal": "Define echo(word, times=2) to print the word repeated without a separator. Zero prints one blank line.",
+      "tests": "def _check_calls():\n    import contextlib,io\n    def shows(fn,*args,**kw):\n        with contextlib.redirect_stdout(io.StringIO()) as buf:fn(*args,**kw)\n        return buf.getvalue().splitlines()\n    assert shows(echo,\"A\")==[\"AA\"] and shows(echo,\"ab\",times=3)==[\"ababab\"] and shows(echo,\"a\",0)==[\"\"]\n_check_calls()"
+    }
+  }
+}

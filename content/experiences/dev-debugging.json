@@ -1,0 +1,777 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-debugging",
+  "simple": [
+    "Debugging is the process of finding why observed behavior differs from a precise expectation. Start by defining the expectation and collecting evidence, then change the smallest cause you can explain.",
+    "For [2, 4], both sum divided by count and floored division produce an integer-valued result of 3. That input hides the defect. For [1, 2], the true mean is 1.5 and floor division gives 1. A fractional case separates the two explanations.",
+    "The worked example holds the input constant and changes only the division operator. It prints wrong and right side by side. This is controlled evidence for the operator’s role, not a general claim that every incorrect result comes from division."
+  ],
+  "why": "Random edits can hide the original failure while adding another defect.",
+  "takeaway": "Choose a failing input that distinguishes your hypothesis from other causes.",
+  "objectives": [
+    "Explain bug, symptom, expected and actual behavior, reproduction before using them.",
+    "Implement parse_flag(value) accepting only bool or the strings true/false case-insensitively after whitespace stripping; reject other values.",
+    "Implement first_bad(values, transform): return first index where transform raises ValueError, else None; propagate unexpected exceptions."
+  ],
+  "mentalModel": "This is debugging: compare an observation with a clear expectation, form an explanation, then test it. A program can run without an error and still calculate the wrong answer.",
+  "vocabulary": [
+    [
+      "Bug",
+      "A defect causing behavior to disagree with the intended contract. Code can run without an exception and still contain a bug."
+    ],
+    [
+      "Symptom",
+      "The visible effect, such as a wrong number or an error message. It is evidence of a problem, not automatically its cause."
+    ],
+    [
+      "Expected and actual behavior",
+      "Expected behavior comes from the contract; actual behavior is what a run produces. A useful report states both for the same input."
+    ],
+    [
+      "Reproduction",
+      "A repeatable sequence of inputs and steps that causes the problem. It allows you to test a proposed explanation."
+    ],
+    [
+      "Minimal failing case",
+      "A small input that still demonstrates the defect. Removing irrelevant detail makes causes easier to distinguish."
+    ],
+    [
+      "Hypothesis",
+      "A specific explanation that predicts what an observation or controlled change will show."
+    ],
+    [
+      "Traceback",
+      "The record of active function calls and source locations leading to an exception. It helps locate a failure but still needs interpretation."
+    ],
+    [
+      "Floor division (//)",
+      "Divide and round the quotient downward to an integer-valued result for integer operands. It loses a fractional part; it is not the arithmetic mean when the mean is fractional."
+    ],
+    [
+      "True division (/)",
+      "Division retaining a fractional result in ordinary Python numeric arithmetic. Floating-point results may be approximate."
+    ],
+    [
+      "Truthiness",
+      "The rule deciding how a value behaves in a condition. A nonempty string is true even if its characters spell false."
+    ],
+    [
+      "Normalization",
+      "Converting equivalent representations into a common form. Here strip removes surrounding whitespace and lower makes letters lowercase."
+    ],
+    [
+      "Regression test",
+      "A check capturing a previously observed defect, so future changes are checked against the same failing case."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The string False is a Boolean false value.",
+      "correction": "A nonempty string is truthy even when it spells False."
+    },
+    {
+      "belief": "Why is [1, 2] a stronger reproduction for this division bug than [2, 4]?",
+      "correction": "Its expected mean has a fractional part, so floor division produces a visibly different result."
+    }
+  ],
+  "depth": {
+    "detailed": "The implementation parses a flag, meaning a true-or-false choice. A Python bool already represents that meaning. A string such as \" FALSE \" must be stripped, case-normalized and compared with the two accepted words. bool(\"false\") is True because the string is nonempty; it does not interpret English. Accept exactly the stated representations and reject others with ValueError. Silently treating an unknown string as False would hide malformed input. Keep tests for actual booleans, mixed case, surrounding whitespace, the empty string and an unrecognized word so each boundary is visible.",
+    "technical": "The advanced task applies a transformation to each value and reports the first index whose transformation raises ValueError. enumerate supplies both the index and value, avoiding a separate manually updated counter. If no ValueError occurs, return None. A broad except could hide programming errors such as an unbound name or a wrong object interface. Catch only ValueError because that is the failure the contract is looking for. Other exceptions must propagate so the caller can investigate them. A visible unexpected failure is more informative than a fabricated successful result."
+  },
+  "worked": {
+    "filename": "dev-debugging.py",
+    "code": "values=[1,2]\nwrong=sum(values)//len(values)\nright=sum(values)/len(values)\nprint(wrong, right)",
+    "output": "1 1.5",
+    "tests": "assert wrong != right",
+    "steps": [
+      {
+        "title": "Choose a revealing input",
+        "syntax": "Construct a list containing integers 1 and 2.",
+        "state": "The hand-calculated mean is 1.5, so this case can reveal lost fractions.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "Only that this string is nonempty and therefore truthy. It does not parse the textual flag."
+      },
+      {
+        "title": "Calculate with floor division",
+        "syntax": "sum returns 3, len returns 2, and // rounds the quotient downward.",
+        "state": "wrong is the integer 1; values is unchanged.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "Only that this string is nonempty and therefore truthy. It does not parse the textual flag."
+      },
+      {
+        "title": "Change one operation",
+        "syntax": "Use the same total and count but apply / for true division.",
+        "state": "right is 1.5; the input and all other operations stayed the same.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "Only that this string is nonempty and therefore truthy. It does not parse the textual flag."
+      },
+      {
+        "title": "Compare observations",
+        "syntax": "print displays its two arguments separated by a space.",
+        "state": "The screen shows 1 1.5, evidence that the operator changed the result.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 1 1.5, evidence that the operator changed the result.",
+        "misunderstanding": "Its expected mean has a fractional part, so floor division produces a visibly different result."
+      }
+    ],
+    "notice": [
+      "Reduce a symptom to a small failing input, form a hypothesis and change one cause at a time.",
+      "Observation → hypothesis → discriminating test → repair → regression test.",
+      "The conversion treats every nonempty string as true. A failing False input distinguishes semantic parsing from truthiness."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Same input, different operator",
+      "caption": "Only one cause changes: the operator. The later flag-parsing task transfers this method: bool(\"false\") is True because the string is nonempty, so test meaning rather than truthiness.",
+      "frames": [
+        {
+          "description": "After line 1: Keep the failing input small",
+          "nodes": [
+            {
+              "id": "input",
+              "label": "values = [1, 2]",
+              "lines": [
+                "sum = 3; count = 2"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "wrong",
+              "label": "Floor division",
+              "lines": [
+                "not evaluated yet"
+              ],
+              "x": 20,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "right",
+              "label": "Ordinary division",
+              "lines": [
+                "not evaluated yet"
+              ],
+              "x": 370,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "input",
+              "to": "wrong",
+              "label": "//",
+              "points": [
+                [
+                  270,
+                  95
+                ],
+                [
+                  145,
+                  175
+                ]
+              ],
+              "labelX": 195,
+              "labelY": 140,
+              "dashed": false
+            },
+            {
+              "from": "input",
+              "to": "right",
+              "label": "/",
+              "points": [
+                [
+                  370,
+                  95
+                ],
+                [
+                  495,
+                  175
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 140,
+              "dashed": false
+            }
+          ],
+          "height": 285
+        },
+        {
+          "description": "After line 2: Observe floor division",
+          "nodes": [
+            {
+              "id": "input",
+              "label": "values = [1, 2]",
+              "lines": [
+                "sum = 3; count = 2"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "wrong",
+              "label": "Floor division",
+              "lines": [
+                "3 // 2 = 1"
+              ],
+              "x": 20,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": true
+            },
+            {
+              "id": "right",
+              "label": "Ordinary division",
+              "lines": [
+                "not evaluated yet"
+              ],
+              "x": 370,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "input",
+              "to": "wrong",
+              "label": "//",
+              "points": [
+                [
+                  270,
+                  95
+                ],
+                [
+                  145,
+                  175
+                ]
+              ],
+              "labelX": 195,
+              "labelY": 140,
+              "dashed": false
+            },
+            {
+              "from": "input",
+              "to": "right",
+              "label": "/",
+              "points": [
+                [
+                  370,
+                  95
+                ],
+                [
+                  495,
+                  175
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 140,
+              "dashed": false
+            }
+          ],
+          "height": 285
+        },
+        {
+          "description": "After line 3: Test one changed cause",
+          "nodes": [
+            {
+              "id": "input",
+              "label": "values = [1, 2]",
+              "lines": [
+                "sum = 3; count = 2"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "wrong",
+              "label": "Floor division",
+              "lines": [
+                "3 // 2 = 1"
+              ],
+              "x": 20,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "right",
+              "label": "Ordinary division",
+              "lines": [
+                "3 / 2 = 1.5"
+              ],
+              "x": 370,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "input",
+              "to": "wrong",
+              "label": "//",
+              "points": [
+                [
+                  270,
+                  95
+                ],
+                [
+                  145,
+                  175
+                ]
+              ],
+              "labelX": 195,
+              "labelY": 140,
+              "dashed": false
+            },
+            {
+              "from": "input",
+              "to": "right",
+              "label": "/",
+              "points": [
+                [
+                  370,
+                  95
+                ],
+                [
+                  495,
+                  175
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 140,
+              "dashed": false
+            }
+          ],
+          "height": 285
+        },
+        {
+          "description": "After line 4: Compare the results",
+          "nodes": [
+            {
+              "id": "input",
+              "label": "values = [1, 2]",
+              "lines": [
+                "sum = 3; count = 2"
+              ],
+              "x": 195,
+              "y": 10,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "wrong",
+              "label": "Floor division",
+              "lines": [
+                "3 // 2 = 1"
+              ],
+              "x": 20,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": false
+            },
+            {
+              "id": "right",
+              "label": "Ordinary division",
+              "lines": [
+                "3 / 2 = 1.5"
+              ],
+              "x": 370,
+              "y": 175,
+              "kind": "state",
+              "w": 250,
+              "h": 85,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "input",
+              "to": "wrong",
+              "label": "//",
+              "points": [
+                [
+                  270,
+                  95
+                ],
+                [
+                  145,
+                  175
+                ]
+              ],
+              "labelX": 195,
+              "labelY": 140,
+              "dashed": false
+            },
+            {
+              "from": "input",
+              "to": "right",
+              "label": "/",
+              "points": [
+                [
+                  370,
+                  95
+                ],
+                [
+                  495,
+                  175
+                ]
+              ],
+              "labelX": 445,
+              "labelY": 140,
+              "dashed": false
+            }
+          ],
+          "height": 285
+        }
+      ]
+    },
+    "question": "Which operation loses the fractional part?",
+    "predict": "For [1,2], predict sum, length, // result and / result. Would [2,4] expose the same mistake?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(bool('False'))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "True",
+    "options": [
+      "A nonempty string is truthy even when it spells False.",
+      "The string False is a Boolean false value."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A nonempty string is truthy even when it spells False.",
+      "Revisit the state: A nonempty string is truthy even when it spells False."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement parse_flag(value) accepting only bool or the strings true/false case-insensitively after whitespace stripping; reject other values.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "sum(values) / len(values): sum computes the total; len counts items; / divides those two results. An empty list needs a separate policy to avoid a zero denominator.",
+      "isinstance(value, bool): Ask whether the value has the requested type; it does not coerce the value into that type.",
+      "value.strip().lower(): Run strip first, then lower on its returned string. These operations produce strings rather than mutating the original text.",
+      "enumerate(values): Provide pairs of zero-based index and value as the loop advances.",
+      "try ... except ValueError: Attempt an operation and handle only ValueError from that operation; unrelated exceptions remain visible."
+    ],
+    "before": [
+      "Implement parse_flag(value) accepting only bool or the strings true/false case-insensitively after whitespace stripping; reject other values.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def parse_flag(value):\n    pass",
+    "solution": "def parse_flag(value):\n    if isinstance(value,bool): return value\n    if isinstance(value,str):\n        v=value.strip().lower()\n        if v in ('true','false'): return v=='true'\n    raise ValueError('invalid flag')",
+    "tests": "assert parse_flag('False') is False\nassert parse_flag(' TRUE ') is True\nassert parse_flag(False) is False\ntry: parse_flag('maybe')\nexcept ValueError: pass\nelse: raise AssertionError('invalid flag')",
+    "checks": [
+      {
+        "code": "assert parse_flag('False') is False",
+        "meaning": "Checks the promised observable behavior: parse_flag('False') is False"
+      },
+      {
+        "code": "assert parse_flag(' TRUE ') is True",
+        "meaning": "Checks the promised observable behavior: parse_flag(' TRUE ') is True"
+      },
+      {
+        "code": "assert parse_flag(False) is False",
+        "meaning": "Checks the promised observable behavior: parse_flag(False) is False"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Start with one case",
+        "text": "Compare True, \"true\", \"false\", and \" False \". A nonempty string is truthy even when its letters spell false."
+      },
+      {
+        "title": "Choose the mechanism",
+        "text": "Handle bool inputs directly. For strings, strip whitespace and lowercase before comparing exactly with true or false; reject other types or spellings."
+      },
+      {
+        "title": "Plan the steps",
+        "code": "if bool: return it\nif string: normalize; match true / false\notherwise raise ValueError"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def parse_flag(value):\n    if isinstance(value,bool): return value\n    if isinstance(value,str):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement first_bad(values, transform): return first index where transform raises ValueError, else None; propagate unexpected exceptions.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement first_bad(values, transform): return first index where transform raises ValueError, else None; propagate unexpected exceptions.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def first_bad(values,transform):\n    pass",
+    "solution": "def first_bad(values,transform):\n    for i,v in enumerate(values):\n        try: transform(v)\n        except ValueError: return i\n    return None",
+    "tests": "assert first_bad(['1','x','3'],int)==1\nassert first_bad(['1','2'],int) is None\nassert first_bad([],int) is None",
+    "checks": [
+      {
+        "code": "assert first_bad(['1','x','3'],int)==1",
+        "meaning": "Checks the promised observable behavior: first_bad(['1','x','3'],int)==1"
+      },
+      {
+        "code": "assert first_bad(['1','2'],int) is None",
+        "meaning": "Checks the promised observable behavior: first_bad(['1','2'],int) is None"
+      },
+      {
+        "code": "assert first_bad([],int) is None",
+        "meaning": "Checks the promised observable behavior: first_bad([],int) is None"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement first_bad(values, transform): return first index where transform raises ValueError, else None; propagate unexpected exceptions."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def first_bad(values,transform):\n    for i,v in enumerate(values):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "values=[1,2]\nwrong=sum(values)//len(values)\nright=sum(values)/len(values)\nprint(wrong, right)",
+      "tests": "assert wrong != right"
+    }
+  ],
+  "debug": {
+    "code": "def parse_flag(value):\n    return bool(value)",
+    "starter": "def parse_flag(value):\n    return bool(value)",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The conversion treats every nonempty string as true. A failing False input distinguishes semantic parsing from truthiness.",
+    "explanation": "The conversion treats every nonempty string as true. A failing False input distinguishes semantic parsing from truthiness.",
+    "tests": "assert parse_flag('False') is False\nassert parse_flag(' TRUE ') is True\nassert parse_flag(False) is False\ntry: parse_flag('maybe')\nexcept ValueError: pass\nelse: raise AssertionError('invalid flag')"
+  },
+  "reflection": "Explain systematic debugging to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Reduce a symptom to a small failing input, form a hypothesis and change one cause at a time.",
+    "Give a counterexample to: The string False is a Boolean false value.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "A nonempty string is truthy even when it spells False.",
+      "The string False is a Boolean false value."
+    ],
+    "correct": 0,
+    "explanation": "A nonempty string is truthy even when it spells False."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement first_bad(values, transform): return first index where transform raises ValueError, else None; propagate unexpected exceptions.",
+    "reference": "def first_bad(values,transform):\n    for i,v in enumerate(values):\n        try: transform(v)\n        except ValueError: return i\n    return None"
+  },
+  "sources": [
+    "https://docs.python.org/3.12/library/pdb.html",
+    "https://docs.python.org/3.12/tutorial/errors.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "Debugging is the process of finding why observed behavior differs from a precise expectation. Start by defining the expectation and collecting evidence, then change the smallest cause you can explain.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Choose an input that exposes the mechanism",
+        "paragraphs": [
+          "For [2, 4], both sum divided by count and floored division produce an integer-valued result of 3. That input hides the defect. For [1, 2], the true mean is 1.5 and floor division gives 1. A fractional case separates the two explanations.",
+          "The worked example holds the input constant and changes only the division operator. It prints wrong and right side by side. This is controlled evidence for the operator’s role, not a general claim that every incorrect result comes from division."
+        ]
+      },
+      {
+        "title": "Do not confuse a representation with its meaning",
+        "paragraphs": [
+          "The implementation parses a flag, meaning a true-or-false choice. A Python bool already represents that meaning. A string such as \" FALSE \" must be stripped, case-normalized and compared with the two accepted words. bool(\"false\") is True because the string is nonempty; it does not interpret English.",
+          "Accept exactly the stated representations and reject others with ValueError. Silently treating an unknown string as False would hide malformed input. Keep tests for actual booleans, mixed case, surrounding whitespace, the empty string and an unrecognized word so each boundary is visible."
+        ]
+      },
+      {
+        "title": "Handle only the failure you intend to handle",
+        "paragraphs": [
+          "The advanced task applies a transformation to each value and reports the first index whose transformation raises ValueError. enumerate supplies both the index and value, avoiding a separate manually updated counter. If no ValueError occurs, return None.",
+          "A broad except could hide programming errors such as an unbound name or a wrong object interface. Catch only ValueError because that is the failure the contract is looking for. Other exceptions must propagate so the caller can investigate them. A visible unexpected failure is more informative than a fabricated successful result."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "sum(values) / len(values)",
+        "sum computes the total; len counts items; / divides those two results. An empty list needs a separate policy to avoid a zero denominator."
+      ],
+      [
+        "isinstance(value, bool)",
+        "Ask whether the value has the requested type; it does not coerce the value into that type."
+      ],
+      [
+        "value.strip().lower()",
+        "Run strip first, then lower on its returned string. These operations produce strings rather than mutating the original text."
+      ],
+      [
+        "enumerate(values)",
+        "Provide pairs of zero-based index and value as the loop advances."
+      ],
+      [
+        "try ... except ValueError",
+        "Attempt an operation and handle only ValueError from that operation; unrelated exceptions remain visible."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why is [1, 2] a stronger reproduction for this division bug than [2, 4]?",
+        "answer": "Its expected mean has a fractional part, so floor division produces a visibly different result."
+      },
+      {
+        "question": "What does bool(\"false\") tell you?",
+        "answer": "Only that this string is nonempty and therefore truthy. It does not parse the textual flag."
+      }
+    ],
+    "focus": {
+      "problem": "Your average function gives 1 for the values [1, 2], but you expected 1.5. How can a small input help locate the cause?",
+      "explanation": [
+        "Keep the input fixed and change one suspected cause. Here // rounds the quotient down, while / keeps the fractional result.",
+        "This is debugging: compare an observation with a clear expectation, form an explanation, then test it. A program can run without an error and still calculate the wrong answer."
+      ],
+      "bridge": "Remember: sum adds values and len counts them. Both attempts use the same total 3 and count 2.",
+      "terms": [
+        [
+          "Bug",
+          "Behavior that disagrees with the intended contract."
+        ],
+        [
+          "Reproduction",
+          "A repeatable input and procedure that shows the problem."
+        ],
+        [
+          "Hypothesis",
+          "An explanation you can test with an observation."
+        ]
+      ],
+      "worked": "Calculate the same mean with // and /, then compare the results. Focus on the changed operator rather than changing several things at once.",
+      "practice": "The parsing task asks a different debugging question: does the text false really mean the Boolean False? A nonempty string is truthy. strip removes surrounding spaces and lower normalizes letter case before comparing accepted words."
+    }
+  }
+}

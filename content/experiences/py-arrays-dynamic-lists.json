@@ -1,0 +1,1081 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-arrays-dynamic-lists",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A Python list keeps an ordered sequence that can grow and supports positional access.",
+      "explanation": [
+        "A Python list keeps an ordered sequence that can grow and supports positional access."
+      ],
+      "bridge": "Trace index access separately from inserting in the middle; opening a position can require later values to shift.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Index",
+          "A zero-based position in a sequence."
+        ],
+        [
+          "Dynamic array",
+          "A growable array abstraction commonly used to implement Python lists."
+        ],
+        [
+          "Append",
+          "Add a value at the end."
+        ],
+        [
+          "Shift",
+          "Move later items to open or close a position."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Python lists provide ordered positional access and can grow as values are appended.",
+    "Lists are a strong default when order and index access matter. Inserting near the front preserves order but shifts later elements in a dynamic-array model, so access patterns matter."
+  ],
+  "why": "Lists are a strong default when order and index access matter. Inserting near the front preserves order but shifts later elements in a dynamic-array model, so access patterns matter.",
+  "takeaway": "Python lists provide ordered positional access and can grow as values are appended.",
+  "objectives": [
+    "ordered storage",
+    "indexing",
+    "append",
+    "insertion cost",
+    "dynamic array trade-offs",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Index 1 selects directly by position. append adds at the end. insert(1, value) opens a position and shifts later values. In CPython, list uses a dynamic-array strategy; exact internals are implementation details.",
+  "vocabulary": [
+    [
+      "Index",
+      "A position counted from zero."
+    ],
+    [
+      "Dynamic array",
+      "A growable contiguous sequence abstraction."
+    ],
+    [
+      "Append",
+      "Add one value at the end."
+    ],
+    [
+      "Insertion shift",
+      "Move later values to make room while preserving order."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "List insertion is always constant time.",
+      "correction": "Insertion near the front may shift many later elements."
+    },
+    {
+      "belief": "A Python list is a linked list.",
+      "correction": "CPython lists use a dynamic-array strategy; indexing is direct."
+    },
+    {
+      "belief": "Append always reallocates.",
+      "correction": "Implementations reserve capacity; append is amortized efficient, though occasional resizing can occur."
+    }
+  ],
+  "depth": {
+    "detailed": "Python lists provide ordered positional access and can grow as values are appended. Lists are a strong default when order and index access matter. Inserting near the front preserves order but shifts later elements in a dynamic-array model, so access patterns matter.",
+    "technical": "Examples use the bundled Python runtime and local values. Index 1 selects directly by position. append adds at the end. insert(1, value) opens a position and shifts later values. In CPython, list uses a dynamic-array strategy; exact internals are implementation details. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-arrays-dynamic-lists.py",
+    "code": "items = [\"a\", \"b\", \"c\"]\nprint(items[1])\nitems.append(\"d\")\nitems.insert(1, \"x\")\nprint(items)",
+    "output": "b\n['a', 'x', 'b', 'c', 'd']",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"b\",\"['a', 'x', 'b', 'c', 'd']\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Create sequence",
+        "syntax": "The list stores ordered references.",
+        "state": "Indices are 0, 1, 2.",
+        "returned": "The order is preserved.",
+        "misunderstanding": "A list is not a linked list."
+      },
+      {
+        "title": "Read by index",
+        "syntax": "Index 1 selects the second item.",
+        "state": "No scan through earlier values is needed.",
+        "returned": "Displays b.",
+        "misunderstanding": "Indexing is a different workload from searching by value."
+      },
+      {
+        "title": "Append at end",
+        "syntax": "append adds d after existing items.",
+        "state": "Earlier indices stay the same.",
+        "returned": "List length becomes four.",
+        "misunderstanding": "End append is the typical efficient list growth operation."
+      },
+      {
+        "title": "Insert in middle",
+        "syntax": "insert opens position 1 and shifts later references.",
+        "state": "x precedes b; existing relative order stays.",
+        "returned": "List length becomes five.",
+        "misunderstanding": "Middle insertion moves multiple later positions."
+      },
+      {
+        "title": "Display sequence",
+        "syntax": "print shows the updated order.",
+        "state": "All five values remain ordered.",
+        "returned": "Displays the list representation.",
+        "misunderstanding": "The operation changed the same list."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Python lists provide ordered positional access and can grow as values are appended.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Create sequence",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "items = [\"a\", \"b\", \"c\"]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Ordered list storage",
+              "lines": [
+                "a,b,c"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Index / append / insert",
+              "lines": [
+                "Create list"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Position state",
+              "lines": [
+                "Indices are 0, 1, 2."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Access or shifting cost",
+              "lines": [
+                "Three slots"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is accessed or changed by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "targets positions in",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "keeps order after",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "items = [\"a\", \"b\", \"c\"]",
+            "syntax": "The list stores ordered references.",
+            "state": "Indices are 0, 1, 2.",
+            "returned": "The order is preserved.",
+            "misunderstanding": "A list is not a linked list."
+          }
+        },
+        {
+          "description": "Read by index",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "print(items[1])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Ordered list storage",
+              "lines": [
+                "position 1"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Index / append / insert",
+              "lines": [
+                "Select"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Position state",
+              "lines": [
+                "No scan through earlier values is",
+                "needed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Access or shifting cost",
+              "lines": [
+                "b"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is accessed or changed by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "targets positions in",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "keeps order after",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(items[1])",
+            "syntax": "Index 1 selects the second item.",
+            "state": "No scan through earlier values is needed.",
+            "returned": "Displays b.",
+            "misunderstanding": "Indexing is a different workload from searching by value."
+          }
+        },
+        {
+          "description": "Append at end",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "items.append(\"d\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Ordered list storage",
+              "lines": [
+                "d"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Index / append / insert",
+              "lines": [
+                "Add at end"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Position state",
+              "lines": [
+                "Earlier indices stay the same."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Access or shifting cost",
+              "lines": [
+                "a,b,c,d"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is accessed or changed by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "targets positions in",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "keeps order after",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "items.append(\"d\")",
+            "syntax": "append adds d after existing items.",
+            "state": "Earlier indices stay the same.",
+            "returned": "List length becomes four.",
+            "misunderstanding": "End append is the typical efficient list growth operation."
+          }
+        },
+        {
+          "description": "Insert in middle",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "items.insert(1, \"x\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Ordered list storage",
+              "lines": [
+                "index 1"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Index / append / insert",
+              "lines": [
+                "Shift then store"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Position state",
+              "lines": [
+                "x precedes b; existing relative order",
+                "stays."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Access or shifting cost",
+              "lines": [
+                "a,x,b,c,d"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is accessed or changed by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "targets positions in",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "keeps order after",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "items.insert(1, \"x\")",
+            "syntax": "insert opens position 1 and shifts later references.",
+            "state": "x precedes b; existing relative order stays.",
+            "returned": "List length becomes five.",
+            "misunderstanding": "Middle insertion moves multiple later positions."
+          }
+        },
+        {
+          "description": "Display sequence",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(items)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Ordered list storage",
+              "lines": [
+                "items"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Index / append / insert",
+              "lines": [
+                "Format list"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Position state",
+              "lines": [
+                "All five values remain ordered."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Access or shifting cost",
+              "lines": [
+                "Five values"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is accessed or changed by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "targets positions in",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "keeps order after",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(items)",
+            "syntax": "print shows the updated order.",
+            "state": "All five values remain ordered.",
+            "returned": "Displays the list representation.",
+            "misunderstanding": "The operation changed the same list."
+          }
+        }
+      ]
+    },
+    "question": "Which items move when x is inserted at position one?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "items = [\"red\", \"blue\"]\nitems.insert(1, \"green\")\nprint(items[2])",
+    "output": "blue",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"blue\"], 'Check the output values and order.'",
+    "prompt": "After inserting green at position 1, which value is at index 2?",
+    "options": [
+      "red",
+      "green",
+      "blue"
+    ],
+    "correct": 2,
+    "feedback": [
+      "red stays at index 0.",
+      "green occupies the inserted position 1.",
+      "Correct. blue shifts to index 2."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Use indexing, append and insert while tracking the final list order.",
+    "filename": "py-arrays-dynamic-lists.py",
+    "known": [
+      "Lists keep order.",
+      "Indices start at zero.",
+      "append and insert mutate a list."
+    ],
+    "before": [
+      "Write the index positions before the insertion.",
+      "Track which later values shift.",
+      "Distinguish reading from modifying."
+    ],
+    "plan": [
+      "Create the list.",
+      "Read one selected item.",
+      "Append at the end.",
+      "Insert at a position and print the result."
+    ],
+    "starter": "values = [10, 20, 30]\n# TODO: print the middle value\n# TODO: append 40\n# TODO: insert 15 at index 1\nprint(values)",
+    "solution": "values = [10, 20, 30]\nprint(values[1])\nvalues.append(40)\nvalues.insert(1, 15)\nprint(values)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"20\",\"[10, 15, 20, 30, 40]\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"20\",\"[10, 15, 20, 30, 40]\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Read",
+        "text": "Index 1 is the second item."
+      },
+      {
+        "title": "Append",
+        "text": "Add 40 after the current final item."
+      },
+      {
+        "title": "Insert",
+        "text": "Opening index 1 shifts later values right."
+      },
+      {
+        "title": "Small example",
+        "code": "values.insert(1, 15)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Print the middle value, then append and insert."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write revise(values, index, replacement, extra). Replace a valid nonnegative index in the supplied list and append extra to that same list. For an invalid index, including negative indices, raise IndexError and leave the list untouched.",
+    "filename": "independent-py-arrays-dynamic-lists.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "ordered storage",
+      "indexing",
+      "append"
+    ],
+    "plan": [
+      "ordered storage",
+      "indexing",
+      "append",
+      "insertion cost"
+    ],
+    "starter": "def revise(values, index, replacement, extra):\n    # TODO\n    pass\ndirections = ['north','east','south']\nrevise(directions,1,'west','center')\nprint(directions)",
+    "solution": "def revise(values, index, replacement, extra):\n    if not 0 <= index < len(values):\n        raise IndexError(index)\n    values[index] = replacement\n    values.append(extra)\ndirections = ['north','east','south']\nrevise(directions,1,'west','center')\nprint(directions)",
+    "tests": "assert callable(globals().get('revise')), 'Define revise before checking.'\n_items=['a','b','c']\nrevise(_items,0,'x','d')\nassert _items==['x','b','c','d'], 'Change the original list without shifting its other items.'\nrevise(_items,3,'y','z')\nassert _items==['x','b','c','y','z']\nfor _seq,_index in [([],0),([1],-1),([2,3],2)]:\n    _before=_seq.copy()\n    try:\n        revise(_seq,_index,7,8)\n    except IndexError:\n        assert _seq==_before\n    else:\n        raise AssertionError('Reject every index outside 0 through length minus one.')",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('revise')), 'Define revise before checking.'\n_items=['a','b','c']\nrevise(_items,0,'x','d')\nassert _items==['x','b','c','d'], 'Change the original list without shifting its other items.'\nrevise(_items,3,'y','z')\nassert _items==['x','b','c','y','z']\nfor _seq,_index in [([],0),([1],-1),([2,3],2)]:\n    _before=_seq.copy()\n    try:\n        revise(_seq,_index,7,8)\n    except IndexError:\n        assert _seq==_before\n    else:\n        raise AssertionError('Reject every index outside 0 through length minus one.')",
+        "meaning": "Write revise(values, index, replacement, extra). Replace a valid nonnegative index in the supplied list and append extra to that same list. For an invalid index, including negative indices, raise IndexError and leave the list untouched."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Replacement",
+        "text": "Assign at the existing index."
+      },
+      {
+        "title": "Append",
+        "text": "Add the new value at the end."
+      },
+      {
+        "title": "Order",
+        "text": "No other item shifts during replacement."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "For a two-item list, index 2 is just outside the allowed positions. Check the length after a failed call. Did any extra item slip in?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Validate the index before writing. Then replace and append in order."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Insert near different ends",
+      "question": "Compare the effect of insert(0, value) with append(value). Which one preserves the existing indices?",
+      "code": "front = [1, 2, 3]\nend = [1, 2, 3]\nfront.insert(0, 0)\nend.append(4)\nprint(front)\nprint(end)",
+      "output": "[0, 1, 2, 3]\n[1, 2, 3, 4]",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"[0, 1, 2, 3]\",\"[1, 2, 3, 4]\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "items = [\"a\", \"b\", \"c\"]\nitems[3] = \"d\"\nprint(items)",
+    "starter": "items = [\"a\", \"b\", \"c\"]\nitems[3] = \"d\"\nprint(items)",
+    "observedOutput": "IndexError: list assignment index out of range",
+    "prompt": "Add a new value at the end without assigning to a position that does not exist. Keep the items assignment and append d even for shorter lists.",
+    "explanation": "Assignment by index replaces an existing position. append adds a new position at the end.",
+    "tests": "assert items == ['a','b','c','d'] and __learning_stdout__.strip()==str(items)\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='items')\n    stmt.value=ast.parse(\"['x']\",mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert g['items']==['x','d'] and lines==[str(g['items'])], 'Keep the same behavior after changing items.'\n_variant()"
+  },
+  "reflection": "When is list indexing a good fit, and why can middle insertion require moving later values?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Why does inserting at the front usually cost more than assigning to index zero?",
+    "options": [
+      "All objects are recursively copied.",
+      "Python searches by value before inserting.",
+      "Existing references must shift to open space."
+    ],
+    "correct": 2,
+    "explanation": "An insertion keeps the old items and moves their positions. Assignment replaces a reference in place."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    },
+    {
+      "title": "Python Wiki: TimeComplexity",
+      "url": "https://wiki.python.org/moin/TimeComplexity"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "When is list indexing a good fit, and why can middle insertion require moving later values?",
+    "reference": "Index 1 selects directly by position. append adds at the end. insert(1, value) opens a position and shifts later values. In CPython, list uses a dynamic-array strategy; exact internals are implementation details. Python lists provide ordered positional access and can grow as values are appended.",
+    "transfer": {
+      "goal": "Write insert_after(values, target, item) to insert item immediately after the first target in the supplied list. Return True if inserted, otherwise return False without changing the list.",
+      "tests": "assert callable(globals().get('insert_after')), 'Define insert_after before checking.'\n_x=[4,3,4]\nassert insert_after(_x,4,0) is True and _x==[4,0,3,4]\nassert insert_after(_x,9,7) is False and _x==[4,0,3,4]\nassert insert_after([],0,1) is False"
+    }
+  }
+}

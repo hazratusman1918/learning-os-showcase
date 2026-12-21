@@ -1,0 +1,585 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-preprocessing",
+  "why": "Can a transformation leak information even if it never looks at outcome labels?",
+  "simple": [
+    "Suppose learning input values are 0 and 2, while reserved values are 8 and 10. Compare centering with the learning mean against centering with the mean of every row.",
+    "A mean is a learned value when it is estimated from a dataset. Ask which rows were allowed to influence it."
+  ],
+  "mentalModel": "Preprocessing is preparation such as centering, filling missing values or selecting columns. Fitting learns its settings; applying uses frozen settings. Split first, fit on training, then apply unchanged to validation and test.",
+  "takeaway": "Preprocessing is preparation such as centering, filling missing values or selecting columns. Fitting learns its settings; applying uses frozen settings. Split first, fit on training, then apply unchanged to validation and test.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "preprocessing",
+      "Preprocessing is preparation such as centering, filling missing values or selecting columns. Fitting learns its settings; applying uses frozen settings. Split first, fit on training, then apply unchanged to validation and test."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "Missing values in future records are filled with the future batch mean. Is that the same frozen training-mean pipeline? Answer yes or no.",
+    "reference": "The fitted transformation now depends on future records."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-preprocessing:prediction",
+        "data-preprocessing:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-preprocessing:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-preprocessing:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-preprocessing:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-preprocessing:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "preprocessing",
+    "labQuestion": "The interactive lab uses exactly the four inputs above. The first two plotted records are training, the last two held out. Propose “all observations = 0” for train-only fitting, predict the two held-out centered values, then reveal. Toggle to 1 only to compare the invalid all-data center. Explain the information dependence, not just the numerical difference.",
+    "worked": [
+      {
+        "title": "Fit from allowed rows",
+        "text": "The train mean is 1. The denominator is two training observations, not all four rows."
+      },
+      {
+        "title": "Apply without refitting",
+        "text": "Subtract 1 from every input: training becomes −1,1 and held-out becomes 7,9. The held-out batch does not get its own new mean."
+      },
+      {
+        "title": "Diagnose the wrong branch",
+        "text": "The all-data mean 5 depends on 8 and 10. Removing labels does not remove this dependence on held-out input values."
+      },
+      {
+        "title": "Repeat the boundary inside each fold",
+        "text": "When different rows become validation in cross-validation, refit the center or missing-value filler using only that round’s training rows. Globally fitted preprocessing bypasses this boundary."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Transform held-out value 8 with training mean 1.",
+          "answer": {
+            "type": "number",
+            "value": 7
+          },
+          "options": [
+            "Apply the frozen center.",
+            "Refit using the held-out batch."
+          ],
+          "correct": 0,
+          "explanation": "Apply the frozen center.",
+          "hints": [
+            "Trace which rows fitted the transformation; applying a fitted value is different from estimating a new one.",
+            "Method cue: Apply the frozen center.",
+            "Reasoning check: Apply the frozen center. Expected answer: 7. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Training values 0,2: fitted mean?",
+          "answer": {
+            "type": "number",
+            "value": 1
+          },
+          "options": [
+            "Use all four values.",
+            "Use training observations only."
+          ],
+          "correct": 1,
+          "explanation": "Use training observations only.",
+          "hints": [
+            "Trace which rows fitted the transformation; applying a fitted value is different from estimating a new one.",
+            "Method cue: Use training observations only.",
+            "Reasoning check: Use training observations only. Expected answer: 1. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner fits a transformation on all rows but excludes labels and calls it safe. Does preprocessing without labels automatically prevent leakage: yes or no? Trace which rows influenced the center.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Held-out feature distributions can still influence fitted choices.",
+            "Only labels carry information."
+          ],
+          "correct": 0,
+          "explanation": "Held-out feature distributions can still influence fitted choices.",
+          "hints": [
+            "Trace which rows fitted the transformation; applying a fitted value is different from estimating a new one.",
+            "Method cue: Held-out feature distributions can still influence fitted choices.",
+            "Reasoning check: Held-out feature distributions can still influence fitted choices. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Should each CV fold fit its own imputer on its training portion? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "A single global imputer preserves fold isolation.",
+            "The imputer is part of the learned pipeline."
+          ],
+          "correct": 1,
+          "explanation": "The imputer is part of the learned pipeline.",
+          "hints": [
+            "Trace which rows fitted the transformation; applying a fitted value is different from estimating a new one.",
+            "Method cue: The imputer is part of the learned pipeline.",
+            "Reasoning check: The imputer is part of the learned pipeline. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "New measurements: training inputs 2,4; held-out inputs 6,8. An invalid pipeline fits one center using all four. What mean does it obtain? Explain which inputs crossed the boundary.",
+          "answer": {
+            "type": "number",
+            "value": 5
+          },
+          "options": [
+            "All four values average to 5, showing the leaked influence.",
+            "Fitting an unsupervised transform cannot use held-out information."
+          ],
+          "correct": 0,
+          "explanation": "All four values average to 5, showing the leaked influence.",
+          "hints": [
+            "Trace which rows fitted the transformation; applying a fitted value is different from estimating a new one.",
+            "Method cue: All four values average to 5, showing the leaked influence.",
+            "Reasoning check: All four values average to 5, showing the leaked influence. Expected answer: 5. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "Missing values in future records are filled with the future batch mean. Is that the same frozen training-mean pipeline? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Imputation does not count as fitting.",
+            "The fitted transformation now depends on future records."
+          ],
+          "correct": 1,
+          "explanation": "The fitted transformation now depends on future records.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The fitted transformation now depends on future records.",
+            "Reasoning check: The fitted transformation now depends on future records. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Both errors are high with a straight-line fit to a quadratic truth. Is underfitting plausible? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "High validation error always means excessive flexibility.",
+            "The model cannot express the conditional mean shape."
+          ],
+          "correct": 1,
+          "explanation": "The model cannot express the conditional mean shape.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The model cannot express the conditional mean shape.",
+            "Reasoning check: The model cannot express the conditional mean shape. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One independent measurement reserved either for fitting or later checking.",
+        "A numeric input; the small table isolates preprocessing, so outcome values are not needed for this experiment.",
+        "The individual input is available when its prediction is requested.",
+        "A later response would be predicted downstream; it is deliberately not used in this centering demonstration.",
+        "Reserved input distributions are visible in an export but not permitted to fit the training transform.",
+        "Computing a center from all rows allows reserved observations to change the fitted representation."
+      ],
+      "table": {
+        "label": "Inputs and their assigned roles",
+        "type": "Teaching table",
+        "columns": [
+          "Input",
+          "Partition",
+          "May fit center?"
+        ],
+        "rows": [
+          [
+            0,
+            "Train",
+            "Yes"
+          ],
+          [
+            2,
+            "Train",
+            "Yes"
+          ],
+          [
+            8,
+            "Held out",
+            "No"
+          ],
+          [
+            10,
+            "Held out",
+            "No"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "shape": [
+          4,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one numeric input. The last two inputs may be transformed using the frozen center but may not fit it.",
+      "prediction": "Will the fitted center stay the same if the held-out values change? Which workflow should have that property?",
+      "experiment": "Compute train-only center (0+2)/2=1 and all-data center (0+2+8+10)/4=5. Apply each fixed center to the same four rows. Identify which center depended on the reserved rows.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "scatter",
+          "title": "The center changes every transformed value",
+          "xLabel": "Record in input order",
+          "yLabel": "Centered value",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Train-only center 1",
+              "points": [
+                {
+                  "x": 1,
+                  "y": -1
+                },
+                {
+                  "x": 2,
+                  "y": 1
+                },
+                {
+                  "x": 3,
+                  "y": 7
+                },
+                {
+                  "x": 4,
+                  "y": 9
+                }
+              ]
+            },
+            {
+              "name": "All-data center 5",
+              "points": [
+                {
+                  "x": 1,
+                  "y": -5
+                },
+                {
+                  "x": 2,
+                  "y": -3
+                },
+                {
+                  "x": 3,
+                  "y": 3
+                },
+                {
+                  "x": 4,
+                  "y": 5
+                }
+              ]
+            }
+          ],
+          "xTicks": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "yDomain": [
+            -6,
+            10
+          ],
+          "yTicks": [
+            -5,
+            0,
+            5,
+            10
+          ]
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "mechanism",
+          "title": "Wrong and right information boundaries",
+          "caption": "Arrows show the stated sequence or allowed information flow; compare them with the accompanying records and timing rules.",
+          "frames": [
+            {
+              "description": "Wrong and right information boundaries",
+              "height": 400,
+              "nodes": [
+                {
+                  "id": "n0_0",
+                  "kind": "table",
+                  "label": "WRONG: all inputs",
+                  "lines": [
+                    "0, 2, 8, 10"
+                  ],
+                  "x": 20,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_1",
+                  "kind": "state",
+                  "label": "Fit center first",
+                  "lines": [
+                    "Mean = 5"
+                  ],
+                  "x": 20,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_2",
+                  "kind": "state",
+                  "label": "Split afterward",
+                  "lines": [
+                    "Held-out values leaked"
+                  ],
+                  "x": 20,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_0",
+                  "kind": "table",
+                  "label": "RIGHT: split first",
+                  "lines": [
+                    "Train 0,2 / hold 8,10"
+                  ],
+                  "x": 320,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_1",
+                  "kind": "state",
+                  "label": "Fit on train only",
+                  "lines": [
+                    "Mean = 1"
+                  ],
+                  "x": 320,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_2",
+                  "kind": "state",
+                  "label": "Freeze and apply",
+                  "lines": [
+                    "Holdout becomes 7,9"
+                  ],
+                  "x": 320,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                }
+              ],
+              "edges": [
+                {
+                  "from": "n0_0",
+                  "to": "n0_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      105
+                    ],
+                    [
+                      160,
+                      145
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 130
+                },
+                {
+                  "from": "n0_1",
+                  "to": "n0_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      240
+                    ],
+                    [
+                      160,
+                      280
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 265
+                },
+                {
+                  "from": "n1_0",
+                  "to": "n1_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      105
+                    ],
+                    [
+                      460,
+                      145
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 130
+                },
+                {
+                  "from": "n1_1",
+                  "to": "n1_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      240
+                    ],
+                    [
+                      460,
+                      280
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 265
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "observation": "The valid held-out values are 8−1=7 and 10−1=9. Centering with 5 instead gives 3 and 5, demonstrating influence from the reserved data. That boundary crossing is invalid even if it does not improve every possible downstream score.",
+      "meaning": "Preprocessing is preparation such as centering, filling missing values or selecting columns. Fitting learns its settings; applying uses frozen settings. Split first, fit on training, then apply unchanged to validation and test.",
+      "deeper": [
+        "Imputation means filling missing values. A training mean imputer must save its training mean, not replace it with each future batch’s mean. Feature selection can also learn from labels and belongs inside training boundaries."
+      ]
+    }
+  }
+}

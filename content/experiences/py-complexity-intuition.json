@@ -1,0 +1,1563 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-complexity-intuition",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "An algorithm’s work often depends on the number of input items it must inspect.",
+      "explanation": [
+        "An algorithm’s work often depends on the number of input items it must inspect."
+      ],
+      "bridge": "Before the example, distinguish elapsed time on one computer from an operation count that grows with input size.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Input size n",
+          "A way to describe how many items an algorithm receives."
+        ],
+        [
+          "Operation count",
+          "A simple model for how work grows as input grows."
+        ],
+        [
+          "O(1)",
+          "Constant growth in the modeled work."
+        ],
+        [
+          "O(n)",
+          "Linear growth with the number of items."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Complexity describes how an algorithm’s modeled work grows as its input gets larger.",
+    "Elapsed time varies by computer and runtime conditions. Counting key operations across several input sizes gives a more reliable first view of whether an approach scales."
+  ],
+  "why": "Elapsed time varies by computer and runtime conditions. Counting key operations across several input sizes gives a more reliable first view of whether an approach scales.",
+  "takeaway": "Complexity describes how an algorithm’s modeled work grows as its input gets larger.",
+  "objectives": [
+    "input size",
+    "operation counts",
+    "constant growth",
+    "linear growth",
+    "best and worst case",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The locate function checks values one at a time. If the target is first, it does one comparison; if last, it does n. The count grows linearly in the worst case, written O(n).",
+  "vocabulary": [
+    [
+      "n",
+      "Input size, often the number of values."
+    ],
+    [
+      "Operation count",
+      "A count of important steps rather than wall-clock time."
+    ],
+    [
+      "O(1)",
+      "Constant growth with respect to input size."
+    ],
+    [
+      "O(n)",
+      "Linear growth with input size."
+    ],
+    [
+      "Worst case",
+      "The maximum work for any input of a given size."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "O(n) means the program takes n seconds.",
+      "correction": "It describes growth relative to input size, not a fixed time."
+    },
+    {
+      "belief": "One fast timing proves an algorithm scales.",
+      "correction": "Measure operation counts or repeated timings across increasing input sizes."
+    },
+    {
+      "belief": "Big-O reports exact operations.",
+      "correction": "It abstracts growth and ignores constant factors and lower-order terms."
+    }
+  ],
+  "depth": {
+    "detailed": "Complexity describes how an algorithm’s modeled work grows as its input gets larger. Elapsed time varies by computer and runtime conditions. Counting key operations across several input sizes gives a more reliable first view of whether an approach scales.",
+    "technical": "Examples use the bundled Python runtime and local values. The locate function checks values one at a time. If the target is first, it does one comparison; if last, it does n. The count grows linearly in the worst case, written O(n). Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-complexity-intuition.py",
+    "code": "def locate(values, target):\n    checks = 0\n    for index, value in enumerate(values):\n        checks += 1\n        if value == target:\n            return index, checks\n    return -1, checks\nprint(locate([4, 7, 2, 9], 9))",
+    "output": "(3, 4)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"(3, 4)\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define search",
+        "syntax": "locate receives a sequence and target.",
+        "state": "Work depends on how many values are checked.",
+        "returned": "No search happens yet.",
+        "misunderstanding": "Input size is len(values)."
+      },
+      {
+        "title": "Initialize count",
+        "syntax": "checks tracks key comparisons.",
+        "state": "It begins at zero.",
+        "returned": "Each loop pass updates it.",
+        "misunderstanding": "Count an operation that reflects the algorithm’s work."
+      },
+      {
+        "title": "Visit values",
+        "syntax": "enumerate supplies index and value in order.",
+        "state": "At most n items are visited.",
+        "returned": "The loop can stop early on a match.",
+        "misunderstanding": "Worst case visits all items."
+      },
+      {
+        "title": "Count comparison",
+        "syntax": "One value is examined on this pass.",
+        "state": "checks increases by one.",
+        "returned": "The count grows with visited items.",
+        "misunderstanding": "This is a simple model, not every machine instruction."
+      },
+      {
+        "title": "Compare target",
+        "syntax": "The algorithm tests whether this value is the target.",
+        "state": "A match ends the scan early.",
+        "returned": "A miss continues.",
+        "misunderstanding": "Best and worst case depend on target position."
+      },
+      {
+        "title": "Return found",
+        "syntax": "Return index and checks when a match is found.",
+        "state": "For the last value, three previous checks plus this one occurred.",
+        "returned": "The function returns (3, 4).",
+        "misunderstanding": "Returning early improves some cases but not the worst-case bound."
+      },
+      {
+        "title": "Return missing",
+        "syntax": "If the loop finishes, no value matched.",
+        "state": "The algorithm reports -1 and total checks.",
+        "returned": "Worst case has examined all n values.",
+        "misunderstanding": "The count grows proportionally with n."
+      },
+      {
+        "title": "Observe case",
+        "syntax": "The target is last in four values.",
+        "state": "All four comparisons occur.",
+        "returned": "Displays (3, 4).",
+        "misunderstanding": "O(n) summarizes worst-case growth; it is not 4 seconds."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Complexity describes how an algorithm’s modeled work grows as its input gets larger.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define search",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def locate(values, target):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "values, target"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Define algorithm"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "Work depends on how many values are",
+                "checked."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "Search rule"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def locate(values, target):",
+            "syntax": "locate receives a sequence and target.",
+            "state": "Work depends on how many values are checked.",
+            "returned": "No search happens yet.",
+            "misunderstanding": "Input size is len(values)."
+          }
+        },
+        {
+          "description": "Initialize count",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "checks = 0"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "0"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Set counter"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "It begins at zero."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "No checks yet"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    checks = 0",
+            "syntax": "checks tracks key comparisons.",
+            "state": "It begins at zero.",
+            "returned": "Each loop pass updates it.",
+            "misunderstanding": "Count an operation that reflects the algorithm’s work."
+          }
+        },
+        {
+          "description": "Visit values",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "for index, value in enumerate(values):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "sequence"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Linear scan"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "At most n items are visited."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "Current pair"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    for index, value in enumerate(values):",
+            "syntax": "enumerate supplies index and value in order.",
+            "state": "At most n items are visited.",
+            "returned": "The loop can stop early on a match.",
+            "misunderstanding": "Worst case visits all items."
+          }
+        },
+        {
+          "description": "Count comparison",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "checks += 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "one item"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Increment checks"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "checks increases by one."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "1 more operation"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        checks += 1",
+            "syntax": "One value is examined on this pass.",
+            "state": "checks increases by one.",
+            "returned": "The count grows with visited items.",
+            "misunderstanding": "This is a simple model, not every machine instruction."
+          }
+        },
+        {
+          "description": "Compare target",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "if value == target:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "value, target"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Equality check"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "A match ends the scan early."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "Match or continue"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if value == target:",
+            "syntax": "The algorithm tests whether this value is the target.",
+            "state": "A match ends the scan early.",
+            "returned": "A miss continues.",
+            "misunderstanding": "Best and worst case depend on target position."
+          }
+        },
+        {
+          "description": "Return found",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "return index, checks"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "index=3"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Return tuple"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "For the last value, three previous",
+                "checks plus this one occurred."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "(3, 4)"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            return index, checks",
+            "syntax": "Return index and checks when a match is found.",
+            "state": "For the last value, three previous checks plus this one occurred.",
+            "returned": "The function returns (3, 4).",
+            "misunderstanding": "Returning early improves some cases but not the worst-case bound."
+          }
+        },
+        {
+          "description": "Return missing",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "return -1, checks"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "all values"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Return absent"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "The algorithm reports -1 and total",
+                "checks."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "-1, n checks"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return -1, checks",
+            "syntax": "If the loop finishes, no value matched.",
+            "state": "The algorithm reports -1 and total checks.",
+            "returned": "Worst case has examined all n values.",
+            "misunderstanding": "The count grows proportionally with n."
+          }
+        },
+        {
+          "description": "Observe case",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "print(locate([4, 7, 2, 9], 9))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Input size n",
+              "lines": [
+                "n=4"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Algorithm steps",
+              "lines": [
+                "Run search"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Counted comparisons",
+              "lines": [
+                "All four comparisons occur."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Growth pattern",
+              "lines": [
+                "4 checks"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "determines",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "repeat for each item",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "accumulate into",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(locate([4, 7, 2, 9], 9))",
+            "syntax": "The target is last in four values.",
+            "state": "All four comparisons occur.",
+            "returned": "Displays (3, 4).",
+            "misunderstanding": "O(n) summarizes worst-case growth; it is not 4 seconds."
+          }
+        }
+      ]
+    },
+    "question": "How many comparisons will the search need before it can return?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "print(locate([8, 3, 5], 8))",
+    "output": "(0, 1)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"(0, 1)\"], 'Check the output values and order.'",
+    "prompt": "How many comparisons occur when the target is the first item?",
+    "options": [
+      "0",
+      "1",
+      "3"
+    ],
+    "correct": 1,
+    "feedback": [
+      "The first item still needs to be compared.",
+      "Correct. One comparison finds the first value.",
+      "Three is the worst case for this list, not the first item."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Count how many inspections a linear search uses for a target.",
+    "filename": "py-complexity-intuition.py",
+    "known": [
+      "for loops visit each value.",
+      "A function can return more than one value in a tuple.",
+      "Input size n is the number of items."
+    ],
+    "before": [
+      "Increment once per inspected value.",
+      "Stop on a match.",
+      "Describe best and worst cases separately."
+    ],
+    "plan": [
+      "Initialize a check counter.",
+      "Visit values in order.",
+      "Count and compare each value.",
+      "Return the index and number of checks."
+    ],
+    "starter": "def find_with_checks(values, target):\n    # TODO: inspect in order and count comparisons\n    pass\nprint(find_with_checks([2, 4, 6], 6))",
+    "solution": "def find_with_checks(values, target):\n    checks = 0\n    for index, value in enumerate(values):\n        checks += 1\n        if value == target:\n            return index, checks\n    return -1, checks\nprint(find_with_checks([2, 4, 6], 6))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"(2, 3)\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"(2, 3)\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Count",
+        "text": "Start checks at zero."
+      },
+      {
+        "title": "Inspect",
+        "text": "Increase it once per value examined."
+      },
+      {
+        "title": "Return",
+        "text": "Return both the index and count."
+      },
+      {
+        "title": "Small example",
+        "code": "checks += 1\nif value == target:\n    return index, checks"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use enumerate and return -1 with the final count when absent."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write search_cost(values, target) for an iterable. Return the number of comparisons in a left-to-right search, including the first match. Stop there, or count all items for a miss. Empty input costs zero.",
+    "filename": "independent-py-complexity-intuition.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "input size",
+      "operation counts",
+      "constant growth"
+    ],
+    "plan": [
+      "input size",
+      "operation counts",
+      "constant growth",
+      "linear growth"
+    ],
+    "starter": "def search_cost(values, target):\n    # TODO\n    pass\nprint(search_cost([4,8,2],8))",
+    "solution": "def search_cost(values, target):\n    checks = 0\n    for value in values:\n        checks += 1\n        if value == target:\n            break\n    return checks\nprint(search_cost([4,8,2],8))",
+    "tests": "assert callable(globals().get('search_cost')), 'Define search_cost before checking.'\n_it=iter([5,7,7,2])\nassert search_cost(_it,7)==2 and list(_it)==[7,2], 'Stop at the first match.'\nassert search_cost([],0)==0 and search_cost([8,3],8)==1 and search_cost([0,1,5],4)==3\nassert search_cost(range(12),11)==12",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('search_cost')), 'Define search_cost before checking.'\n_it=iter([5,7,7,2])\nassert search_cost(_it,7)==2 and list(_it)==[7,2], 'Stop at the first match.'\nassert search_cost([],0)==0 and search_cost([8,3],8)==1 and search_cost([0,1,5],4)==3\nassert search_cost(range(12),11)==12",
+        "meaning": "Write search_cost(values, target) for an iterable. Return the number of comparisons in a left-to-right search, including the first match. Stop there, or count all items for a miss. Empty input costs zero."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Input size",
+        "text": "The last target requires visiting every preceding item."
+      },
+      {
+        "title": "Operation count",
+        "text": "Count each comparison."
+      },
+      {
+        "title": "Compare",
+        "text": "Use two different sizes."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Look for B in A, B, B. The index is 1, yet two items were inspected. Which inspection is easy to leave out?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Stop on the first match. The count must also be returned after a miss."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Move the target",
+      "question": "Move the target from the last value to the first. Which count changes, and which worst-case growth claim remains?",
+      "code": "def locate(values, target):\n    checks = 0\n    for index, value in enumerate(values):\n        checks += 1\n        if value == target:\n            return index, checks\n    return -1, checks\nprint(locate([9, 4, 7, 2], 9))\nprint(locate([9, 4, 7, 2], 2))",
+      "output": "(0, 1)\n(3, 4)",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"(0, 1)\",\"(3, 4)\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def locate(values, target):\n    checks = 0\n    for index, value in enumerate(values):\n        if value == target:\n            return index, checks\n        checks += 1\n    return -1, checks\nprint(locate([4], 4))",
+    "starter": "def locate(values, target):\n    checks = 0\n    for index, value in enumerate(values):\n        if value == target:\n            return index, checks\n        checks += 1\n    return -1, checks\nprint(locate([4], 4))",
+    "observedOutput": "The reported number of checks is zero for a successful comparison.",
+    "prompt": "Count each inspected value before returning a successful match.",
+    "explanation": "The comparison itself is work. Increment the counter before the match can return.",
+    "tests": "assert locate([1,3,3],3)==(1,2) and locate([],4)==(-1,0) and locate([0,1],3)==(-1,2)"
+  },
+  "reflection": "Why does the target’s position change the count, and what does O(n) say that a single timing does not?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A left-to-right search misses in a list of 80 items. What happens to its comparison count after 80 more nonmatches are appended?",
+    "options": [
+      "It doubles to 160.",
+      "It stays at 80.",
+      "It grows by one."
+    ],
+    "correct": 0,
+    "explanation": "With no early exit, each new item costs another comparison. Doubling input size doubles the work for a miss."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Wiki: TimeComplexity",
+      "url": "https://wiki.python.org/moin/TimeComplexity"
+    },
+    {
+      "title": "Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Why does the target’s position change the count, and what does O(n) say that a single timing does not?",
+    "reference": "The locate function checks values one at a time. If the target is first, it does one comparison; if last, it does n. The count grows linearly in the worst case, written O(n). Complexity describes how an algorithm’s modeled work grows as its input gets larger.",
+    "transfer": {
+      "goal": "Write last_cost(values, target) for a list searched from the right. Return (original index, checks) for the first match in that direction. On a miss return (-1, number checked).",
+      "tests": "assert callable(globals().get('last_cost')), 'Define last_cost before checking.'\nassert last_cost([3,2,3,1],3)==(2,2) and last_cost([2,8],8)==(1,1)\nassert last_cost([],9)==(-1,0) and last_cost([2,5,6],7)==(-1,3)"
+    }
+  }
+}

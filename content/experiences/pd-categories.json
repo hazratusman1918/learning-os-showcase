@@ -1,0 +1,659 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-categories",
+  "simple": [
+    "A categorical column represents values drawn from a known set of labels. Repeated labels can be stored using category codes and a category list.",
+    "Some categories have a meaningful order, such as low, medium, high. Alphabetical order is not that order."
+  ],
+  "why": "An explicit category set catches unexpected labels and makes ordered reporting intentional.",
+  "takeaway": "Categories define allowed labels; ordered categories also define a comparison order.",
+  "objectives": [
+    "Use categorical labels while detecting values outside the allowed set.",
+    "Return ordered categorical priorities low, medium, high; unknown labels become missing."
+  ],
+  "mentalModel": "Categories define allowed labels; ordered categories also define a comparison order.",
+  "vocabulary": [
+    [
+      "Category",
+      "A label from a defined set."
+    ],
+    [
+      "Ordered categorical",
+      "A category set with a declared order."
+    ],
+    [
+      "Code",
+      "An internal position referring to a category; not a meaningful measurement."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Category codes are numeric measurements.",
+      "correction": "Codes identify labels, not distances or quantities."
+    },
+    {
+      "belief": "Unknown labels are automatically added when casting.",
+      "correction": "Casting to a fixed category set can turn unknown labels into missing values. Audit them."
+    }
+  ],
+  "depth": {
+    "detailed": "pd.CategoricalDtype([\"low\", \"medium\", \"high\"], ordered=True) defines both allowed values and order. Series.astype(dtype) casts to it. sort_values then respects category order. Unused categories may remain in metadata even if no row uses them.",
+    "technical": "Categorical storage can save memory when many values repeat, but it is not universally smaller or faster. High-cardinality columns may not benefit. Specify observed behavior deliberately when grouping categoricals."
+  },
+  "worked": {
+    "filename": "pd-categories.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"priority\": [\"high\", \"low\", \"medium\", \"low\", \"high\"]})\nkind = pd.CategoricalDtype([\"low\", \"medium\", \"high\"], ordered=True)\npriority = df[\"priority\"].astype(kind)\nranked = priority.sort_values()\nprint(ranked.tolist())",
+    "output": "['low', 'low', 'medium', 'high', 'high']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Codes identify labels, not distances or quantities."
+      },
+      {
+        "title": "Create repeated priority labels.",
+        "syntax": "Create repeated priority labels.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Casting to a fixed category set can turn unknown labels into missing values. Audit them."
+      },
+      {
+        "title": "Define allowed labels and their semantic order.",
+        "syntax": "Define allowed labels and their semantic order.",
+        "state": "No dataset is modified by this line.",
+        "returned": "CategoricalDtype",
+        "misunderstanding": "Casting to a fixed category set can turn unknown labels into missing values. Audit them."
+      },
+      {
+        "title": "Cast values to the ordered category type without changing df.",
+        "syntax": "Cast values to the ordered category type without changing df.",
+        "state": "Inspect df and priority. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "Casting to a fixed category set can turn unknown labels into missing values. Audit them."
+      },
+      {
+        "title": "Use the declared category order.",
+        "syntax": "Use the declared category order.",
+        "state": "ranked contains low, low, medium, high, high; original labels move with their values.",
+        "returned": "Series",
+        "misunderstanding": "Codes identify labels, not distances or quantities.",
+        "before": "priority contains high, low, medium, low, high with a declared order."
+      },
+      {
+        "title": "Read the sorted labels.",
+        "syntax": "Read the sorted labels.",
+        "state": "Inspect ranked. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Casting to a fixed category set can turn unknown labels into missing values. Audit them."
+      }
+    ],
+    "notice": [
+      "ranked contains low, low, medium, high, high; original labels move with their values.",
+      "Categories define allowed labels; ordered categories also define a comparison order."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Categories define allowed labels; ordered categories also define a comparison order.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create repeated priority labels.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "high"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "high"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create repeated priority labels."
+        },
+        {
+          "operation": "Define allowed labels and their semantic order.",
+          "returned": "CategoricalDtype",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Define allowed labels and their semantic order."
+        },
+        {
+          "operation": "Cast values to the ordered category type without changing df.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "high"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "high"
+                ]
+              ]
+            },
+            {
+              "label": "priority",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "high"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "high"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Cast values to the ordered category type without changing df."
+        },
+        {
+          "operation": "Use the declared category order.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "priority",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "high"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "high"
+                ]
+              ]
+            },
+            {
+              "label": "ranked",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "1",
+                "3",
+                "2",
+                "0",
+                "4"
+              ],
+              "rows": [
+                [
+                  "low"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "high"
+                ],
+                [
+                  "high"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Use the declared category order."
+        },
+        {
+          "operation": "Read the sorted labels.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "ranked",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "1",
+                "3",
+                "2",
+                "0",
+                "4"
+              ],
+              "rows": [
+                [
+                  "low"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "high"
+                ],
+                [
+                  "high"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Read the sorted labels."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "What order results if the declared category order is reversed?",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"priority\": [\"high\", \"low\", \"medium\", \"low\", \"high\"]})\nkind = pd.CategoricalDtype([\"high\", \"medium\", \"low\"], ordered=True)\npriority = df[\"priority\"].astype(kind)\nranked = priority.sort_values()\nprint(ranked.tolist())",
+    "output": "['high', 'high', 'medium', 'low', 'low']",
+    "tests": "assert True",
+    "options": [
+      "Sorting follows the declared category sequence.",
+      "Sorting always follows alphabetical order."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Sorting follows the declared category sequence.",
+      "Sorting follows the declared category sequence."
+    ]
+  },
+  "implementation": {
+    "goal": "Return ordered categorical priorities low, medium, high; unknown labels become missing.",
+    "known": [
+      "Text normalization",
+      "Sorting"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return ordered categorical priorities low, medium, high; unknown labels become missing.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Define the allowed labels in semantic order.",
+      "Cast the Series and inspect new missing values."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    kind = pd.CategoricalDtype([\"low\", \"medium\", \"high\"], ordered=True)\n    return df[\"priority\"].astype(kind)",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"priority\": [\"high\", \"low\", \"urgent\"]})\nbefore = df.copy()\nr = solve(df)\nassert r.cat.ordered\nassert r.cat.categories.tolist() == [\"low\", \"medium\", \"high\"]\nassert pd.isna(r.iloc[2])\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert r.cat.ordered",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.cat.categories.tolist() == [\"low\", \"medium\", \"high\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert pd.isna(r.iloc[2])",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Declare allowed labels and their intended order, then convert to that category type. Sorting follows meaning rather than alphabetical spelling."
+      },
+      {
+        "title": "Direction",
+        "text": "Define the allowed labels in semantic order."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Define the allowed labels in semantic order.\nCast the Series and inspect new missing values."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    kind = pd.CategoricalDtype([\"low\", \"medium\", \"high\"], ordered=True)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Inspect labels outside the set before conversion. Internal category codes identify labels; gaps between codes are not measured differences in priority."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return a Boolean mask of present priorities outside low, medium and high. Originally missing input is not an unknown label.",
+    "known": [
+      "Text normalization",
+      "Sorting"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a Boolean mask of present priorities outside low, medium and high. Originally missing input is not an unknown label.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Check membership in the allowed set.",
+      "Exclude originally missing values from the unknown-label mask."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    raw = df[\"priority\"]\n    return raw.notna() & ~raw.isin([\"low\", \"medium\", \"high\"])",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"priority\": [\"urgent\", None, \"low\"]})\nassert solve(df).tolist() == [True, False, False]",
+    "checks": [
+      {
+        "code": "assert solve(df).tolist() == [True, False, False]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Categories define allowed labels; ordered categories also define a comparison order."
+      },
+      {
+        "title": "Direction",
+        "text": "Check membership in the allowed set."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Check membership in the allowed set.\nExclude originally missing values from the unknown-label mask."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    raw = df[\"priority\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "An explicit category set catches unexpected labels and makes ordered reporting intentional. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Audit unexpected labels",
+      "question": "raw.notna() identifies originally present values; converted.isna() identifies missing results. & keeps only entries meeting both conditions, exposing newly unknown categories. Why must you distinguish urgent from the originally absent value?",
+      "code": "import pandas as pd\nraw = pd.Series([\"low\", \"urgent\", None])\nkind = pd.CategoricalDtype([\"low\", \"medium\", \"high\"])\nconverted = raw.astype(kind)\nprint((raw.notna() & converted.isna()).tolist())",
+      "tests": "assert (raw.notna() & converted.isna()).tolist() == [False, True, False]"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[\"priority\"].astype(\"category\")\nr = solve(pd.DataFrame({\"priority\": [\"high\", \"low\"]}))\nprint(r.cat.ordered)",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[\"priority\"].astype(\"category\")",
+    "observedOutput": "False",
+    "prompt": "The categories exist, but comparisons have no semantic order. What metadata is missing?",
+    "explanation": "astype(\"category\") infers an unordered category set. Supply an explicit ordered CategoricalDtype."
+  },
+  "reflection": "When might a category order be meaningful, and when would ordering labels be misleading?",
+  "reflectionChecks": [
+    "Use categorical labels while detecting values outside the allowed set.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Are category codes distances between labels?",
+    "options": [
+      "Yes, code differences are meaningful.",
+      "No; they are internal identifiers.",
+      "Only for strings."
+    ],
+    "correct": 1,
+    "explanation": "No; they are internal identifiers."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/categorical.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "What can happen when a new label is cast to a fixed category set?",
+    "reference": "It may become missing. Preserve raw values and audit unknown labels instead of silently losing them."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "Alphabetical sorting puts high before low. Your report needs low → medium → high.",
+      "explanation": [
+        "Declare allowed labels and their intended order, then convert to that category type. Sorting follows meaning rather than alphabetical spelling.",
+        "Unknown labels become missing when converted to this fixed set. Check for such changes before reporting."
+      ],
+      "bridge": "Remember dtype describes representation. A categorical dtype uses a defined set of labels.",
+      "terms": [
+        [
+          "Category",
+          "A label from a declared set."
+        ],
+        [
+          "Ordered category",
+          "A set with an explicit comparison order."
+        ],
+        [
+          "Unknown label",
+          "An input outside the allowed set."
+        ]
+      ],
+      "worked": "CategoricalDtype defines low, medium, high with ordered=True. astype(kind) converts priority; sort_values follows the declared order.",
+      "practice": "Inspect labels outside the set before conversion. Internal category codes identify labels; gaps between codes are not measured differences in priority.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "priority contains high, low, medium, low, high with a declared order.",
+          "operation": "ranked = priority.sort_values()",
+          "result": "ranked contains low, low, medium, high, high; original labels move with their values.",
+          "tables": [
+            {
+              "label": "priority",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "high"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "high"
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "ranked",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "priority"
+              ],
+              "index": [
+                "1",
+                "3",
+                "2",
+                "0",
+                "4"
+              ],
+              "rows": [
+                [
+                  "low"
+                ],
+                [
+                  "low"
+                ],
+                [
+                  "medium"
+                ],
+                [
+                  "high"
+                ],
+                [
+                  "high"
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

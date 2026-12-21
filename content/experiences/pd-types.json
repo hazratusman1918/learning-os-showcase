@@ -1,0 +1,760 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-types",
+  "simple": [
+    "\"100\" is text, even though it looks numeric. Converting a column lets arithmetic operate on quantities rather than concatenate strings.",
+    "to_numeric with errors=\"coerce\" marks unparseable text as missing. That is useful only if you also inspect which entries failed."
+  ],
+  "why": "A silent conversion can turn real data problems into invisible missing values. Keep a failure mask so you can explain what happened.",
+  "takeaway": "Parse → identify failures → decide what to do with them.",
+  "objectives": [
+    "Separate valid numbers from unparseable text without hiding failures.",
+    "Return a numeric Series and a Boolean failure Series as a tuple. A failure means present input that could not be parsed."
+  ],
+  "mentalModel": "Parse → identify failures → decide what to do with them.",
+  "vocabulary": [
+    [
+      "Parsing",
+      "Interpreting text as a typed value."
+    ],
+    [
+      "Coercion",
+      "Replacing unparseable values with missing markers."
+    ],
+    [
+      "astype",
+      "Cast to a chosen dtype when values satisfy its requirements."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Coercion fixes bad measurements.",
+      "correction": "It marks failures; it does not recover the true value."
+    },
+    {
+      "belief": "astype(int) accepts arbitrary dirty strings.",
+      "correction": "Invalid values can raise errors. Inspect and parse first."
+    }
+  ],
+  "depth": {
+    "detailed": "pd.to_numeric(raw, errors=\"coerce\") produces numbers or missing values. failed = raw.notna() & numeric.isna() distinguishes new failures from originally missing entries. numeric.astype(\"Int64\") supports nullable integers when the numeric values are integral. pd.to_datetime parses dates; use an explicit expected format when possible.",
+    "technical": "Use errors=\"raise\" when unexpected input must stop the workflow. Float precision and nullable integer representations differ; do not cast identifiers with leading zeros to numeric types unless arithmetic is meaningful for them."
+  },
+  "worked": {
+    "filename": "pd-types.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [\"100\", \"200\", \"unknown\", None, \"50\"]})\nnumeric = pd.to_numeric(df[\"amount\"], errors=\"coerce\")\nfailed = df[\"amount\"].notna() & numeric.isna()\nprint(failed.tolist())",
+    "output": "[False, False, True, False, False]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "It marks failures; it does not recover the true value."
+      },
+      {
+        "title": "Create numeric-looking text, malformed text and an originally missing value.",
+        "syntax": "Create numeric-looking text, malformed text and an originally missing value.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Invalid values can raise errors. Inspect and parse first."
+      },
+      {
+        "title": "Parse numbers; unparseable entries become missing.",
+        "syntax": "Parse numbers; unparseable entries become missing.",
+        "state": "Inspect df and numeric. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "Invalid values can raise errors. Inspect and parse first."
+      },
+      {
+        "title": "Mark only newly failed conversions, excluding entries that were already missing.",
+        "syntax": "Mark only newly failed conversions, excluding entries that were already missing.",
+        "state": "failed marks only index 2. Index 3 was missing before parsing.",
+        "returned": "Series",
+        "misunderstanding": "It marks failures; it does not recover the true value.",
+        "before": "numeric has 100, 200, missing, missing, 50; raw text still exists."
+      },
+      {
+        "title": "Inspect which record needs conversion investigation.",
+        "syntax": "Inspect which record needs conversion investigation.",
+        "state": "Inspect df and failed. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Invalid values can raise errors. Inspect and parse first."
+      }
+    ],
+    "notice": [
+      "failed marks only index 2. Index 3 was missing before parsing.",
+      "Parse → identify failures → decide what to do with them."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Parse → identify failures → decide what to do with them.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create numeric-looking text, malformed text and an originally missing value.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "100"
+                ],
+                [
+                  "200"
+                ],
+                [
+                  "unknown"
+                ],
+                [
+                  null
+                ],
+                [
+                  "50"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create numeric-looking text, malformed text and an originally missing value."
+        },
+        {
+          "operation": "Parse numbers; unparseable entries become missing.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "100"
+                ],
+                [
+                  "200"
+                ],
+                [
+                  "unknown"
+                ],
+                [
+                  null
+                ],
+                [
+                  "50"
+                ]
+              ]
+            },
+            {
+              "label": "numeric",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  null
+                ],
+                [
+                  null
+                ],
+                [
+                  50
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Parse numbers; unparseable entries become missing."
+        },
+        {
+          "operation": "Mark only newly failed conversions, excluding entries that were already missing.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "100"
+                ],
+                [
+                  "200"
+                ],
+                [
+                  "unknown"
+                ],
+                [
+                  null
+                ],
+                [
+                  "50"
+                ]
+              ]
+            },
+            {
+              "label": "numeric",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  null
+                ],
+                [
+                  null
+                ],
+                [
+                  50
+                ]
+              ]
+            },
+            {
+              "label": "failed",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Mark only newly failed conversions, excluding entries that were already missing."
+        },
+        {
+          "operation": "Inspect which record needs conversion investigation.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "100"
+                ],
+                [
+                  "200"
+                ],
+                [
+                  "unknown"
+                ],
+                [
+                  null
+                ],
+                [
+                  "50"
+                ]
+              ]
+            },
+            {
+              "label": "failed",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Inspect which record needs conversion investigation."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "What failure mask is printed if unknown becomes 300?",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [\"100\", \"200\", \"300\", None, \"50\"]})\nnumeric = pd.to_numeric(df[\"amount\"], errors=\"coerce\")\nfailed = df[\"amount\"].notna() & numeric.isna()\nprint(failed.tolist())",
+    "output": "[False, False, False, False, False]",
+    "tests": "assert True",
+    "options": [
+      "Every present string parses; the original missing entry is not a new failure.",
+      "The original missing entry must count as a conversion failure."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Every present string parses; the original missing entry is not a new failure.",
+      "Every present string parses; the original missing entry is not a new failure."
+    ]
+  },
+  "implementation": {
+    "goal": "Return a numeric Series and a Boolean failure Series as a tuple. A failure means present input that could not be parsed.",
+    "known": [
+      "String cleaning",
+      "Missing-value masks"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a numeric Series and a Boolean failure Series as a tuple. A failure means present input that could not be parsed.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Parse the amount column without overwriting raw text.",
+      "Compare original availability with parsed missingness.",
+      "Return both values and audit mask."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    raw = df[\"amount\"]\n    numeric = pd.to_numeric(raw, errors=\"coerce\")\n    failed = raw.notna() & numeric.isna()\n    return numeric, failed",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"amount\": [\"0\", \"bad\", None, \"2.5\"]})\nbefore = df.copy()\nnumeric, failed = solve(df)\nassert numeric.iloc[0] == 0\nassert numeric.iloc[3] == 2.5\nassert failed.tolist() == [False, True, False, False]\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert numeric.iloc[0] == 0",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert numeric.iloc[3] == 2.5",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert failed.tolist() == [False, True, False, False]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Attempt conversion on a separate sequence, then inspect failures. Reading text as a typed value is called parsing."
+      },
+      {
+        "title": "Direction",
+        "text": "Parse the amount column without overwriting raw text."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Parse the amount column without overwriting raw text.\nCompare original availability with parsed missingness.\nReturn both values and audit mask."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    raw = df[\"amount\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Return parsed values and the failure mask. astype requests a dtype; use it after checking that values fit that representation."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Parse integral quantity text into nullable Int64, preserving missing values. Invalid text becomes missing.",
+    "known": [
+      "String cleaning",
+      "Missing-value masks"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Parse integral quantity text into nullable Int64, preserving missing values. Invalid text becomes missing.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Parse dirty text to numbers.",
+      "Cast integral results to nullable Int64."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    numeric = pd.to_numeric(df[\"quantity\"], errors=\"coerce\")\n    return numeric.astype(\"Int64\")",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"quantity\": [\"2\", None, \"bad\"]})\nr = solve(df)\nassert str(r.dtype) == \"Int64\"\nassert r.iloc[0] == 2\nassert r.isna().sum() == 2",
+    "checks": [
+      {
+        "code": "assert str(r.dtype) == \"Int64\"",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.iloc[0] == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.isna().sum() == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Parse → identify failures → decide what to do with them."
+      },
+      {
+        "title": "Direction",
+        "text": "Parse dirty text to numbers."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Parse dirty text to numbers.\nCast integral results to nullable Int64."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    numeric = pd.to_numeric(df[\"quantity\"], errors=\"coerce\")\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "A silent conversion can turn real data problems into invisible missing values. Keep a failure mask so you can explain what happened. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Make failure visible",
+      "question": "errors=\"raise\" stops with ValueError on bad numeric text. try/except catches that specific failure to print a message. Contrast stopping early with keeping a missing marker for later investigation. When would stopping be preferable to coercing?",
+      "code": "import pandas as pd\nraw = pd.Series([\"100\", \"bad\"])\ntry:\n    pd.to_numeric(raw, errors=\"raise\")\nexcept ValueError:\n    print(\"Invalid numeric text detected\")",
+      "tests": "assert raw.iloc[1] == \"bad\""
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    numeric = pd.to_numeric(df[\"amount\"], errors=\"coerce\")\n    return numeric, numeric.isna()\n_, failed = solve(pd.DataFrame({\"amount\": [\"bad\", None]}))\nprint(failed.tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    numeric = pd.to_numeric(df[\"amount\"], errors=\"coerce\")\n    return numeric, numeric.isna()",
+    "observedOutput": "[True, True]",
+    "prompt": "The audit says both records failed conversion. Which was already missing?",
+    "explanation": "numeric.isna() merges old missing values with new failures. Combine it with raw.notna() to isolate conversion failures."
+  },
+  "reflection": "Explain why coercion should be paired with a failure report.",
+  "reflectionChecks": [
+    "Separate valid numbers from unparseable text without hiding failures.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What does errors=\"coerce\" guarantee?",
+    "options": [
+      "Bad text is corrected.",
+      "Unparseable values become missing markers.",
+      "The output contains no missing values."
+    ],
+    "correct": 1,
+    "explanation": "Unparseable values become missing markers."
+  },
+  "relatedLesson": "arrays",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/basics.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "How would you distinguish absent values from malformed numbers?",
+    "reference": "Keep the raw column, parse separately, and use raw.notna() & parsed.isna() for new failures."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "An amount column contains \"100\", \"200\" and \"unknown\". Numeric-looking text cannot yet be safely totaled as numbers.",
+      "explanation": [
+        "Attempt conversion on a separate sequence, then inspect failures. Reading text as a typed value is called parsing.",
+        "errors=\"coerce\" makes unparseable entries missing; it does not fix their meaning. Compare raw and parsed values so an old gap is not mistaken for a new conversion failure."
+      ],
+      "bridge": "Remember .isna() marks gaps and .notna() marks present values. Combine them to find values present before conversion but missing afterward.",
+      "terms": [
+        [
+          "Parsing",
+          "Read text as a number or another typed value."
+        ],
+        [
+          "dtype",
+          "A column’s value representation."
+        ],
+        [
+          "Conversion failure",
+          "A value cannot be read in the requested form."
+        ]
+      ],
+      "worked": "Parse amounts with to_numeric. failed combines raw.notna() and numeric.isna() with &: both conditions must hold. Only \"unknown\" is a new failure; None was already missing.",
+      "practice": "Return parsed values and the failure mask. astype requests a dtype; use it after checking that values fit that representation.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "numeric has 100, 200, missing, missing, 50; raw text still exists.",
+          "operation": "failed = df[\"amount\"].notna() & numeric.isna()",
+          "result": "failed marks only index 2. Index 3 was missing before parsing.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "100"
+                ],
+                [
+                  "200"
+                ],
+                [
+                  "unknown"
+                ],
+                [
+                  null
+                ],
+                [
+                  "50"
+                ]
+              ],
+              "focus": [],
+              "keys": [],
+              "quoteStrings": true
+            },
+            {
+              "label": "numeric",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  100
+                ],
+                [
+                  200
+                ],
+                [
+                  null
+                ],
+                [
+                  null
+                ],
+                [
+                  50
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "failed",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ],
+          "inputs": 2
+        }
+      ]
+    }
+  }
+}

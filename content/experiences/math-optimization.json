@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "math-optimization",
+  "why": "Imagine a knob whose error is the square of its setting. At setting 3 the error is 9. We want a repeatable way to move the knob toward smaller error.",
+  "simple": [
+    "The local slope at 3 is 6. Taking one fifth of that slope as a step moves the knob 1.2 units left, to 1.8.",
+    "A derivative gives local uphill slope. Moving against that slope can reduce an error measure."
+  ],
+  "mentalModel": "An objective or loss is the quantity we try to reduce. Gradient descent takes repeated steps opposite its local slope. The learning rate controls the size of each step.",
+  "takeaway": "An objective or loss is the quantity we try to reduce. Gradient descent takes repeated steps opposite its local slope. The learning rate controls the size of each step.",
+  "objectives": [
+    "Explain the idea using the example and its representation.",
+    "Justify a calculation, check it, and diagnose an incorrect argument.",
+    "Choose and apply a method in a changed problem without step-by-step prompts."
+  ],
+  "vocabulary": [
+    [
+      "optimization",
+      "An objective or loss is the quantity we try to reduce. Gradient descent takes repeated steps opposite its local slope. The learning rate controls the size of each step."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A correct final answer proves understanding.",
+      "correction": "Check the assumptions, representation and justification as well."
+    },
+    {
+      "belief": "The picture proves every case.",
+      "correction": "A finite picture illustrates; the argument must explain its valid domain."
+    }
+  ],
+  "connections": [
+    "Use the representation to make and test a prediction.",
+    "Revisit this idea in later independent mixed problems."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "L=2w², w=1, η=.1. Next w?",
+    "reference": "Gradient 4w gives 1−.4."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "math-optimization:prediction",
+        "math-optimization:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "math-optimization:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "math-optimization:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "math-optimization:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "math-optimization:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "math",
+    "lab": "optimization",
+    "labQuestion": "The lab uses loss w². Keep start=3 and rate=.2 for the worked example. Predict the first update before revealing. Then change only the rate to 1: predict whether iterates settle down or alternate, and compare their losses rather than just their signs.",
+    "worked": [
+      {
+        "title": "Known and wanted",
+        "text": "Start at w=3 with learning rate .2. We want the next setting and evidence that it improves L=w²."
+      },
+      {
+        "title": "Find slope before stepping",
+        "text": "The square rule gives slope 2w; at 3 this is 6. Positive slope means increasing w raises loss locally, so subtract a positive step."
+      },
+      {
+        "title": "Apply the update",
+        "text": "Step size is .2×6=1.2. The new setting is 3−1.2=1.8. The learning rate scales the slope, not the old loss 9."
+      },
+      {
+        "title": "Check the objective",
+        "text": "The new loss is 1.8²=3.24, below 9. This verifies improvement for this step; the update formula alone is not a guarantee for every rate."
+      },
+      {
+        "title": "Test a failure case",
+        "text": "With rate 1 and w=2, slope is 4 and the new setting is −2. Both have loss 4. The next step returns to 2, so a large step can oscillate without improving."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Loss at w=1.8?",
+          "answer": {
+            "type": "number",
+            "value": 3.24
+          },
+          "options": [
+            "Derivative equals loss.",
+            "Square the updated parameter."
+          ],
+          "correct": 1,
+          "explanation": "Square the updated parameter.",
+          "hints": [
+            "Compute slope at the current setting, then subtract the scaled slope and check the new loss.",
+            "Method cue: Square the updated parameter.",
+            "Work through it: Square the updated parameter. The result to check is 3.24. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "L=w², w=3, η=.2. Next w?",
+          "answer": {
+            "type": "number",
+            "value": 1.8
+          },
+          "options": [
+            "Subtract the loss.",
+            "Subtract .2 times gradient 6."
+          ],
+          "correct": 1,
+          "explanation": "Subtract .2 times gradient 6.",
+          "hints": [
+            "Compute slope at the current setting, then subtract the scaled slope and check the new loss.",
+            "Method cue: Subtract .2 times gradient 6.",
+            "Work through it: Subtract .2 times gradient 6. The result to check is 1.8. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "L=(w−4)², w=0, η=.25. Next w?",
+          "answer": {
+            "type": "number",
+            "value": 2
+          },
+          "options": [
+            "Gradient −8 makes the update positive.",
+            "Negative gradient means move left."
+          ],
+          "correct": 0,
+          "explanation": "Gradient −8 makes the update positive.",
+          "hints": [
+            "Compute slope at the current setting, then subtract the scaled slope and check the new loss.",
+            "Method cue: Gradient −8 makes the update positive.",
+            "Work through it: Gradient −8 makes the update positive. The result to check is 2. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner says any step against the gradient lowers loss. For L=w², rate η=1 and w=2, what is the next w? Compare old and new losses to challenge the claim.",
+          "answer": {
+            "type": "number",
+            "value": -2
+          },
+          "options": [
+            "Factor −1 reverses sign without decreasing loss.",
+            "Every positive learning rate improves loss."
+          ],
+          "correct": 0,
+          "explanation": "Factor −1 reverses sign without decreasing loss.",
+          "hints": [
+            "Compute slope at the current setting, then subtract the scaled slope and check the new loss.",
+            "Method cue: Factor −1 reverses sign without decreasing loss.",
+            "Work through it: Factor −1 reverses sign without decreasing loss. The result to check is -2. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Is stationary w=0 for w³ a local minimum? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Values on opposite sides have different signs.",
+            "Zero gradient proves minimum."
+          ],
+          "correct": 0,
+          "explanation": "Values on opposite sides have different signs.",
+          "hints": [
+            "Compute slope at the current setting, then subtract the scaled slope and check the new loss.",
+            "Method cue: Values on opposite sides have different signs.",
+            "Work through it: Values on opposite sides have different signs. The result to check is no. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "L=2w², w=1, η=.1. Next w?",
+          "answer": {
+            "type": "number",
+            "value": 0.6
+          },
+          "options": [
+            "Gradient 4w gives 1−.4.",
+            "Reuse 2w despite objective scaling."
+          ],
+          "correct": 0,
+          "explanation": "Gradient 4w gives 1−.4.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: Gradient 4w gives 1−.4.",
+            "Work through it: Gradient 4w gives 1−.4. The result to check is 0.6. Explain why the operation and the reference quantities fit this question."
+          ]
+        },
+        {
+          "prompt": "f=x³−4x. Find f′(2).",
+          "answer": {
+            "type": "number",
+            "value": 8
+          },
+          "options": [
+            "Lower powers without coefficients.",
+            "3x²−4=12−4."
+          ],
+          "correct": 1,
+          "explanation": "3x²−4=12−4.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: 3x²−4=12−4.",
+            "Work through it: 3x²−4=12−4. The result to check is 8. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ]
+    },
+    "reflection": "Derive the central relation from the example. Translate it into words, state its conditions, and create a changed example that challenges a misconception.",
+    "reflectionChecks": [
+      "I connected numerical and verbal representations.",
+      "I justified a step rather than only reporting an answer.",
+      "I stated a limitation or counterexample."
+    ],
+    "notation": {
+      "type": "text",
+      "value": "w_new = w − ηL′(w)"
+    },
+    "notationLabel": "w_new = w − ηL′(w)",
+    "reading": {
+      "bridge": "A derivative gives local uphill slope. Moving against that slope can reduce an error measure.",
+      "chart": {
+        "type": "data-chart",
+        "kind": "line",
+        "title": "Steps descend the squared-error bowl",
+        "xLabel": "Setting w",
+        "yLabel": "Error w²",
+        "caption": "Read the coordinates in the accessible table as well as the picture.",
+        "series": [
+          {
+            "name": "Error curve",
+            "points": [
+              {
+                "x": -3,
+                "y": 9
+              },
+              {
+                "x": -2.75,
+                "y": 7.5625
+              },
+              {
+                "x": -2.5,
+                "y": 6.25
+              },
+              {
+                "x": -2.25,
+                "y": 5.0625
+              },
+              {
+                "x": -2,
+                "y": 4
+              },
+              {
+                "x": -1.75,
+                "y": 3.0625
+              },
+              {
+                "x": -1.5,
+                "y": 2.25
+              },
+              {
+                "x": -1.25,
+                "y": 1.5625
+              },
+              {
+                "x": -1,
+                "y": 1
+              },
+              {
+                "x": -0.75,
+                "y": 0.5625
+              },
+              {
+                "x": -0.5,
+                "y": 0.25
+              },
+              {
+                "x": -0.25,
+                "y": 0.0625
+              },
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 0.25,
+                "y": 0.0625
+              },
+              {
+                "x": 0.5,
+                "y": 0.25
+              },
+              {
+                "x": 0.75,
+                "y": 0.5625
+              },
+              {
+                "x": 1,
+                "y": 1
+              },
+              {
+                "x": 1.25,
+                "y": 1.5625
+              },
+              {
+                "x": 1.5,
+                "y": 2.25
+              },
+              {
+                "x": 1.75,
+                "y": 3.0625
+              },
+              {
+                "x": 2,
+                "y": 4
+              },
+              {
+                "x": 2.25,
+                "y": 5.0625
+              },
+              {
+                "x": 2.5,
+                "y": 6.25
+              },
+              {
+                "x": 2.75,
+                "y": 7.5625
+              },
+              {
+                "x": 3,
+                "y": 9
+              }
+            ]
+          },
+          {
+            "name": "Updates from 3",
+            "points": [
+              {
+                "x": 3,
+                "y": 9
+              },
+              {
+                "x": 1.8,
+                "y": 3.24
+              },
+              {
+                "x": 1.08,
+                "y": 1.1664
+              },
+              {
+                "x": 0.648,
+                "y": 0.419904
+              }
+            ]
+          }
+        ],
+        "preserveOrder": true,
+        "xDomain": [
+          -3,
+          3
+        ],
+        "yDomain": [
+          0,
+          10
+        ]
+      },
+      "read": "The joined update points move left and down from (3,9). Their height is error; their horizontal coordinate is the knob setting. A lower point means less error, not a negative error.",
+      "question": "If the current setting were negative, which way would a step toward zero go?",
+      "meaning": "An objective or loss is the quantity we try to reduce. Gradient descent takes repeated steps opposite its local slope. The learning rate controls the size of each step.",
+      "symbols": "Write the setting as w and loss as L(w)=w². Its slope is L′(w)=2w. The update w_new=w−ηL′(w) subtracts rate η times slope; η (eta) is the learning rate.",
+      "deeper": [
+        "For this quadratic only, w_new=(1−2η)w; repeated steps shrink when |1−2η|<1, or 0<η<1. General losses may have local minima or saddles. At w=0, w³ has zero slope but is not a minimum: nearby negative inputs have smaller values."
+      ]
+    }
+  }
+}

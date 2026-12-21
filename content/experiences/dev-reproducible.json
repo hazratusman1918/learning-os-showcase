@@ -1,0 +1,672 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "dev-reproducible",
+  "simple": [
+    "A result is reproducible only when another run can reconstruct the relevant conditions and verify what was used. Begin by identifying those conditions: code, input data, environment, configuration and the command that ties them together.",
+    "A number without its input and procedure is hard to verify. Record the code revision, Python and dependency versions, input identity, configuration and execution command. Also state how results are compared: exact text, exact integers or approximate numeric tolerance. These make “same result” a usable claim.",
+    "The beginner manifest task covers only raw-data SHA-256, sorted direct dependency pins and a seed. It is one component of a fuller run record. The advanced metadata check demands more fields but still only checks their presence and truthiness; it does not install, execute or certify a reproducible project."
+  ],
+  "why": "A chart cannot be recreated from a notebook if its private input file and package versions are missing.",
+  "takeaway": "Record code, dependencies, input provenance and execution instructions; a seed alone is not reproducibility.",
+  "objectives": [
+    "Explain reproducibility, provenance, manifest, raw bytes before using them.",
+    "Implement manifest(raw, dependencies, seed): return sha256, sorted exact dependency pins and seed; preserve inputs.",
+    "Implement reproducible(meta): require nonempty python, command, data_hash, dependencies and README; reject omitted metadata, return bool."
+  ],
+  "mentalModel": "A hash is a short fingerprint calculated from exact bytes. It helps check that the input is unchanged; it does not contain a recoverable copy of the original file.",
+  "vocabulary": [
+    [
+      "Reproducibility",
+      "The ability to repeat an analysis under recorded conditions and obtain a result that agrees under the stated comparison rule."
+    ],
+    [
+      "Provenance",
+      "The record of where data, code and results came from and how they were produced."
+    ],
+    [
+      "Manifest",
+      "A structured record of inputs and configuration. It describes a run or project; it does not itself execute or verify the run."
+    ],
+    [
+      "Raw bytes",
+      "The exact stored or transmitted sequence before text decoding or transformation. Hashing raw bytes detects changes that a displayed table may hide."
+    ],
+    [
+      "Hash and digest",
+      "A hash algorithm maps input bytes to a fixed-size value called a digest. The digest acts as a content fingerprint; it is not a compressed copy you can decode."
+    ],
+    [
+      "SHA-256",
+      "A cryptographic hash algorithm producing 256 bits, or 32 bytes. Its usual hexadecimal representation has 64 characters."
+    ],
+    [
+      "Hexadecimal",
+      "Base-16 representation using sixteen symbols, 0–9 and a–f. Each character represents four bits; two characters represent a byte."
+    ],
+    [
+      "Seed",
+      "An initial value for a pseudorandom generator. Reusing it can help repeat a random sequence when the algorithm and environment are also controlled."
+    ],
+    [
+      "Determinism",
+      "Producing the same result for the same relevant conditions. A seed alone does not control every source of nondeterminism."
+    ],
+    [
+      "Dependency pin",
+      "An exact required library version. Recording pins helps identify an environment but is not proof it can be reconstructed on every platform."
+    ],
+    [
+      "Command and configuration",
+      "A command specifies how to run a program; configuration supplies settings such as paths, thresholds and seed. Both can change results."
+    ],
+    [
+      "Integrity versus authenticity",
+      "Integrity asks whether content agrees with an expected fingerprint. Authenticity asks who supplied that expected content or fingerprint; a hash alone does not establish a trusted author."
+    ],
+    [
+      "Value and type",
+      "A value is a piece of information, such as 3 or \"data\". Its type describes what kind of information it is and which operations make sense. int stores whole numbers, float approximates real numbers, str stores text, and bool stores True or False."
+    ],
+    [
+      "Variable and assignment (=)",
+      "A variable is a name referring to a value. The = symbol evaluates the right side and binds the name on the left. It does not test equality; == does that. Reassigning a name need not change the old object."
+    ],
+    [
+      "String, bytes and quotes",
+      "A string is text enclosed in quotes in Python source. The quotes delimit the text; they are not normally part of it. Bytes are numeric units used to store or transmit encoded information. Encoding converts text into bytes; decoding converts bytes into text."
+    ],
+    [
+      "List, dictionary and key",
+      "A list stores items in order, written [a, b]. A dictionary maps keys to values, written {key: value}. Square brackets select a list position or dictionary key. Positions begin at zero; a missing dictionary key normally raises KeyError."
+    ],
+    [
+      "Function, argument and return",
+      "A function is a named reusable operation. Parentheses call it; arguments are the supplied inputs. def defines a function with parameter names for those inputs. return gives a result back to the caller. print displays text and returns None; it does not replace return."
+    ],
+    [
+      "Expression, statement and execution",
+      "An expression computes a value, such as 2 + 3. A statement performs an action, such as assigning that result. Execution means running instructions. A function body waits until the function is called; top-level statements run in order."
+    ],
+    [
+      "Condition, loop and indentation",
+      "if chooses an action when a condition is true. for repeats an action for each item; while repeats while a condition holds. A colon introduces a block; indentation groups its statements. and requires both conditions, or requires at least one, and not reverses truth."
+    ],
+    [
+      "Exception and contract",
+      "An exception signals that normal execution cannot continue. raise creates this signal; try and except let code handle a specified exception. A contract states accepted inputs, promised outputs and failure behavior. ValueError commonly signals an unacceptable value."
+    ],
+    [
+      "Method, attribute and dot",
+      "An attribute is a named part of an object, accessed with a dot. A method is a callable attribute, such as text.strip(). Parentheses run a method; an attribute such as path.parent can be read without a call."
+    ],
+    [
+      "Comprehension and generator expression",
+      "[f(x) for x in items] builds a list from one result per item. An optional if filters items. (f(x) for x in items) supplies results on demand; sum can consume them without first building a list. Read the for clause as “for each item”."
+    ],
+    [
+      "None and boolean checks",
+      "None represents the absence of a value. It is different from 0, an empty collection and False, even though all are false in a condition. is None checks specifically for absence. bool(value) asks whether a value is considered true; it does not parse the meaning of text."
+    ],
+    [
+      "assert and test",
+      "assert condition checks a claimed truth while assertions are enabled and raises AssertionError if it is false. A test runs an operation and compares observed behavior with an expectation. Tests provide evidence for selected cases, not a proof about every possible input."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A random seed replaces the input dataset.",
+      "correction": "Environment, randomness and data provenance answer different reproducibility questions."
+    },
+    {
+      "belief": "What does a digest length of 64 establish?",
+      "correction": "Only that the displayed SHA-256 hexadecimal digest has its normal representation length. It does not reveal input size or prove the input is trustworthy."
+    }
+  ],
+  "depth": {
+    "detailed": "The worked example uses a bytes literal containing a header and two values separated by newline characters. sha256 processes those exact bytes. hexdigest represents the resulting digest as 64 hexadecimal characters; len prints 64, not the size of the input file. Changing a space or a line ending changes the bytes being hashed even if a parser would produce the same numeric table. That sensitivity is useful for identifying the exact source input. Keep the expected digest in a trusted record if you need to detect unexpected changes; an attacker can replace both untrusted data and an untrusted digest.",
+    "technical": "A seed selects the starting state of a pseudorandom procedure. Repeatability also depends on which generator is used, its version, the order of random calls and potentially parallel hardware operations. Store the seed, but also record the surrounding conditions relevant to the actual computation. Sorting the dependency pin strings gives a stable order even if an input dictionary was built differently. This improves comparisons of manifests. The task must leave the input dependency mapping unchanged. A successful metadata check should be described as “required fields present”, followed by an actual repeat run when proving reproducibility."
+  },
+  "worked": {
+    "filename": "dev-reproducible.py",
+    "code": "import hashlib\nraw=b'amount\\n2\\n3\\n'\nprint(len(hashlib.sha256(raw).hexdigest()))",
+    "output": "64",
+    "tests": "assert hashlib.sha256(raw).hexdigest()==hashlib.sha256(raw).hexdigest()",
+    "steps": [
+      {
+        "title": "Import hashing operations",
+        "syntax": "Bind the hashlib standard-library module.",
+        "state": "No data fingerprint has been computed yet.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. The random generator, call order, dependencies, hardware and other relevant inputs can also affect results."
+      },
+      {
+        "title": "Define exact input bytes",
+        "syntax": "Create a bytes value with a text header, two amounts and newline separators.",
+        "state": "raw contains the exact byte sequence that will be hashed.",
+        "returned": "This statement binds a name or updates the modeled state described above; it produces no printed output.",
+        "misunderstanding": "No. The random generator, call order, dependencies, hardware and other relevant inputs can also affect results."
+      },
+      {
+        "title": "Measure the digest representation",
+        "syntax": "Compute SHA-256, convert its digest to hexadecimal text and print that text’s length.",
+        "state": "The screen shows 64, the hexadecimal digest length rather than the input length.",
+        "returned": "print displays the expected output shown here and returns None. The screen shows 64, the hexadecimal digest length rather than the input length.",
+        "misunderstanding": "Only that the displayed SHA-256 hexadecimal digest has its normal representation length. It does not reveal input size or prove the input is trustworthy."
+      }
+    ],
+    "notice": [
+      "Record code, dependencies, input provenance and execution instructions; a seed alone is not reproducibility.",
+      "A reproducibility manifest describes how to rebuild, not just what happened once.",
+      "Byte length is not a content fingerprint, dependency names omit versions, and replacing the seed loses provenance."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Bytes become a fingerprint, then display text",
+      "caption": "64 is the fingerprint’s hexadecimal length, not the input file size.",
+      "frames": [
+        {
+          "description": "Bytes become a fingerprint, then display text",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Exact input",
+              "lines": [
+                "hashlib imported"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "SHA-256",
+              "lines": [
+                "not calculated"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Hex display",
+              "lines": [
+                "not measured"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "hash",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "encode as hex",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Bytes become a fingerprint, then display text",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Exact input",
+              "lines": [
+                "amount ↵ 2 ↵ 3 ↵"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "SHA-256",
+              "lines": [
+                "not calculated"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Hex display",
+              "lines": [
+                "not measured"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "hash",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "encode as hex",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        },
+        {
+          "description": "Bytes become a fingerprint, then display text",
+          "height": 180,
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "Exact input",
+              "lines": [
+                "amount ↵ 2 ↵ 3 ↵"
+              ],
+              "x": 15,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n1",
+              "label": "SHA-256",
+              "lines": [
+                "256-bit digest"
+              ],
+              "x": 225,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            },
+            {
+              "id": "n2",
+              "label": "Hex display",
+              "lines": [
+                "64 characters"
+              ],
+              "x": 435,
+              "y": 35,
+              "w": 190,
+              "h": 110,
+              "kind": "state"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "hash",
+              "points": [
+                [
+                  205,
+                  90
+                ],
+                [
+                  225,
+                  90
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 25
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "encode as hex",
+              "points": [
+                [
+                  415,
+                  90
+                ],
+                [
+                  435,
+                  90
+                ]
+              ],
+              "labelX": 425,
+              "labelY": 25
+            }
+          ]
+        }
+      ]
+    },
+    "question": "How does each statement turn the starting information into the displayed result?",
+    "predict": "Name each input, describe what changes on each line, and predict the final output before pressing Run."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(sorted({'python':'3.12','seed':7,'data_hash':'abc'}))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "['data_hash', 'python', 'seed']",
+    "options": [
+      "Environment, randomness and data provenance answer different reproducibility questions.",
+      "A random seed replaces the input dataset."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Environment, randomness and data provenance answer different reproducibility questions.",
+      "Revisit the state: Environment, randomness and data provenance answer different reproducibility questions."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Implement manifest(raw, dependencies, seed): return sha256, sorted exact dependency pins and seed; preserve inputs.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker.",
+      "b'amount\\n2\\n3\\n': The b prefix creates bytes; \\n denotes a newline byte in this ASCII-only literal. This is already encoded data.",
+      "hashlib.sha256(raw): Create a hash object computed from the supplied bytes.",
+      ".hexdigest(): Return the digest as hexadecimal text. This operation does not recover the original bytes.",
+      "sorted(dependencies.items()): Produce name/version pairs ordered by package name before building exact pin strings.",
+      "all(bool(meta.get(k)) for k in fields): Require each named field to exist with a truthy value. This is a presence test, not a semantic validation of its contents."
+    ],
+    "before": [
+      "Implement manifest(raw, dependencies, seed): return sha256, sorted exact dependency pins and seed; preserve inputs.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def manifest(raw,dependencies,seed):\n    pass",
+    "solution": "import hashlib\ndef manifest(raw,dependencies,seed):\n    return {'sha256':hashlib.sha256(raw).hexdigest(),'dependencies':[n+'=='+v for n,v in sorted(dependencies.items())],'seed':seed}",
+    "tests": "m=manifest(b'abc',{'b':'2','a':'1'},7)\nassert m['sha256']=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'\nassert m['dependencies']==['a==1','b==2']\nassert m['seed']==7",
+    "checks": [
+      {
+        "code": "assert m['sha256']=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'",
+        "meaning": "Checks the promised observable behavior: m['sha256']=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'"
+      },
+      {
+        "code": "assert m['dependencies']==['a==1','b==2']",
+        "meaning": "Checks the promised observable behavior: m['dependencies']==['a==1','b==2']"
+      },
+      {
+        "code": "assert m['seed']==7",
+        "meaning": "Checks the promised observable behavior: m['seed']==7"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement manifest(raw, dependencies, seed): return sha256, sorted exact dependency pins and seed; preserve inputs."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import hashlib"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement reproducible(meta): require nonempty python, command, data_hash, dependencies and README; reject omitted metadata, return bool.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Implement reproducible(meta): require nonempty python, command, data_hash, dependencies and README; reject omitted metadata, return bool.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Identify the input contract.",
+      "Compute the requested result.",
+      "Check normal and boundary cases."
+    ],
+    "starter": "def reproducible(meta):\n    pass",
+    "solution": "def reproducible(meta):\n    return all(bool(meta.get(k)) for k in ['python','command','data_hash','dependencies','README'])",
+    "tests": "m={'python':'3.12','command':'python -m project','data_hash':'abc','dependencies':['numpy==2.0.2'],'README':'setup'}\nassert reproducible(m)\nassert not reproducible({k:v for k,v in m.items() if k!='command'})\nassert not reproducible({})",
+    "checks": [
+      {
+        "code": "assert reproducible(m)",
+        "meaning": "Checks the promised observable behavior: reproducible(m)"
+      },
+      {
+        "code": "assert not reproducible({k:v for k,v in m.items() if k!='command'})",
+        "meaning": "Checks the promised observable behavior: not reproducible({k:v for k,v in m.items() if k!='command'})"
+      },
+      {
+        "code": "assert not reproducible({})",
+        "meaning": "Checks the promised observable behavior: not reproducible({})"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Implement reproducible(meta): require nonempty python, command, data_hash, dependencies and README; reject omitted metadata, return bool."
+      },
+      {
+        "title": "Direction",
+        "text": "Separate valid and invalid input; calculate without mutating the caller."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect input\nTransform it\nReturn result"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "def reproducible(meta):"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change a boundary input",
+      "question": "Predict how changing the final input changes the result. Which assumption is being tested?",
+      "code": "import hashlib\nraw=b'amount\\n2\\n3\\n'\nprint(len(hashlib.sha256(raw).hexdigest()))",
+      "tests": "assert hashlib.sha256(raw).hexdigest()==hashlib.sha256(raw).hexdigest()"
+    }
+  ],
+  "debug": {
+    "code": "def manifest(raw,dependencies,seed):\n    return {'sha256':str(len(raw)),'dependencies':list(dependencies),'seed':0}",
+    "starter": "def manifest(raw,dependencies,seed):\n    return {'sha256':str(len(raw)),'dependencies':list(dependencies),'seed':0}",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Byte length is not a content fingerprint, dependency names omit versions, and replacing the seed loses provenance.",
+    "explanation": "Byte length is not a content fingerprint, dependency names omit versions, and replacing the seed loses provenance.",
+    "tests": "m=manifest(b'abc',{'b':'2','a':'1'},7)\nassert m['sha256']=='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'\nassert m['dependencies']==['a==1','b==2']\nassert m['seed']==7"
+  },
+  "reflection": "Explain reproducible python projects to a colleague using a counterexample. Distinguish checked behavior from an assumption.",
+  "reflectionChecks": [
+    "Record code, dependencies, input provenance and execution instructions; a seed alone is not reproducibility.",
+    "Give a counterexample to: A random seed replaces the input dataset.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Environment, randomness and data provenance answer different reproducibility questions.",
+      "A random seed replaces the input dataset."
+    ],
+    "correct": 0,
+    "explanation": "Environment, randomness and data provenance answer different reproducibility questions."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Implement reproducible(meta): require nonempty python, command, data_hash, dependencies and README; reject omitted metadata, return bool.",
+    "reference": "def reproducible(meta):\n    return all(bool(meta.get(k)) for k in ['python','command','data_hash','dependencies','README'])"
+  },
+  "sources": [
+    "https://packaging.python.org/en/latest/guides/",
+    "https://docs.python.org/3.12/library/hashlib.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "track": "developer",
+  "foundation": {
+    "revision": 2,
+    "orientation": "A result is reproducible only when another run can reconstruct the relevant conditions and verify what was used. Begin by identifying those conditions: code, input data, environment, configuration and the command that ties them together.",
+    "prerequisites": [
+      "Read the vocabulary below before starting. It includes both this topic’s terms and a Python refresher; no shell, Git, database or network service must be installed for these offline exercises.",
+      "Read code in execution order. A definition describes a job; a call actually performs it. A returned value, a changed object and printed output are three different outcomes.",
+      "If lists, dictionaries, functions or exceptions are unfamiliar, use the Python definitions below and revisit Python Foundations before attempting the independent challenge."
+    ],
+    "sections": [
+      {
+        "title": "Record enough to ask the same question again",
+        "paragraphs": [
+          "A number without its input and procedure is hard to verify. Record the code revision, Python and dependency versions, input identity, configuration and execution command. Also state how results are compared: exact text, exact integers or approximate numeric tolerance. These make “same result” a usable claim.",
+          "The beginner manifest task covers only raw-data SHA-256, sorted direct dependency pins and a seed. It is one component of a fuller run record. The advanced metadata check demands more fields but still only checks their presence and truthiness; it does not install, execute or certify a reproducible project."
+        ]
+      },
+      {
+        "title": "Fingerprint the exact input",
+        "paragraphs": [
+          "The worked example uses a bytes literal containing a header and two values separated by newline characters. sha256 processes those exact bytes. hexdigest represents the resulting digest as 64 hexadecimal characters; len prints 64, not the size of the input file.",
+          "Changing a space or a line ending changes the bytes being hashed even if a parser would produce the same numeric table. That sensitivity is useful for identifying the exact source input. Keep the expected digest in a trusted record if you need to detect unexpected changes; an attacker can replace both untrusted data and an untrusted digest."
+        ]
+      },
+      {
+        "title": "Control randomness without overpromising",
+        "paragraphs": [
+          "A seed selects the starting state of a pseudorandom procedure. Repeatability also depends on which generator is used, its version, the order of random calls and potentially parallel hardware operations. Store the seed, but also record the surrounding conditions relevant to the actual computation.",
+          "Sorting the dependency pin strings gives a stable order even if an input dictionary was built differently. This improves comparisons of manifests. The task must leave the input dependency mapping unchanged. A successful metadata check should be described as “required fields present”, followed by an actual repeat run when proving reproducibility."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "b'amount\\n2\\n3\\n'",
+        "The b prefix creates bytes; \\n denotes a newline byte in this ASCII-only literal. This is already encoded data."
+      ],
+      [
+        "hashlib.sha256(raw)",
+        "Create a hash object computed from the supplied bytes."
+      ],
+      [
+        ".hexdigest()",
+        "Return the digest as hexadecimal text. This operation does not recover the original bytes."
+      ],
+      [
+        "sorted(dependencies.items())",
+        "Produce name/version pairs ordered by package name before building exact pin strings."
+      ],
+      [
+        "all(bool(meta.get(k)) for k in fields)",
+        "Require each named field to exist with a truthy value. This is a presence test, not a semantic validation of its contents."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "What does a digest length of 64 establish?",
+        "answer": "Only that the displayed SHA-256 hexadecimal digest has its normal representation length. It does not reveal input size or prove the input is trustworthy."
+      },
+      {
+        "question": "Is recording a seed sufficient to guarantee identical results everywhere?",
+        "answer": "No. The random generator, call order, dependencies, hardware and other relevant inputs can also affect results."
+      }
+    ],
+    "focus": {
+      "problem": "A teammate wants to repeat your result next week. What must you record so they can use the same input and procedure?",
+      "explanation": [
+        "Keep the input identity, code, environment and run settings together. A seed records how a random process started, but it does not describe the entire experiment.",
+        "A hash is a short fingerprint calculated from exact bytes. It helps check that the input is unchanged; it does not contain a recoverable copy of the original file."
+      ],
+      "bridge": "Remember: text must be encoded as bytes to store or hash it. The b prefix in this example creates bytes directly.",
+      "terms": [
+        [
+          "Reproducibility",
+          "Repeating a specified procedure under recorded conditions."
+        ],
+        [
+          "Hash",
+          "A fixed-size fingerprint of supplied bytes."
+        ],
+        [
+          "Manifest",
+          "A record of inputs and settings."
+        ]
+      ],
+      "worked": "Hash the small byte sequence with SHA-256 and count the characters in its hexadecimal display. The printed 64 is the digest’s display length, not the input’s size. Hexadecimal uses sixteen symbols to represent numbers.",
+      "practice": "Record the raw-input fingerprint, sorted exact dependency versions and seed without changing the supplied inputs. The advanced metadata check only checks that required fields are present; an actual repeat run is still needed."
+    }
+  }
+}

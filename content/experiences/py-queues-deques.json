@@ -1,0 +1,1238 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-queues-deques",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A queue processes the earliest added item first.",
+      "explanation": [
+        "A queue processes the earliest added item first."
+      ],
+      "bridge": "Compare append at the right with popleft at the left, and see why deque supports both ends.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Queue",
+          "A first-in, first-out collection."
+        ],
+        [
+          "FIFO",
+          "First in, first out."
+        ],
+        [
+          "deque",
+          "A double-ended queue."
+        ],
+        [
+          "popleft",
+          "Remove and return the item at the left end."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A queue removes the earliest arriving item first.",
+    "Queues model waiting work such as tasks and messages. collections.deque supports efficient additions and removals at both ends, unlike repeatedly removing index zero from a list."
+  ],
+  "why": "Queues model waiting work such as tasks and messages. collections.deque supports efficient additions and removals at both ends, unlike repeatedly removing index zero from a list.",
+  "takeaway": "A queue removes the earliest arriving item first.",
+  "objectives": [
+    "FIFO",
+    "deque",
+    "append",
+    "popleft",
+    "queue workload",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "append joins the right end. popleft removes from the left end. Items leave in their arrival order, so the queue follows first in, first out.",
+  "vocabulary": [
+    [
+      "Queue",
+      "A first-in, first-out collection."
+    ],
+    [
+      "FIFO",
+      "First in, first out."
+    ],
+    [
+      "deque",
+      "A double-ended queue."
+    ],
+    [
+      "popleft",
+      "Remove the leftmost item."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Use list.pop(0) for a large queue.",
+      "correction": "Removing the front of a list shifts later values; deque.popleft is designed for this end operation."
+    },
+    {
+      "belief": "appendleft makes an item leave last.",
+      "correction": "End choice matters; use append plus popleft for ordinary FIFO."
+    },
+    {
+      "belief": "Deque is a priority queue.",
+      "correction": "A deque preserves end order; a heap is used for priority order."
+    }
+  ],
+  "depth": {
+    "detailed": "A queue removes the earliest arriving item first. Queues model waiting work such as tasks and messages. collections.deque supports efficient additions and removals at both ends, unlike repeatedly removing index zero from a list.",
+    "technical": "Examples use the bundled Python runtime and local values. append joins the right end. popleft removes from the left end. Items leave in their arrival order, so the queue follows first in, first out. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-queues-deques.py",
+    "code": "from collections import deque\npending = deque([\"A\", \"B\"])\npending.append(\"C\")\nfirst = pending.popleft()\nprint(first)\nprint(list(pending))",
+    "output": "A\n['B', 'C']",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"['B', 'C']\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import deque",
+        "syntax": "The standard-library collection supports efficient operations at either end.",
+        "state": "deque is available.",
+        "returned": "No queue exists yet.",
+        "misunderstanding": "deque and list have different access trade-offs."
+      },
+      {
+        "title": "Create queue",
+        "syntax": "A and B are waiting in arrival order.",
+        "state": "A is at the front.",
+        "returned": "A will be processed first.",
+        "misunderstanding": "Queue order is not priority order."
+      },
+      {
+        "title": "Add arrival",
+        "syntax": "append puts C at the right end.",
+        "state": "Order is A, B, C.",
+        "returned": "The queue length becomes three.",
+        "misunderstanding": "New work joins behind existing work."
+      },
+      {
+        "title": "Process next",
+        "syntax": "popleft removes and returns the oldest item.",
+        "state": "A leaves; B is now at the front.",
+        "returned": "first receives A.",
+        "misunderstanding": "This is FIFO behavior."
+      },
+      {
+        "title": "Display processed",
+        "syntax": "The removed ticket remains in first.",
+        "state": "A was processed.",
+        "returned": "Displays A.",
+        "misunderstanding": "popleft both removes and returns."
+      },
+      {
+        "title": "Inspect waiting",
+        "syntax": "list(pending) shows remaining order.",
+        "state": "B then C are waiting.",
+        "returned": "Displays the remaining queue.",
+        "misunderstanding": "The queue is still a deque; list is only for display."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A queue removes the earliest arriving item first.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import deque",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "from collections import deque"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Queue front",
+              "lines": [
+                "collections"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Waiting items",
+              "lines": [
+                "Import class"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Right-end arrival",
+              "lines": [
+                "deque is available."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "FIFO result",
+              "lines": [
+                "Name available"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "leaves first through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stay in arrival order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "joins with append",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from collections import deque",
+            "syntax": "The standard-library collection supports efficient operations at either end.",
+            "state": "deque is available.",
+            "returned": "No queue exists yet.",
+            "misunderstanding": "deque and list have different access trade-offs."
+          }
+        },
+        {
+          "description": "Create queue",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "pending = deque([\"A\", \"B\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Queue front",
+              "lines": [
+                "A,B"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Waiting items",
+              "lines": [
+                "Initialize deque"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Right-end arrival",
+              "lines": [
+                "A is at the front."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "FIFO result",
+              "lines": [
+                "FIFO state"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "leaves first through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stay in arrival order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "joins with append",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "pending = deque([\"A\", \"B\"])",
+            "syntax": "A and B are waiting in arrival order.",
+            "state": "A is at the front.",
+            "returned": "A will be processed first.",
+            "misunderstanding": "Queue order is not priority order."
+          }
+        },
+        {
+          "description": "Add arrival",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "pending.append(\"C\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Queue front",
+              "lines": [
+                "C"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Waiting items",
+              "lines": [
+                "Append right"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Right-end arrival",
+              "lines": [
+                "Order is A, B, C."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "FIFO result",
+              "lines": [
+                "A,B,C"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "leaves first through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stay in arrival order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "joins with append",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "pending.append(\"C\")",
+            "syntax": "append puts C at the right end.",
+            "state": "Order is A, B, C.",
+            "returned": "The queue length becomes three.",
+            "misunderstanding": "New work joins behind existing work."
+          }
+        },
+        {
+          "description": "Process next",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "first = pending.popleft()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Queue front",
+              "lines": [
+                "front=A"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Waiting items",
+              "lines": [
+                "Pop left"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Right-end arrival",
+              "lines": [
+                "A leaves; B is now at the front."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "FIFO result",
+              "lines": [
+                "A returned"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "leaves first through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stay in arrival order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "joins with append",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "first = pending.popleft()",
+            "syntax": "popleft removes and returns the oldest item.",
+            "state": "A leaves; B is now at the front.",
+            "returned": "first receives A.",
+            "misunderstanding": "This is FIFO behavior."
+          }
+        },
+        {
+          "description": "Display processed",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(first)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Queue front",
+              "lines": [
+                "first"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Waiting items",
+              "lines": [
+                "Print"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Right-end arrival",
+              "lines": [
+                "A was processed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "FIFO result",
+              "lines": [
+                "A"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "leaves first through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stay in arrival order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "joins with append",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(first)",
+            "syntax": "The removed ticket remains in first.",
+            "state": "A was processed.",
+            "returned": "Displays A.",
+            "misunderstanding": "popleft both removes and returns."
+          }
+        },
+        {
+          "description": "Inspect waiting",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(list(pending))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Queue front",
+              "lines": [
+                "pending"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Waiting items",
+              "lines": [
+                "Convert for display"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Right-end arrival",
+              "lines": [
+                "B then C are waiting."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "FIFO result",
+              "lines": [
+                "B,C"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "leaves first through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stay in arrival order",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "joins with append",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(list(pending))",
+            "syntax": "list(pending) shows remaining order.",
+            "state": "B then C are waiting.",
+            "returned": "Displays the remaining queue.",
+            "misunderstanding": "The queue is still a deque; list is only for display."
+          }
+        }
+      ]
+    },
+    "question": "Can the newest ticket be processed before the first one?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "from collections import deque\nqueue = deque([\"first\", \"second\"])\nprint(queue.popleft())",
+    "output": "first",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"first\"], 'Check the output values and order.'",
+    "prompt": "Which item leaves first from this FIFO queue?",
+    "options": [
+      "first",
+      "second",
+      "Both"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. The oldest arrival is at the left.",
+      "second remains behind first.",
+      "One popleft removes one item."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Model a small FIFO service line with deque.",
+    "filename": "py-queues-deques.py",
+    "known": [
+      "A queue serves the oldest item first.",
+      "deque supports append and popleft.",
+      "A for loop can process several values."
+    ],
+    "before": [
+      "Keep arrival order.",
+      "Add new work at the right.",
+      "Process work from the left."
+    ],
+    "plan": [
+      "Import deque.",
+      "Initialize two requests.",
+      "Append a third.",
+      "Process one and display the remaining line."
+    ],
+    "starter": "from collections import deque\nline = deque([\"A\", \"B\"])\n# TODO: add C and process the oldest request\nprint(next_request)\nprint(list(line))",
+    "solution": "from collections import deque\nline = deque([\"A\", \"B\"])\nline.append(\"C\")\nnext_request = line.popleft()\nprint(next_request)\nprint(list(line))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"['B', 'C']\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"['B', 'C']\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Arrival",
+        "text": "Append the new request on the right."
+      },
+      {
+        "title": "FIFO",
+        "text": "Remove from the left."
+      },
+      {
+        "title": "Display",
+        "text": "Convert the deque to list for readable output."
+      },
+      {
+        "title": "Small example",
+        "code": "next_request = line.popleft()"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Append C, then process one request."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write drain(line) for a deque whose oldest item is at the left. Empty the supplied deque and return a list of items in arrival order. Keep repeated requests. An empty queue returns an empty list.",
+    "filename": "independent-py-queues-deques.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "FIFO",
+      "deque",
+      "append"
+    ],
+    "plan": [
+      "FIFO",
+      "deque",
+      "append",
+      "popleft"
+    ],
+    "starter": "from collections import deque\ndef drain(line):\n    # TODO\n    pass\nprint(drain(deque(['A','B','C'])))",
+    "solution": "from collections import deque\ndef drain(line):\n    processed = []\n    while line:\n        processed.append(line.popleft())\n    return processed\nprint(drain(deque(['A','B','C'])))",
+    "tests": "assert callable(globals().get('drain')), 'Define drain before checking.'\nfrom collections import deque\nfor _items in (['C','B','C','A'], [], [0,False,'x']):\n    _line=deque(_items)\n    assert drain(_line)==_items and not _line, 'Process left to right and empty the original queue.'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('drain')), 'Define drain before checking.'\nfrom collections import deque\nfor _items in (['C','B','C','A'], [], [0,False,'x']):\n    _line=deque(_items)\n    assert drain(_line)==_items and not _line, 'Process left to right and empty the original queue.'",
+        "meaning": "Write drain(line) for a deque whose oldest item is at the left. Empty the supplied deque and return a list of items in arrival order. Keep repeated requests. An empty queue returns an empty list."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Loop",
+        "text": "Continue while the deque contains work."
+      },
+      {
+        "title": "Remove",
+        "text": "popleft returns the next request."
+      },
+      {
+        "title": "Collect",
+        "text": "Append each returned item to processed."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "If the waiting line contains A then B, sketch the line and the result after serving just A. Each request should occupy only one of those places."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Drain the queue from left to right."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare end operations",
+      "question": "Append one item at the left instead. Which item then leaves first?",
+      "code": "from collections import deque\nqueue = deque([\"A\", \"B\"])\nqueue.appendleft(\"urgent\")\nprint(queue.popleft())",
+      "output": "urgent",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"urgent\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "from collections import deque\nqueue = deque([\"A\", \"B\"])\nprint(queue.pop())",
+    "starter": "from collections import deque\nqueue = deque([\"A\", \"B\"])\nprint(queue.pop())",
+    "observedOutput": "The newest item B is removed from the right, which is LIFO behavior.",
+    "prompt": "Remove the oldest item from the queue. Print the removed item and leave the rest of queue intact.",
+    "explanation": "Use popleft() to remove from the left end, where the earliest item waits.",
+    "tests": "assert list(queue)==['B'] and __learning_stdout__.strip()=='A'\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='queue')\n    stmt.value=ast.parse(\"deque(['Z','X','A'])\",mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert lines==['Z'] and list(g['queue'])==['X','A'], 'Keep the same behavior after changing queue.'\n_variant()"
+  },
+  "reflection": "What makes a deque suitable for a queue, and how do append and popleft create FIFO order?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A queue has A then B. C arrives at the right, then an urgent X arrives at the left. Which two are served first from the left?",
+    "options": [
+      "A then B",
+      "X then A",
+      "C then X"
+    ],
+    "correct": 1,
+    "explanation": "The urgent insertion changes the front while A stays ahead of B and C."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "collections.deque",
+      "url": "https://docs.python.org/3/library/collections.html#collections.deque"
+    },
+    {
+      "title": "Python Tutorial: Using Lists as Queues",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-queues"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What makes a deque suitable for a queue, and how do append and popleft create FIFO order?",
+    "reference": "append joins the right end. popleft removes from the left end. Items leave in their arrival order, so the queue follows first in, first out. A queue removes the earliest arriving item first.",
+    "transfer": {
+      "goal": "Write serve(line, limit) to remove up to limit requests from the left of a deque. Return a list in arrival order. Leave any unserved items in place. Limit is nonnegative.",
+      "tests": "assert callable(globals().get('serve')), 'Define serve before checking.'\nfrom collections import deque\n_line=deque('ABCD')\nassert serve(_line,0)==[] and list(_line)==list('ABCD')\nassert serve(_line,2)==['A','B'] and list(_line)==['C','D']\nassert serve(_line,5)==['C','D'] and not _line and serve(_line,2)==[]"
+    }
+  }
+}

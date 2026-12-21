@@ -1,0 +1,620 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-transform",
+  "simple": [
+    "A Series can add, multiply and compare all its values directly. You do not need a Python function for ordinary arithmetic.",
+    "map translates individual values using a dictionary or function. apply can call custom logic, but it is not the first choice when a built-in operation already expresses the task."
+  ],
+  "why": "Simple column operations make intent visible and are easier to test than a row function that hides several decisions.",
+  "takeaway": "Use a column expression for arithmetic, a mapping for a lookup, and custom functions only for custom rules.",
+  "objectives": [
+    "Choose a simple transformation rather than treating apply as universal.",
+    "Return the elementwise price × quantity Series without modifying the table."
+  ],
+  "mentalModel": "Use a column expression for arithmetic, a mapping for a lookup, and custom functions only for custom rules.",
+  "vocabulary": [
+    [
+      "Vectorized expression",
+      "An operation expressed over an entire column."
+    ],
+    [
+      "map",
+      "Transform each Series value using a lookup or function."
+    ],
+    [
+      "apply",
+      "Call a function along a chosen object axis or on Series values."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "apply is necessary for column arithmetic.",
+      "correction": "Direct arithmetic already works elementwise."
+    },
+    {
+      "belief": "Unmapped dictionary values remain unchanged.",
+      "correction": "A dictionary map produces missing values for unknown keys; inspect them."
+    }
+  ],
+  "depth": {
+    "detailed": "df[\"price\"] * df[\"quantity\"] combines corresponding rows without a loop. status.map({\"P\": \"paid\", \"U\": \"unpaid\"}) translates codes. Series.apply(custom_function) can express genuinely custom scalar logic. DataFrame.apply(axis=1) passes each row, which is often more complex and slower than built-ins.",
+    "technical": "Vectorization does not mean every operation has the same performance or memory behavior. Prefer clear built-ins, then measure representative workloads before optimizing. A Python callback per row adds overhead."
+  },
+  "worked": {
+    "filename": "pd-transform.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"price\": [10, 20, 5, 8, 12], \"quantity\": [2, 1, 3, 2, 1]})\ntotals = df[\"price\"] * df[\"quantity\"]\nprint(totals.tolist())",
+    "output": "[20, 20, 15, 16, 12]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Direct arithmetic already works elementwise."
+      },
+      {
+        "title": "Create aligned prices and quantities for five records.",
+        "syntax": "Create aligned prices and quantities for five records.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "A dictionary map produces missing values for unknown keys; inspect them."
+      },
+      {
+        "title": "Multiply corresponding labeled Series values",
+        "syntax": "Multiply corresponding labeled Series values. No row loop or apply is required.",
+        "state": "totals has 20, 20, 15, 16 and 12 under the original labels.",
+        "returned": "Series",
+        "misunderstanding": "Direct arithmetic already works elementwise.",
+        "before": "df holds five prices paired with five quantities."
+      },
+      {
+        "title": "Inspect each row’s total.",
+        "syntax": "Inspect each row’s total.",
+        "state": "Inspect df and totals. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "A dictionary map produces missing values for unknown keys; inspect them."
+      }
+    ],
+    "notice": [
+      "totals has 20, 20, 15, 16 and 12 under the original labels.",
+      "Use a column expression for arithmetic, a mapping for a lookup, and custom functions only for custom rules."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Use a column expression for arithmetic, a mapping for a lookup, and custom functions only for custom rules.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create aligned prices and quantities for five records.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "price",
+                "quantity"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10,
+                  2
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  8,
+                  2
+                ],
+                [
+                  12,
+                  1
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create aligned prices and quantities for five records."
+        },
+        {
+          "operation": "Multiply corresponding labeled Series values",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "price",
+                "quantity"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10,
+                  2
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  8,
+                  2
+                ],
+                [
+                  12,
+                  1
+                ]
+              ]
+            },
+            {
+              "label": "totals",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "value"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  20
+                ],
+                [
+                  20
+                ],
+                [
+                  15
+                ],
+                [
+                  16
+                ],
+                [
+                  12
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Multiply corresponding labeled Series values. No row loop or apply is required."
+        },
+        {
+          "operation": "Inspect each row’s total.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "price",
+                "quantity"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10,
+                  2
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  8,
+                  2
+                ],
+                [
+                  12,
+                  1
+                ]
+              ]
+            },
+            {
+              "label": "totals",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "value"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  20
+                ],
+                [
+                  20
+                ],
+                [
+                  15
+                ],
+                [
+                  16
+                ],
+                [
+                  12
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Inspect each row’s total."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict totals when every quantity is one.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"price\": [10, 20, 5, 8, 12], \"quantity\": [1, 1, 1, 1, 1]})\ntotals = df[\"price\"] * df[\"quantity\"]\nprint(totals.tolist())",
+    "output": "[10, 20, 5, 8, 12]",
+    "tests": "assert True",
+    "options": [
+      "Multiplication by one preserves the price.",
+      "Multiplication by one increases each price by one."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Multiplication by one preserves the price.",
+      "Multiplication by one preserves the price."
+    ]
+  },
+  "implementation": {
+    "goal": "Return the elementwise price × quantity Series without modifying the table.",
+    "known": [
+      "Vectorization",
+      "Functions and dictionaries"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return the elementwise price × quantity Series without modifying the table.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Select the two quantity columns.",
+      "Multiply the Series and return the result."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df[\"price\"] * df[\"quantity\"]",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"price\": [10, 4], \"quantity\": [0, 3]}, index=[9, 2])\nbefore = df.copy()\nassert solve(df).tolist() == [0, 12]\nassert solve(df).index.tolist() == [9, 2]\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df).tolist() == [0, 12]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df).index.tolist() == [9, 2]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Multiply the columns directly. Pandas pairs values by row labels, producing a Series of totals."
+      },
+      {
+        "title": "Direction",
+        "text": "Select the two quantity columns."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Select the two quantity columns.\nMultiply the Series and return the result."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    price = df[\"price\"]\n    quantity = df[\"quantity\"]\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Series.map(dictionary) translates values by key; unknown keys become missing. apply(function) calls a custom rule. Neither is needed for straightforward multiplication."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Map P to paid and U to unpaid. Return the translated Series plus a mask of unknown nonmissing codes.",
+    "known": [
+      "Vectorization",
+      "Functions and dictionaries"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Map P to paid and U to unpaid. Return the translated Series plus a mask of unknown nonmissing codes.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Translate with a dictionary map.",
+      "Report unknown present codes separately from missing input."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    raw = df[\"status\"]\n    labels = raw.map({\"P\": \"paid\", \"U\": \"unpaid\"})\n    return labels, raw.notna() & labels.isna()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"status\": [\"P\", \"X\", None, \"U\"]})\nlabels, unknown = solve(df)\nassert labels.iloc[0] == \"paid\"\nassert labels.iloc[3] == \"unpaid\"\nassert unknown.tolist() == [False, True, False, False]",
+    "checks": [
+      {
+        "code": "assert labels.iloc[0] == \"paid\"",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert labels.iloc[3] == \"unpaid\"",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert unknown.tolist() == [False, True, False, False]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Use a column expression for arithmetic, a mapping for a lookup, and custom functions only for custom rules."
+      },
+      {
+        "title": "Direction",
+        "text": "Translate with a dictionary map."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Translate with a dictionary map.\nReport unknown present codes separately from missing input."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    raw = df[\"status\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Simple column operations make intent visible and are easier to test than a row function that hides several decisions. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "A custom scalar rule",
+      "question": "apply(label) calls label once per Series value. The function returns one string per number. % 2 gives the remainder after division by two: zero for even numbers and one for odd numbers. The rule is custom, but could you also express it with a mask? Compare clarity rather than memorizing apply.",
+      "code": "import pandas as pd\ns = pd.Series([1, 2, 3])\ndef label(value):\n    return \"odd\" if value % 2 else \"even\"\nresult = s.apply(label)\nprint(result.tolist())",
+      "tests": "assert result.tolist() == [\"odd\", \"even\", \"odd\"]"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[\"price\"] + df[\"quantity\"]\ndf = pd.DataFrame({\"price\": [10, 4], \"quantity\": [0, 3]})\nprint(solve(df).tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[\"price\"] + df[\"quantity\"]",
+    "observedOutput": "[10, 7]",
+    "prompt": "Buying zero units still produces a positive total. Which operation violates the business rule?",
+    "explanation": "The code adds rather than multiplies. A zero-quantity boundary case exposes this more clearly than ordinary positive inputs."
+  },
+  "reflection": "Give one example each where you would choose direct arithmetic, map and a custom function.",
+  "reflectionChecks": [
+    "Choose a simple transformation rather than treating apply as universal.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "For price times quantity, prefer…",
+    "options": [
+      "A row-wise apply by default.",
+      "Direct multiplication of the two Series.",
+      "A nested Python loop."
+    ],
+    "correct": 1,
+    "explanation": "Direct multiplication of the two Series."
+  },
+  "relatedLesson": "broadcasting",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/basics.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why inspect the result of a dictionary map for missing values?",
+    "reference": "Unknown codes map to missing values. Separate unknown present codes from input that was already absent."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "A receipt has price and quantity on each row. Calculate one total per purchase.",
+      "explanation": [
+        "Multiply the columns directly. Pandas pairs values by row labels, producing a Series of totals.",
+        "Arithmetic expressed over a whole column is called vectorization. Use a lookup mapping for translating values and a custom function when the rule requires it."
+      ],
+      "bridge": "Remember elementwise NumPy arithmetic. These columns come from the same table, so their row labels line up.",
+      "terms": [
+        [
+          "Column expression",
+          "A calculation across a whole column."
+        ],
+        [
+          "Alignment",
+          "Match values using their labels."
+        ],
+        [
+          "Vectorization",
+          "Express a calculation on the whole sequence."
+        ]
+      ],
+      "worked": "Multiply price by quantity: the first row is 10 × 2 = 20 and the third is 5 × 3 = 15. No row loop is needed.",
+      "practice": "Series.map(dictionary) translates values by key; unknown keys become missing. apply(function) calls a custom rule. Neither is needed for straightforward multiplication.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "df holds five prices paired with five quantities.",
+          "operation": "totals = df[\"price\"] * df[\"quantity\"]",
+          "result": "totals has 20, 20, 15, 16 and 12 under the original labels.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "price",
+                "quantity"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  10,
+                  2
+                ],
+                [
+                  20,
+                  1
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  8,
+                  2
+                ],
+                [
+                  12,
+                  1
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "totals",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "value"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  20
+                ],
+                [
+                  20
+                ],
+                [
+                  15
+                ],
+                [
+                  16
+                ],
+                [
+                  12
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

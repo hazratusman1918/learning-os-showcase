@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "id": "sensor-lab-advanced",
+  "version": 1,
+  "kind": "project",
+  "level": "advanced",
+  "title": "Sensor data quality laboratory · Advanced",
+  "objective": "Design a repeatable investigation of /datasets/sensors.csv. Compare keeping repeated usable IDs with keeping only their first usable occurrence. Explain whether either policy is justified by the available information.",
+  "starterCode": "import numpy as np\n# Design investigate(values, ids, duplicates='keep').\n\ndef repair_scale(values):\n    return (values - values.mean()) / values.std()\n",
+  "steps": [
+    {
+      "id": "investigation",
+      "title": "Independent investigation",
+      "instruction": "Implement investigate(values, ids, duplicates='keep') for a numeric n×2 array and aligned IDs. Reject rows with any nonfinite value. With duplicates='first', keep the first finite row for each ID; with 'keep', retain every finite row. Return a dict: rows and rejected are original zero-based positions; ids are aligned retained IDs; normalized is per-column population standardization of retained rows. Constant columns become zeros. Empty/all-invalid input returns shape (0,2). Do not mutate either input. Use it on the bundled data; compare both policies and report evidence for your preferred choice. Store the two bundled-file results in comparisons, keyed by keep and first.",
+      "concept": "Choose your algorithm and your own tests. Record a plan and policy justification in the investigation report.",
+      "why": "The same function must work on new records, not only this file.",
+      "expected": "Pass behavioral checks including empty inputs and conflicting policies.",
+      "checks": [
+        {
+          "label": "Generalization and source preservation",
+          "code": "import numpy as np\nfor values,ids in [(np.array([[1.,7.],[3.,7.],[np.nan,8.],[9.,7.]]),np.array([1,1,2,3])),(np.array([[np.inf,2.],[np.nan,1.]]),np.array([2,3])),(np.array([[5.,5.]]),np.array([9])),(np.empty((0,2)),np.array([],dtype=int))]:\n for policy in ['keep','first']:\n    saved=values.copy(); saved_ids=ids.copy(); r=investigate(values,ids,policy)\n    mask=np.isfinite(values).all(axis=1)\n    if policy=='first':\n        seen=set()\n        for i,x in enumerate(ids):\n            if mask[i]:\n                if x in seen: mask[i]=False\n                else: seen.add(x)\n    rows=np.flatnonzero(mask); good=values[mask]\n    expected=(good-good.mean(axis=0))/np.where(good.std(axis=0)==0,1,good.std(axis=0)) if len(good) else good\n    np.testing.assert_equal(r['rows'],rows);np.testing.assert_equal(r['rejected'],np.flatnonzero(~mask));np.testing.assert_equal(r['ids'],ids[mask]);np.testing.assert_allclose(r['normalized'],expected)\n    np.testing.assert_equal(values,saved);np.testing.assert_equal(ids,saved_ids)\n",
+          "feedback": "Compare the returned rows, rejected rows and outputs with the contract. Test edge cases separately; do not hard-code the bundled result."
+        },
+        {
+          "label": "Bundled sensor policy comparison",
+          "code": "_raw=np.genfromtxt('/datasets/sensors.csv',names=True,delimiter=',')\n_values=np.column_stack((_raw['temperature'],_raw['vibration']))\nfor _policy in ['keep','first']:\n    _result=investigate(_values,_raw['id'],_policy)\n    for _key in ['rows','ids','normalized','rejected']:\n        np.testing.assert_allclose(comparisons[_policy][_key],_result[_key])",
+          "feedback": "Run both policies on the original bundled sensor data and store the results in comparisons."
+        }
+      ],
+      "hints": [
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice."
+      ]
+    },
+    {
+      "id": "debug",
+      "title": "Repair and defend",
+      "instruction": "Repair repair_scale(values), which incorrectly uses one overall average and spread. It accepts a nonempty finite n×2 matrix. Handle constant columns, preserve input, and include a counterexample and explanation in your report.",
+      "concept": "Use a small counterexample to expose the defect. Explain why your repair works.",
+      "why": "A passing happy-path example can conceal a broken edge case.",
+      "expected": "Earlier investigation checks and the independent repair both pass.",
+      "checks": [
+        {
+          "label": "Repair handles unseen cases",
+          "code": "x=np.array([[2.,7.],[4.,7.],[6.,7.]])\nsaved=x.copy()\nnp.testing.assert_allclose(repair_scale(x),np.array([[-1.224744871391589,0],[0,0],[1.224744871391589,0]]))\nnp.testing.assert_equal(x,saved)\nnp.testing.assert_equal(repair_scale(np.array([[4.,9.]])),np.zeros((1,2)))",
+          "feedback": "Construct a case that fails the starter and verify a general repair without mutating the input."
+        }
+      ],
+      "hints": [
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice.",
+        "No solution reference in this independent project. Return to Beginner for guided practice."
+      ]
+    }
+  ]
+}

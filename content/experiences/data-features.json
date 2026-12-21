@@ -1,0 +1,408 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-features",
+  "why": "A rolling average predicts tomorrow well in a notebook. Did its window accidentally include tomorrow?",
+  "simple": [
+    "A useful representation must be computable at the actual decision time. Trace the dates in each aggregate rather than trusting its name.",
+    "Averages summarize the values placed inside them; a wrong time window can hide future information."
+  ],
+  "mentalModel": "A feature is an available representation used as input. Feature engineering constructs such inputs from permitted raw records. Its definition includes the time window, source, units and how any fitted values were learned.",
+  "takeaway": "A feature is an available representation used as input. Feature engineering constructs such inputs from permitted raw records. Its definition includes the time window, source, units and how any fitted values were learned.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "features",
+      "A feature is an available representation used as input. Feature engineering constructs such inputs from permitted raw records. Its definition includes the time window, source, units and how any fitted values were learned."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A centered moving average includes tomorrow’s sales. Is it valid for prediction this morning? Answer yes or no.",
+    "reference": "The window includes future information."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-features:prediction",
+        "data-features:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-features:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-features:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-features:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-features:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "State the cutoff",
+        "text": "Predict day 10 before opening. The latest completed day is 9; day 10 demand is still an outcome to predict."
+      },
+      {
+        "title": "Construct one valid feature",
+        "text": "Use days 7,8,9 with demands 2,4,6. Their mean is 4. Record both the source days and aggregation rule."
+      },
+      {
+        "title": "Audit target summaries",
+        "text": "A customer average built from complete-dataset targets can import validation outcomes into training inputs. Training boundaries still apply when the result is called a feature."
+      },
+      {
+        "title": "Test one hypothesis",
+        "text": "A known holiday flag may be eligible; a future sales total is not. Add a justified feature using fixed development evaluation and preserve its timestamp rules."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Prior demands 2,4,6: trailing three-day mean?",
+          "answer": {
+            "type": "number",
+            "value": 4
+          },
+          "options": [
+            "Include the future target.",
+            "Average only the available lag window."
+          ],
+          "correct": 1,
+          "explanation": "Average only the available lag window.",
+          "hints": [
+            "List the exact source rows and dates used by the proposed input.",
+            "Method cue: Average only the available lag window.",
+            "Reasoning check: Average only the available lag window. Expected answer: 4. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Predict day 10 at its start: latest complete prior day?",
+          "answer": {
+            "type": "number",
+            "value": 9
+          },
+          "options": [
+            "Use day 10 final total.",
+            "Only completed prior observations are available."
+          ],
+          "correct": 1,
+          "explanation": "Only completed prior observations are available.",
+          "hints": [
+            "List the exact source rows and dates used by the proposed input.",
+            "Method cue: Only completed prior observations are available.",
+            "Reasoning check: Only completed prior observations are available. Expected answer: 9. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner claims a feature is usable because it correlates strongly with the target. Does correlation establish availability: yes or no? Explain what source and timestamp checks are required.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Correlation proves validity.",
+            "Timestamp and provenance must be checked independently."
+          ],
+          "correct": 1,
+          "explanation": "Timestamp and provenance must be checked independently.",
+          "hints": [
+            "List the exact source rows and dates used by the proposed input.",
+            "Method cue: Timestamp and provenance must be checked independently.",
+            "Reasoning check: Timestamp and provenance must be checked independently. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "May a calendar holiday flag known in advance be a valid feature? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "All future-dated fields are unavailable.",
+            "It is available at prediction time, subject to the task definition."
+          ],
+          "correct": 1,
+          "explanation": "It is available at prediction time, subject to the task definition.",
+          "hints": [
+            "List the exact source rows and dates used by the proposed input.",
+            "Method cue: It is available at prediction time, subject to the task definition.",
+            "Reasoning check: It is available at prediction time, subject to the task definition. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "A category is replaced by its average outcome (target encoding), calculated using the complete dataset before splitting. Is that safe? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Held-out labels influence feature values.",
+            "Aggregating hides label leakage."
+          ],
+          "correct": 0,
+          "explanation": "Held-out labels influence feature values.",
+          "hints": [
+            "List the exact source rows and dates used by the proposed input.",
+            "Method cue: Held-out labels influence feature values.",
+            "Reasoning check: Held-out labels influence feature values. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A centered moving average includes tomorrow’s sales. Is it valid for prediction this morning? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Smoothing is always harmless preprocessing.",
+            "The window includes future information."
+          ],
+          "correct": 1,
+          "explanation": "The window includes future information.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The window includes future information.",
+            "Reasoning check: The window includes future information. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Predictions 2,4,6 from independent fitted samples: what is their population variance?",
+          "answer": {
+            "type": "number",
+            "value": 2.6666666666666665
+          },
+          "options": [
+            "Squared deviations 4,0,4 average to 8/3.",
+            "Average signed deviations."
+          ],
+          "correct": 0,
+          "explanation": "Squared deviations 4,0,4 average to 8/3.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Squared deviations 4,0,4 average to 8/3.",
+            "Reasoning check: Squared deviations 4,0,4 average to 8/3. Expected answer: 2.6666666666666665. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One service-day, identified by date.",
+        "Available past demand and a later total for the prediction day.",
+        "Calendar facts and completed earlier demand are available before opening.",
+        "Demand during the upcoming day.",
+        "The target and closing revenue are known after that day ends.",
+        "Using same-day totals or an aggregate including future demand can supply the answer too early."
+      ],
+      "table": {
+        "label": "Available at the start of day 10",
+        "type": "Teaching table",
+        "columns": [
+          "Day",
+          "Demand",
+          "Available now?"
+        ],
+        "rows": [
+          [
+            7,
+            2,
+            "Yes"
+          ],
+          [
+            8,
+            4,
+            "Yes"
+          ],
+          [
+            9,
+            6,
+            "Yes"
+          ],
+          [
+            10,
+            "Unknown",
+            "No"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "shape": [
+          4,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one service-day. Unknown means not yet available, not a demand of zero.",
+      "prediction": "Which three values can form a trailing mean this morning? Would a centered window that reaches day 11 obey the same rule?",
+      "experiment": "Average completed days 7–9: (2+4+6)/3=4. Draw the cutoff before day 10. Any window crossing that cutoff requires an unavailable outcome.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "line",
+          "title": "Only completed days may enter the window",
+          "xLabel": "Service day",
+          "yLabel": "Known demand",
+          "caption": "Days 10–11 have no plotted value because their demand is not yet known; absence is not zero.",
+          "series": [
+            {
+              "name": "Available demand",
+              "points": [
+                {
+                  "x": 7,
+                  "y": 2
+                },
+                {
+                  "x": 8,
+                  "y": 4
+                },
+                {
+                  "x": 9,
+                  "y": 6
+                }
+              ]
+            }
+          ],
+          "xDomain": [
+            7,
+            11
+          ],
+          "xTicks": [
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "yDomain": [
+            0,
+            8
+          ],
+          "yTicks": [
+            0,
+            2,
+            4,
+            6,
+            8
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "The trailing mean 4 is available. A centered average including tomorrow is not. A strong association in historical data says nothing about whether a column existed at prediction time.",
+      "meaning": "A feature is an available representation used as input. Feature engineering constructs such inputs from permitted raw records. Its definition includes the time window, source, units and how any fitted values were learned.",
+      "deeper": [
+        "Target encoding replaces a category with a target-based summary. Because it learns from outcomes, it needs careful training-only construction, including within-fold handling. A column’s name does not make it safe."
+      ]
+    }
+  }
+}

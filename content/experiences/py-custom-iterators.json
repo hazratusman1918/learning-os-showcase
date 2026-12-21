@@ -1,0 +1,2350 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-custom-iterators",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A custom iterator can control the sequence of values supplied to a for loop.",
+      "explanation": [
+        "A custom iterator can control the sequence of values supplied to a for loop."
+      ],
+      "bridge": "You have used iter() and next() on built-in values. Now connect those operations to the __iter__ and __next__ methods on a small iterator class.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "__iter__",
+          "Returns an iterator; an iterator commonly returns itself."
+        ],
+        [
+          "__next__",
+          "Returns one next value or raises StopIteration when finished."
+        ],
+        [
+          "Iteration state",
+          "The information an iterator stores to know what comes next."
+        ],
+        [
+          "for loop",
+          "Repeatedly requests values until the iterator signals completion."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A custom iterator implements __iter__ and __next__ to control the values a loop receives.",
+    "Custom iterators produce rule-based sequences without storing every result in a list. Their instance state remembers the next value."
+  ],
+  "why": "Custom iterators produce rule-based sequences without storing every result in a list. Their instance state remembers the next value.",
+  "takeaway": "A custom iterator implements __iter__ and __next__ to control the values a loop receives.",
+  "objectives": [
+    "__iter__",
+    "__next__",
+    "iterator state",
+    "StopIteration",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Countdown stores current. __iter__ returns self. __next__ returns current and updates it, or raises StopIteration. A for loop repeatedly requests next values.",
+  "vocabulary": [
+    [
+      "__iter__",
+      "Returns an iterator; an iterator typically returns itself."
+    ],
+    [
+      "__next__",
+      "Returns one value or raises StopIteration."
+    ],
+    [
+      "Iterator state",
+      "Stored information that determines what value comes next."
+    ],
+    [
+      "for protocol",
+      "Repeatedly request values until exhaustion."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Return None to finish.",
+      "correction": "Raise StopIteration; None is otherwise a valid item."
+    },
+    {
+      "belief": "__iter__ must return a copy.",
+      "correction": "An iterator returns itself."
+    },
+    {
+      "belief": "The for loop updates the iterator cursor.",
+      "correction": "The iterator’s __next__ method owns its state updates."
+    }
+  ],
+  "depth": {
+    "detailed": "A custom iterator implements __iter__ and __next__ to control the values a loop receives. Custom iterators produce rule-based sequences without storing every result in a list. Their instance state remembers the next value.",
+    "technical": "Examples use the bundled Python runtime and local values. Countdown stores current. __iter__ returns self. __next__ returns current and updates it, or raises StopIteration. A for loop repeatedly requests next values. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-custom-iterators.py",
+    "code": "class Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current < 0:\n            raise StopIteration\n        value = self.current\n        self.current -= 1\n        return value\nfor number in Countdown(2):\n    print(number)",
+    "output": "2\n1\n0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"1\",\"0\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define type",
+        "syntax": "Countdown describes iterator state and behavior.",
+        "state": "An instance can be consumed by a loop.",
+        "returned": "No instance exists yet.",
+        "misunderstanding": "The protocol requires methods with recognized names."
+      },
+      {
+        "title": "Initialize",
+        "syntax": "The constructor receives a starting value.",
+        "state": "Each instance gets a current count.",
+        "returned": "The supplied value is stored next.",
+        "misunderstanding": "State belongs to this iterator."
+      },
+      {
+        "title": "Store cursor",
+        "syntax": "current records the next number to return.",
+        "state": "It begins at 2.",
+        "returned": "__next__ reads it.",
+        "misunderstanding": "The value changes after each successful request."
+      },
+      {
+        "title": "Implement iter",
+        "syntax": "__iter__ returns an iterator for this object.",
+        "state": "Countdown returns itself.",
+        "returned": "A for loop can begin consuming it.",
+        "misunderstanding": "An iterator is iterable too."
+      },
+      {
+        "title": "Return self",
+        "syntax": "The returned object carries current state and __next__.",
+        "state": "The loop now has an iterator.",
+        "returned": "No number is emitted yet.",
+        "misunderstanding": "__iter__ does not advance the cursor."
+      },
+      {
+        "title": "Implement next",
+        "syntax": "__next__ either returns one item or signals exhaustion.",
+        "state": "The boundary is checked first.",
+        "returned": "The loop repeats after each returned value.",
+        "misunderstanding": "One successful call supplies one item."
+      },
+      {
+        "title": "Check end",
+        "syntax": "Negative current means countdown is complete.",
+        "state": "Zero remains a valid value.",
+        "returned": "The next line signals end only below zero.",
+        "misunderstanding": "Boundary choice determines whether zero is included."
+      },
+      {
+        "title": "Signal end",
+        "syntax": "StopIteration tells the consumer there are no more items.",
+        "state": "The loop finishes normally.",
+        "returned": "The iterator protocol handles this exception.",
+        "misunderstanding": "Do not return None for completion."
+      },
+      {
+        "title": "Save current",
+        "syntax": "The value is copied to a local name before cursor update.",
+        "state": "value holds the item for this call.",
+        "returned": "It is returned below.",
+        "misunderstanding": "Save first so the current number is not skipped."
+      },
+      {
+        "title": "Advance cursor",
+        "syntax": "Subtracting one prepares the next request.",
+        "state": "Future calls see a smaller value.",
+        "returned": "The iterator progresses.",
+        "misunderstanding": "State change happens after saving the current result."
+      },
+      {
+        "title": "Return item",
+        "syntax": "The saved integer goes to the consumer.",
+        "state": "The caller receives one number.",
+        "returned": "for prints it and asks again.",
+        "misunderstanding": "Returning one item differs from returning a completed list."
+      },
+      {
+        "title": "Start loop",
+        "syntax": "for obtains the iterator and requests its first value.",
+        "state": "The Countdown state starts at 2.",
+        "returned": "Each value binds to number.",
+        "misunderstanding": "for hides the repeated next calls."
+      },
+      {
+        "title": "Display",
+        "syntax": "The loop body runs for each returned number.",
+        "state": "number receives 2, 1, then 0.",
+        "returned": "Three lines are displayed.",
+        "misunderstanding": "The loop stops when __next__ raises StopIteration."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A custom iterator implements __iter__ and __next__ to control the values a loop receives.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define type",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Countdown:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "Countdown"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Define class"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "An instance can be consumed by a loop."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Type ready"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Countdown:",
+            "syntax": "Countdown describes iterator state and behavior.",
+            "state": "An instance can be consumed by a loop.",
+            "returned": "No instance exists yet.",
+            "misunderstanding": "The protocol requires methods with recognized names."
+          }
+        },
+        {
+          "description": "Initialize",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def __init__(self, start):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "start"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Run initializer"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "Each instance gets a current count."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "State initialized"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, start):",
+            "syntax": "The constructor receives a starting value.",
+            "state": "Each instance gets a current count.",
+            "returned": "The supplied value is stored next.",
+            "misunderstanding": "State belongs to this iterator."
+          }
+        },
+        {
+          "description": "Store cursor",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "self.current = start"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "start argument"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Set current"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "It begins at 2."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "2"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.current = start",
+            "syntax": "current records the next number to return.",
+            "state": "It begins at 2.",
+            "returned": "__next__ reads it.",
+            "misunderstanding": "The value changes after each successful request."
+          }
+        },
+        {
+          "description": "Implement iter",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "def __iter__(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "self"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Return iterator"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "Countdown returns itself."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Same object"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __iter__(self):",
+            "syntax": "__iter__ returns an iterator for this object.",
+            "state": "Countdown returns itself.",
+            "returned": "A for loop can begin consuming it.",
+            "misunderstanding": "An iterator is iterable too."
+          }
+        },
+        {
+          "description": "Return self",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "return self"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "Countdown instance"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Return self"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "The loop now has an iterator."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Ready"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return self",
+            "syntax": "The returned object carries current state and __next__.",
+            "state": "The loop now has an iterator.",
+            "returned": "No number is emitted yet.",
+            "misunderstanding": "__iter__ does not advance the cursor."
+          }
+        },
+        {
+          "description": "Implement next",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "def __next__(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "current"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Define next behavior"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "The boundary is checked first."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Check boundary"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __next__(self):",
+            "syntax": "__next__ either returns one item or signals exhaustion.",
+            "state": "The boundary is checked first.",
+            "returned": "The loop repeats after each returned value.",
+            "misunderstanding": "One successful call supplies one item."
+          }
+        },
+        {
+          "description": "Check end",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "if self.current < 0:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "current"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Compare with zero"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "Zero remains a valid value."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Stop below zero"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if self.current < 0:",
+            "syntax": "Negative current means countdown is complete.",
+            "state": "Zero remains a valid value.",
+            "returned": "The next line signals end only below zero.",
+            "misunderstanding": "Boundary choice determines whether zero is included."
+          }
+        },
+        {
+          "description": "Signal end",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "raise StopIteration"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "current < 0"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Raise signal"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "The loop finishes normally."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Exhausted"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            raise StopIteration",
+            "syntax": "StopIteration tells the consumer there are no more items.",
+            "state": "The loop finishes normally.",
+            "returned": "The iterator protocol handles this exception.",
+            "misunderstanding": "Do not return None for completion."
+          }
+        },
+        {
+          "description": "Save current",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "value = self.current"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "current"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Bind value"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "value holds the item for this call."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Current number"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        value = self.current",
+            "syntax": "The value is copied to a local name before cursor update.",
+            "state": "value holds the item for this call.",
+            "returned": "It is returned below.",
+            "misunderstanding": "Save first so the current number is not skipped."
+          }
+        },
+        {
+          "description": "Advance cursor",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "self.current -= 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "current"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Decrement"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "Future calls see a smaller value."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Next position"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.current -= 1",
+            "syntax": "Subtracting one prepares the next request.",
+            "state": "Future calls see a smaller value.",
+            "returned": "The iterator progresses.",
+            "misunderstanding": "State change happens after saving the current result."
+          }
+        },
+        {
+          "description": "Return item",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "return value"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "value"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Return one"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "The caller receives one number."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "One number"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return value",
+            "syntax": "The saved integer goes to the consumer.",
+            "state": "The caller receives one number.",
+            "returned": "for prints it and asks again.",
+            "misunderstanding": "Returning one item differs from returning a completed list."
+          }
+        },
+        {
+          "description": "Start loop",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "for number in Countdown(2):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "Countdown(2)"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Begin iteration"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "The Countdown state starts at 2."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "Request values"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "for number in Countdown(2):",
+            "syntax": "for obtains the iterator and requests its first value.",
+            "state": "The Countdown state starts at 2.",
+            "returned": "Each value binds to number.",
+            "misunderstanding": "for hides the repeated next calls."
+          }
+        },
+        {
+          "description": "Display",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "print(number)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Iterator state",
+              "lines": [
+                "Each yielded item"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "__iter__ / __next__",
+              "lines": [
+                "Print"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current value",
+              "lines": [
+                "number receives 2, 1, then 0."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Next value or stop",
+              "lines": [
+                "2, 1, 0"
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is exposed through",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "returns the current item",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "advances state for",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(number)",
+            "syntax": "The loop body runs for each returned number.",
+            "state": "number receives 2, 1, then 0.",
+            "returned": "Three lines are displayed.",
+            "misunderstanding": "The loop stops when __next__ raises StopIteration."
+          }
+        }
+      ]
+    },
+    "question": "Which field changes between successive calls to next?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "class Empty:\n    def __iter__(self):\n        return self\n    def __next__(self):\n        raise StopIteration\nprint(list(Empty()))",
+    "output": "[]",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[]\"], 'Check the output values and order.'",
+    "prompt": "What list is built when the iterator signals exhaustion immediately?",
+    "options": [
+      "[None]",
+      "[]",
+      "StopIteration"
+    ],
+    "correct": 1,
+    "feedback": [
+      "None would be an item only if returned.",
+      "Correct. No values were returned, so list is empty.",
+      "list handles the normal exhaustion signal."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Build an iterator that yields even numbers down to zero.",
+    "filename": "py-custom-iterators.py",
+    "known": [
+      "An iterator stores state.",
+      "__iter__ returns an iterator.",
+      "__next__ returns a value or raises StopIteration."
+    ],
+    "before": [
+      "Store the next value in current.",
+      "Keep zero by stopping only below it.",
+      "Save before updating the cursor."
+    ],
+    "plan": [
+      "Initialize current.",
+      "Return self from __iter__.",
+      "Raise StopIteration below zero.",
+      "Subtract two after saving the value."
+    ],
+    "starter": "class Evens:\n    # TODO: initialize current\n    # TODO: implement __iter__\n    # TODO: implement __next__\n    pass\nfor value in Evens(4):\n    print(value)",
+    "solution": "class Evens:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current < 0:\n            raise StopIteration\n        value = self.current\n        self.current -= 2\n        return value\nfor value in Evens(4):\n    print(value)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"4\",\"2\",\"0\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"4\",\"2\",\"0\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "State",
+        "text": "Store the next even number in self.current."
+      },
+      {
+        "title": "Protocol",
+        "text": "Return self from __iter__."
+      },
+      {
+        "title": "Boundary",
+        "text": "Stop only when current is below zero."
+      },
+      {
+        "title": "Small example",
+        "code": "value = self.current\nself.current -= 2\nreturn value"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Save, decrement by two and return."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Implement Multiples(start, stop, step) as its own iterator. For positive steps, begin at start and advance by step, excluding stop and larger values. Stay exhausted once finished and keep instances independent.",
+    "filename": "independent-py-custom-iterators.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "__iter__",
+      "__next__",
+      "iterator state"
+    ],
+    "plan": [
+      "__iter__",
+      "__next__",
+      "iterator state",
+      "StopIteration"
+    ],
+    "starter": "class Multiples:\n    # TODO: store start, stop and step\n    # TODO: implement both iterator methods\n    pass\nfor value in Multiples(3, 10, 3):\n    print(value)",
+    "solution": "class Multiples:\n    def __init__(self, start, stop, step):\n        self.current = start\n        self.stop = stop\n        self.step = step\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current >= self.stop:\n            raise StopIteration\n        value = self.current\n        self.current += self.step\n        return value\nfor value in Multiples(3, 10, 3):\n    print(value)",
+    "tests": "assert callable(globals().get('Multiples')), 'Define Multiples before checking.'\nfrom itertools import islice\n_a, _b = Multiples(-2, 5, 3), Multiples(3, 7, 2)\nassert iter(_a) is _a and next(_a) == -2 and next(_b) == 3\nassert list(islice(_a, 4)) == [1,4] and list(islice(_b, 4)) == [5], 'Stop before the upper bound.'\n_end = object()\nassert next(_a, _end) is _end and next(Multiples(2,2,1), _end) is _end and next(Multiples(5,1,2), _end) is _end",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Multiples')), 'Define Multiples before checking.'\nfrom itertools import islice\n_a, _b = Multiples(-2, 5, 3), Multiples(3, 7, 2)\nassert iter(_a) is _a and next(_a) == -2 and next(_b) == 3\nassert list(islice(_a, 4)) == [1,4] and list(islice(_b, 4)) == [5], 'Stop before the upper bound.'\n_end = object()\nassert next(_a, _end) is _end and next(Multiples(2,2,1), _end) is _end and next(Multiples(5,1,2), _end) is _end",
+        "meaning": "Implement Multiples(start, stop, step) as its own iterator. For positive steps, begin at start and advance by step, excluding stop and larger values. Stay exhausted once finished and keep instances independent."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Cursor",
+        "text": "Store current, stop and step."
+      },
+      {
+        "title": "Boundary",
+        "text": "Stop before current reaches stop."
+      },
+      {
+        "title": "Advance",
+        "text": "Return current, then add step."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Start at 2, stop at 8 and advance by 3. After returning 5, what state does the next call see? Is 8 allowed?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Build the bounded iterator and consume it with a loop."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Exclude zero",
+      "question": "Change the stop check to <= 0. Which value is no longer produced?",
+      "code": "class Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        value = self.current\n        self.current -= 1\n        return value\nprint(list(Countdown(2)))",
+      "output": "[2, 1]",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"[2, 1]\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "from itertools import islice\nclass Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current < 0:\n            return None\n        value = self.current\n        self.current -= 1\n        return value\nprint(list(islice(Countdown(1), 4)))",
+    "starter": "from itertools import islice\nclass Countdown:\n    def __init__(self, start):\n        self.current = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.current < 0:\n            return None\n        value = self.current\n        self.current -= 1\n        return value\nprint(list(islice(Countdown(1), 4)))",
+    "observedOutput": "[1, 0, None, None] · islice stops after four items so a faulty iterator cannot run forever.",
+    "prompt": "Count down through zero, then signal exhaustion. Keep the four-item safety limit.",
+    "explanation": "Raise StopIteration. A returned None is a normal value and is added to the list.",
+    "tests": "from itertools import islice\n_i = Countdown(2)\nassert list(islice(_i,5)) == [2,1,0] and next(_i,'end') == 'end'\nassert next(Countdown(-1),'end') == 'end'"
+  },
+  "reflection": "What cursor state does Countdown store, and how does a for loop know to stop?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "An iterator returns None every time it runs out of numbers. How does a for loop treat None?",
+    "options": [
+      "As another item each time",
+      "As a break instruction",
+      "As a request to restart"
+    ],
+    "correct": 0,
+    "explanation": "None can be data. A normal iterator signals completion by raising StopIteration."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Iterator Types",
+      "url": "https://docs.python.org/3/library/stdtypes.html#iterator-types"
+    },
+    {
+      "title": "Python Data Model: Iterator Methods",
+      "url": "https://docs.python.org/3/reference/datamodel.html#object.__iter__"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What cursor state does Countdown store, and how does a for loop know to stop?",
+    "reference": "Countdown stores current. __iter__ returns self. __next__ returns current and updates it, or raises StopIteration. A for loop repeatedly requests next values. A custom iterator implements __iter__ and __next__ to control the values a loop receives.",
+    "transfer": {
+      "goal": "Write Reverse(values) as its own iterator over a list, last item first. Preserve the source and signal exhaustion even for empty inputs.",
+      "tests": "assert callable(globals().get('Reverse')), 'Define Reverse before checking.'\nfrom itertools import islice\n_x=[2,5,6]\n_r=Reverse(_x)\nassert iter(_r) is _r and next(_r)==6 and list(islice(_r,4))==[5,2] and _x==[2,5,6]\nassert next(_r,'end')=='end' and next(Reverse([]),'end')=='end'"
+    }
+  }
+}

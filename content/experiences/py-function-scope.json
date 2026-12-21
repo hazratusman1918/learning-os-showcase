@@ -1,0 +1,1530 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-function-scope",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A function can use local names without changing an unrelated name outside it.",
+      "explanation": [
+        "A function can use local names without changing an unrelated name outside it."
+      ],
+      "bridge": "Follow where a parameter and an assignment-created name exist, and where the function result goes.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Scope",
+          "The part of a program where a name can be used."
+        ],
+        [
+          "Local name",
+          "A name created inside a function call."
+        ],
+        [
+          "Parameter",
+          "A local name initialized from an argument."
+        ],
+        [
+          "Global name",
+          "A name defined outside a function body."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Parameters and assignments inside a function create local names for that call. A local name can temporarily have the same spelling as an outside name without changing that outside binding.",
+    "Predict the result, trace each call and returned value, then run the example to compare your reasoning with Python."
+  ],
+  "why": "Knowing where names live prevents accidental dependence on hidden state and makes functions easier to reuse.",
+  "takeaway": "Parameters and assignments inside a function create local names for that call. A local name can temporarily have the same spelling as an outside name without changing that outside binding.",
+  "objectives": [
+    "local scope",
+    "parameters as local names",
+    "global and local names",
+    "Predict and explain a changed case",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Each call gets a small work area for its parameters and local assignments; values returned from that area can leave it.",
+  "vocabulary": [
+    [
+      "scope",
+      "Where a name can be used."
+    ],
+    [
+      "local variable",
+      "A name created inside a function call."
+    ],
+    [
+      "parameter",
+      "A local name initialized from an argument."
+    ],
+    [
+      "global variable",
+      "A name defined outside a function."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Defining a function runs its body immediately.",
+      "correction": "A definition creates the function; its body runs when the function is called."
+    },
+    {
+      "belief": "A function that prints a value has returned that value.",
+      "correction": "print displays text and returns None. Use return when a caller needs the computed value."
+    },
+    {
+      "belief": "A parameter changes an outside variable with the same spelling.",
+      "correction": "Parameters and assignments inside a function are local to that call."
+    }
+  ],
+  "depth": {
+    "detailed": "Parameters and assignments inside a function create local names for that call. A local name can temporarily have the same spelling as an outside name without changing that outside binding. Knowing where names live prevents accidental dependence on hidden state and makes functions easier to reuse.",
+    "technical": "These examples use small deterministic inputs and standard Python functions. They introduce function calls, explicit values and returned results; exceptions, recursion, decorators and mutable default arguments are reserved for later units."
+  },
+  "worked": {
+    "filename": "py-function-scope.py",
+    "code": "price = 10\ndef add_tax(price):\n    total = price * 1.1\n    return total\nwith_tax = add_tax(20)\nprint(price)\nprint(with_tax)",
+    "output": "10\n22.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"10\",\"22.0\"], 'Check each displayed line and its order.'",
+    "steps": [
+      {
+        "title": "Create an outside name",
+        "syntax": "price is assigned at the top level.",
+        "state": "The outside price is 10.",
+        "returned": "Assignment displays nothing.",
+        "misunderstanding": "This name exists outside the function."
+      },
+      {
+        "title": "Define a parameter with the same spelling",
+        "syntax": "price is a parameter local to add_tax.",
+        "state": "Each call will get its own local price.",
+        "returned": "Definition produces no output.",
+        "misunderstanding": "The local parameter does not overwrite the outside variable."
+      },
+      {
+        "title": "Create a local calculation",
+        "syntax": "total is assigned inside the function body.",
+        "state": "total exists for this call and equals 22.0 when argument is 20.",
+        "returned": "Nothing is displayed.",
+        "misunderstanding": "The function can use its local names in the body."
+      },
+      {
+        "title": "Return the local result",
+        "syntax": "The value of total is sent back to the caller.",
+        "state": "The function call produces 22.0.",
+        "returned": "The call ends.",
+        "misunderstanding": "Returning a value lets a result leave local scope."
+      },
+      {
+        "title": "Call and store",
+        "syntax": "20 becomes the local price for this call.",
+        "state": "with_tax receives 22.0.",
+        "returned": "The outside price remains 10.",
+        "misunderstanding": "Parameter binding is per call."
+      },
+      {
+        "title": "Compare names",
+        "syntax": "The first print reads the outside price; the second reads with_tax.",
+        "state": "The values are 10 and 22.0.",
+        "returned": "Both values are displayed.",
+        "misunderstanding": "Same spelling in separate scopes does not mean same binding."
+      },
+      {
+        "title": "Display the returned value",
+        "syntax": "The second print reads with_tax from the outside scope.",
+        "state": "The returned result is 22.0.",
+        "returned": "The second output line is 22.0.",
+        "misunderstanding": "The value left the function only because it was returned."
+      }
+    ],
+    "notice": [
+      "A definition prepares work; a call runs it.",
+      "Trace arguments into the function, then follow returned values back to the caller."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A function call has local names",
+      "caption": "The parameter and total live inside the call; only the returned value is stored outside.",
+      "frames": [
+        {
+          "description": "Create an outside name",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "price = 10"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "price = 10 outside"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "function not called"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "The outside price is 10."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "outside price = 10"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "price = 10",
+            "syntax": "price is assigned at the top level.",
+            "state": "The outside price is 10.",
+            "returned": "Assignment displays nothing.",
+            "misunderstanding": "This name exists outside the function."
+          }
+        },
+        {
+          "description": "Define a parameter with the same spelling",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def add_tax(price):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "parameter price"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "local slot per call"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "Each call will get its own local",
+                "price."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "outside price stays 10"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def add_tax(price):",
+            "syntax": "price is a parameter local to add_tax.",
+            "state": "Each call will get its own local price.",
+            "returned": "Definition produces no output.",
+            "misunderstanding": "The local parameter does not overwrite the outside variable."
+          }
+        },
+        {
+          "description": "Create a local calculation",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "total = price * 1.1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "argument 20"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "local price=20 · total=22.0"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "total exists for this call and equals",
+                "22.0 when argument is 20."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "not returned yet"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    total = price * 1.1",
+            "syntax": "total is assigned inside the function body.",
+            "state": "total exists for this call and equals 22.0 when argument is 20.",
+            "returned": "Nothing is displayed.",
+            "misunderstanding": "The function can use its local names in the body."
+          }
+        },
+        {
+          "description": "Return the local result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "return total"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "return total"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "call ends"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "The function call produces 22.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "22.0 leaves local scope"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return total",
+            "syntax": "The value of total is sent back to the caller.",
+            "state": "The function call produces 22.0.",
+            "returned": "The call ends.",
+            "misunderstanding": "Returning a value lets a result leave local scope."
+          }
+        },
+        {
+          "description": "Call and store",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "with_tax = add_tax(20)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "add_tax(20)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "works with local price=20"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "with_tax receives 22.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "with_tax=22.0"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with_tax = add_tax(20)",
+            "syntax": "20 becomes the local price for this call.",
+            "state": "with_tax receives 22.0.",
+            "returned": "The outside price remains 10.",
+            "misunderstanding": "Parameter binding is per call."
+          }
+        },
+        {
+          "description": "Compare names",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(price)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "print(price)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "local work is finished"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "The values are 10 and 22.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "10"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(price)",
+            "syntax": "The first print reads the outside price; the second reads with_tax.",
+            "state": "The values are 10 and 22.0.",
+            "returned": "Both values are displayed.",
+            "misunderstanding": "Same spelling in separate scopes does not mean same binding."
+          }
+        },
+        {
+          "description": "Display the returned value",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(with_tax)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Outside names",
+              "lines": [
+                "print(with_tax)"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Function frame",
+              "lines": [
+                "local work is finished"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Scope / local state",
+              "lines": [
+                "The returned result is 22.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Value back outside",
+              "lines": [
+                "22.0"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "call enters",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates local bindings",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "returns without overwriting",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "caller keeps its own names",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the call",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(with_tax)",
+            "syntax": "The second print reads with_tax from the outside scope.",
+            "state": "The returned result is 22.0.",
+            "returned": "The second output line is 22.0.",
+            "misunderstanding": "The value left the function only because it was returned."
+          }
+        }
+      ]
+    },
+    "question": "Which price is visible inside the call, and which survives outside?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "count = 3\ndef read_count(count):\n    count = count + 1\n    return count\nprint(read_count(8))\nprint(count)",
+    "output": "9\n3",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"9\",\"3\"], 'Check each displayed line and its order.'",
+    "prompt": "Does assigning to the parameter change the outside count?",
+    "options": [
+      "Yes, outside count becomes 9.",
+      "No, the local parameter changes; outside count stays 3.",
+      "The function cannot use a name also used outside."
+    ],
+    "correct": 1,
+    "feedback": [
+      "The parameter is a local name in this call.",
+      "Correct: the function returns 9 but outside count remains 3.",
+      "Local and outer names can share spelling."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Set an outside value to 5. Define adjust(value) that creates a local changed value and returns it. Call with 9, then print the outside and returned values.",
+    "filename": "py-function-scope.py",
+    "known": [
+      "Names store values for later statements.",
+      "Lists and loops can organize and process data.",
+      "print displays a value; functions can return one."
+    ],
+    "before": [
+      "Underline each function name, parameter and call.",
+      "Predict which values enter a function and what returns.",
+      "Run the example, then use Check to compare exact output."
+    ],
+    "plan": [
+      "Define each function before calling it.",
+      "Keep parameters and returned values explicit.",
+      "Call the functions in order and display the final result."
+    ],
+    "starter": "# Show separate outer and local names",
+    "solution": "score = 5\ndef adjust(value):\n    changed = value + 1\n    return changed\n\nresult = adjust(9)\nprint(score)\nprint(result)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"5\",\"10\"], 'Check each displayed line and its order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"5\",\"10\"], 'Check each displayed line and its order.'",
+        "meaning": "The visible check verifies the requested output and sequence."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name each small job before writing its body."
+      },
+      {
+        "title": "Inputs",
+        "text": "List the values each job needs and make them parameters."
+      },
+      {
+        "title": "Result",
+        "text": "Use return for a value the caller must reuse."
+      },
+      {
+        "title": "Small example",
+        "code": "score = 5\ndef adjust(value):\n    changed = value + 1"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use the solution after a genuine attempt; later retrieval should be completed without it."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Keep global label equal to outside. Define make_label(label) to return item: plus a space and its argument. Print the global then the result for book.",
+    "filename": "py-function-scope-advanced.py",
+    "known": [
+      "Reuse the same function idea with changed values."
+    ],
+    "before": [
+      "Start with the changed values and desired result.",
+      "Predict each call and returned value.",
+      "Keep the new case readable and testable."
+    ],
+    "plan": [
+      "Choose a clear function responsibility.",
+      "Pass required data as arguments.",
+      "Return or display the result as the task requires."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "label = \"outside\"\ndef make_label(label):\n    return f\"item: {label}\"\n\nprint(label)\nprint(make_label(\"book\"))",
+    "tests": "assert __learning_stdout__.splitlines()==['outside', 'item: book'], 'Check the displayed lines and their order.'\nassert make_label(label=\"cup\")==\"item: cup\" and make_label(\"\")==\"item: \" and label==\"outside\"",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Keep global label equal to outside. Define make_label(label) to return item: plus a space and its argument. Print the global then the result for book."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Decide what work belongs inside the function and what belongs at the call site."
+      },
+      {
+        "title": "Test a small case",
+        "text": "Call the function with a different label, then inspect the global name."
+      },
+      {
+        "title": "Plan",
+        "text": "Which price is visible inside the call, and which survives outside? Contrast the worked example with your task."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "After two different arguments, inspect the value outside the function again."
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guidance; independent mastery requires a later unaided attempt."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Rename the local",
+      "question": "Rename the function parameter and its uses only. Does the result change?",
+      "code": "value = 4\ndef plus_one(number):\n    result = number + 1\n    return result\nprint(plus_one(value))",
+      "tests": "assert True"
+    },
+    {
+      "title": "Call with another value",
+      "question": "Call the function twice with different arguments.",
+      "code": "def plus_one(number):\n    return number + 1\nprint(plus_one(4))\nprint(plus_one(9))",
+      "tests": "assert True"
+    },
+    {
+      "title": "Expose hidden state",
+      "question": "Pass a required value rather than reading an outside variable.",
+      "code": "rate = 2\ndef scale(value, factor):\n    return value * factor\nprint(scale(5, rate))",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "total = 100\ndef calculate(amount):\n    result = amount + fee\n    return result\nfee = 5\nprint(calculate(10))",
+    "starter": "total = 100\ndef calculate(amount):\n    result = amount + fee\n    return result\nfee = 5\nprint(calculate(10))",
+    "observedOutput": "15",
+    "prompt": "This works only because fee is hidden outside the function. Make the dependency explicit in the function interface. Define calculate(amount, fee) and print the result for 10 and 5.",
+    "explanation": "Pass fee as a second parameter: calculate(amount, fee). Explicit arguments make dependencies visible and the function reusable.",
+    "tests": "assert __learning_stdout__.splitlines()==['15'], 'Check the displayed lines and their order.'\nassert calculate(3,0)==3 and calculate(1,fee=2)==3"
+  },
+  "reflection": "Explain why changing a parameter name inside a function does not automatically change an outside variable with the same spelling. Why should needed values usually be parameters?",
+  "reflectionChecks": [
+    "Did I distinguish definition from call?",
+    "Did I trace arguments and local names into the function?",
+    "Did I explain what value returned to the caller?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A local variable and a global have the same spelling. Which does an ordinary parameter reference read?",
+    "correct": 0,
+    "options": [
+      "The local argument",
+      "The global value"
+    ],
+    "explanation": "The called function binds its parameters in its own scope."
+  },
+  "connections": [
+    "Unit 04 builds on collections, decisions, loops, variables and formatted output from Units 01–03.",
+    "Unit 05 will use functions when working with files and errors."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Defining Functions",
+      "url": "https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+    },
+    {
+      "title": "Python Built-in Functions",
+      "url": "https://docs.python.org/3/library/functions.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Write a function that accepts a value, creates a local result and returns it. Print a same-named outside value afterward.",
+    "reference": "Each call gets a small work area for its parameters and local assignments; values returned from that area can leave it. Parameters and assignments inside a function create local names for that call. A local name can temporarily have the same spelling as an outside name without changing that outside binding.",
+    "transfer": {
+      "goal": "Keep global rate equal to 10. total(price, rate) returns their product using the local rate.",
+      "tests": "assert total(3,rate=2)==6 and total(7,0)==0 and rate==10"
+    }
+  }
+}

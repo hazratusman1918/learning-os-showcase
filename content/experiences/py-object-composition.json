@@ -1,0 +1,2731 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-object-composition",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A useful object can be built from smaller objects that each handle one responsibility.",
+      "explanation": [
+        "A useful object can be built from smaller objects that each handle one responsibility."
+      ],
+      "bridge": "You have seen a class create an instance with its own attributes and methods. Before the example, trace a component object as it is passed into another object, stored as an attribute, and used through delegation.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Composition",
+          "Building a larger object from collaborating objects stored as attributes."
+        ],
+        [
+          "Has-a relationship",
+          "A relationship such as a Car has an Engine; it is different from a Car is an Engine."
+        ],
+        [
+          "Component",
+          "A smaller object that another object uses to do part of its work."
+        ],
+        [
+          "Reference",
+          "A value that lets one object reach another object. Assigning the same object to two names does not copy it."
+        ],
+        [
+          "Delegation",
+          "An object asks a component to perform a focused job and uses its result."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A class does not need to do every job itself. One object can store another object and ask it to handle a focused part of the work. This is object composition: a has-a relationship such as a Car has an Engine.",
+    "The example creates an Engine first, passes that object into Car, and stores the reference as self.engine. When car.start() runs, the Car delegates engine-specific behavior to its component. Python stores object references; it does not automatically copy a component or enforce who owns it."
+  ],
+  "why": "Composition helps model real systems as collaborating parts. A larger object can expose a simple operation while its components handle smaller responsibilities. It also makes behavior easier to replace or reuse, as long as the objects agree on the methods they need.",
+  "takeaway": "Composition builds a larger object from collaborating objects. Pass a component instance in, store its reference on self, then delegate focused work through that attribute. A has-a relationship is not inheritance, and Python does not enforce exclusive ownership.",
+  "objectives": [
+    "Explain a has-a relationship in an object model.",
+    "Pass an existing component instance into another class.",
+    "Store and follow an object reference through an attribute.",
+    "Trace a method call that delegates to a component and returns its value.",
+    "Distinguish composition from inheritance and avoid assuming that assignment copies an object."
+  ],
+  "mentalModel": "Picture an object graph. The name car points to a Car instance; its engine attribute points to an Engine instance. Calling car.start() enters the Car method, which follows that reference to call Engine.start(). The component returns a value, and Car adds its own context before returning to the caller.",
+  "vocabulary": [
+    [
+      "Composition",
+      "Building a larger object from smaller collaborating objects."
+    ],
+    [
+      "Has-a",
+      "A relationship such as a Car has an Engine."
+    ],
+    [
+      "Component",
+      "An object used by another object to perform a focused responsibility."
+    ],
+    [
+      "Reference",
+      "A way to reach an object. Assigning a reference does not make a copy."
+    ],
+    [
+      "Delegation",
+      "Asking another object to handle part of a job."
+    ],
+    [
+      "Object graph",
+      "Objects and the references connecting them."
+    ],
+    [
+      "Inheritance",
+      "A relationship used when a specialized class is a kind of a base class; composition models has-a relationships."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A Car should inherit from Engine because a car uses an engine.",
+      "correction": "A Car has an Engine, so store an Engine instance as an attribute. Inheritance is for an is-a relationship."
+    },
+    {
+      "belief": "self.engine = engine copies the Engine object.",
+      "correction": "It stores a reference to the same object. Python assignment does not copy the instance."
+    },
+    {
+      "belief": "Composition automatically means the component can belong to only one object.",
+      "correction": "Python does not enforce exclusive ownership or lifetime. The same component reference can be shared."
+    },
+    {
+      "belief": "Calling a component method automatically displays its return value.",
+      "correction": "The method returns a value. The outer method can return it or combine it; print displays it."
+    },
+    {
+      "belief": "A composed object must expose every detail of its component.",
+      "correction": "A useful interface can expose only the operations the larger object needs."
+    }
+  ],
+  "depth": {
+    "detailed": "Composition is a design relationship in which one object collaborates with other objects held in its state. The example injects an Engine instance through Car.__init__, stores the same reference, and delegates a method call. This reduces coupling: Car depends on an engine interface (the start method) rather than constructing a particular Engine internally. Python does not enforce ownership, encapsulation or interface conformance, so composition here is a structural convention. Shared references and mutations can be intentional and should be considered when designing state.",
+    "technical": "The object graph has a Car instance whose engine attribute refers to an Engine instance. Assignment binds another reference; it does not copy or transfer ownership. This is often called composition in Python design, though strict UML composition implies stronger lifecycle ownership than Python enforces. Constructor injection makes the dependency explicit and allows substituting compatible components. The example uses structural behavior without a formal Protocol; formal static protocols are outside this lesson."
+  },
+  "worked": {
+    "filename": "py-object-composition.py",
+    "code": "class Engine:\n    def __init__(self, kind):\n        self.kind = kind\n    def start(self):\n        return f\"{self.kind} engine started\"\nclass Car:\n    def __init__(self, model, engine):\n        self.model = model\n        self.engine = engine\n    def start(self):\n        return f\"{self.model}: {self.engine.start()}\"\nengine = Engine(\"electric\")\ncar = Car(\"Nova\", engine)\nprint(car.start())\nprint(car.engine.kind)",
+    "output": "Nova: electric engine started\nelectric",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Nova: electric engine started\",\"electric\"], 'Check the values and their order.'",
+    "steps": [
+      {
+        "title": "Define the component class",
+        "syntax": "Engine is a focused class for engine-specific data and behavior.",
+        "state": "Python can now construct Engine instances.",
+        "returned": "Defining the class does not start or create an engine.",
+        "misunderstanding": "Engine is a component type; Car will use an instance of it."
+      },
+      {
+        "title": "Describe engine initialization",
+        "syntax": "__init__ receives the new Engine instance as self and a kind argument.",
+        "state": "Each Engine can store its own kind.",
+        "returned": "The initializer runs when Engine(...) is called later.",
+        "misunderstanding": "The class definition prepares the initializer; it does not execute it yet."
+      },
+      {
+        "title": "Store the engine kind",
+        "syntax": "self.kind attaches the supplied value to this Engine instance.",
+        "state": "The component can answer which kind it is.",
+        "returned": "A caller can later read engine.kind.",
+        "misunderstanding": "This value belongs to the component object."
+      },
+      {
+        "title": "Define engine behavior",
+        "syntax": "start is an instance method available on Engine objects.",
+        "state": "An Engine instance can be asked to start.",
+        "returned": "The method body runs when start() is called on an instance.",
+        "misunderstanding": "A method definition is reusable behavior, not an immediate action."
+      },
+      {
+        "title": "Return the component result",
+        "syntax": "The method reads self.kind and returns a descriptive string.",
+        "state": "start() returns text for its caller to use.",
+        "returned": "No output is displayed until a caller prints the result.",
+        "misunderstanding": "The component returns a value; it does not print it."
+      },
+      {
+        "title": "Define the whole class",
+        "syntax": "Car describes a larger object that will store its model and an Engine component.",
+        "state": "A Car has a place to keep a reference to an Engine.",
+        "returned": "The relationship is created when a Car instance is initialized.",
+        "misunderstanding": "A Car has an Engine; it is not a kind of Engine."
+      },
+      {
+        "title": "Accept a component",
+        "syntax": "The engine parameter is expected to be an Engine object supplied by the caller.",
+        "state": "Car initialization receives both its model and a component object.",
+        "returned": "Python passes the supplied object reference into this call.",
+        "misunderstanding": "Passing an object does not copy it or enforce exclusive ownership."
+      },
+      {
+        "title": "Store the car model",
+        "syntax": "self.model stores the model name on this Car instance.",
+        "state": "The Car instance remembers its own model.",
+        "returned": "Methods can later use self.model.",
+        "misunderstanding": "This attribute belongs to the whole object."
+      },
+      {
+        "title": "Connect the component",
+        "syntax": "self.engine stores the supplied Engine object reference on this Car.",
+        "state": "The Car can reach its Engine through car.engine.",
+        "returned": "Later behavior can be delegated through that reference.",
+        "misunderstanding": "This assignment stores the object reference; it does not copy the Engine."
+      },
+      {
+        "title": "Define car behavior",
+        "syntax": "Car.start is a method that can coordinate its own data with its Engine component.",
+        "state": "A Car can provide a higher-level start operation.",
+        "returned": "Its body runs when a Car instance receives start().",
+        "misunderstanding": "A larger object can delegate part of a job to a component."
+      },
+      {
+        "title": "Delegate and combine results",
+        "syntax": "self.engine.start() calls the component method; the outer f-string combines its result with the model.",
+        "state": "Car.start returns one message built from both objects.",
+        "returned": "The Engine handles its focused job; Car adds car-specific context.",
+        "misunderstanding": "The nested call follows the stored reference and returns a value."
+      },
+      {
+        "title": "Create the component",
+        "syntax": "Engine(\"electric\") creates an Engine and initializes its kind.",
+        "state": "engine refers to one electric Engine instance.",
+        "returned": "The constructor returns that component object.",
+        "misunderstanding": "This component exists before it is passed into Car."
+      },
+      {
+        "title": "Create the whole with its component",
+        "syntax": "Car receives the model and the existing Engine object, then stores its reference.",
+        "state": "car.model is Nova and car.engine refers to engine.",
+        "returned": "The car and engine names can both reach the same Engine object.",
+        "misunderstanding": "Passing engine stores a reference; it does not create another Engine."
+      },
+      {
+        "title": "Ask the whole object to start",
+        "syntax": "car.start() enters Car.start, which delegates to car.engine.start().",
+        "state": "The returned message includes the Car model and component result.",
+        "returned": "Displays Nova: electric engine started.",
+        "misunderstanding": "Each class keeps its own responsibility; the call flows through composition."
+      },
+      {
+        "title": "Follow the relationship",
+        "syntax": "car.engine.kind follows two attribute lookups: from Car to Engine, then to kind.",
+        "state": "The component value is electric.",
+        "returned": "Displays electric.",
+        "misunderstanding": "Dot chains make the object relationship visible; they do not flatten the objects into one."
+      }
+    ],
+    "notice": [
+      "Follow the reference: car.engine points to the Engine object passed into the constructor.",
+      "Follow the call: Car.start delegates to Engine.start, then returns the combined string.",
+      "Python references do not imply copying or exclusive ownership. The design relationship is has-a, not is-a."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Objects can be composed through references",
+      "caption": "Follow an Engine component into a Car attribute, then trace a delegated call back to its caller.",
+      "frames": [
+        {
+          "description": "Define the component class",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Engine:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Upcoming component: Engine"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Defines a reusable component type"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "Python can now construct Engine",
+                "instances."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "No Engine object exists yet"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Engine:",
+            "syntax": "Engine is a focused class for engine-specific data and behavior.",
+            "state": "Python can now construct Engine instances.",
+            "returned": "Defining the class does not start or create an engine.",
+            "misunderstanding": "Engine is a component type; Car will use an instance of it."
+          }
+        },
+        {
+          "description": "Describe engine initialization",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def __init__(self, kind):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "New Engine will receive kind"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Prepares __init__(self, kind)"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "Each Engine can store its own kind."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "Initialization runs for each",
+                "Engine(...) call"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, kind):",
+            "syntax": "__init__ receives the new Engine instance as self and a kind argument.",
+            "state": "Each Engine can store its own kind.",
+            "returned": "The initializer runs when Engine(...) is called later.",
+            "misunderstanding": "The class definition prepares the initializer; it does not execute it yet."
+          }
+        },
+        {
+          "description": "Store the engine kind",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "self.kind = kind"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Initializer argument: kind"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Stores the value as self.kind"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "The component can answer which kind it",
+                "is."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "An Engine instance keeps its own kind"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.kind = kind",
+            "syntax": "self.kind attaches the supplied value to this Engine instance.",
+            "state": "The component can answer which kind it is.",
+            "returned": "A caller can later read engine.kind.",
+            "misunderstanding": "This value belongs to the component object."
+          }
+        },
+        {
+          "description": "Define engine behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "def start(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Engine class"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Defines start(self)"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "An Engine instance can be asked to",
+                "start."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "Engine instances can perform a focused",
+                "start action"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def start(self):",
+            "syntax": "start is an instance method available on Engine objects.",
+            "state": "An Engine instance can be asked to start.",
+            "returned": "The method body runs when start() is called on an instance.",
+            "misunderstanding": "A method definition is reusable behavior, not an immediate action."
+          }
+        },
+        {
+          "description": "Return the component result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "return f\"{self.kind} engine started\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "self.kind"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Returns a description string"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "start() returns text for its caller to",
+                "use."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "The caller receives text; no print",
+                "occurs here"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return f\"{self.kind} engine started\"",
+            "syntax": "The method reads self.kind and returns a descriptive string.",
+            "state": "start() returns text for its caller to use.",
+            "returned": "No output is displayed until a caller prints the result.",
+            "misunderstanding": "The component returns a value; it does not print it."
+          }
+        },
+        {
+          "description": "Define the whole class",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "class Car:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Component type: Engine"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Defines Car as a whole that uses an",
+                "Engine"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "A Car has a place to keep a reference",
+                "to an Engine."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "Car will hold a reference to a",
+                "component"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Car:",
+            "syntax": "Car describes a larger object that will store its model and an Engine component.",
+            "state": "A Car has a place to keep a reference to an Engine.",
+            "returned": "The relationship is created when a Car instance is initialized.",
+            "misunderstanding": "A Car has an Engine; it is not a kind of Engine."
+          }
+        },
+        {
+          "description": "Accept a component",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "def __init__(self, model, engine):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Constructor arguments: model and",
+                "Engine object"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Receives component through parameter",
+                "engine"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "Car initialization receives both its",
+                "model and a component object."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "The supplied Engine reference is",
+                "available to this Car initializer"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, model, engine):",
+            "syntax": "The engine parameter is expected to be an Engine object supplied by the caller.",
+            "state": "Car initialization receives both its model and a component object.",
+            "returned": "Python passes the supplied object reference into this call.",
+            "misunderstanding": "Passing an object does not copy it or enforce exclusive ownership."
+          }
+        },
+        {
+          "description": "Store the car model",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "self.model = model"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Car initializer argument: model"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Stores model on self.model"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "The Car instance remembers its own",
+                "model."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "The Car instance remembers Nova"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.model = model",
+            "syntax": "self.model stores the model name on this Car instance.",
+            "state": "The Car instance remembers its own model.",
+            "returned": "Methods can later use self.model.",
+            "misunderstanding": "This attribute belongs to the whole object."
+          }
+        },
+        {
+          "description": "Connect the component",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "self.engine = engine"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Car initializer argument: engine",
+                "object"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Stores its reference on self.engine"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "The Car can reach its Engine through",
+                "car.engine."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "Car → Engine link is now present; no",
+                "object copy is made"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.engine = engine",
+            "syntax": "self.engine stores the supplied Engine object reference on this Car.",
+            "state": "The Car can reach its Engine through car.engine.",
+            "returned": "Later behavior can be delegated through that reference.",
+            "misunderstanding": "This assignment stores the object reference; it does not copy the Engine."
+          }
+        },
+        {
+          "description": "Define car behavior",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "def start(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Car instance and its component"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Defines a higher-level start method"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "A Car can provide a higher-level start",
+                "operation."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "Car can coordinate model text with",
+                "component behavior"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def start(self):",
+            "syntax": "Car.start is a method that can coordinate its own data with its Engine component.",
+            "state": "A Car can provide a higher-level start operation.",
+            "returned": "Its body runs when a Car instance receives start().",
+            "misunderstanding": "A larger object can delegate part of a job to a component."
+          }
+        },
+        {
+          "description": "Delegate and combine results",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "return f\"{self.model}:",
+                "{self.engine.start()}\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "self.model and self.engine"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Delegates to self.engine.start() and",
+                "formats result"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "Car.start returns one message built",
+                "from both objects."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "Car.start returns one combined",
+                "description"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return f\"{self.model}: {self.engine.start()}\"",
+            "syntax": "self.engine.start() calls the component method; the outer f-string combines its result with the model.",
+            "state": "Car.start returns one message built from both objects.",
+            "returned": "The Engine handles its focused job; Car adds car-specific context.",
+            "misunderstanding": "The nested call follows the stored reference and returns a value."
+          }
+        },
+        {
+          "description": "Create the component",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "engine = Engine(\"electric\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Argument: electric"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Engine(...) constructs the component"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "engine refers to one electric Engine",
+                "instance."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "engine → Engine(kind=\"electric\")"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "engine = Engine(\"electric\")",
+            "syntax": "Engine(\"electric\") creates an Engine and initializes its kind.",
+            "state": "engine refers to one electric Engine instance.",
+            "returned": "The constructor returns that component object.",
+            "misunderstanding": "This component exists before it is passed into Car."
+          }
+        },
+        {
+          "description": "Create the whole with its component",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "car = Car(\"Nova\", engine)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "Arguments: Nova and engine"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Car(...) stores the supplied component",
+                "reference"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "car.model is Nova and car.engine",
+                "refers to engine."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "car → Car(model=\"Nova\", engine → same",
+                "Engine object)"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "car = Car(\"Nova\", engine)",
+            "syntax": "Car receives the model and the existing Engine object, then stores its reference.",
+            "state": "car.model is Nova and car.engine refers to engine.",
+            "returned": "The car and engine names can both reach the same Engine object.",
+            "misunderstanding": "Passing engine stores a reference; it does not create another Engine."
+          }
+        },
+        {
+          "description": "Ask the whole object to start",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "print(car.start())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "car → Engine component"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Calls Car.start, then Engine.start"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "The returned message includes the Car",
+                "model and component result."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "print displays Nova: electric engine",
+                "started"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(car.start())",
+            "syntax": "car.start() enters Car.start, which delegates to car.engine.start().",
+            "state": "The returned message includes the Car model and component result.",
+            "returned": "Displays Nova: electric engine started.",
+            "misunderstanding": "Each class keeps its own responsibility; the call flows through composition."
+          }
+        },
+        {
+          "description": "Follow the relationship",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 15",
+              "lines": [
+                "print(car.engine.kind)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Component object: Engine",
+              "lines": [
+                "car.engine reference"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Whole object: Car",
+              "lines": [
+                "Reads kind from the referenced Engine"
+              ],
+              "x": 370,
+              "y": 142,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Stored reference: self.engine",
+              "lines": [
+                "The component value is electric."
+              ],
+              "x": 370,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Delegated method result",
+              "lines": [
+                "print displays electric"
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is passed into",
+              "points": [
+                [
+                  270,
+                  190
+                ],
+                [
+                  370,
+                  190
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 182,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "stores a reference to",
+              "points": [
+                [
+                  495,
+                  238
+                ],
+                [
+                  495,
+                  288
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 263,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "calls behavior on",
+              "points": [
+                [
+                  370,
+                  336
+                ],
+                [
+                  270,
+                  336
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 328,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line builds or uses the relationship",
+              "points": [
+                [
+                  378.77862595419845,
+                  103
+                ],
+                [
+                  430.87786259541986,
+                  142
+                ]
+              ],
+              "labelX": 404.82824427480915,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(car.engine.kind)",
+            "syntax": "car.engine.kind follows two attribute lookups: from Car to Engine, then to kind.",
+            "state": "The component value is electric.",
+            "returned": "Displays electric.",
+            "misunderstanding": "Dot chains make the object relationship visible; they do not flatten the objects into one."
+          }
+        }
+      ]
+    },
+    "question": "How does the car reach the engine without inheriting from it?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "class Battery:\n    def label(self):\n        return \"charged\"\nclass Lamp:\n    def __init__(self, battery):\n        self.battery = battery\n    def status(self):\n        return self.battery.label()\nbattery = Battery()\nlamp = Lamp(battery)\nprint(lamp.status())",
+    "output": "charged",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"charged\"], 'Check the values and their order.'",
+    "prompt": "What does the program display? Trace the Battery object through Lamp.status() to the component method.",
+    "options": [
+      "battery",
+      "charged",
+      "status"
+    ],
+    "correct": 1,
+    "feedback": [
+      "battery is the local name for the component object; status calls its label method, which returns charged.",
+      "Correct. Lamp stores the Battery reference and delegates label() to that component.",
+      "status is the method name. The method returns the value produced by battery.label()."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Compose a Lamp from a Battery component and delegate a status label to it.",
+    "filename": "lamp.py",
+    "known": [
+      "A class creates instances with separate state.",
+      "An instance method can call another method through self.",
+      "A reference lets one object reach another object."
+    ],
+    "before": [
+      "Identify which class represents the whole and which is the component.",
+      "Trace the Battery instance into Lamp.__init__.",
+      "Follow self.battery.label() and its returned value."
+    ],
+    "plan": [
+      "Define Battery with a percent and a label method.",
+      "Define Lamp to accept and store a Battery object.",
+      "Delegate status text to the component, construct both objects and print the result."
+    ],
+    "starter": "# Define Battery with a percent attribute and a label method.\n# Define Lamp so its initializer stores a Battery object.\n# Make status return \"Battery: 75%\" by delegating to battery.label().\n# Create the objects and print the lamp status.",
+    "solution": "class Battery:\n    def __init__(self, percent):\n        self.percent = percent\n    def label(self):\n        return f\"{self.percent}%\"\nclass Lamp:\n    def __init__(self, battery):\n        self.battery = battery\n    def status(self):\n        return f\"Battery: {self.battery.label()}\"\nbattery = Battery(75)\nlamp = Lamp(battery)\nprint(lamp.status())",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Battery: 75%\"], 'Check the values and their order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Battery: 75%\"], 'Check the values and their order.'",
+        "meaning": "The exact status confirms Lamp stores a Battery object and uses its label method."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Relationship",
+        "text": "A Lamp has a Battery, so Lamp should receive a Battery instance."
+      },
+      {
+        "title": "Reference",
+        "text": "Store the supplied object with self.battery = battery."
+      },
+      {
+        "title": "Delegation",
+        "text": "Call self.battery.label() from the Lamp status method."
+      },
+      {
+        "title": "Small example",
+        "code": "class Battery:\n    def __init__(self, percent):\n        self.percent = percent\n    def label(self):\n        return f\"{self.percent}%\"\nclass Lamp:\n    def __init__(self, battery):\n        self.battery = battery"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Build the Battery label first, then have Lamp.status use its stored component and add the requested wording."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define Sensor(name, value) with those attributes. Station(sensors) holds these objects in .sensors. Its total() must sum their current values every time, including negatives. An empty station totals zero.",
+    "filename": "sensor_station.py",
+    "known": [
+      "A composed object can store a component reference.",
+      "Lists can hold several instances.",
+      "A loop or generator expression can read each component’s attributes."
+    ],
+    "before": [
+      "Keep each sensor’s name and value on its own object.",
+      "Store the collection of sensors on Station.",
+      "Trace how Station.total reads the value from each component."
+    ],
+    "plan": [
+      "Define Sensor with name and numeric value.",
+      "Define Station to receive a list of Sensor instances.",
+      "Sum each sensor value and display the count and total."
+    ],
+    "starter": "# Define Sensor with a name and numeric value.\n# Define Station so it stores a list of Sensor objects.\n# Add total() to sum the readings through each sensor object.\n# Print the number of sensors and their total: 2 then 11",
+    "solution": "class Sensor:\n    def __init__(self, name, value):\n        self.name = name\n        self.value = value\nclass Station:\n    def __init__(self, sensors):\n        self.sensors = sensors\n    def total(self):\n        return sum(sensor.value for sensor in self.sensors)\nsensors = [Sensor(\"north\", 4), Sensor(\"south\", 7)]\nstation = Station(sensors)\nprint(len(station.sensors))\nprint(station.total())",
+    "tests": "assert callable(globals().get('Sensor')), 'Define Sensor before checking.'\n_x, _y = Sensor('west', -3), Sensor('east', 5)\n_s = Station([_x, _y])\nassert _x.name == 'west' and len(_s.sensors) == 2 and _s.total() == 2, 'Include both readings.'\n_y.value = 1\nassert _s.total() == -2 and Station([_y]).total() == 1, 'Read live sensor values.'\nassert Station([]).total() == 0, 'Handle an empty station.'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Sensor')), 'Define Sensor before checking.'\n_x, _y = Sensor('west', -3), Sensor('east', 5)\n_s = Station([_x, _y])\nassert _x.name == 'west' and len(_s.sensors) == 2 and _s.total() == 2, 'Include both readings.'\n_y.value = 1\nassert _s.total() == -2 and Station([_y]).total() == 1, 'Read live sensor values.'\nassert Station([]).total() == 0, 'Handle an empty station.'",
+        "meaning": "Define Sensor(name, value) with those attributes. Station(sensors) holds these objects in .sensors. Its total() must sum their current values every time, including negatives. An empty station totals zero."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Components",
+        "text": "Create one Sensor object for each reading."
+      },
+      {
+        "title": "Collection reference",
+        "text": "Station can store the list supplied to its initializer."
+      },
+      {
+        "title": "Follow attributes",
+        "text": "Inside total, each sensor variable is an object; read sensor.value."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "A station sees readings 3 and 5. Change the first sensor to 4 after building the station. Which object should the station consult to report 9?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Build two Sensor instances in a list, pass the list to Station, then count and total their values."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Replace the component",
+      "question": "Give the car a second Engine object and assign it to car.engine. Which result changes, and which object remains unchanged?",
+      "code": "class Engine:\n    def __init__(self, kind):\n        self.kind = kind\n    def start(self):\n        return self.kind\nclass Car:\n    def __init__(self, engine):\n        self.engine = engine\ncar = Car(Engine(\"electric\"))\ncar.engine = Engine(\"hybrid\")\nprint(car.engine.start())",
+      "output": "hybrid",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"hybrid\"], 'Check the values and their order.'"
+    },
+    {
+      "title": "Share one component",
+      "question": "Pass the same Engine to two Cars. Confirm they both reach the same component, then explain why this could matter if that component held mutable state.",
+      "code": "class Engine:\n    def __init__(self, kind):\n        self.kind = kind\nclass Car:\n    def __init__(self, model, engine):\n        self.model = model\n        self.engine = engine\nengine = Engine(\"electric\")\nfirst = Car(\"Nova\", engine)\nsecond = Car(\"Comet\", engine)\nprint(first.engine is second.engine)",
+      "output": "True",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\"], 'Check the values and their order.'"
+    }
+  ],
+  "debug": {
+    "code": "class Engine:\n    def start(self):\n        return \"started\"\nclass Car:\n    def __init__(self, engine):\n        self.engine = \"electric\"\n    def start(self):\n        return self.engine.start()\ncar = Car(Engine())\nprint(car.start())",
+    "starter": "class Engine:\n    def start(self):\n        return \"started\"\nclass Car:\n    def __init__(self, engine):\n        self.engine = \"electric\"\n    def start(self):\n        return self.engine.start()\ncar = Car(Engine())\nprint(car.start())",
+    "observedOutput": "AttributeError: 'str' object has no attribute 'start'",
+    "prompt": "Repair Car.__init__ so the instance stores the Engine object it receives, then keep the delegated call intact.",
+    "explanation": "The initializer replaces its engine argument with the string \"electric\". Car.start then tries to call start() on that string. Store the supplied component reference with self.engine = engine.",
+    "tests": "class _Motor:\n    def start(self):\n        return 'ready'\n_motor = _Motor()\n_car = Car(_motor)\nassert _car.engine is _motor and _car.start() == 'ready' and Car(Engine()).start() == 'started'"
+  },
+  "reflection": "Describe the relationship between Car and Engine in the example. Trace the reference from car.engine and explain how the component’s return value travels back through Car.start.",
+  "reflectionChecks": [
+    "Did I describe a has-a relationship rather than an is-a relationship?",
+    "Can I trace the component reference through self.engine?",
+    "Did I distinguish storing a reference from copying an object?",
+    "Did I explain which object handles each part of the method call?",
+    "Could I identify a risk when two larger objects share one mutable component?",
+    "Return later and sketch the object graph from memory."
+  ],
+  "checkpoint": {
+    "prompt": "Two cars share an engine object. You replace only first.engine with a new object. What does second.engine reference?",
+    "options": [
+      "The original engine",
+      "The new engine",
+      "A copy of the new engine"
+    ],
+    "correct": 0,
+    "explanation": "Assigning a different reference to one attribute leaves the other car connected to the original object."
+  },
+  "connections": [
+    "The previous lesson introduced classes, instances, attributes and methods; this lesson connects instances into a small object graph.",
+    "Composition prepares for later object modeling. The next roadmap ideas can compare it with inheritance and then introduce dataclasses and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    },
+    {
+      "title": "Python Data Model",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain why Car stores an Engine object in self.engine and how car.start() delegates work to it.",
+    "reference": "Car has an Engine. Assignment stores a reference on the Car instance. Car.start calls the component method and returns a result that combines the car model and engine response.",
+    "transfer": {
+      "goal": "Define Panel(lamps). Each lamp has an is_on() method returning a boolean. Panel.lit() must return the number currently on, or zero for an empty panel.",
+      "tests": "assert callable(globals().get('Panel')), 'Define Panel before checking.'\nclass _Lamp:\n    active = False\n    def is_on(self):\n        return self.active\n_a, _b = _Lamp(), _Lamp()\n_p = Panel([_a,_b])\nassert _p.lit() == 0 and Panel([]).lit() == 0\n_a.active = True\nassert _p.lit() == 1\n_b.active = True\nassert _p.lit() == 2"
+    }
+  }
+}

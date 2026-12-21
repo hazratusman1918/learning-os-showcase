@@ -1,0 +1,567 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-selection",
+  "simple": [
+    "Which picture would answer our delivery question?",
+    "Five deliveries have paired distance and time values: (1,12), (2,14), (3,19), (4,18), (5,24). We want to see whether longer trips tend to take longer."
+  ],
+  "why": "Different questions need different information. A picture can only answer a question if it keeps that information visible.",
+  "takeaway": "Choose the question, then the picture.",
+  "objectives": [
+    "Plot paired distance/time observations without aggregating away pairing; label units.",
+    "Choose and build a distribution view from delivery times, preserving the observation count."
+  ],
+  "mentalModel": "One dot uses distance along the bottom and time up the side. This preserves both values for each delivery, unlike a single total of all times.",
+  "vocabulary": [
+    [
+      "Contract",
+      "Inputs, outputs and failure behavior promised by a component."
+    ],
+    [
+      "Evidence",
+      "An observation that distinguishes competing explanations."
+    ],
+    [
+      "Boundary",
+      "A condition where an assumption stops holding."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Connect unordered individual deliveries to imply a time trend.",
+      "correction": "Each row supplies one paired observation, so the scatter has three points."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "Histograms show a distribution; bars compare categories; a scatter plot preserves paired observations. Aggregation has erased the relationship. Preserve each pair.",
+    "technical": "Comparison → bar/dot; ordered change → line; paired relationship → scatter; univariate variation → histogram/ECDF/box. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-selection.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [(1,12),(2,14),(3,19),(4,18),(5,24)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert len(ax.collections[0].get_offsets())==5",
+    "steps": [
+      {
+        "title": "Line 1: import matplotlib.pyplot as plt",
+        "syntax": "import matplotlib.pyplot as plt",
+        "state": "Trace this statement in order; function bodies run only when called. Comparison → bar/dot; ordered change → line; paired relationship → scatter; univariate variation → histogram/ECDF/box.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Connect unordered individual deliveries to imply a time trend."
+      },
+      {
+        "title": "Define the observations",
+        "syntax": "A local deterministic dataset is assigned to data.",
+        "state": "data = [(1,12),(2,14),(3,19),(4,18),(5,24)]",
+        "returned": "The literal becomes an input value.",
+        "misunderstanding": "These are synthetic teaching data, not a population estimate."
+      },
+      {
+        "title": "Line 2: fig, ax = plt.subplots()",
+        "syntax": "fig, ax = plt.subplots()",
+        "state": "Trace this statement in order; function bodies run only when called. Comparison → bar/dot; ordered change → line; paired relationship → scatter; univariate variation → histogram/ECDF/box.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Connect unordered individual deliveries to imply a time trend."
+      },
+      {
+        "title": "Line 3: ax.scatter([r[0] for r in data],[r[1] for r ",
+        "syntax": "ax.scatter([r[0] for r in data],[r[1] for r in data])",
+        "state": "Trace this statement in order; function bodies run only when called. Comparison → bar/dot; ordered change → line; paired relationship → scatter; univariate variation → histogram/ECDF/box.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Connect unordered individual deliveries to imply a time trend."
+      },
+      {
+        "title": "Line 4: ax.set(xlabel='Distance (km)',ylabel='Time (",
+        "syntax": "ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')",
+        "state": "Trace this statement in order; function bodies run only when called. Comparison → bar/dot; ordered change → line; paired relationship → scatter; univariate variation → histogram/ECDF/box.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Connect unordered individual deliveries to imply a time trend."
+      },
+      {
+        "title": "Line 5: print(\"figure ready\")",
+        "syntax": "print(\"figure ready\")",
+        "state": "Trace this statement in order; function bodies run only when called. Comparison → bar/dot; ordered change → line; paired relationship → scatter; univariate variation → histogram/ECDF/box.",
+        "returned": "Inspect the expression or assignment; do not confuse a stored value with printed output.",
+        "misunderstanding": "Connect unordered individual deliveries to imply a time trend."
+      }
+    ],
+    "notice": [
+      "The dots generally rise, with one exception between 3 and 4 km. A total time would hide both the rising tendency and that exception.",
+      "This picture does not answer how many orders came through each channel. That needs different data and a group comparison."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "scatter",
+      "title": "Delivery distance and time",
+      "xLabel": "Distance (km)",
+      "yLabel": "Delivery time (min)",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 1,
+              "y": 12
+            },
+            {
+              "x": 2,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 19
+            },
+            {
+              "x": 4,
+              "y": 18
+            },
+            {
+              "x": 5,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "Five synthetic deliveries. Position on two axes represents paired observations.",
+      "yDomain": [
+        10,
+        25
+      ],
+      "yTicks": [
+        10,
+        15,
+        20,
+        25
+      ],
+      "xTicks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Would adding all five times answer whether longer trips take longer? What would be lost?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "pairs=[(1,12),(2,14),(3,19)]\nprint(len(pairs))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "3",
+    "options": [
+      "Each row supplies one paired observation, so the scatter has three points.",
+      "Connect unordered individual deliveries to imply a time trend."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Each row supplies one paired observation, so the scatter has three points.",
+      "Revisit the state: Each row supplies one paired observation, so the scatter has three points."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Plot paired distance/time observations without aggregating away pairing; label units.",
+    "known": [
+      "Keep observations in their original pairs or groups.",
+      "You can define a function and return its result; here the result is a labeled plotting area."
+    ],
+    "before": [
+      "Plot paired distance/time observations without aggregating away pairing; label units.",
+      "First name the values, the visual property carrying them, and a conclusion the chart must not imply."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter([r[0] for r in data],[r[1] for r in data])\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')\n    return ax",
+    "tests": "ax=make_plot([(1,12),(2,14),(3,19),(4,18),(5,24)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.collections[0].get_offsets())==5",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.collections[0].get_offsets())==5",
+        "meaning": "Checks the promised observable behavior: len(ax.collections[0].get_offsets())==5"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Plot paired distance/time observations without aggregating away pairing; label units."
+      },
+      {
+        "title": "Direction",
+        "text": "Create fig, ax with plt.subplots(). Use data coordinates for the requested marks. Label the quantities and units; return ax."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create fig, ax with plt.subplots().\nUse data coordinates for the requested marks.\nLabel the quantities and units; return ax."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Choose and build a distribution view from delivery times, preserving the observation count.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Choose and build a distribution view from delivery times, preserving the observation count.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.hist(data,bins=[10,15,20,25,30])\n    ax.set(xlabel='Time (min)',ylabel='Observations',title='Delivery distribution')\n    return ax",
+    "tests": "ax=make_plot([12,14,19,18,24])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert sum(p.get_height() for p in ax.patches)==5",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert sum(p.get_height() for p in ax.patches)==5",
+        "meaning": "Checks the promised observable behavior: sum(p.get_height() for p in ax.patches)==5"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Choose and build a distribution view from delivery times, preserving the observation count."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Draw only the five times as a histogram. Predict which information disappears, then Run. State a question the new view answers and one it cannot answer.",
+      "code": "import matplotlib.pyplot as plt\ndata = [(1,12),(2,14),(3,19),(4,18),(5,24)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert len(ax.collections[0].get_offsets())==5"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter([1],[sum(r[1] for r in data)])\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter([1],[sum(r[1] for r in data)])\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Aggregation has erased the relationship. Preserve each pair.",
+    "explanation": "Aggregation has erased the relationship. Preserve each pair.",
+    "tests": "ax=make_plot([(1,12),(2,14),(3,19),(4,18),(5,24)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.collections[0].get_offsets())==5"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Choose marks from the question and variable types, rather than choosing a favorite chart.",
+    "Give a counterexample to: Connect unordered individual deliveries to imply a time trend.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Each row supplies one paired observation, so the scatter has three points.",
+      "Connect unordered individual deliveries to imply a time trend."
+    ],
+    "correct": 0,
+    "explanation": "Each row supplies one paired observation, so the scatter has three points."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Choose and build a distribution view from delivery times, preserving the observation count.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.hist(data,bins=[10,15,20,25,30])\n    ax.set(xlabel='Time (min)',ylabel='Observations',title='Delivery distribution')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Choosing the right chart",
+  "chartLab": {
+    "kind": "comparison",
+    "title": "Question → chart",
+    "question": "Choose a view, first stating its question: compare channels, locate common delivery times, inspect distance/time pairs, or follow hours. These views use separately labeled teaching datasets.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Orders by channel",
+      "xLabel": "Channel",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 0,
+              "y": 48,
+              "label": "Web"
+            },
+            {
+              "x": 1,
+              "y": 35,
+              "label": "Store"
+            },
+            {
+              "x": 2,
+              "y": 17,
+              "label": "Phone"
+            }
+          ]
+        }
+      ],
+      "caption": "Counts from 100 synthetic orders. A zero baseline lets bar length encode quantity honestly."
+    },
+    "variants": [
+      {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Orders by channel",
+        "xLabel": "Channel",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 48,
+                "label": "Web"
+              },
+              {
+                "x": 1,
+                "y": 35,
+                "label": "Store"
+              },
+              {
+                "x": 2,
+                "y": 17,
+                "label": "Phone"
+              }
+            ]
+          }
+        ],
+        "caption": "Counts from 100 synthetic orders. A zero baseline lets bar length encode quantity honestly."
+      },
+      {
+        "type": "data-chart",
+        "kind": "histogram",
+        "title": "Delivery-time distribution",
+        "xLabel": "Delivery time (min)",
+        "yLabel": "Observations",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 10,
+                "y": 2
+              },
+              {
+                "x": 15,
+                "y": 6
+              },
+              {
+                "x": 20,
+                "y": 11
+              },
+              {
+                "x": 25,
+                "y": 7
+              },
+              {
+                "x": 30,
+                "y": 3
+              }
+            ]
+          }
+        ],
+        "caption": "Synthetic histogram; each bar counts observations in a five-minute interval."
+      },
+      {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "Delivery distance and time",
+        "xLabel": "Distance (km)",
+        "yLabel": "Delivery time (min)",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 1,
+                "y": 12
+              },
+              {
+                "x": 2,
+                "y": 14
+              },
+              {
+                "x": 3,
+                "y": 19
+              },
+              {
+                "x": 4,
+                "y": 18
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "Five synthetic deliveries. Position on two axes represents paired observations.",
+        "yDomain": [
+          10,
+          25
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25
+        ],
+        "xTicks": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "line",
+        "title": "Hourly demand",
+        "xLabel": "Hour",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 12
+              },
+              {
+                "x": 1,
+                "y": 15
+              },
+              {
+                "x": 2,
+                "y": 14
+              },
+              {
+                "x": 3,
+                "y": 22
+              },
+              {
+                "x": 4,
+                "y": 18
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "Six consecutive synthetic hours. Connected positions show ordered change, not evidence of causation.",
+        "xTicks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "yDomain": [
+          10,
+          25
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25
+        ]
+      }
+    ],
+    "defaults": {
+      "view": "0"
+    },
+    "controls": [
+      {
+        "key": "view",
+        "label": "Representation",
+        "options": [
+          {
+            "value": "0",
+            "label": "Orders by channel"
+          },
+          {
+            "value": "1",
+            "label": "Delivery-time distribution"
+          },
+          {
+            "value": "2",
+            "label": "Delivery distance and time"
+          },
+          {
+            "value": "3",
+            "label": "Hourly demand"
+          }
+        ]
+      }
+    ],
+    "guidance": "For each view, name what goes across, what goes up, and one supported observation. Chart choice follows the question; these are examples, not interchangeable views of one table.",
+    "predictPrompt": "Choose one view or control. What will become easier to see, and what information might be hidden?",
+    "observePrompt": "Compare the result with your prediction. Cite a visible value or feature, then explain a limitation or useful redesign."
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "Which picture would answer our delivery question?",
+    "data": "Five deliveries have paired distance and time values: (1,12), (2,14), (3,19), (4,18), (5,24). We want to see whether longer trips tend to take longer.",
+    "bridge": "Choose the columns your question needs before choosing a chart. Keep values from the same row together.",
+    "meaning": "One dot uses distance along the bottom and time up the side. This preserves both values for each delivery, unlike a single total of all times.",
+    "terminology": "A scatter plot shows pairs. If we instead asked how times are spread out, a histogram would count times in intervals and would no longer show distance.",
+    "observe": "The dots generally rise, with one exception between 3 and 4 km. A total time would hide both the rising tendency and that exception.",
+    "limit": "This picture does not answer how many orders came through each channel. That needs different data and a group comparison.",
+    "predict": "Would adding all five times answer whether longer trips take longer? What would be lost?"
+  }
+}

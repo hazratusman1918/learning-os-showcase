@@ -1,0 +1,2204 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-inheritance-basics",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A specialized object can reuse shared state and behavior when it really is a more specific kind of another object.",
+      "explanation": [
+        "A specialized object can reuse shared state and behavior when it really is a more specific kind of another object."
+      ],
+      "bridge": "You have learned how one object can contain another. Before adding inheritance, compare has-a with is-a, then follow a subclass through its parent initializer.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Base class",
+          "A class whose attributes or behavior can be inherited."
+        ],
+        [
+          "Subclass",
+          "A specialized class that inherits from a base class."
+        ],
+        [
+          "Is-a",
+          "A relationship such as a Dog is an Animal."
+        ],
+        [
+          "super()",
+          "A proxy for cooperative lookup in the method resolution order."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A subclass can specialize a base class while reusing its established state and behavior.",
+    "Inheritance is useful when one kind of object really is a more specific kind of another and should follow its common interface. A Dog is an Animal, so it can reuse Animal behavior while adding breed-specific state."
+  ],
+  "why": "Inheritance is useful when one kind of object really is a more specific kind of another and should follow its common interface. A Dog is an Animal, so it can reuse Animal behavior while adding breed-specific state.",
+  "takeaway": "A subclass can specialize a base class while reusing its established state and behavior.",
+  "objectives": [
+    "base classes",
+    "subclasses",
+    "inherited methods",
+    "super().__init__",
+    "is-a relationships",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Animal defines shared name data and describe behavior. Dog inherits both, then adds breed. super().__init__(name) asks the parent initializer to establish the shared part of the new Dog.",
+  "vocabulary": [
+    [
+      "Base class",
+      "A class whose state or behavior can be inherited."
+    ],
+    [
+      "Subclass",
+      "A class that inherits from a base class and may add or specialize behavior."
+    ],
+    [
+      "Inheritance",
+      "A relationship used when the subclass is a kind of the base class."
+    ],
+    [
+      "super()",
+      "A proxy used to access behavior from the next class in the method resolution order."
+    ],
+    [
+      "MRO",
+      "Method resolution order: the order Python searches when resolving inherited attributes."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A class should inherit from every object it uses.",
+      "correction": "Use inheritance for is-a relationships. Use composition for has-a relationships."
+    },
+    {
+      "belief": "A subclass automatically calls every parent initializer.",
+      "correction": "An overriding initializer should call super().__init__ when it needs the parent setup."
+    },
+    {
+      "belief": "Inheritance copies the parent source code into the child.",
+      "correction": "Python resolves inherited behavior through the class hierarchy; the source is not copied."
+    }
+  ],
+  "depth": {
+    "detailed": "A subclass can specialize a base class while reusing its established state and behavior. Inheritance is useful when one kind of object really is a more specific kind of another and should follow its common interface. A Dog is an Animal, so it can reuse Animal behavior while adding breed-specific state.",
+    "technical": "Examples use the bundled Python runtime and local values. Animal defines shared name data and describe behavior. Dog inherits both, then adds breed. super().__init__(name) asks the parent initializer to establish the shared part of the new Dog. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-inheritance-basics.py",
+    "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n    def describe(self):\n        return f\"{self.name} makes a sound\"\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        super().__init__(name)\n        self.breed = breed\ndog = Dog(\"Pip\", \"terrier\")\nprint(dog.name)\nprint(dog.describe())",
+    "output": "Pip\nPip makes a sound",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Pip\",\"Pip makes a sound\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define the base class",
+        "syntax": "Animal describes state and behavior shared by its animal instances.",
+        "state": "Python creates the base class Animal.",
+        "returned": "No Animal instance is created yet.",
+        "misunderstanding": "The class statement defines a type; it is not an instance."
+      },
+      {
+        "title": "Prepare shared initialization",
+        "syntax": "__init__ receives the new instance as self and a name value.",
+        "state": "Animal instances will store a name.",
+        "returned": "This method runs when an Animal or subclass instance is initialized through it.",
+        "misunderstanding": "self is supplied for the instance; the caller passes name."
+      },
+      {
+        "title": "Store the shared name",
+        "syntax": "The initializer assigns its argument to an attribute on self.",
+        "state": "The current animal object now has a name attribute.",
+        "returned": "Subclasses can use this shared attribute.",
+        "misunderstanding": "name and self.name refer to different things: a local input and stored instance data."
+      },
+      {
+        "title": "Define shared behavior",
+        "syntax": "describe is an instance method available on Animal instances and subclasses.",
+        "state": "The method can read self.name.",
+        "returned": "Calling it later returns a string.",
+        "misunderstanding": "Defining a method does not run its body."
+      },
+      {
+        "title": "Return a description",
+        "syntax": "The f-string reads this instance’s name and return sends the text to the caller.",
+        "state": "The result is built from current instance state.",
+        "returned": "The caller receives a string; nothing is printed here.",
+        "misunderstanding": "return and print have different jobs."
+      },
+      {
+        "title": "Declare a subclass",
+        "syntax": "Dog(Animal) names Animal as Dog’s base class.",
+        "state": "Dog inherits accessible Animal behavior.",
+        "returned": "A Dog instance is also an Animal instance.",
+        "misunderstanding": "This is appropriate because a Dog is an Animal, not because it merely uses one."
+      },
+      {
+        "title": "Define Dog initialization",
+        "syntax": "Dog adds a breed argument while preserving inherited name state.",
+        "state": "The child initializer is responsible for setting up both inherited and new data.",
+        "returned": "The body runs for each Dog constructor call.",
+        "misunderstanding": "Defining a child initializer replaces the inherited initializer for construction."
+      },
+      {
+        "title": "Initialize the parent part",
+        "syntax": "super().__init__(name) runs Animal’s initializer for this same Dog instance.",
+        "state": "dog.name is created by shared parent setup.",
+        "returned": "The call returns None; its effect is the stored state.",
+        "misunderstanding": "super() does not create a second Animal object."
+      },
+      {
+        "title": "Add specialized state",
+        "syntax": "The Dog initializer stores breed on the same instance.",
+        "state": "The instance now has both name and breed.",
+        "returned": "Dog methods can use either attribute.",
+        "misunderstanding": "The subclass extends the same object; it does not wrap a separate Animal."
+      },
+      {
+        "title": "Construct a Dog",
+        "syntax": "Dog(...) creates one Dog and runs its initializer, including the parent setup.",
+        "state": "dog refers to one instance with Pip and terrier.",
+        "returned": "The constructor returns that instance.",
+        "misunderstanding": "The instance is both a Dog and an Animal."
+      },
+      {
+        "title": "Read inherited state",
+        "syntax": "dog.name finds the attribute initialized through Animal.__init__.",
+        "state": "The value is Pip.",
+        "returned": "Displays Pip.",
+        "misunderstanding": "The Dog instance owns this state even though shared setup came from Animal."
+      },
+      {
+        "title": "Call inherited behavior",
+        "syntax": "dog.describe() resolves to Animal.describe because Dog does not override it.",
+        "state": "The inherited method runs with dog as self.",
+        "returned": "Displays Pip makes a sound.",
+        "misunderstanding": "Inherited methods still receive the subclass instance as self."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A subclass can specialize a base class while reusing its established state and behavior.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define the base class",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Animal:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Source: Animal"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Define shared type"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "Python creates the base class Animal."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Base class available"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Animal:",
+            "syntax": "Animal describes state and behavior shared by its animal instances.",
+            "state": "Python creates the base class Animal.",
+            "returned": "No Animal instance is created yet.",
+            "misunderstanding": "The class statement defines a type; it is not an instance."
+          }
+        },
+        {
+          "description": "Prepare shared initialization",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def __init__(self, name):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Future Animal instance"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Define initializer"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "Animal instances will store a name."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Name can be stored"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, name):",
+            "syntax": "__init__ receives the new instance as self and a name value.",
+            "state": "Animal instances will store a name.",
+            "returned": "This method runs when an Animal or subclass instance is initialized through it.",
+            "misunderstanding": "self is supplied for the instance; the caller passes name."
+          }
+        },
+        {
+          "description": "Store the shared name",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "self.name = name"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Argument name"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Set self.name"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The current animal object now has a",
+                "name attribute."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Shared instance state"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.name = name",
+            "syntax": "The initializer assigns its argument to an attribute on self.",
+            "state": "The current animal object now has a name attribute.",
+            "returned": "Subclasses can use this shared attribute.",
+            "misunderstanding": "name and self.name refer to different things: a local input and stored instance data."
+          }
+        },
+        {
+          "description": "Define shared behavior",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "def describe(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Animal instance"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Define describe()"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The method can read self.name."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Reusable behavior"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def describe(self):",
+            "syntax": "describe is an instance method available on Animal instances and subclasses.",
+            "state": "The method can read self.name.",
+            "returned": "Calling it later returns a string.",
+            "misunderstanding": "Defining a method does not run its body."
+          }
+        },
+        {
+          "description": "Return a description",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "return f\"{self.name} makes a sound\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "self.name"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Format and return"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The result is built from current",
+                "instance state."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Description value"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return f\"{self.name} makes a sound\"",
+            "syntax": "The f-string reads this instance’s name and return sends the text to the caller.",
+            "state": "The result is built from current instance state.",
+            "returned": "The caller receives a string; nothing is printed here.",
+            "misunderstanding": "return and print have different jobs."
+          }
+        },
+        {
+          "description": "Declare a subclass",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "class Dog(Animal):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Animal class"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Create subtype Dog"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "Dog inherits accessible Animal",
+                "behavior."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Inheritance link"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Dog(Animal):",
+            "syntax": "Dog(Animal) names Animal as Dog’s base class.",
+            "state": "Dog inherits accessible Animal behavior.",
+            "returned": "A Dog instance is also an Animal instance.",
+            "misunderstanding": "This is appropriate because a Dog is an Animal, not because it merely uses one."
+          }
+        },
+        {
+          "description": "Define Dog initialization",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "def __init__(self, name, breed):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "name and breed"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Accept both data values"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The child initializer is responsible",
+                "for setting up both inherited and new"
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Child initialization"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, name, breed):",
+            "syntax": "Dog adds a breed argument while preserving inherited name state.",
+            "state": "The child initializer is responsible for setting up both inherited and new data.",
+            "returned": "The body runs for each Dog constructor call.",
+            "misunderstanding": "Defining a child initializer replaces the inherited initializer for construction."
+          }
+        },
+        {
+          "description": "Initialize the parent part",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "super().__init__(name)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Same Dog self"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Run base initializer"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "dog.name is created by shared parent",
+                "setup."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Inherited state established"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        super().__init__(name)",
+            "syntax": "super().__init__(name) runs Animal’s initializer for this same Dog instance.",
+            "state": "dog.name is created by shared parent setup.",
+            "returned": "The call returns None; its effect is the stored state.",
+            "misunderstanding": "super() does not create a second Animal object."
+          }
+        },
+        {
+          "description": "Add specialized state",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "self.breed = breed"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "breed argument"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Set self.breed"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The instance now has both name and",
+                "breed."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Specialized state added"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.breed = breed",
+            "syntax": "The Dog initializer stores breed on the same instance.",
+            "state": "The instance now has both name and breed.",
+            "returned": "Dog methods can use either attribute.",
+            "misunderstanding": "The subclass extends the same object; it does not wrap a separate Animal."
+          }
+        },
+        {
+          "description": "Construct a Dog",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "dog = Dog(\"Pip\", \"terrier\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "Pip, terrier"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Construct Dog"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "dog refers to one instance with Pip",
+                "and terrier."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "One specialized instance"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "dog = Dog(\"Pip\", \"terrier\")",
+            "syntax": "Dog(...) creates one Dog and runs its initializer, including the parent setup.",
+            "state": "dog refers to one instance with Pip and terrier.",
+            "returned": "The constructor returns that instance.",
+            "misunderstanding": "The instance is both a Dog and an Animal."
+          }
+        },
+        {
+          "description": "Read inherited state",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "print(dog.name)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "dog → Pip"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Read inherited attribute"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The value is Pip."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Pip"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(dog.name)",
+            "syntax": "dog.name finds the attribute initialized through Animal.__init__.",
+            "state": "The value is Pip.",
+            "returned": "Displays Pip.",
+            "misunderstanding": "The Dog instance owns this state even though shared setup came from Animal."
+          }
+        },
+        {
+          "description": "Call inherited behavior",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "print(dog.describe())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Base class: Animal",
+              "lines": [
+                "dog → Animal behavior"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Subclass: Dog",
+              "lines": [
+                "Resolve and call"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Inherited + specialized state",
+              "lines": [
+                "The inherited method runs with dog as",
+                "self."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Instance behavior",
+              "lines": [
+                "Pip makes a sound"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "provides shared behavior",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "specializes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "initializes and extends",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(dog.describe())",
+            "syntax": "dog.describe() resolves to Animal.describe because Dog does not override it.",
+            "state": "The inherited method runs with dog as self.",
+            "returned": "Displays Pip makes a sound.",
+            "misunderstanding": "Inherited methods still receive the subclass instance as self."
+          }
+        }
+      ]
+    },
+    "question": "Where does the dog get its name and which class provides describe?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "class Shape:\n    def __init__(self, label):\n        self.label = label\nclass Circle(Shape):\n    pass\ncircle = Circle(\"round\")\nprint(circle.label)",
+    "output": "round",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"round\"], 'Check the output values and order.'",
+    "prompt": "Circle has no initializer of its own. What value does the inherited initializer store?",
+    "options": [
+      "Circle",
+      "round",
+      "label"
+    ],
+    "correct": 1,
+    "feedback": [
+      "Circle is the class name; the inherited initializer stores the supplied label.",
+      "Correct. Circle inherits Shape.__init__, so the instance stores round.",
+      "label is the attribute name, not the supplied value."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create an EmailService subclass that reuses shared service-name setup and adds a destination address.",
+    "filename": "py-inheritance-basics.py",
+    "known": [
+      "A class groups state and behavior.",
+      "A subclass can inherit from a base class.",
+      "super().__init__ can initialize shared parent state."
+    ],
+    "before": [
+      "Decide whether the relationship is is-a.",
+      "Identify the state shared by all services.",
+      "Identify one additional value specific to EmailService."
+    ],
+    "plan": [
+      "Define Service with a name and a describe method.",
+      "Subclass Service as EmailService.",
+      "Use super().__init__ for the shared name and store the address.",
+      "Create one instance and print its inherited description and own address."
+    ],
+    "starter": "# TODO: define Service(name) and describe()\n# TODO: define EmailService(Service) that accepts name and address\n# TODO: create the service and print its name and address",
+    "solution": "class Service:\n    def __init__(self, name):\n        self.name = name\n    def describe(self):\n        return f\"Service: {self.name}\"\nclass EmailService(Service):\n    def __init__(self, name, address):\n        super().__init__(name)\n        self.address = address\nmail = EmailService(\"Alerts\", \"team@example.test\")\nprint(mail.describe())\nprint(mail.address)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Service: Alerts\",\"team@example.test\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Service: Alerts\",\"team@example.test\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Relationship",
+        "text": "EmailService is a kind of Service, so inheritance fits."
+      },
+      {
+        "title": "Shared setup",
+        "text": "The child initializer should call super().__init__(name)."
+      },
+      {
+        "title": "New state",
+        "text": "Store the address on self.address."
+      },
+      {
+        "title": "Small example",
+        "code": "class EmailService(Service):\n    def __init__(self, name, address):\n        super().__init__(name)\n        self.address = address"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create an EmailService and print the inherited description and its address."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define Notification(name) storing .name. Its label() returns \"Notification: \" followed by the name. EmailNotification(name, address) and TextNotification(name, number) must subclass it, call its initializer once, inherit label and store .address or .number respectively.",
+    "filename": "independent-py-inheritance-basics.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "base classes",
+      "subclasses",
+      "inherited methods"
+    ],
+    "plan": [
+      "base classes",
+      "subclasses",
+      "inherited methods",
+      "super().__init__"
+    ],
+    "starter": "# Define Notification with a name and a method that returns its name.\n# Define EmailNotification and TextNotification subclasses.\n# Each child adds its own destination and calls the parent initializer.\n# Print both names and their destinations.",
+    "solution": "class Notification:\n    def __init__(self, name):\n        self.name = name\n    def label(self):\n        return f\"Notification: {self.name}\"\nclass EmailNotification(Notification):\n    def __init__(self, name, address):\n        super().__init__(name)\n        self.address = address\nclass TextNotification(Notification):\n    def __init__(self, name, number):\n        super().__init__(name)\n        self.number = number\nemail = EmailNotification(\"Weekly\", \"reader@example.test\")\ntext = TextNotification(\"Urgent\", \"+10000000000\")\nprint(email.label())\nprint(email.address)\nprint(text.label())\nprint(text.number)",
+    "tests": "assert callable(globals().get('Notification')), 'Define Notification before checking.'\nassert issubclass(EmailNotification, Notification) and issubclass(TextNotification, Notification)\nassert Notification('Ping').label() == 'Notification: Ping'\nassert EmailNotification.label is Notification.label and TextNotification.label is Notification.label, 'Keep label in the base class.'\n_called = []\n_original = Notification.__init__\ndef _watch(self, name):\n    _called.append(name)\n    _original(self, name)\nNotification.__init__ = _watch\ntry:\n    _a = EmailNotification('News', 'a@b.test')\n    _b = TextNotification('Wake', '07')\n    assert _called == ['News', 'Wake'], 'Initialize each name through Notification.'\n    assert (_a.name, _a.address, _a.label()) == ('News','a@b.test','Notification: News')\n    assert (_b.name, _b.number, _b.label()) == ('Wake','07','Notification: Wake')\nfinally:\n    Notification.__init__ = _original",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Notification')), 'Define Notification before checking.'\nassert issubclass(EmailNotification, Notification) and issubclass(TextNotification, Notification)\nassert Notification('Ping').label() == 'Notification: Ping'\nassert EmailNotification.label is Notification.label and TextNotification.label is Notification.label, 'Keep label in the base class.'\n_called = []\n_original = Notification.__init__\ndef _watch(self, name):\n    _called.append(name)\n    _original(self, name)\nNotification.__init__ = _watch\ntry:\n    _a = EmailNotification('News', 'a@b.test')\n    _b = TextNotification('Wake', '07')\n    assert _called == ['News', 'Wake'], 'Initialize each name through Notification.'\n    assert (_a.name, _a.address, _a.label()) == ('News','a@b.test','Notification: News')\n    assert (_b.name, _b.number, _b.label()) == ('Wake','07','Notification: Wake')\nfinally:\n    Notification.__init__ = _original",
+        "meaning": "Define Notification(name) storing .name. Its label() returns \"Notification: \" followed by the name. EmailNotification(name, address) and TextNotification(name, number) must subclass it, call its initializer once, inherit label and store .address or .number respectively."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Shared state",
+        "text": "Both children need the name stored by Notification."
+      },
+      {
+        "title": "Parent setup",
+        "text": "Call super().__init__(name) in each child initializer."
+      },
+      {
+        "title": "Child data",
+        "text": "Each subclass stores only its own destination attribute."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Imagine the parent initializer now strips spaces around the name. Which two children would benefit automatically, and which would need another edit?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create both subclasses, then inspect their inherited names and specialized destinations."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Inspect the type relationship",
+      "question": "Add isinstance checks for the Dog and Animal types. Explain why both checks are true.",
+      "code": "class Animal:\n    pass\nclass Dog(Animal):\n    pass\ndog = Dog()\nprint(isinstance(dog, Dog))\nprint(isinstance(dog, Animal))",
+      "output": "True\nTrue",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"True\",\"True\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        self.name = name\n        self.breed = breed\ndog = Dog(\"Pip\", \"terrier\")\nprint(dog.name)",
+    "starter": "class Animal:\n    def __init__(self, name):\n        self.name = name\nclass Dog(Animal):\n    def __init__(self, name, breed):\n        self.name = name\n        self.breed = breed\ndog = Dog(\"Pip\", \"terrier\")\nprint(dog.name)",
+    "observedOutput": "The example runs, but the child duplicates the parent’s setup instead of reusing it.",
+    "prompt": "Refactor Dog.__init__ to use the parent initializer. Keep breed as child-specific state.",
+    "explanation": "Dog works here, but copies the parent assignment. Call super().__init__(name) so shared setup stays in Animal and future changes do not have to be repeated.",
+    "tests": "_called = []\n_original = Animal.__init__\ndef _watch(self, name):\n    _called.append(name)\n    _original(self, name)\nAnimal.__init__ = _watch\ntry:\n    _d = Dog('Jet', 'collie')\n    assert isinstance(_d, Animal) and _called == ['Jet'] and (_d.name, _d.breed) == ('Jet', 'collie'), 'Let Animal initialize the name.'\nfinally:\n    Animal.__init__ = _original"
+  },
+  "reflection": "Explain what is inherited and what Dog adds. Why does Dog.__init__ call super().__init__(name)?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "The child defines its own initializer. The parent adds a new attribute inside its initializer. When will the child receive it?",
+    "options": [
+      "Whenever the child class is defined",
+      "When the child first reads the attribute",
+      "When initialization reaches the parent initializer"
+    ],
+    "correct": 2,
+    "explanation": "Inheritance makes the method available. Only running its body creates the instance attribute."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Inheritance",
+      "url": "https://docs.python.org/3/tutorial/classes.html#inheritance"
+    },
+    {
+      "title": "Python Data Model: Method Resolution Order",
+      "url": "https://docs.python.org/3/reference/datamodel.html#customizing-class-creation"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain what is inherited and what Dog adds. Why does Dog.__init__ call super().__init__(name)?",
+    "reference": "Animal defines shared name data and describe behavior. Dog inherits both, then adds breed. super().__init__(name) asks the parent initializer to establish the shared part of the new Dog. A subclass can specialize a base class while reusing its established state and behavior.",
+    "transfer": {
+      "goal": "Create Member(name) storing .name with badge() returning the uppercase name. Add Tutor(name, topic) as a subclass using the parent initializer, inheriting badge and storing .topic.",
+      "tests": "assert callable(globals().get('Member')), 'Define Member before checking.'\nassert issubclass(Tutor, Member) and Tutor.badge is Member.badge\nassert Member('aLi').badge() == 'ALI'\n_called = []\n_original = Member.__init__\ndef _watch(self, name):\n    _called.append(name)\n    _original(self, name)\nMember.__init__ = _watch\ntry:\n    _t = Tutor('Zee','algebra')\n    assert _called == ['Zee'] and (_t.name, _t.topic, _t.badge()) == ('Zee','algebra','ZEE')\nfinally:\n    Member.__init__ = _original"
+    }
+  }
+}

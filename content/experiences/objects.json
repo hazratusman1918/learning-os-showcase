@@ -1,0 +1,691 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "objects",
+  "contentVersion": 3,
+  "simple": [
+    "A variable is a name that points to an object. An object is a value Python keeps in memory, such as a list.",
+    "When you write b = a, Python gives the same object another name. It does not copy the list.",
+    "A list can change. If you change that shared list through b, you will see the change through a too."
+  ],
+  "why": "Imagine cleaning measurements for a project. You write working = raw because you want to keep the original data. If you then change the shared list, raw changes too. Understanding references helps you choose what to copy before editing data.",
+  "objectives": [
+    "Trace which names point to which lists.",
+    "Distinguish changing a shared list from pointing a name at a new list.",
+    "Copy an outer list and its rows, and prove they are independent."
+  ],
+  "mentalModel": "Changing that shared list is called mutation. Giving one name a different list is a separate action: the other name still reaches the original.",
+  "vocabulary": [
+    [
+      "Object",
+      "A Python value with a type and an identity. A list object can hold references to other objects. Two lists may contain equal numbers while still being distinct objects."
+    ],
+    [
+      "Variable name",
+      "A name bound to an object, such as a. The name is not a box into which Python automatically copies all the object’s contents."
+    ],
+    [
+      "Reference and alias",
+      "A reference connects a name or container entry to an object. When two names reach the same object they are aliases; a change through one can be observed through the other."
+    ],
+    [
+      "Identity versus equality",
+      "Identity asks whether two references reach the same object; is checks that. Equality asks whether values compare equal; == checks that for ordinary lists. Equal contents do not prove shared identity."
+    ],
+    [
+      "Mutable versus immutable",
+      "A mutable object can change while keeping its identity, as a list can. Integers and strings are immutable: an operation produces another value rather than modifying the existing value in place."
+    ],
+    [
+      "Mutation",
+      "A change to an existing object, such as adding an item to a list. Mutation is different from making a name refer to a different object."
+    ],
+    [
+      "Rebinding",
+      "Giving a name a new reference through assignment. Rebinding b does not automatically rebind a even if both names previously referred to the same list."
+    ],
+    [
+      "Index and nesting level",
+      "An index identifies a zero-based position. In a nested list, a[0] selects the first inner list; a[0][0] then selects its first item. Each bracket operation moves one level."
+    ],
+    [
+      "append",
+      "A list method that adds one supplied object to the end of that list. It changes the list and returns None, not the modified list."
+    ],
+    [
+      "Shallow copy",
+      "A new outer container whose entries refer to the same contained objects as the original. Independent outer structure does not imply independent nested lists."
+    ],
+    [
+      "Deep copy",
+      "A recursive copying operation for nested structures. For the built-in lists in this lesson it detaches copied lists from the originals while remembering already-copied objects."
+    ],
+    [
+      "Repeated reference",
+      "Two entries can refer to one shared inner list. Deep copying preserves that relationship within the new structure rather than making every appearance a separate object."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Reference",
+      "A connection to an object. A variable name can refer to that object."
+    ],
+    [
+      "Mutable",
+      "Able to change in place. Lists are mutable."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "b = a creates a separate list.",
+      "correction": "It creates another name for the existing list. Use an explicit copying operation when you need a new list."
+    },
+    {
+      "belief": "a[:] makes all nested lists independent.",
+      "correction": "It creates a new outer list, but reuses references to the inner lists. Copy each row for a two-level table of immutable values."
+    },
+    {
+      "belief": "Equal values mean two lists are the same object.",
+      "correction": "== compares values. is compares identity. Separate lists can have equal values."
+    },
+    {
+      "belief": "Assigning a new list to b must also change a.",
+      "correction": "b = [7] moves the name b to another object. It does not edit the object that a still points to."
+    }
+  ],
+  "depth": {
+    "detailed": "Assignment and mutation are different operations. Assignment chooses the object a name refers to. Mutation changes an object in place. A shallow list copy duplicates one container, not the objects it contains. If the elements are themselves mutable, their data can still be shared.",
+    "technical": "For a list a, a[:] and a.copy() create a new list whose elements refer to the same objects as the elements of a. Copying each row is sufficient for a two-level table of immutable numbers, but not for arbitrary nesting. copy.deepcopy recursively copies supported mutable structures and uses a memo to preserve repeated-reference relationships within the copied graph. It is not a universal instruction to copy external resources or every object in a program."
+  },
+  "worked": {
+    "filename": "shared_list.py",
+    "code": "a = [[1], [2]]\nb = a\nb[0].append(9)\nprint(a)",
+    "output": "[[1, 9], [2]]",
+    "tests": "assert a is b\nassert a == [[1, 9], [2]]",
+    "steps": [
+      {
+        "title": "Create the lists",
+        "syntax": "The brackets create two inner lists, [1] and [2], inside one outer list. The = sign makes a refer to the outer list.",
+        "state": "a → outer list → [1] and [2]. There are three list objects, not three independent copies of one list.",
+        "returned": "This assignment is a statement; it does not print anything.",
+        "misunderstanding": "The outer list holds references to the inner lists. Nesting does not flatten them."
+      },
+      {
+        "title": "Give the same list another name",
+        "syntax": "b = a reads the object referred to by a and makes b refer to that same object.",
+        "state": "Both a and b point to one outer list. No new list is created on this line.",
+        "returned": "Nothing is printed. a is b would be True.",
+        "misunderstanding": "A second variable name is not a second copy."
+      },
+      {
+        "title": "Change the first inner list",
+        "syntax": "b refers to the outer list. [0] selects its first element because indexing starts at zero. .append(9) adds 9 to the end of that inner list.",
+        "state": "The first inner list changes from [1] to [1, 9]. The outer list still refers to the same two inner lists.",
+        "returned": "append changes the list and returns None. Do not assign that return value back to the list.",
+        "misunderstanding": "We mutate an object; we do not reassign the name b.",
+        "before": "a and b reach the same nested list; its first inner list contains only 1."
+      },
+      {
+        "title": "Observe the shared change",
+        "syntax": "print(a) displays the value reached through a.",
+        "state": "a and b still point to the same outer list, whose first inner list now contains 1 and 9.",
+        "returned": "The displayed output is [[1, 9], [2]]. print itself returns None.",
+        "misunderstanding": "Printing a is not looking at an old snapshot. It observes the object as it is now."
+      }
+    ],
+    "notice": [
+      "Two variable names can refer to one object.",
+      "Changing a shared object through either name changes what both names observe.",
+      "Reassignment and mutation are different: b = [7] would move only b's arrow."
+    ],
+    "visual": {
+      "type": "references",
+      "title": "Objects & references"
+    },
+    "question": "Which two names share an object number before append runs?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "a = [[1], [2]]\nb = a[:]\nb[0].append(9)\nb.append([3])\nprint(a)\nprint(b)",
+    "prompt": "This time b = a[:] copies the outer list. Predict both printed lines. Does each append affect a, b, or both?",
+    "output": "[[1, 9], [2]]\n[[1, 9], [2], [3]]",
+    "options": [
+      "Every nested list is copied, so a never changes.",
+      "The outer lists differ, but their original inner lists are shared.",
+      "a and b are the same outer list, so both appends affect both names."
+    ],
+    "correct": 1,
+    "feedback": [
+      "A slice is shallow: it does not copy the nested lists. Trace the first row's shared reference again.",
+      "Yes. Changing the shared first row affects both lists. Appending a new row to b changes only b's outer list.",
+      "The slice creates a new outer list. a is b is False, even though their original rows are shared."
+    ],
+    "tests": "assert a == [[1, 9], [2]]\nassert b == [[1, 9], [2], [3]]\nassert a is not b\nassert a[0] is b[0]"
+  },
+  "implementation": {
+    "goal": "Build independent_rows(rows). Receive a list of rows containing immutable numbers. Return a new outer list with a separate copy of every row. The returned values should match the input; later edits to a returned row must not change the source.",
+    "known": [
+      "A list slice creates a new outer list.",
+      "A for loop can visit each row.",
+      "append adds one copied row to the result.",
+      "return gives the completed result to the caller."
+    ],
+    "before": [
+      "Input: a list of lists of numbers, such as [[1], [2]].",
+      "Output: equal values in a new outer list and new inner lists.",
+      "Must not change: the caller's original list or rows.",
+      "Edge cases: an empty outer list, an empty row, and rows of different lengths."
+    ],
+    "plan": [
+      "Create an empty result list.",
+      "Visit each input row.",
+      "Make a new list containing that row's values.",
+      "Add the copied row to the result.",
+      "Return the result after the loop."
+    ],
+    "starter": "def independent_rows(rows):\n    # Return a new outer list and new inner lists.\n    pass",
+    "solution": "def independent_rows(rows):\n    result = []\n    for row in rows:\n        result.append(row[:])\n    return result",
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Independence is about identity, not just equal values. Which list objects must be new?"
+      },
+      {
+        "title": "Direction",
+        "text": "rows[:] copies only the outer list. Visit each inner row and create a new list for it before storing it in the result."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "create empty result\nfor each input row:\n    make a copy of this row\n    add that copy to result\nreturn result"
+      },
+      {
+        "title": "Partial code",
+        "code": "result = []\nfor row in rows:\n    copied_row = ...\n    result.append(copied_row)\n# Return result after the loop."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "result = [] creates the outer list. Each row[:] creates a new inner list. append stores that new row. Returning after the loop includes all rows. The numbers may be shared safely because they are immutable. This is not a recursive deep copy."
+      }
+    ],
+    "checks": [
+      {
+        "code": "assert result == rows",
+        "meaning": "The returned values must match the input values. This alone cannot establish independence."
+      },
+      {
+        "code": "assert result is not rows",
+        "meaning": "The outer list must be a new object. Returning rows directly fails this check."
+      },
+      {
+        "code": "assert result[0] is not rows[0]",
+        "meaning": "The first inner list must also be new. Returning rows[:] passes the outer test but fails this one."
+      },
+      {
+        "code": "result[0].append(99)\nassert rows == [[1], [2]]",
+        "meaning": "Editing the returned row must leave the original unchanged. This checks the behavior we actually need."
+      },
+      {
+        "code": "assert independent_rows([]) == []",
+        "meaning": "No rows is still a valid input. It should return an empty list, not None or an error."
+      }
+    ],
+    "tests": "rows = [[1], [2]]\nresult = independent_rows(rows)\nassert result == rows, 'VALUES: preserve the original values'\nassert result is not rows, 'OUTER: return a new outer list'\nfor index in range(len(rows)):\n    assert result[index] is not rows[index], 'INNER: each row must be a separate list'\nresult[0].append(99)\nassert rows == [[1], [2]], 'MUTATION: editing the result changed the source'\nassert independent_rows([]) == [], 'EMPTY: handle no rows'\nassert independent_rows([[], [1, 2]]) == [[], [1, 2]], 'RAGGED: preserve empty and unequal-length rows'",
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "objects-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Copy rows without shared mutations",
+      "objective": "Build independent_rows(rows). Receive a list of rows containing immutable numbers. Return a new outer list with a separate copy of every row. The returned values should match the input; later edits to a returned row must not change the source.",
+      "steps": [
+        {
+          "id": "values",
+          "title": "Preserve row values",
+          "instruction": "Implement independent_rows so the returned rows contain the same numbers, including empty rows. First focus on the values.",
+          "concept": "Equality versus identity",
+          "why": "Copying must preserve the information before we check independence.",
+          "expected": "[[1], [], [2, 3]] is returned unchanged in value.",
+          "checks": [
+            {
+              "label": "Function exists",
+              "code": "assert callable(globals().get('independent_rows'))",
+              "feedback": "Define the function named in the contract."
+            },
+            {
+              "label": "Values and empty rows survive",
+              "code": "assert independent_rows([[1], [], [2, 3]]) == [[1], [], [2, 3]]",
+              "feedback": "Visit every row, including an empty row."
+            }
+          ],
+          "hints": [
+            "Equality checks values; it does not establish independent storage.",
+            "Build a result containing all rows in the same order.",
+            "Create result; visit rows; append a row; return result.",
+            "Keep the return after the loop so later rows are not lost.",
+            "def independent_rows(rows):\n    result = []\n    for row in rows:\n        result.append(row[:])\n    return result"
+          ]
+        },
+        {
+          "id": "identity",
+          "title": "Separate the containers",
+          "instruction": "Refine the same function so both the outer list and every inner row are new lists.",
+          "concept": "References and copies",
+          "why": "A new outer list alone still shares its inner rows.",
+          "expected": "Equal values; different outer and inner identities.",
+          "checks": [
+            {
+              "label": "Outer container is independent",
+              "code": "source = [[1], [2]]\nassert independent_rows(source) is not source",
+              "feedback": "The returned outer list must be a new container."
+            },
+            {
+              "label": "Each inner row is independent",
+              "code": "source = [[1], [2]]\nresult = independent_rows(source)\nassert all(result[i] is not source[i] for i in range(len(source)))",
+              "feedback": "Check which objects are still shared, not just which names changed."
+            }
+          ],
+          "hints": [
+            "Trace the references from each outer list.",
+            "Make a new list for each row, not only for rows.",
+            "For each source row: copy its items; add that new row to the result.",
+            "A list slice or list construction can copy an individual row.",
+            "def independent_rows(rows):\n    result = []\n    for row in rows:\n        result.append(row[:])\n    return result"
+          ]
+        },
+        {
+          "id": "mutation",
+          "title": "Verify behavior after mutation",
+          "instruction": "Finish the function and verify editing a returned row never changes the source. Include empty and ragged input.",
+          "concept": "Behavioral contracts",
+          "why": "Identity checks matter because later mutations must stay isolated.",
+          "expected": "All original implementation checks pass.",
+          "checks": [
+            {
+              "label": "Mutation and edge-case contract",
+              "code": "rows = [[1], [2]]\nresult = independent_rows(rows)\nassert result == rows, 'VALUES: preserve the original values'\nassert result is not rows, 'OUTER: return a new outer list'\nfor index in range(len(rows)):\n    assert result[index] is not rows[index], 'INNER: each row must be a separate list'\nresult[0].append(99)\nassert rows == [[1], [2]], 'MUTATION: editing the result changed the source'\nassert independent_rows([]) == [], 'EMPTY: handle no rows'\nassert independent_rows([[], [1, 2]]) == [[], [1, 2]], 'RAGGED: preserve empty and unequal-length rows'",
+              "feedback": "Compare the source before and after appending to a returned row; preserve empty inputs."
+            }
+          ],
+          "hints": [
+            "Use a source/result pair to observe a later mutation.",
+            "Do not special-case the two-row example.",
+            "Copy every row and return an empty result when there are no rows.",
+            "Check that you return after the loop and never modify a source row.",
+            "def independent_rows(rows):\n    result = []\n    for row in rows:\n        result.append(row[:])\n    return result"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Extend independent_rows to nested lists of any depth, using copy.deepcopy. Keep repeated references repeated inside the copied structure, while detaching its lists from the source. Explain why copying each row once is insufficient.",
+    "before": [
+      "Input: nested lists of numbers, possibly with one inner list referenced more than once.",
+      "Output: equal values in a structure detached from the source lists.",
+      "Preserve: repeated-reference relationships within the copied structure.",
+      "Edge cases: an empty input and mutable lists nested three or more levels deep."
+    ],
+    "plan": [
+      "Locate the mutable objects at every nesting level.",
+      "Choose an operation that copies the whole supported structure and remembers repeated references.",
+      "Return the copied structure without modifying the source.",
+      "Test a deep mutation and the identity of repeated rows separately."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "from copy import deepcopy\n\ndef independent_rows(rows):\n    return deepcopy(rows)",
+    "tests": "source = [[[1]], [[2]]]\nresult = independent_rows(source)\nassert result == source and result is not source\nresult[0][0].append(9)\nassert source == [[[1]], [[2]]], 'DEPTH: a nested list is still shared with the source'\nshared = [3]\nsource = [shared, shared]\nresult = independent_rows(source)\nassert result[0] is result[1], 'ALIASES: preserve repeated references inside the copy'\nassert result[0] is not shared, 'SOURCE: detach from the original list'\nassert independent_rows([]) == []\nassert independent_rows([[[\"z\"]]])==[[[\"z\"]]]",
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Copying one level does not detach mutable objects another level down. A repeated reference is part of the structure too."
+      },
+      {
+        "title": "Direction",
+        "text": "Python's copy module has a deep-copy operation that remembers which objects it has already copied."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "import the deep-copy operation\napply it to the entire input structure\nreturn the copied structure"
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Draw two arrows to a single shared row. Your new graph needs the same pattern of arrows."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "deepcopy copies supported nested mutable objects and remembers prior copies in a memo. A shared source row becomes one shared copied row, not two unrelated copies. The copied row is detached from the source."
+      }
+    ],
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Extend independent_rows to nested lists of any depth, using copy.deepcopy. Keep repeated references repeated inside the copied structure, while detaching its lists from the source. Explain why copying each row once is insufficient."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the mutation",
+      "question": "Change 9 to 20. Predict which names observe it.",
+      "code": "a = [[1], [2]]\nb = a\nb[0].append(20)\nprint(a)\nprint(b)",
+      "tests": "assert a is b and a == [[1, 20], [2]]"
+    },
+    {
+      "title": "Reassign instead",
+      "question": "Replace mutation with b = [7]. Does a change? Explain which arrow moves.",
+      "code": "a = [[1], [2]]\nb = a\nb = [7]\nprint(a)\nprint(b)",
+      "tests": "assert a == [[1], [2]] and b == [7] and a is not b"
+    },
+    {
+      "title": "Try a shallow copy",
+      "question": "Does .copy() protect the inner lists? Add a third row and compare.",
+      "code": "a = [[1], [2], [3]]\nb = a.copy()\nb[0].append(9)\nprint(a)\nprint(b)",
+      "tests": "assert a == [[1, 9], [2], [3]] and a is not b and a[0] is b[0]"
+    }
+  ],
+  "debug": {
+    "code": "def independent_rows(rows):\n    return rows[:]\n\nsource = [[1], [2]]\nresult = independent_rows(source)\nresult[0].append(9)\nprint(source)",
+    "prompt": "Repair independent_rows for a list of flat lists. Changing a copied row must leave the original intact.",
+    "starter": "def independent_rows(rows):\n    return rows[:]",
+    "explanation": "rows[:] creates a new outer list but shares the original inner lists. result[0] and source[0] are the same list, so appending to one changes what both observe. Copy each inner row as well. An equality test can pass before mutation, so add identity and mutation tests.",
+    "observedOutput": "[[1, 9], [2]]",
+    "tests": "for _r in [[[1],[2]],[],[[],[4,5]]]:\n    _c=independent_rows(_r)\n    assert _c==_r and _c is not _r and all(a is not b for a,b in zip(_c,_r))"
+  },
+  "reflection": "Explain to a new programmer why b = a, b = a[:], and copying every row behave differently. Use a tiny example. Then explain the difference between mutation and reassignment, and state the limit of copying one level.",
+  "connections": [
+    "NumPy basic slices often share memory; revisit this idea in Indexing, views & copies.",
+    "Preprocessing: keep raw observations intact while you build cleaned inputs.",
+    "Mutable configuration lists: editing a shared configuration can affect another part of a program."
+  ],
+  "checkpoint": {
+    "prompt": "After a = [1, 2]; b = a; b = [7], what does a contain?",
+    "options": [
+      "[7], because the names were shared",
+      "[1, 2], because only b was reassigned",
+      "[1, 2, 7], because assignment appends"
+    ],
+    "correct": 1,
+    "explanation": "a still refers to the original list [1, 2]. Assigning [7] to b moves b's reference; it does not mutate the original list."
+  },
+  "sources": [
+    "https://docs.python.org/3/library/copy.html",
+    "https://docs.python.org/3/tutorial/datastructures.html",
+    "https://docs.python.org/3/reference/simple_stmts.html#assignment-statements"
+  ],
+  "attribution": "Original explanations, diagrams and exercises. Python behavior verified with the bundled runtime.",
+  "takeaway": "Before editing data, decide what should stay shared and what should be independent.",
+  "relatedLesson": "indexing",
+  "reflectionChecks": [
+    "Did I distinguish equal values from the same object?",
+    "Did I explain which inner lists stay shared after a shallow copy?",
+    "Did I distinguish mutation from reassignment?",
+    "Did I name a limitation of copying only one level?"
+  ],
+  "review": {
+    "prompt": "Explain assignment, a shallow copy and copying each row. State why this solution is not a general recursive deep copy.",
+    "reference": "Yes. The outer lists differ, but their first elements refer to the same mutable inner list.",
+    "kind": "explain",
+    "transfer": {
+      "goal": "Make detach(rows) copy each one-dimensional row independently, even when two rows are the same object. Preserve all scalar values.",
+      "tests": "for _v in [[2],[],['a','b']]:\n    _x=[_v,_v,[]]\n    _out=detach(_x)\n    assert _out==_x and _out is not _x and _out[0] is not _out[1] and all(a is not b for a,b in zip(_out,_x))\n    _out[0].append(2)\n    assert _out[1]==_v\nassert detach([])==[]"
+    }
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "Start with what a Python value is and how names reach it. Only after distinguishing a name, an object and a change to that object will copying operations make sense. You do not need to understand computer memory addresses to follow this lesson.",
+    "prerequisites": [
+      "An integer such as 1 is a whole-number value; a string such as \"hello\" is text. Quotes mark text in source code.",
+      "A list is an ordered collection written with square brackets. A nested list contains other lists as its elements.",
+      "Read assignment from right to left: obtain the value on the right, then attach the name or destination on the left."
+    ],
+    "sections": [
+      {
+        "title": "Draw the names separately from the lists",
+        "paragraphs": [
+          "Read [[1], [2]] as three list objects: one outer list and two inner lists. The outer list has two entries; each entry refers to an inner list. Those inner lists contain integer values. Calling the entire structure “one list” is convenient, but it can hide which level is actually being changed.",
+          "After b = a, both names reach the same outer list. No inner or outer list has been copied. In the worked example, b[0] reaches the first inner list and append changes that inner list. Printing a can reveal the change because a still reaches that same structure."
+        ]
+      },
+      {
+        "title": "Separate mutation from rebinding",
+        "paragraphs": [
+          "If b[0].append(9) runs, it changes the list reached at b[0]. If b = [9] runs, it creates another list and redirects b. The original a still reaches its earlier list. These statements both contain the name b, but they act on different things: an object in one case, a name binding in the other.",
+          "Return values also matter. Assigning result = row.append(9) sets result to None because append’s purpose is to change row. To inspect the changed contents, read row after the operation. Treat “what changed?” and “what was returned?” as separate questions on every line."
+        ]
+      },
+      {
+        "title": "Choose the depth of independence you promise",
+        "paragraphs": [
+          "a.copy() or a[:] creates another outer list. Replacing an entry in that outer copy does not replace the corresponding entry in a. However, mutating an inner list still changes the shared inner object. Copying each row once is enough for the beginner contract because the row elements are immutable numbers.",
+          "For nested lists of arbitrary depth, the advanced task uses copy.deepcopy. It remembers already-visited objects, so two references to the same original row become two references to the same copied row. This avoids accidentally changing the structure’s relationships while detaching it from the original. Do not describe every copy operation as “everything becomes independent”."
+        ]
+      },
+      {
+        "title": "Prove the specific promise with an edit",
+        "paragraphs": [
+          "First compare values to establish that the copied structure represents the same initial data. Then change a copied inner row and inspect the source. Finally check whether repeated references inside a deep copy still agree with the intended relationship. Each observation checks a different part of the contract.",
+          "Empty input should produce an empty new outer list. Unequal row lengths are allowed because ordinary Python nested lists need not be rectangular. This lesson does not ask NumPy to infer a numeric matrix; later NumPy lessons add regular shape and dtype requirements."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "a = [[1], [2]]",
+        "Construct nested lists, then bind a to the outer list. The two inner lists occupy positions 0 and 1."
+      ],
+      [
+        "b = a",
+        "Bind b to the object already reached through a. This is aliasing, not copying."
+      ],
+      [
+        "b[0].append(9)",
+        "Select the first inner list, then append the integer 9 to it. The call returns None."
+      ],
+      [
+        "row[:] and a.copy()",
+        "Copy a list’s outer sequence of references. The full slice : selects all positions. Nested objects are not recursively copied."
+      ],
+      [
+        "for row in rows:",
+        "Visit the input rows in order. The indented body runs once for each row."
+      ],
+      [
+        "result.append(row[:])",
+        "Copy the current row’s outer list, then append that copied row as one entry of result."
+      ],
+      [
+        "from copy import deepcopy; deepcopy(rows)",
+        "Import the standard-library copying function and call it on the nested structure. These are two separate statements."
+      ],
+      [
+        "return result",
+        "Hand the completed value to the caller. Returning does not print it."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Can two equal lists still be different objects?",
+        "answer": "Yes. Equality describes values; identity describes which object is reached. An independently created list can have the same contents."
+      },
+      {
+        "question": "Why does copying the outer list not protect a nested row from append?",
+        "answer": "The copied outer list still refers to the original inner row. You must copy the level that will be mutated, or use an appropriate deeper copy."
+      },
+      {
+        "question": "If b is rebound to another list, does a follow it?",
+        "answer": "No. a keeps its reference. Rebinding a name differs from mutating a shared object."
+      }
+    ],
+    "focus": {
+      "problem": "You give a shopping list a second name. Then you add an item using that second name. Why does the first name show the new item too?",
+      "explanation": [
+        "Python names can refer to the same list. A second name does not automatically create a second list.",
+        "Changing that shared list is called mutation. Giving one name a different list is a separate action: the other name still reaches the original."
+      ],
+      "bridge": "Remember: a list holds items in order. In [[1], [2]], those items are themselves lists. We will change the first inner list.",
+      "terms": [
+        [
+          "Object",
+          "A value Python keeps, such as a list."
+        ],
+        [
+          "Reference",
+          "A connection from a name or list entry to an object."
+        ],
+        [
+          "Mutation",
+          "Changing an existing object."
+        ]
+      ],
+      "worked": "Make a and b refer to the same nested list, then add 9 to the first inner list through b. b[0] selects that inner list; append adds an item. Watch the shared object, not just the names.",
+      "practice": "Now make rows safe to edit independently. Copy the outer list and each row of numbers. A shallow copy creates only one new outer container; deeper nested lists need the separate advanced challenge.",
+      "visual": {
+        "type": "mechanism",
+        "title": "Two names, one changing list",
+        "caption": "Both names still reach the same object after append.",
+        "frames": [
+          {
+            "description": "Two names, one changing list",
+            "height": 215,
+            "nodes": [
+              {
+                "id": "a",
+                "label": "Name a",
+                "lines": [],
+                "x": 10,
+                "y": 20,
+                "w": 100,
+                "h": 55,
+                "kind": "state"
+              },
+              {
+                "id": "b",
+                "label": "Name b",
+                "lines": [],
+                "x": 10,
+                "y": 135,
+                "w": 100,
+                "h": 55,
+                "kind": "state"
+              },
+              {
+                "id": "shared",
+                "label": "Shared list",
+                "lines": [
+                  "[ [1], [2] ]"
+                ],
+                "x": 200,
+                "y": 65,
+                "w": 180,
+                "h": 85,
+                "kind": "state"
+              },
+              {
+                "id": "after",
+                "label": "After append",
+                "lines": [
+                  "[ [1, 9], [2] ]"
+                ],
+                "x": 440,
+                "y": 65,
+                "w": 185,
+                "h": 85,
+                "kind": "state"
+              }
+            ],
+            "edges": [
+              {
+                "from": "a",
+                "to": "shared",
+                "label": "refers to",
+                "points": [
+                  [
+                    110,
+                    48
+                  ],
+                  [
+                    155,
+                    48
+                  ],
+                  [
+                    155,
+                    90
+                  ],
+                  [
+                    200,
+                    90
+                  ]
+                ],
+                "labelX": 155,
+                "labelY": 35
+              },
+              {
+                "from": "b",
+                "to": "shared",
+                "label": "refers to",
+                "points": [
+                  [
+                    110,
+                    162
+                  ],
+                  [
+                    155,
+                    162
+                  ],
+                  [
+                    155,
+                    125
+                  ],
+                  [
+                    200,
+                    125
+                  ]
+                ],
+                "labelX": 155,
+                "labelY": 190
+              },
+              {
+                "from": "shared",
+                "to": "after",
+                "label": "add 9",
+                "points": [
+                  [
+                    380,
+                    108
+                  ],
+                  [
+                    440,
+                    108
+                  ]
+                ],
+                "labelX": 410,
+                "labelY": 80
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

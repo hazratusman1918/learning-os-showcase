@@ -1,0 +1,447 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-pipelines",
+  "why": "A colleague runs the same filename and random seed but gets a different result. What else might have changed?",
+  "simple": [
+    "A trustworthy experiment needs a repeatable record of data, split, transformations, settings and evaluation—not just a notebook that executes.",
+    "Reuse Developer Foundations: checksums identify file content, and explicit versions make changes inspectable."
+  ],
+  "mentalModel": "A pipeline is the ordered set of preparation and prediction steps. Reproducibility means another run can apply the same recorded choices and compare the same quantities. It supports auditing; it does not certify the design.",
+  "takeaway": "A pipeline is the ordered set of preparation and prediction steps. Reproducibility means another run can apply the same recorded choices and compare the same quantities. It supports auditing; it does not certify the design.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "pipelines",
+      "A pipeline is the ordered set of preparation and prediction steps. Reproducibility means another run can apply the same recorded choices and compare the same quantities. It supports auditing; it does not certify the design."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A colleague reproduces the model but changes positive-class meaning. Is the precision directly comparable? Answer yes or no.",
+    "reference": "The metric now describes a different event."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-pipelines:prediction",
+        "data-pipelines:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-pipelines:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-pipelines:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-pipelines:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-pipelines:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "Identify data precisely",
+        "text": "Record content checksum, eligibility and label definitions. Same filename is not evidence of unchanged content."
+      },
+      {
+        "title": "Preserve fitting decisions",
+        "text": "Save split IDs, source timestamps, fitted means or imputers, feature order and trained settings together."
+      },
+      {
+        "title": "Preserve the evaluation",
+        "text": "Record positive-class meaning, metric definition, thresholds and software versions. A seed only controls the random operations that use it."
+      },
+      {
+        "title": "Audit replay and validity separately",
+        "text": "Replaying a target leak can reproduce its excellent score exactly. Inspect both repeatability and whether information crossed an invalid boundary."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Two runs share a filename but have different data checksums. Identical inputs? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "The content identity changed.",
+            "Filename is sufficient provenance."
+          ],
+          "correct": 0,
+          "explanation": "The content identity changed.",
+          "hints": [
+            "Compare data identity, split, fitted state and metric meaning, not only code names or seeds.",
+            "Method cue: The content identity changed.",
+            "Reasoning check: The content identity changed. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Does a fixed random seed alone guarantee reproducibility? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "A seed determines everything.",
+            "Data, code, dependencies and nondeterministic operations may differ."
+          ],
+          "correct": 1,
+          "explanation": "Data, code, dependencies and nondeterministic operations may differ.",
+          "hints": [
+            "Compare data identity, split, fitted state and metric meaning, not only code names or seeds.",
+            "Method cue: Data, code, dependencies and nondeterministic operations may differ.",
+            "Reasoning check: Data, code, dependencies and nondeterministic operations may differ. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A colleague exactly reproduces a score obtained with a target-derived input. Does exact reproduction make the evaluation valid: yes or no? Distinguish repeatability from the information boundary.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Repeatability and experimental validity are separate.",
+            "Reproducibility proves generalization."
+          ],
+          "correct": 0,
+          "explanation": "Repeatability and experimental validity are separate.",
+          "hints": [
+            "Compare data identity, split, fitted state and metric meaning, not only code names or seeds.",
+            "Method cue: Repeatability and experimental validity are separate.",
+            "Reasoning check: Repeatability and experimental validity are separate. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Should split assignments and metric definitions be recorded? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "A final score is enough.",
+            "They determine what comparison was actually performed."
+          ],
+          "correct": 1,
+          "explanation": "They determine what comparison was actually performed.",
+          "hints": [
+            "Compare data identity, split, fitted state and metric meaning, not only code names or seeds.",
+            "Method cue: They determine what comparison was actually performed.",
+            "Reasoning check: They determine what comparison was actually performed. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Should the deployed artifact include fitted preprocessing? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Only final coefficients matter.",
+            "Predictions depend on both transformation and estimator."
+          ],
+          "correct": 1,
+          "explanation": "Predictions depend on both transformation and estimator.",
+          "hints": [
+            "Compare data identity, split, fitted state and metric meaning, not only code names or seeds.",
+            "Method cue: Predictions depend on both transformation and estimator.",
+            "Reasoning check: Predictions depend on both transformation and estimator. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A colleague reproduces the model but changes positive-class meaning. Is the precision directly comparable? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "The metric now describes a different event.",
+            "Metric names alone define meaning."
+          ],
+          "correct": 0,
+          "explanation": "The metric now describes a different event.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The metric now describes a different event.",
+            "Reasoning check: The metric now describes a different event. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "Both curves high and flat. Is unlimited data the only justified next action? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Features, capacity, labels and target noise may constrain performance.",
+            "More data cures every failure."
+          ],
+          "correct": 0,
+          "explanation": "Features, capacity, labels and target noise may constrain performance.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Features, capacity, labels and target noise may constrain performance.",
+            "Reasoning check: Features, capacity, labels and target noise may constrain performance. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One service-day, identified by date.",
+        "Available past demand and a later total for the prediction day.",
+        "Calendar facts and completed earlier demand are available before opening.",
+        "Demand during the upcoming day.",
+        "The target and closing revenue are known after that day ends.",
+        "Using same-day totals or an aggregate including future demand can supply the answer too early."
+      ],
+      "table": {
+        "label": "Two experiment records, not two observations",
+        "type": "Teaching table",
+        "columns": [
+          "Recorded item",
+          "Run A",
+          "Run B"
+        ],
+        "rows": [
+          [
+            "Data checksum",
+            "abc123",
+            "def456"
+          ],
+          [
+            "Training days",
+            "1–6",
+            "1–6"
+          ],
+          [
+            "Positive event",
+            "Failure",
+            "Non-failure"
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is one recorded experiment property. The underlying prediction observations are service-days.",
+      "prediction": "Which differences prevent a direct score comparison even if the code filename and seed match?",
+      "experiment": "Compare the records field by field. The checksums show different inputs; the event definition reverses which class the metric concerns. Holding the filename fixed preserves neither meaning.",
+      "charts": [],
+      "diagrams": [
+        {
+          "type": "mechanism",
+          "title": "A reproducible record spans the whole experiment",
+          "caption": "Arrows show the stated sequence or allowed information flow; compare them with the accompanying records and timing rules.",
+          "frames": [
+            {
+              "description": "A reproducible record spans the whole experiment",
+              "height": 400,
+              "nodes": [
+                {
+                  "id": "n0_0",
+                  "kind": "table",
+                  "label": "Data and split",
+                  "lines": [
+                    "Checksum / eligible rows",
+                    "Exact train/valid IDs"
+                  ],
+                  "x": 20,
+                  "y": 10,
+                  "w": 580,
+                  "h": 95
+                },
+                {
+                  "id": "n0_1",
+                  "kind": "state",
+                  "label": "Fitted pipeline",
+                  "lines": [
+                    "Saved transforms",
+                    "Model settings/order"
+                  ],
+                  "x": 20,
+                  "y": 145,
+                  "w": 580,
+                  "h": 95
+                },
+                {
+                  "id": "n0_2",
+                  "kind": "state",
+                  "label": "Evaluation record",
+                  "lines": [
+                    "Metric / event / units",
+                    "All attempts retained"
+                  ],
+                  "x": 20,
+                  "y": 280,
+                  "w": 580,
+                  "h": 95
+                }
+              ],
+              "edges": [
+                {
+                  "from": "n0_0",
+                  "to": "n0_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      310,
+                      105
+                    ],
+                    [
+                      310,
+                      145
+                    ]
+                  ],
+                  "labelX": 352,
+                  "labelY": 130
+                },
+                {
+                  "from": "n0_1",
+                  "to": "n0_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      310,
+                      240
+                    ],
+                    [
+                      310,
+                      280
+                    ]
+                  ],
+                  "labelX": 352,
+                  "labelY": 265
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "observation": "Different data content means different inputs. A changed positive class means precision answers a different question. Even an exactly repeatable leaked result remains invalid.",
+      "meaning": "A pipeline is the ordered set of preparation and prediction steps. Reproducibility means another run can apply the same recorded choices and compare the same quantities. It supports auditing; it does not certify the design.",
+      "deeper": [
+        "The capstone returns input identity, split IDs, fitted mean, predictions and error so that these decisions can be inspected. A deployed artifact must include fitted preprocessing, not just model coefficients."
+      ]
+    }
+  }
+}

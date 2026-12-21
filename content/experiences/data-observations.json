@@ -1,0 +1,496 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-observations",
+  "why": "Ten machines are measured every day. Does 300 rows mean we observed 300 different machines?",
+  "simple": [
+    "A maintenance team predicts, each morning, whether a machine will fail within the next seven days. First inspect what one record actually contains.",
+    "Remember table rows and columns from Pandas. Row count and the number of distinct entities answer different questions."
+  ],
+  "mentalModel": "One row is an observation. A feature is an available input used to predict. The target is the outcome being predicted. IDs and dates describe the record and help audit groups and time; they are not automatically appropriate predictive features.",
+  "takeaway": "One row is an observation. A feature is an available input used to predict. The target is the outcome being predicted. IDs and dates describe the record and help audit groups and time; they are not automatically appropriate predictive features.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "observations",
+      "One row is an observation. A feature is an available input used to predict. The target is the outcome being predicted. IDs and dates describe the record and help audit groups and time; they are not automatically appropriate predictive features."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A customer appears in both train and test when deployment concerns new customers. Is this split aligned? Answer yes or no.",
+    "reference": "Evaluation must separate the customer unit."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-observations:prediction",
+        "data-observations:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-observations:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-observations:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-observations:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-observations:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "worked": [
+      {
+        "title": "Name the unit",
+        "text": "Ten machines measured on 30 mornings produce 10×30=300 machine-day rows, but only ten distinct machines. Repeated records may be related."
+      },
+      {
+        "title": "Set the information clock",
+        "text": "At the morning decision, yesterday’s completed temperature is available. Tomorrow’s measured temperature is not, even if it appears in the historical export."
+      },
+      {
+        "title": "Confirm the target",
+        "text": "A seven-day label needs the complete seven-day window. For the third example, leave the label unknown or apply an explicit eligibility rule rather than replacing it with No."
+      },
+      {
+        "title": "Check the deployment story",
+        "text": "If deployment is to new machines, keep each machine entirely on one side of an evaluation boundary. A unique row ID does not make two records from the same machine independent."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "How many distinct machines?",
+          "answer": {
+            "type": "number",
+            "value": 10
+          },
+          "options": [
+            "Every row is a separate machine.",
+            "The entity count differs from row count."
+          ],
+          "correct": 1,
+          "explanation": "The entity count differs from row count.",
+          "hints": [
+            "Separate the number of records from the number of distinct machines, and check the follow-up window.",
+            "Method cue: The entity count differs from row count.",
+            "Reasoning check: The entity count differs from row count. Expected answer: 10. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "10 machines each observed for 30 days: number of rows?",
+          "answer": {
+            "type": "number",
+            "value": 300
+          },
+          "options": [
+            "Each machine-day contributes a row.",
+            "Only distinct machines count as rows."
+          ],
+          "correct": 0,
+          "explanation": "Each machine-day contributes a row.",
+          "hints": [
+            "Separate the number of records from the number of distinct machines, and check the follow-up window.",
+            "Method cue: Each machine-day contributes a row.",
+            "Reasoning check: Each machine-day contributes a row. Expected answer: 300. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner gives every machine-day a unique row ID and claims all rows are statistically independent. Is that guaranteed: yes or no? Explain what repeated machine measurements share.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Records may share an entity or time-dependent causes.",
+            "Uniqueness and independence are synonyms."
+          ],
+          "correct": 0,
+          "explanation": "Records may share an entity or time-dependent causes.",
+          "hints": [
+            "Separate the number of records from the number of distinct machines, and check the follow-up window.",
+            "Method cue: Records may share an entity or time-dependent causes.",
+            "Reasoning check: Records may share an entity or time-dependent causes. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Can tomorrow’s measured temperature predict failure today? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "It is unavailable at today’s decision time.",
+            "Any numerical field is a valid feature."
+          ],
+          "correct": 0,
+          "explanation": "It is unavailable at today’s decision time.",
+          "hints": [
+            "Separate the number of records from the number of distinct machines, and check the follow-up window.",
+            "Method cue: It is unavailable at today’s decision time.",
+            "Reasoning check: It is unavailable at today’s decision time. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "A row has only two days of follow-up for a seven-day target. Is no observed failure a confirmed negative? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Unobserved outcomes equal zero.",
+            "The outcome window is incomplete."
+          ],
+          "correct": 1,
+          "explanation": "The outcome window is incomplete.",
+          "hints": [
+            "Separate the number of records from the number of distinct machines, and check the follow-up window.",
+            "Method cue: The outcome window is incomplete.",
+            "Reasoning check: The outcome window is incomplete. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A customer appears in both train and test when deployment concerns new customers. Is this split aligned? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Evaluation must separate the customer unit.",
+            "Rows are the only relevant split unit."
+          ],
+          "correct": 0,
+          "explanation": "Evaluation must separate the customer unit.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: Evaluation must separate the customer unit.",
+            "Reasoning check: Evaluation must separate the customer unit. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One machine on one prediction morning: a machine-day.",
+        "Yesterday’s temperature in °C, plus a later failure record.",
+        "Machine identity, morning date, and the completed previous day’s temperature.",
+        "Whether failure occurs during the next seven days.",
+        "The yes/no label is confirmed only after seven full days of follow-up.",
+        "Tomorrow’s temperature or a post-failure repair note would reveal information unavailable this morning."
+      ],
+      "table": {
+        "label": "Synthetic maintenance records",
+        "type": "Teaching table",
+        "columns": [
+          "Yesterday °C",
+          "Failure in 7 days",
+          "Follow-up"
+        ],
+        "rows": [
+          [
+            40,
+            "No",
+            "7 days"
+          ],
+          [
+            65,
+            "Yes",
+            "7 days"
+          ],
+          [
+            42,
+            "Unknown",
+            "2 days"
+          ]
+        ],
+        "index": [
+          "M1 / day 1",
+          "M2 / day 1",
+          "M1 / day 2"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each row is a machine-day. M1 appears twice; the follow-up column is label-audit information, not a morning input.",
+      "prediction": "Which columns could you use this morning? Is the third row a confirmed non-failure? Write a reason before opening the experiment.",
+      "experiment": "Cover both outcome columns. Try to make the morning prediction using only the temperature and row identity. Then uncover the follow-up duration and decide which labels are actually complete.",
+      "charts": [],
+      "diagrams": [
+        {
+          "type": "mechanism",
+          "title": "Separate available inputs from later answers",
+          "caption": "Arrows show the stated sequence or allowed information flow; compare them with the accompanying records and timing rules.",
+          "frames": [
+            {
+              "description": "Separate available inputs from later answers",
+              "height": 400,
+              "nodes": [
+                {
+                  "id": "n0_0",
+                  "kind": "table",
+                  "label": "Known this morning",
+                  "lines": [
+                    "M1 / day 1",
+                    "Yesterday: 40°C"
+                  ],
+                  "x": 20,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_1",
+                  "kind": "state",
+                  "label": "Prediction input",
+                  "lines": [
+                    "Temperature",
+                    "Identity/time: audit"
+                  ],
+                  "x": 20,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n0_2",
+                  "kind": "state",
+                  "label": "Before outcome",
+                  "lines": [
+                    "Predict failure",
+                    "Do not read label"
+                  ],
+                  "x": 20,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_0",
+                  "kind": "table",
+                  "label": "Known after 7 days",
+                  "lines": [
+                    "Same machine-day",
+                    "Failure: No"
+                  ],
+                  "x": 320,
+                  "y": 10,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_1",
+                  "kind": "state",
+                  "label": "Later comparison",
+                  "lines": [
+                    "Compare prediction",
+                    "with confirmed label"
+                  ],
+                  "x": 320,
+                  "y": 145,
+                  "w": 280,
+                  "h": 95
+                },
+                {
+                  "id": "n1_2",
+                  "kind": "state",
+                  "label": "Audit the errors",
+                  "lines": [
+                    "Only complete labels",
+                    "Compare with prediction"
+                  ],
+                  "x": 320,
+                  "y": 280,
+                  "w": 280,
+                  "h": 95
+                }
+              ],
+              "edges": [
+                {
+                  "from": "n0_0",
+                  "to": "n0_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      105
+                    ],
+                    [
+                      160,
+                      145
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 130
+                },
+                {
+                  "from": "n0_1",
+                  "to": "n0_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      160,
+                      240
+                    ],
+                    [
+                      160,
+                      280
+                    ]
+                  ],
+                  "labelX": 202,
+                  "labelY": 265
+                },
+                {
+                  "from": "n1_0",
+                  "to": "n1_1",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      105
+                    ],
+                    [
+                      460,
+                      145
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 130
+                },
+                {
+                  "from": "n1_1",
+                  "to": "n1_2",
+                  "label": "then",
+                  "points": [
+                    [
+                      460,
+                      240
+                    ],
+                    [
+                      460,
+                      280
+                    ]
+                  ],
+                  "labelX": 502,
+                  "labelY": 265
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "observation": "Temperature can be used at the decision time; future failure cannot. The third record has only two days of observation, so “not yet failed” is not the same as “no failure in seven days”. Two rows belong to M1.",
+      "meaning": "One row is an observation. A feature is an available input used to predict. The target is the outcome being predicted. IDs and dates describe the record and help audit groups and time; they are not automatically appropriate predictive features.",
+      "deeper": [
+        "An entity can contribute several observations. Joining or splitting only by row position can hide shared identities and overlapping outcome windows."
+      ]
+    }
+  }
+}

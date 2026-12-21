@@ -1,0 +1,305 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "sm-tree-investigation",
+  "why": "Can measurements taken before inspection help us decide whether a component will PASS or FAIL? Learn useful questions from known examples, then test the questions on held-aside components.",
+  "simple": [
+    "A Decision Tree predicts by asking questions about available features, splitting the observations into groups, and using each final group’s training majority.",
+    "Compare class composition before naming impurity. Follow one component through its questions before trusting a score."
+  ],
+  "mentalModel": "A tree partitions feature space; each leaf summarizes its training group.",
+  "takeaway": "A pure training leaf does not guarantee a useful unseen prediction.",
+  "objectives": [
+    "Explain classification through feature questions, partitions, branches and majority leaves.",
+    "Compare candidate groups and size-weighted impurity using training rows only.",
+    "Trace a selected component from root to leaf and explain a wrong prediction.",
+    "Investigate depth, unusual training labels and held-aside error.",
+    "Reproduce split search, connect it to the offline library, and transfer to a changed feature."
+  ],
+  "vocabulary": [
+    [
+      "Split",
+      "A question divides a group into two children."
+    ],
+    [
+      "Leaf",
+      "A final group that supplies a prediction from its training members."
+    ]
+  ],
+  "sources": [
+    "Original synthetic datasets and authored teaching activities.",
+    "https://scikit-learn.org/stable/supervised_learning.html"
+  ],
+  "review": {
+    "kind": "investigation",
+    "prompt": "Retrieve split boundaries, weighted impurity and overfitting.",
+    "reference": "Choose splits from training groups. Pure leaves can overfit."
+  },
+  "competencies": [
+    {
+      "id": "reasoning",
+      "title": "Independent model choices",
+      "description": "Choose and interpret a model on changed data.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "sm-tree-investigation:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "checkpoint"
+    },
+    {
+      "id": "implementation",
+      "title": "Independent mechanism",
+      "description": "Pass training-only mechanism checks on varied inputs.",
+      "requiredEvidenceKinds": [
+        "code"
+      ],
+      "mappedTasks": [
+        "sm-tree-investigation:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Independent diagnosis",
+      "description": "Diagnose model behavior and its limitations.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "sm-tree-investigation:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Justification (self-reviewed)",
+      "description": "Review a plan, comparison, and limitation against a rubric.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "sm-tree-investigation:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Delayed retrieval",
+      "description": "Retrieve after demonstration and the existing 24-hour delay.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "sm-tree-investigation:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "investigation": {
+    "kind": "tree",
+    "question": "How can a model divide observations into increasingly useful groups?",
+    "stages": {
+      "question": {
+        "title": "Can a question separate PASS from FAIL?",
+        "text": "Begin with four components, then inspect the separate live investigation. The data are original synthetic examples; class 0 means PASS and class 1 means FAIL."
+      },
+      "mechanism": {
+        "title": "Make groups easier to classify",
+        "text": "Compare mixed and separated groups before computing a score. Follow a selected component through the live questions on the right; its measured result is used to check the prediction, not choose its path."
+      },
+      "experiment": {
+        "title": "Which question makes a useful partition?",
+        "text": "Predict a candidate’s class separation, reveal its groups and score, then use the root feature and threshold controls to test it. Hold the root fixed while comparing depth 1, 2 and 5. Select an observation and pin two runs to inspect changing structure, path and error."
+      },
+      "diagnosis": {
+        "title": "Perfect training leaves can fail new components",
+        "text": "The fixed example below uses actual calculations from the guided dataset. Compare the shallow and deeper trees, locate the unusual training row, and explain a misclassification before proposing a repair."
+      },
+      "code": {
+        "title": "Reproduce partitioning and impurity",
+        "text": "First implement a question with <= going left, preserving order and input rows. Then calculate Gini from binary labels. To evaluate a candidate, multiply each child’s Gini by its size, add, and divide by the parent size. The independent task extends these pieces into a best-split search, not a full recursive tree."
+      },
+      "library": {
+        "title": "Connect the mechanism to scikit-learn",
+        "text": "After mechanism checks, use DecisionTreeClassifier to search training partitions automatically. Its root is not forced to match your manual root. Read its exported questions and selected-row decision path before interpreting its prediction."
+      },
+      "independent": {
+        "title": "Find the useful feature in a changed population",
+        "text": "This is a new set of labeled components. Inspect both measurements, choose candidate questions and control complexity. Write a plan, compare runs, diagnose the result and implement training-only best_split. Do not assume your guided root will still work."
+      },
+      "retrieval": {
+        "title": "Retrieve after a delay",
+        "text": "Close the reference details and answer the changed conceptual problems from memory. The existing competency engine requires delayed independent retrieval after demonstration for Retained status. Early or assisted attempts remain useful practice."
+      }
+    },
+    "diagnosis": [
+      {
+        "prompt": "What does the depth comparison support?",
+        "options": [
+          "The deeper tree is necessarily better.",
+          "Extra splits fit training details that do not transfer on this validation sample.",
+          "A tree cannot overfit."
+        ],
+        "correct": 1,
+        "explanation": "Lower training error with higher validation error is consistent with overfitting."
+      },
+      {
+        "prompt": "A group has 3 class-0 and 1 class-1 training rows. Why can a new class-1 row be mispredicted there?",
+        "options": [
+          "The leaf predicts the majority class, not each row’s true label.",
+          "The code should inspect the new row’s label to choose its prediction.",
+          "Every leaf must be pure."
+        ],
+        "correct": 0,
+        "explanation": "The leaf uses training class composition; it cannot inspect the unknown target at inference."
+      }
+    ],
+    "independent": [
+      {
+        "prompt": "Your earlier root is only a hypothesis for these new observations. Which next experiment respects the changed case?",
+        "options": [
+          "Keep x because it worked in the guided case.",
+          "Compare candidate z splits with x using training impurity, then inspect validation behavior.",
+          "Choose a split after replacing train labels with validation labels."
+        ],
+        "correct": 1,
+        "explanation": "Re-evaluate useful features in the changed population."
+      },
+      {
+        "prompt": "Why should a depth-5 tree not automatically win?",
+        "options": [
+          "Depth is always harmful.",
+          "Its training fit can improve while validation performance worsens.",
+          "Majority labels are always incorrect."
+        ],
+        "correct": 1,
+        "explanation": "Capacity should be evaluated against generalization, not training purity alone."
+      }
+    ],
+    "retrieval": [
+      {
+        "prompt": "A new leaf has 3 PASS and 3 FAIL training examples. From memory, what is its binary Gini?",
+        "options": [
+          "0",
+          "0.5",
+          "1"
+        ],
+        "correct": 1,
+        "explanation": "The FAIL fraction is 3/6=0.5, so 2×0.5×0.5=0.5. These six examples are evenly mixed."
+      },
+      {
+        "prompt": "A new row exactly equals the split threshold. Where does this workspace send it?",
+        "options": [
+          "Right",
+          "Whichever leaf has its true label",
+          "Left, according to the <= rule."
+        ],
+        "correct": 2,
+        "explanation": "An explicit boundary convention makes inference deterministic."
+      },
+      {
+        "prompt": "A split produces two pure groups; another leaves both half PASS and half FAIL. Which has lower weighted impurity?",
+        "options": [
+          "The pure groups.",
+          "The half-and-half groups.",
+          "Always the larger group."
+        ],
+        "correct": 0,
+        "explanation": "Each pure child has Gini zero; both mixed children have Gini 0.5."
+      },
+      {
+        "prompt": "A new case has vibration 5 and temperature 22. Root: vibration <= 4? YES leads to PASS. NO asks temperature <= 25? YES leads to FAIL, NO to PASS. Which leaf is reached?",
+        "options": [
+          "Root YES: PASS",
+          "Root NO, next YES: FAIL",
+          "Root NO, next NO: PASS"
+        ],
+        "correct": 1,
+        "explanation": "5 > 4 goes NO; 22 <= 25 goes YES. The unknown label does not enter the route."
+      },
+      {
+        "prompt": "Raise a threshold from 3 to 4. A component’s value is 3.5. How does its root branch change?",
+        "options": [
+          "Left to right.",
+          "Right to left.",
+          "Its true class decides."
+        ],
+        "correct": 1,
+        "explanation": "At 3 it is greater than the cutoff; at 4 it satisfies <=. Leaf prediction may or may not change."
+      },
+      {
+        "prompt": "One leaf contains 1 PASS and 3 FAIL training components. What happens to a new actual PASS that reaches it?",
+        "options": [
+          "The tree predicts FAIL and makes a mistake.",
+          "The tree reads the true label and predicts PASS.",
+          "The mixed leaf makes no prediction."
+        ],
+        "correct": 0,
+        "explanation": "The training majority is FAIL; a mixed group cannot guarantee every member’s class."
+      },
+      {
+        "prompt": "A deeper tree isolates one unusual training label and worsens held-aside error. What is justified?",
+        "options": [
+          "Adopt it because training is perfect.",
+          "Investigate overfitting and compare simpler trees on development data.",
+          "Assume every deeper tree is worse."
+        ],
+        "correct": 1,
+        "explanation": "The specific gain may fit noise; repeatable patterns need evidence beyond training purity."
+      },
+      {
+        "prompt": "On new data feature A creates mixed children while feature B separates classes cleanly in training. What should you do?",
+        "options": [
+          "Keep A because an earlier dataset used it.",
+          "Use the target itself as an input.",
+          "Compare B’s candidate split, then check held-aside behavior."
+        ],
+        "correct": 2,
+        "explanation": "Split quality depends on the current data. Pure training groups still require evaluation."
+      }
+    ],
+    "hints": [
+      "List which rows satisfy feature <= threshold.",
+      "Compute class proportion within each child, not the whole dataset.",
+      "Weight each child impurity by its row count. Keep validation labels out of split selection."
+    ],
+    "coding": {
+      "guided": {
+        "goal": "Implement split_groups(rows, feature, threshold) with <= going left; preserve row order and inputs. Implement gini(labels), returning 0 for an empty list and binary Gini impurity otherwise.",
+        "starter": "def split_groups(rows, feature, threshold):\n    raise NotImplementedError(\"Partition without changing rows\")\n\ndef gini(labels):\n    raise NotImplementedError(\"Compute class proportions\")\n",
+        "solution": "def split_groups(rows, feature, threshold):\n    return ([r for r in rows if r[feature]<=threshold],\n            [r for r in rows if r[feature]>threshold])\n\ndef gini(labels):\n    if not labels: return 0\n    p=sum(labels)/len(labels)\n    return 2*p*(1-p)\n",
+        "tests": "import copy\nr=[dict(x=1,z=5),dict(x=3,z=2),dict(x=2,z=0)]\nold=copy.deepcopy(r)\nl,h=split_groups(r,\"x\",2)\nassert l==[r[0],r[2]] and h==[r[1]]\nassert r==old\nassert split_groups(r,\"z\",2)==([r[1],r[2]],[r[0]])\nassert gini([])==0 and gini([1,1])==0\nassert abs(gini([0,1])-.5)<1e-9\nassert abs(gini([0,0,0,1])-.375)<1e-9"
+      },
+      "independent": {
+        "goal": "Implement best_split(rows). Use only train rows. Search x and z at midpoints between distinct values; minimize weighted binary Gini. Return (feature, threshold). Break ties by x before z, then lower threshold. Reject data with no possible nonempty split. Preserve inputs.",
+        "starter": "def best_split(rows):\n    # Choose candidate cuts and a fair score.\n    raise NotImplementedError\n",
+        "solution": "def best_split(rows):\n    train=[r for r in rows if r[\"split\"]==\"train\"]\n    def impurity(group):\n        if not group: return 0\n        p=sum(r[\"y\"] for r in group)/len(group)\n        return 2*p*(1-p)\n    candidates=[]\n    for feature in [\"x\",\"z\"]:\n        values=sorted(set(r[feature] for r in train))\n        for a,b in zip(values,values[1:]):\n            t=(a+b)/2\n            left=[r for r in train if r[feature]<=t]\n            right=[r for r in train if r[feature]>t]\n            score=(len(left)*impurity(left)+len(right)*impurity(right))/len(train)\n            candidates.append((score,feature,t))\n    if not candidates: raise ValueError(\"No valid split\")\n    _,feature,threshold=min(candidates)\n    return feature,threshold\n",
+        "tests": "import copy\nfor feature in [\"x\",\"z\"]:\n    rows=[dict(x=i if feature==\"x\" else 1,z=i if feature==\"z\" else 1,y=int(i>2),split=\"train\") for i in range(6)]\n    rows += [dict(x=-99,z=99,y=0,split=\"validation\")]\n    old=copy.deepcopy(rows)\n    assert best_split(rows)==(feature,2.5), \"Choose useful training feature\"\n    assert rows==old\n    rows[-1][\"y\"]=1\n    assert best_split(rows)==(feature,2.5), \"Ignore validation labels\"\nrows=[dict(x=i,z=i,y=int(i>1),split=\"train\") for i in range(4)]\nassert best_split(rows)==(\"x\",1.5), \"Deterministic ties\"\nfor rows in [[],[dict(x=1,z=1,y=0,split=\"train\")]]:\n    try:\n        best_split(rows)\n        assert False, \"Reject unsplittable rows\"\n    except ValueError: pass\n# Held-aside feature values must not create candidate thresholds.\nrows=[dict(x=0,z=0,y=0,split=\"train\"),dict(x=1,z=0,y=1,split=\"train\"),dict(x=.25,z=2,y=1,split=\"validation\")]\nassert best_split(rows)==(\"x\",.5), \"Held-aside rows must not define candidate cuts\"\nrows=[dict(x=1,z=1,y=y,split=\"train\") for y in [0,1]]+[dict(x=5,z=5,y=1,split=\"validation\")]\ntry:\n    best_split(rows)\n    assert False, \"Validation inputs cannot make training splittable\"\nexcept ValueError:\n    pass"
+      },
+      "library": {
+        "goal": "Use DecisionTreeClassifier on the same current rows. Compare its automatically selected splits with your chosen root. It searches both features; it need not match your manually constrained tree.",
+        "starter": "from sklearn.tree import DecisionTreeClassifier, export_text\nfrom sklearn.metrics import accuracy_score\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\nvalid = [r for r in rows if r[\"split\"] == \"validation\"]\nmodel = DecisionTreeClassifier(max_depth=settings[\"depth\"], random_state=7)\nmodel.fit([[r[\"x\"], r[\"z\"]] for r in train], [r[\"y\"] for r in train])\npredictions = model.predict([[r[\"x\"], r[\"z\"]] for r in valid])\nprint(export_text(model, feature_names=[\"x\", \"z\"]))\nprint(\"Validation error:\", 1-accuracy_score([r[\"y\"] for r in valid], predictions))\n\n# Trace the selected input through the LIBRARY tree.\nselected_X = [[selected[\"x\"], selected[\"z\"]]]\nnode_ids = model.decision_path(selected_X).indices.tolist()\nleaf_id = int(model.apply(selected_X)[0])\nselected_prediction = int(model.predict(selected_X)[0])\nprint(\"Selected row:\", selected[\"id\"], \"nodes:\", node_ids, \"leaf:\", leaf_id, \"prediction:\", selected_prediction)\n",
+        "tests": "assert len(predictions)==len(valid)\nassert len(train)+len(valid)==len(rows)\nassert all(r[\"split\"]==\"train\" for r in train)\nassert model.tree_.n_node_samples[0] == len(train), \"Fit training observations only\"\nassert model.get_depth() <= settings[\"depth\"]\nassert node_ids[0] == 0 and node_ids[-1] == leaf_id\nassert model.tree_.children_left[leaf_id] == -1\nassert selected_prediction in model.classes_\nassert all(r[\"split\"]==\"validation\" for r in valid)",
+        "solution": "from sklearn.tree import DecisionTreeClassifier, export_text\nfrom sklearn.metrics import accuracy_score\ntrain = [r for r in rows if r[\"split\"] == \"train\"]\nvalid = [r for r in rows if r[\"split\"] == \"validation\"]\nmodel = DecisionTreeClassifier(max_depth=settings[\"depth\"], random_state=7)\nmodel.fit([[r[\"x\"], r[\"z\"]] for r in train], [r[\"y\"] for r in train])\npredictions = model.predict([[r[\"x\"], r[\"z\"]] for r in valid])\nprint(export_text(model, feature_names=[\"x\", \"z\"]))\nprint(\"Validation error:\", 1-accuracy_score([r[\"y\"] for r in valid], predictions))\n\n# Trace the selected input through the LIBRARY tree.\nselected_X = [[selected[\"x\"], selected[\"z\"]]]\nnode_ids = model.decision_path(selected_X).indices.tolist()\nleaf_id = int(model.apply(selected_X)[0])\nselected_prediction = int(model.predict(selected_X)[0])\nprint(\"Selected row:\", selected[\"id\"], \"nodes:\", node_ids, \"leaf:\", leaf_id, \"prediction:\", selected_prediction)\n"
+      }
+    },
+    "status": "canonical",
+    "lessonNumber": 2,
+    "treePrimer": true
+  }
+}

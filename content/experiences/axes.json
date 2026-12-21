@@ -1,0 +1,570 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "axes",
+  "simple": [
+    "A reduction combines many values into fewer values: for example, summing a row or finding an average.",
+    "axis names the direction you combine along. For a samples-by-features table, axis=0 combines samples and leaves one value per feature.",
+    "Standardization subtracts each feature’s mean and divides by its standard deviation, a measure of spread. A constant feature needs special handling because its spread is zero."
+  ],
+  "why": "Combining the wrong axis produces the wrong statistics. In machine learning, also compute preprocessing statistics on training data only; reusing test data to estimate them leaks information.",
+  "takeaway": "Name the axis being reduced and predict the output shape before computing.",
+  "objectives": [
+    "Explain axes, reductions & normalization using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "Subtracting those column means centers the values: each result says how far above or below its feature’s average it lies.",
+  "vocabulary": [
+    [
+      "Reduction",
+      "An operation combining values along specified axes, such as sum, mean, standard deviation or all. The reduced direction usually disappears unless retained explicitly."
+    ],
+    [
+      "axis argument",
+      "A setting identifying the direction being combined. axis=0 combines across rows for each column; it does not mean “return row zero”."
+    ],
+    [
+      "Mean",
+      "An arithmetic average: sum of values divided by their number. It describes a center, not how spread out the values are."
+    ],
+    [
+      "Centering",
+      "Subtracting a chosen mean from values. Centered values describe deviations above or below that center."
+    ],
+    [
+      "Deviation",
+      "The signed difference between a value and a reference, such as its column mean. A deviation can be negative, zero or positive."
+    ],
+    [
+      "Variance",
+      "An average of squared deviations under a chosen divisor. Squaring prevents positive and negative deviations from canceling."
+    ],
+    [
+      "Standard deviation and std",
+      "The square root of variance, expressing spread in the original units. NumPy std calculates this statistic with an explicit divisor convention."
+    ],
+    [
+      "ddof",
+      "Delta degrees of freedom: NumPy’s variance divisor is N - ddof. This lesson uses ddof=0, so the divisor is the number of values N."
+    ],
+    [
+      "Standardization",
+      "Subtract a feature’s mean and divide by its scale, here its standard deviation. It changes location and scale; it is not the same as rescaling everything to a 0–1 interval."
+    ],
+    [
+      "Constant column",
+      "A feature whose observed values are all equal. Its standard deviation is zero, requiring a policy to avoid division by zero."
+    ],
+    [
+      "keepdims",
+      "Retain each reduced axis at length one. This makes the statistic’s intended broadcasting direction explicit."
+    ],
+    [
+      "Training statistics and leakage",
+      "Statistics fitted on training data must be reused for new observations. Estimating them from future or held-out data can expose information the training procedure was not supposed to use."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Standard deviation",
+      "A measure of spread around the mean."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "axis=0 always means average each row.",
+      "correction": "For (samples, features), axis=0 removes the sample dimension and leaves feature means."
+    },
+    {
+      "belief": "Every feature has nonzero spread.",
+      "correction": "A constant column has zero standard deviation; division would yield invalid values."
+    },
+    {
+      "belief": "Compute new statistics independently on test data.",
+      "correction": "For model evaluation, fit statistics on training data and reuse them unchanged on held-out data."
+    }
+  ],
+  "depth": {
+    "detailed": "For shape (2, 3), mean(axis=0) gives shape (3,); mean(axis=1) gives (2,). With keepdims=True those shapes are (1, 3) and (2, 1).",
+    "technical": "NumPy std defaults to ddof=0: sqrt(mean((x-mean(x))**2)). This is the population-style scale used here, not the ddof=1 sample estimate. This exercise assumes finite, nonempty 2D input. Near-zero scales and numerical conditioning require additional policy in production."
+  },
+  "worked": {
+    "filename": "axes.py",
+    "code": "import numpy as np\nx = np.array([[1., 10.], [3., 20.]])\nmeans = x.mean(axis=0)\ncentered = x - means\nprint(means.tolist())\nprint(centered.tolist())",
+    "output": "[2.0, 15.0]\n[[-1.0, -5.0], [1.0, 5.0]]",
+    "tests": "assert means.shape == (2,)\nnp.testing.assert_allclose(centered.mean(axis=0), 0)",
+    "steps": [
+      {
+        "title": "Import NumPy",
+        "syntax": "np provides arrays and reductions.",
+        "state": "np → reduction operations",
+        "returned": "No output.",
+        "misunderstanding": "Import does not calculate statistics."
+      },
+      {
+        "title": "Create two samples",
+        "syntax": "Each row has two features.",
+        "state": "       f0  f1\ns0      1  10\ns1      3  20",
+        "returned": "x has shape (2, 2).",
+        "misunderstanding": "A square example still needs named axes."
+      },
+      {
+        "title": "Reduce samples",
+        "syntax": "mean(axis=0) combines down the sample axis.",
+        "state": "f0: (1+3)/2 = 2\nf1: (10+20)/2 = 15",
+        "returned": "A length-two feature vector is returned.",
+        "misunderstanding": "Do not average across unrelated features in a row."
+      },
+      {
+        "title": "Center each feature",
+        "syntax": "Broadcast the feature means across both rows.",
+        "state": "[1-2, 10-15]\n[3-2, 20-15]",
+        "returned": "A new centered array is returned.",
+        "misunderstanding": "Subtraction does not modify x here."
+      },
+      {
+        "title": "Read the statistics",
+        "syntax": "Print the two feature means.",
+        "state": "means: [2.0, 15.0]",
+        "returned": "print returns None.",
+        "misunderstanding": "Each value summarizes one feature."
+      },
+      {
+        "title": "Read deviations",
+        "syntax": "Print each value’s signed distance from its mean.",
+        "state": "[-1, -5]\n[ 1,  5]",
+        "returned": "The centered values are displayed.",
+        "misunderstanding": "Centered data is not yet divided by its spread."
+      }
+    ],
+    "notice": [
+      "Centering leaves each column with mean zero.",
+      "Centering and scaling are separate operations.",
+      "A feature with no variation becomes all zeros after centering."
+    ],
+    "visual": {
+      "type": "reduction",
+      "title": "Reduce one axis, keep the other",
+      "data": {
+        "values": [
+          [
+            1,
+            10
+          ],
+          [
+            3,
+            20
+          ]
+        ]
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Create two rows of measurements",
+          "phase": "create"
+        },
+        {
+          "label": "Reduce axis 0 into column means",
+          "phase": "reduce"
+        },
+        {
+          "label": "Subtract the means",
+          "phase": "center"
+        },
+        {
+          "label": "Print the means",
+          "phase": "print-means"
+        },
+        {
+          "label": "Print centered values",
+          "phase": "print-centered"
+        }
+      ],
+      "caption": "The row axis disappears during mean(axis=0). Subtraction broadcasts the means back across rows."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\nx = np.array([[1, 2, 3], [4, 5, 6]])\nprint(x.sum(axis=0).tolist())\nprint(x.sum(axis=1).tolist())",
+    "output": "[5, 7, 9]\n[6, 15]",
+    "prompt": "Predict both reductions and explain which axis disappears each time.",
+    "options": [
+      "axis=0 leaves three feature sums; axis=1 leaves two sample sums.",
+      "Both produce six values.",
+      "axis=0 leaves two row sums."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: removing the row axis leaves columns; removing the column axis leaves rows.",
+      "A reduction combines values and reduces the output size here.",
+      "That describes axis=1 for this layout."
+    ],
+    "tests": "assert x.sum(axis=0).shape == (3,)\nassert x.sum(axis=1).shape == (2,)"
+  },
+  "implementation": {
+    "goal": "Implement standardize(x) for nonempty finite 2D numeric data. Standardize columns with ddof=0, make constant columns zero, and leave x unchanged.",
+    "known": [
+      "axis=0 produces one statistic per feature.",
+      "Broadcasting applies each statistic to its column.",
+      "np.where selects a safe scale for each column."
+    ],
+    "before": [
+      "Input: finite nonempty sample-by-feature matrix.",
+      "Output: floating standardized values of the same shape.",
+      "Preserve source values.",
+      "A constant column has zero spread; use scale 1 after centering."
+    ],
+    "plan": [
+      "Compute column means.",
+      "Compute column standard deviations with the default ddof=0.",
+      "Replace zero scales with one.",
+      "Subtract means, divide by safe scales, return."
+    ],
+    "starter": "import numpy as np\ndef standardize(x):\n    # Nonempty 2D finite input assumed. Constant columns should become zero.\n    pass",
+    "solution": "import numpy as np\ndef standardize(x):\n    mean = x.mean(axis=0)\n    std = x.std(axis=0)\n    return (x - mean) / np.where(std == 0, 1, std)",
+    "tests": "x = np.array([[1., 4.], [3., 4.]])\nz = standardize(x)\nnp.testing.assert_allclose(z, [[-1, 0], [1, 0]])\nassert np.isfinite(z).all()\nnp.testing.assert_allclose(x, [[1, 4], [3, 4]])\nnp.testing.assert_allclose(standardize(np.array([[1., 2., 8.], [3., 6., 8.]])), [[-1, -1, 0], [1, 1, 0]])",
+    "checks": [
+      {
+        "code": "np.testing.assert_allclose(z, [[-1, 0], [1, 0]])",
+        "meaning": "The varying column is scaled; the constant column remains finite and zero."
+      },
+      {
+        "code": "assert np.isfinite(z).all()",
+        "meaning": "A zero scale must not produce NaN or infinity."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Center first; a constant column then consists of zeros."
+      },
+      {
+        "title": "Direction",
+        "text": "np.where(std == 0, 1, std) avoids dividing by zero."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Compute column means.\nCompute column standard deviations with the default ddof=0.\nReplace zero scales with one.\nSubtract means, divide by safe scales, return."
+      },
+      {
+        "title": "Partial code",
+        "code": "means = x.mean(axis=0)\nscales = x.std(axis=0)\n# Make scales safe before dividing."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Replacing a zero scale with one keeps the centered constant column at zero while avoiding NaN."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "axes-implementation",
+      "version": 1,
+      "kind": "workshop",
+      "title": "Standardize feature columns",
+      "objective": "Implement standardize(x) for nonempty finite 2D numeric data. Standardize columns with ddof=0, make constant columns zero, and leave x unchanged.",
+      "steps": [
+        {
+          "id": "center-scale",
+          "title": "Standardize varying columns",
+          "instruction": "Implement standardize for columns with nonzero variation. Subtract each column’s mean and divide by its population standard deviation.",
+          "concept": "Axis-wise reduction",
+          "why": "Feature columns need separate statistics, not one statistic for the whole matrix.",
+          "expected": "Each varying column has mean zero and population standard deviation one.",
+          "checks": [
+            {
+              "label": "Column-wise values",
+              "code": "import numpy as np\nz=standardize(np.array([[1.,2.],[3.,6.]]))\nnp.testing.assert_allclose(z,[[-1,-1],[1,1]])",
+              "feedback": "Use column statistics (axis=0); compare both output columns."
+            }
+          ],
+          "hints": [
+            "Think of one feature per column.",
+            "Reduce along the row axis to get one statistic per feature.",
+            "Compute column means and population standard deviations; center; divide.",
+            "Broadcast the per-column statistics across the rows.",
+            "import numpy as np\ndef standardize(x):\n    mean = x.mean(axis=0)\n    std = x.std(axis=0)\n    return (x - mean) / np.where(std == 0, 1, std)"
+          ]
+        },
+        {
+          "id": "constant",
+          "title": "Handle constant columns",
+          "instruction": "Extend the same implementation so constant columns become zeros without nonfinite values.",
+          "concept": "Safe normalization",
+          "why": "A zero standard deviation cannot be used directly as a denominator.",
+          "expected": "Finite output with zero for each constant feature.",
+          "checks": [
+            {
+              "label": "Constant columns become zero",
+              "code": "import numpy as np\nz=standardize(np.array([[1.,4.],[3.,4.]]))\nassert np.isfinite(z).all()\nnp.testing.assert_allclose(z[:,1],[0,0])",
+              "feedback": "Choose a safe denominator for columns whose standard deviation is zero."
+            }
+          ],
+          "hints": [
+            "A constant column becomes zero after centering.",
+            "Keep that zero finite when dividing.",
+            "Replace zero scales with a harmless nonzero denominator.",
+            "A conditional array selection can choose safe scales.",
+            "import numpy as np\ndef standardize(x):\n    mean = x.mean(axis=0)\n    std = x.std(axis=0)\n    return (x - mean) / np.where(std == 0, 1, std)"
+          ]
+        },
+        {
+          "id": "preserve",
+          "title": "Preserve the input and generalize",
+          "instruction": "Complete the function for different numbers of feature columns, leaving the original array unchanged.",
+          "concept": "Mutation and broadcasting",
+          "why": "Analysis must not silently destroy its raw observations.",
+          "expected": "All original normalization checks pass.",
+          "checks": [
+            {
+              "label": "Complete normalization contract",
+              "code": "x = np.array([[1., 4.], [3., 4.]])\nz = standardize(x)\nnp.testing.assert_allclose(z, [[-1, 0], [1, 0]])\nassert np.isfinite(z).all()\nnp.testing.assert_allclose(x, [[1, 4], [3, 4]])\nnp.testing.assert_allclose(standardize(np.array([[1., 2., 8.], [3., 6., 8.]])), [[-1, -1, 0], [1, 1, 0]])",
+              "feedback": "Return a transformed result; verify the original x still contains its starting values."
+            }
+          ],
+          "hints": [
+            "Assigning a new result differs from changing x in place.",
+            "Test another matrix with three columns.",
+            "Calculate a new centered/scaled result; do not assign into x.",
+            "Avoid in-place subtraction or division on the input.",
+            "import numpy as np\ndef standardize(x):\n    mean = x.mean(axis=0)\n    std = x.std(axis=0)\n    return (x - mean) / np.where(std == 0, 1, std)"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Implement transform(train, new): compute means and safe scales from train only, then standardize new. Both are finite 2D arrays with matching columns; train is nonempty.",
+    "before": [
+      "train provides fitted statistics.",
+      "new can have a different number of rows.",
+      "Return transformed new, without changing either input.",
+      "Constant training columns use scale 1."
+    ],
+    "plan": [
+      "Compute train means and standard deviations along axis 0.",
+      "Replace zero training scales with one.",
+      "Apply these same statistics to new."
+    ],
+    "starter": "import numpy as np\ndef transform(train, new):\n    pass",
+    "solution": "import numpy as np\ndef transform(train, new):\n    means = train.mean(axis=0)\n    scales = train.std(axis=0)\n    return (new - means) / np.where(scales == 0, 1, scales)",
+    "tests": "train = np.array([[1., 4.], [3., 4.]])\nnew = np.array([[5., 8.]])\nnp.testing.assert_allclose(transform(train, new), [[3, 4]])\nnp.testing.assert_allclose(train, [[1, 4], [3, 4]])\nnp.testing.assert_allclose(new, [[5, 8]])",
+    "checks": [
+      {
+        "code": "np.testing.assert_allclose(transform(train, new), [[3, 4]])",
+        "meaning": "Held-out values need not center at zero; that would indicate recomputing their own statistics."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Fitting and transforming are distinct operations."
+      },
+      {
+        "title": "Direction",
+        "text": "Only train should appear before .mean and .std."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Compute train means and standard deviations along axis 0.\nReplace zero training scales with one.\nApply these same statistics to new."
+      },
+      {
+        "title": "Partial code",
+        "code": "means = train.mean(axis=0)\n# Apply these to new, not to train."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Training statistics define a fixed coordinate system for future observations."
+      }
+    ],
+    "known": [
+      "axis=0 produces one statistic per feature.",
+      "Broadcasting applies each statistic to its column.",
+      "np.where selects a safe scale for each column."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Keep the axis",
+      "question": "What shape makes row means easy to subtract?",
+      "code": "import numpy as np\nx = np.array([[1, 2, 3], [4, 5, 6]])\nm = x.mean(axis=1, keepdims=True)\nprint(m.shape)\nprint((x - m).tolist())",
+      "tests": "assert m.shape == (2, 1)"
+    },
+    {
+      "title": "A constant column",
+      "question": "Why is division unsafe without a guard?",
+      "code": "import numpy as np\nx = np.array([4., 4.])\nprint(x.std())\nprint((x - x.mean()).tolist())",
+      "tests": "assert x.std() == 0"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef standardize(x):\n    return (x - x.mean(axis=0)) / x.std(axis=0)\nprint(standardize(np.array([[1., 4.], [3., 4.]])).tolist())",
+    "starter": "import numpy as np\ndef standardize(x):\n    return (x - x.mean(axis=0)) / x.std(axis=0)",
+    "observedOutput": "[[-1.0, nan], [1.0, nan]]",
+    "prompt": "A constant feature produces NaN. Explain why, then preserve its centered zeros safely.",
+    "explanation": "Both centered values and standard deviation are zero for that column. 0/0 is invalid. Replace zero scales with one before division."
+  },
+  "reflection": "Explain axis=0 for a sample-by-feature matrix, derive a column standardization by hand, and state why held-out data must reuse training statistics.",
+  "reflectionChecks": [
+    "Did I name the disappearing axis?",
+    "Did I explain zero spread?",
+    "Did I separate fitting from applying statistics?"
+  ],
+  "connections": [
+    "Preprocessing pipelines must avoid leakage.",
+    "Loss functions often reduce a batch axis."
+  ],
+  "checkpoint": {
+    "id": "axes-quiz",
+    "type": "single",
+    "prompt": "For shape (5, 3), what shape does mean(axis=0) return?",
+    "options": [
+      "(5,)",
+      "(3,)",
+      "()"
+    ],
+    "correct": 1,
+    "explanation": "(3,): axis 0 is reduced, leaving one mean per feature."
+  },
+  "sources": [
+    "https://numpy.org/doc/2.0/reference/generated/numpy.mean.html",
+    "https://numpy.org/doc/2.0/reference/generated/numpy.std.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "explanation",
+    "prompt": "For shape (5, 3), predict mean(axis=0) and mean(axis=1, keepdims=True) shapes. How do you handle a constant feature?",
+    "reference": "The shapes are (3,) and (5,1). Center using feature means, and replace zero feature scales with one. Fit preprocessing on training data only."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "A reduction combines many values into fewer values. To understand axis, mean, standard deviation and normalization, first say which measurements belong together and what quantity should remain after combining them.",
+    "prerequisites": [
+      "For a samples-by-features table, shape is (samples, features). Axis 0 indexes samples and axis 1 indexes features.",
+      "Broadcasting can reuse one statistic per feature across all rows.",
+      "A fraction can be represented with floating point; arithmetic may include small rounding differences."
+    ],
+    "sections": [
+      {
+        "title": "Translate axis into an input and output shape",
+        "paragraphs": [
+          "On a shape (2, 3) table, mean(axis=0) combines the two sample positions separately for each feature, producing shape (3,). mean(axis=1) combines three feature positions separately for each sample, producing shape (2,). The axis number tells you what is reduced, while the remaining axes tell you what the answer describes.",
+          "In the worked two-feature table, the column means are 2 and 15. Subtracting those means centers the first column around 2 and the second around 15. This is not a single mean of all four numbers, which would answer a different question."
+        ]
+      },
+      {
+        "title": "Build standard deviation from deviations",
+        "paragraphs": [
+          "For values 1 and 3, the mean is 2, the deviations are -1 and 1, and their squares are both 1. With ddof=0, their average squared deviation is 1, so standard deviation is 1. Dividing the centered values by that scale gives -1 and 1.",
+          "A larger standard deviation indicates more spread under the same measurement definition. Standardization makes feature deviations comparable in units of their own observed scale, but it does not turn a skewed distribution into a normal one. The assumptions of the dataset still matter after transforming numbers."
+        ]
+      },
+      {
+        "title": "Explain the zero-scale policy",
+        "paragraphs": [
+          "For a constant column, each value equals the mean, so centered values are zero and the standard deviation is zero. Dividing zero by zero is invalid. The implementation replaces zero scales with one, so constant training columns become zero after centering and division.",
+          "np.where(std == 0, 1, std) chooses a denominator per column. The task assumes nonempty finite 2D numeric input; it does not claim that the compact function validates every shape and missing-value case. That precondition is necessary to interpret the statistics meaningfully."
+        ]
+      },
+      {
+        "title": "Keep the fitted reference when transforming new data",
+        "paragraphs": [
+          "The advanced task calculates means and safe scales from train only, then applies them to new. New data need not have a centered mean of zero: its deviations are measured relative to training, not relative to itself. Re-centering new data would erase that comparison.",
+          "A feature constant in training uses scale one. If a new value differs from that training constant, its transformed value is the difference, not automatically zero. keepdims=True is also useful for row reductions: shape (rows, 1) aligns one statistic per row with the original table."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "x.mean(axis=0)",
+        "Compute one mean per feature by reducing the sample axis."
+      ],
+      [
+        "x.std(axis=0, ddof=0)",
+        "Compute column standard deviations using the N divisor. ddof=0 is the default in the lesson’s existing code."
+      ],
+      [
+        "x - means",
+        "Broadcast one column mean across each column’s rows and calculate deviations."
+      ],
+      [
+        "np.where(std == 0, 1, std)",
+        "Choose 1 for a zero scale and the original standard deviation otherwise. This returns safe denominators."
+      ],
+      [
+        "(x - mean) / safe_scale",
+        "Center first, then divide featurewise by the scale. Parentheses establish the intended calculation order."
+      ],
+      [
+        "x.mean(axis=1, keepdims=True)",
+        "Compute one mean per row and retain the column direction at length one for broadcasting."
+      ],
+      [
+        "train.mean(axis=0), train.std(axis=0)",
+        "Fit reference values from training rows; use these same values for new rows."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "For shape (4, 3), what shape does mean(axis=0) return?",
+        "answer": "Shape (3,): the four-row axis is reduced and one value remains for each feature."
+      },
+      {
+        "question": "Why replace a zero standard deviation with one?",
+        "answer": "Centered constant training values are already zero. Dividing them by one keeps zero without invalid zero-over-zero arithmetic."
+      },
+      {
+        "question": "Should transformed new data necessarily have column mean zero?",
+        "answer": "No. It is measured against training statistics, so a shifted new population can have a nonzero transformed mean."
+      }
+    ],
+    "focus": {
+      "problem": "You measured height and weight for several people. You want an average height and an average weight—not one average mixing both measurements.",
+      "explanation": [
+        "Reduce the sample direction separately for each column. mean(axis=0) leaves one mean per feature. The axis identifies what is combined, not a row number to select.",
+        "Subtracting those column means centers the values: each result says how far above or below its feature’s average it lies."
+      ],
+      "bridge": "Remember: broadcasting applies one value per column across all rows. The column means can be reused in the same way as feature offsets.",
+      "terms": [
+        [
+          "Reduction",
+          "Combine several values into fewer results."
+        ],
+        [
+          "Mean",
+          "Sum divided by the number of observations."
+        ],
+        [
+          "Centering",
+          "Subtract a chosen mean from each value."
+        ]
+      ],
+      "worked": "Find the two column means and subtract them from their corresponding columns. Read the output as deviations from each column’s own center.",
+      "practice": "Standardization also divides by standard deviation, a measure of spread. A constant column has zero spread: replace that denominator with one so centered zeros stay zero. In the later transform task, keep the means and scales learned from training data."
+    }
+  }
+}

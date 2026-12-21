@@ -1,0 +1,1397 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-generators-yield",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A generator function can produce a sequence gradually instead of building and returning the whole collection.",
+      "explanation": [
+        "A generator function can produce a sequence gradually instead of building and returning the whole collection."
+      ],
+      "bridge": "Trace yield as a value that goes to the loop while the generator pauses with its local state ready for the next request.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Generator function",
+          "A function whose body uses yield."
+        ],
+        [
+          "yield",
+          "Produces one value and suspends the function until it is resumed."
+        ],
+        [
+          "Generator object",
+          "The iterator created by calling a generator function."
+        ],
+        [
+          "Lazy production",
+          "Calculate values only as a consumer requests them."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A generator function yields one value and pauses until its consumer requests another.",
+    "Generators describe large or incremental sequences without building every result in memory first. The consumer controls when production continues."
+  ],
+  "why": "Generators describe large or incremental sequences without building every result in memory first. The consumer controls when production continues.",
+  "takeaway": "A generator function yields one value and pauses until its consumer requests another.",
+  "objectives": [
+    "generator functions",
+    "yield",
+    "suspended state",
+    "lazy iteration",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Calling a generator function creates a generator object. Each next request runs until yield, returns that value and suspends local state. The next request resumes immediately after yield.",
+  "vocabulary": [
+    [
+      "Generator function",
+      "A function containing yield."
+    ],
+    [
+      "yield",
+      "Produces one value and suspends execution."
+    ],
+    [
+      "Generator object",
+      "The iterator returned by calling a generator function."
+    ],
+    [
+      "Lazy production",
+      "Calculate results only when requested."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A generator call returns the final value.",
+      "correction": "It returns a generator object."
+    },
+    {
+      "belief": "yield ends the function.",
+      "correction": "yield pauses it; return or exhaustion finishes it."
+    },
+    {
+      "belief": "An exhausted generator restarts.",
+      "correction": "Create a new generator object for another traversal."
+    }
+  ],
+  "depth": {
+    "detailed": "A generator function yields one value and pauses until its consumer requests another. Generators describe large or incremental sequences without building every result in memory first. The consumer controls when production continues.",
+    "technical": "Examples use the bundled Python runtime and local values. Calling a generator function creates a generator object. Each next request runs until yield, returns that value and suspends local state. The next request resumes immediately after yield. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-generators-yield.py",
+    "code": "def count_up_to(limit):\n    number = 1\n    while number <= limit:\n        yield number\n        number += 1\nfor value in count_up_to(3):\n    print(value)",
+    "output": "1\n2\n3",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"1\",\"2\",\"3\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define producer",
+        "syntax": "Because the body uses yield, calling this function creates a generator.",
+        "state": "The function describes a sequence.",
+        "returned": "The loop is not completed at definition.",
+        "misunderstanding": "Generator calls are lazy."
+      },
+      {
+        "title": "Initialize local cursor",
+        "syntax": "number begins at one when consumption starts.",
+        "state": "The generator frame stores this local value.",
+        "returned": "It survives suspension.",
+        "misunderstanding": "Local state is retained between yields."
+      },
+      {
+        "title": "Check limit",
+        "syntax": "The loop includes numbers no greater than limit.",
+        "state": "For 3, values 1, 2 and 3 pass.",
+        "returned": "After 3, iteration ends.",
+        "misunderstanding": "<= makes the endpoint inclusive."
+      },
+      {
+        "title": "Yield one value",
+        "syntax": "The current number is returned to the consumer.",
+        "state": "The frame pauses at this line.",
+        "returned": "Next request resumes after yield.",
+        "misunderstanding": "yield preserves local state unlike return."
+      },
+      {
+        "title": "Advance after resume",
+        "syntax": "This line executes when the consumer requests another item.",
+        "state": "The cursor increases.",
+        "returned": "The next loop check sees the next integer.",
+        "misunderstanding": "Code after yield is delayed until resume."
+      },
+      {
+        "title": "Start consumption",
+        "syntax": "for asks the generator for one value at a time.",
+        "state": "Each yield is assigned to value.",
+        "returned": "The loop ends on exhaustion.",
+        "misunderstanding": "for manages next and StopIteration."
+      },
+      {
+        "title": "Display item",
+        "syntax": "The loop runs once per yielded number.",
+        "state": "value is 1, then 2, then 3.",
+        "returned": "Prints three lines.",
+        "misunderstanding": "No complete result list is required."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A generator function yields one value and pauses until its consumer requests another.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define producer",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def count_up_to(limit):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "limit"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Define generator"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "The function describes a sequence."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "Producer ready"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def count_up_to(limit):",
+            "syntax": "Because the body uses yield, calling this function creates a generator.",
+            "state": "The function describes a sequence.",
+            "returned": "The loop is not completed at definition.",
+            "misunderstanding": "Generator calls are lazy."
+          }
+        },
+        {
+          "description": "Initialize local cursor",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "number = 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "number=1"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Initialize"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "The generator frame stores this local",
+                "value."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "First candidate"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    number = 1",
+            "syntax": "number begins at one when consumption starts.",
+            "state": "The generator frame stores this local value.",
+            "returned": "It survives suspension.",
+            "misunderstanding": "Local state is retained between yields."
+          }
+        },
+        {
+          "description": "Check limit",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "while number <= limit:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "number,limit"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Check condition"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "For 3, values 1, 2 and 3 pass."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "Continue or stop"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    while number <= limit:",
+            "syntax": "The loop includes numbers no greater than limit.",
+            "state": "For 3, values 1, 2 and 3 pass.",
+            "returned": "After 3, iteration ends.",
+            "misunderstanding": "<= makes the endpoint inclusive."
+          }
+        },
+        {
+          "description": "Yield one value",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "yield number"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "number"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Suspend and emit"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "The frame pauses at this line."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "One integer"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        yield number",
+            "syntax": "The current number is returned to the consumer.",
+            "state": "The frame pauses at this line.",
+            "returned": "Next request resumes after yield.",
+            "misunderstanding": "yield preserves local state unlike return."
+          }
+        },
+        {
+          "description": "Advance after resume",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "number += 1"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "number"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Increment"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "The cursor increases."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "Next candidate"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        number += 1",
+            "syntax": "This line executes when the consumer requests another item.",
+            "state": "The cursor increases.",
+            "returned": "The next loop check sees the next integer.",
+            "misunderstanding": "Code after yield is delayed until resume."
+          }
+        },
+        {
+          "description": "Start consumption",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "for value in count_up_to(3):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "count_up_to(3)"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Consume"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "Each yield is assigned to value."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "Request next"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "for value in count_up_to(3):",
+            "syntax": "for asks the generator for one value at a time.",
+            "state": "Each yield is assigned to value.",
+            "returned": "The loop ends on exhaustion.",
+            "misunderstanding": "for manages next and StopIteration."
+          }
+        },
+        {
+          "description": "Display item",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "print(value)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Function inputs",
+              "lines": [
+                "yielded value"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Suspended generator",
+              "lines": [
+                "Print"
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Saved local state",
+              "lines": [
+                "value is 1, then 2, then 3."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Yielded value / resume",
+              "lines": [
+                "1, 2, 3"
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts generator with",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "pauses at yield and stores",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "continues from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(value)",
+            "syntax": "The loop runs once per yielded number.",
+            "state": "value is 1, then 2, then 3.",
+            "returned": "Prints three lines.",
+            "misunderstanding": "No complete result list is required."
+          }
+        }
+      ]
+    },
+    "question": "At which line does the generator pause, and where does it resume?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def one_value():\n    yield \"ready\"\ngenerator = one_value()\nprint(next(generator))",
+    "output": "ready",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"ready\"], 'Check the output values and order.'",
+    "prompt": "What does the first next() request receive?",
+    "options": [
+      "generator",
+      "ready",
+      "None"
+    ],
+    "correct": 1,
+    "feedback": [
+      "generator is the iterator object.",
+      "Correct. yield supplies ready.",
+      "yield provides a value to the consumer."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Generate even numbers from 2 through a supplied limit.",
+    "filename": "py-generators-yield.py",
+    "known": [
+      "A for loop consumes iterators.",
+      "yield produces one value.",
+      "Generator locals persist while suspended."
+    ],
+    "before": [
+      "Choose an initial value.",
+      "Yield before advancing.",
+      "Use a condition that includes the requested limit."
+    ],
+    "plan": [
+      "Define even_values(limit).",
+      "Start value at two.",
+      "Yield while value is within limit.",
+      "Increment by two after resumption."
+    ],
+    "starter": "def even_values(limit):\n    # TODO: initialize and yield values\n    pass\nfor number in even_values(8):\n    print(number)",
+    "solution": "def even_values(limit):\n    value = 2\n    while value <= limit:\n        yield value\n        value += 2\nfor number in even_values(8):\n    print(number)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"4\",\"6\",\"8\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"2\",\"4\",\"6\",\"8\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Producer",
+        "text": "Define a generator with a limit."
+      },
+      {
+        "title": "Yield",
+        "text": "Yield the current value inside the loop."
+      },
+      {
+        "title": "Resume",
+        "text": "Increment after yield."
+      },
+      {
+        "title": "Small example",
+        "code": "while value <= limit:\n    yield value\n    value += 2"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Consume even_values(8) with a for loop."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write doubled(values) to yield twice each input in order. Support one-pass iterables and empty inputs. Read exactly one source item per request.",
+    "filename": "independent-py-generators-yield.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "generator functions",
+      "yield",
+      "suspended state"
+    ],
+    "plan": [
+      "generator functions",
+      "yield",
+      "suspended state",
+      "lazy iteration"
+    ],
+    "starter": "def doubled(values):\n    # TODO: yield each transformed value\n    pass\nprint(list(doubled([2, 5, 8])))",
+    "solution": "def doubled(values):\n    for value in values:\n        yield value * 2\nprint(list(doubled([2, 5, 8])))",
+    "tests": "assert callable(globals().get('doubled')), 'Define doubled before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [-3, 0, 8]:\n        _seen.append(_item)\n        yield _item\n_stream = doubled(_feed())\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == -6 and len(_seen) == 1, 'Read only through the first requested match.'\nassert list(islice(_stream, 4)) == [0, 16], 'Preserve the remaining order.'\nassert next(doubled([]),'end') == 'end'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('doubled')), 'Define doubled before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [-3, 0, 8]:\n        _seen.append(_item)\n        yield _item\n_stream = doubled(_feed())\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == -6 and len(_seen) == 1, 'Read only through the first requested match.'\nassert list(islice(_stream, 4)) == [0, 16], 'Preserve the remaining order.'\nassert next(doubled([]),'end') == 'end'",
+        "meaning": "Write doubled(values) to yield twice each input in order. Support one-pass iterables and empty inputs. Read exactly one source item per request."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Input",
+        "text": "Accept any iterable."
+      },
+      {
+        "title": "Transform",
+        "text": "Yield value * 2 inside the loop."
+      },
+      {
+        "title": "Consume",
+        "text": "list requests every result."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "A source produces 6 and then 9. Pause after the first request. The caller has 12 and the source should still have 9 waiting."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Materialize the yielded results with list()."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Pause and resume",
+      "question": "Request two values separately. Which local variable survives between requests?",
+      "code": "def values():\n    number = 5\n    yield number\n    number += 1\n    yield number\ncursor = values()\nprint(next(cursor))\nprint(next(cursor))",
+      "output": "5\n6",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"5\",\"6\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "from itertools import islice\ndef count_up_to(limit):\n    number = 1\n    while number <= limit:\n        return number\n        number += 1\nprint(list(islice(count_up_to(3), 5)))",
+    "starter": "from itertools import islice\ndef count_up_to(limit):\n    number = 1\n    while number <= limit:\n        return number\n        number += 1\nprint(list(islice(count_up_to(3), 5)))",
+    "observedOutput": "The early return ends on the first pass instead of producing a sequence.",
+    "prompt": "Change the function into a generator that can resume for each number. Yield 1 through limit inclusive. The sample caps consumption at five items.",
+    "explanation": "return ends the function. yield emits one value and suspends so the loop can ask for another.",
+    "tests": "from itertools import islice\nassert list(islice(count_up_to(4),6)) == [1,2,3,4] and next(count_up_to(0),'end') == 'end'"
+  },
+  "reflection": "What happens to generator local state at yield and when the consumer resumes it?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A generator yields x and then executes x += 1. When does that addition happen?",
+    "options": [
+      "Before the first yielded value arrives",
+      "When the generator function is defined",
+      "When the caller resumes it"
+    ],
+    "correct": 2,
+    "explanation": "Execution pauses at yield. Resuming continues with the next statement and the same local variables."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Generators",
+      "url": "https://docs.python.org/3/tutorial/classes.html#generators"
+    },
+    {
+      "title": "Yield Expressions",
+      "url": "https://docs.python.org/3/reference/expressions.html#yield-expressions"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What happens to generator local state at yield and when the consumer resumes it?",
+    "reference": "Calling a generator function creates a generator object. Each next request runs until yield, returns that value and suspends local state. The next request resumes immediately after yield. A generator function yields one value and pauses until its consumer requests another.",
+    "transfer": {
+      "goal": "Write balances(changes) as a lazy running total starting from zero. Yield one updated total per change, reading only as requested. Empty input yields nothing.",
+      "tests": "assert callable(globals().get('balances')), 'Define balances before checking.'\nfrom itertools import islice\n_seen = []\ndef _feed():\n    for _item in [1, -3, 0, 5]:\n        _seen.append(_item)\n        yield _item\n_stream = balances(_feed())\nassert iter(_stream) is _stream and not _seen, 'Return an iterator without reading ahead.'\nassert next(_stream) == 1 and len(_seen) == 1, 'Read only through the first requested match.'\nassert list(islice(_stream, 5)) == [-2, -2, 3], 'Preserve the remaining order.'\nassert next(balances([]),'end') == 'end'"
+    }
+  }
+}

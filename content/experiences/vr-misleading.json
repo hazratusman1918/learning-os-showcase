@@ -1,0 +1,1118 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-misleading",
+  "simple": [
+    "Is B really much larger than A?",
+    "Groups A and B have 98 and 102 orders. Below is the flawed source, before the worked code repairs it."
+  ],
+  "why": "A chart can give a false impression without changing a single recorded value.",
+  "takeaway": "Compare the picture with the numbers.",
+  "objectives": [
+    "Redesign truncated bars with zero baseline while retaining the original numbers.",
+    "Recreate the full six-month time range rather than cherry-picking the final rise."
+  ],
+  "mentalModel": "The bottom labels name the groups; the vertical ruler counts orders but starts at 90. Visible lengths are therefore 8 and 12, even though the actual counts are 98 and 102.",
+  "vocabulary": [
+    [
+      "Baseline",
+      "The value from which a bar’s visible length is measured."
+    ],
+    [
+      "Absolute difference",
+      "Subtracting the values: 102−98=4 orders."
+    ],
+    [
+      "Relative difference",
+      "Difference compared with a stated reference: 4/98≈4.1%."
+    ],
+    [
+      "Denominator",
+      "The reference quantity in a ratio; here 98."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "An accurate label guarantees honest visual emphasis.",
+      "correction": "Truncated displayed lengths have ratio 1.5 while counts have ratio about 1.04."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A short time range can reverse a headline: compare the short and full series in the lab. A tall plot can make a rise look steeper without changing it. An average can hide variation, and color can imply groups the data do not contain. Repair one issue at a time, preserving the observations relevant to the question.",
+    "technical": "Audit question, denominator, range, grain, scale, aspect ratio, color and missing evidence before trusting a claim. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-misleading.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [98,102]\nfig, ax = plt.subplots()\nax.bar(['A','B'],data)\nax.set_ylim(0,120)\nax.set(xlabel='Group',ylabel='Orders',title='Redesigned comparison')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert ax.get_ylim()[0]==0\nassert [p.get_height() for p in ax.patches]==[98,102]",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [98,102] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [98,102]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.bar(['A','B'],data) — Map values to visible marks.",
+        "state": "Two bars represent the unchanged counts 98 and 102. Their meaning depends on the displayed baseline; the next line explicitly fixes the range.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      },
+      {
+        "title": "Make the baseline explicit",
+        "syntax": "ax.set_ylim(0,120) — Make the baseline explicit.",
+        "state": "Before: the bars exist. After: the visible vertical range is 0 to 120. Neither 98 nor 102 changes.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Group',ylabel='Orders',title='Redesigned comparison') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "An honest redesign changes the presentation, not the recorded count 102."
+      }
+    ],
+    "notice": [
+      "B looks 50% longer because 12/8=1.5. Its actual count is only about 4.1% larger because 102/98≈1.041. The zero-baseline repair below preserves the two counts.",
+      "A difference in counts does not explain its cause, or account for different exposure or group sizes. A fair chart can still support an incomplete claim.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Worked repair: same counts, zero baseline",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "Completed output of the worked code: A=98 and B=102 on a 0–120 scale. Compare with the flawed source below; only the axis range changes.",
+      "yDomain": [
+        0,
+        120
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Before calculating, how much larger does B look? Now read both numbers and compare that impression."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print((102-90)/(98-90))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "1.5",
+    "options": [
+      "Truncated displayed lengths have ratio 1.5 while counts have ratio about 1.04.",
+      "An accurate label guarantees honest visual emphasis."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Truncated displayed lengths have ratio 1.5 while counts have ratio about 1.04.",
+      "Revisit the state: Truncated displayed lengths have ratio 1.5 while counts have ratio about 1.04."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Redesign truncated bars with zero baseline while retaining the original numbers.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Redesign truncated bars with zero baseline while retaining the original numbers.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(0,120)\n    ax.set(xlabel='Group',ylabel='Orders',title='Redesigned comparison')\n    return ax",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.get_ylim()[0]==0\nassert [p.get_height() for p in ax.patches]==[98,102]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert ax.get_ylim()[0]==0",
+        "meaning": "Checks the promised observable behavior: ax.get_ylim()[0]==0"
+      },
+      {
+        "code": "assert [p.get_height() for p in ax.patches]==[98,102]",
+        "meaning": "Checks the promised observable behavior: [p.get_height() for p in ax.patches]==[98,102]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Predict one mark",
+        "text": "Compare lengths when the baseline is 90 versus 0. Which changes: the observations, the axis range, or both?"
+      },
+      {
+        "title": "Choose the mapping",
+        "text": "Keep both source values. Draw bars, explicitly set the lower y limit to zero, and label the count unit. Explain why bar length needs that reference."
+      },
+      {
+        "title": "Verify before styling",
+        "code": "Create fig, ax\nMap the original observations to marks\nLabel quantities and units\nCheck coordinates, counts and scale\nReturn ax"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Recreate the full six-month time range rather than cherry-picking the final rise.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Recreate the full six-month time range rather than cherry-picking the final rise.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,marker='o')\n    ax.set(xlabel='Month',ylabel='Orders',title='Full observed period')\n    return ax",
+    "tests": "ax=make_plot([30,20,15,18,21,24])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.lines[0].get_ydata())==6\nassert list(ax.lines[0].get_ydata())==[30,20,15,18,21,24]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.lines[0].get_ydata())==6",
+        "meaning": "Checks the promised observable behavior: len(ax.lines[0].get_ydata())==6"
+      },
+      {
+        "code": "assert list(ax.lines[0].get_ydata())==[30,20,15,18,21,24]",
+        "meaning": "Checks the promised observable behavior: list(ax.lines[0].get_ydata())==[30,20,15,18,21,24]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Recreate the full six-month time range rather than cherry-picking the final rise."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "In the worked code change only set_ylim(0,120) to set_ylim(90,110). Predict the visible lengths, Run, then restore zero. Explain which numbers stayed fixed and why the impression changed.",
+      "code": "import matplotlib.pyplot as plt\ndata = [98,102]\nfig, ax = plt.subplots()\nax.bar(['A','B'],data)\nax.set_ylim(0,120)\nax.set(xlabel='Group',ylabel='Orders',title='Redesigned comparison')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert ax.get_ylim()[0]==0\nassert [p.get_height() for p in ax.patches]==[98,102]"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(90,110)\n    ax.set(xlabel='Group',ylabel='Orders')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.bar(['A','B'],data)\n    ax.set_ylim(90,110)\n    ax.set(xlabel='Group',ylabel='Orders')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The restricted baseline visually amplifies a four-count difference.",
+    "explanation": "The restricted baseline visually amplifies a four-count difference.",
+    "tests": "ax=make_plot([98,102])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert ax.get_ylim()[0]==0\nassert [p.get_height() for p in ax.patches]==[98,102]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Numerically valid marks can mislead through scales, aspect ratio, aggregation, selection and omitted uncertainty.",
+    "Give a counterexample to: An accurate label guarantees honest visual emphasis.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Truncated displayed lengths have ratio 1.5 while counts have ratio about 1.04.",
+      "An accurate label guarantees honest visual emphasis."
+    ],
+    "correct": 0,
+    "explanation": "Truncated displayed lengths have ratio 1.5 while counts have ratio about 1.04."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Recreate the full six-month time range rather than cherry-picking the final rise.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.plot(range(len(data)),data,marker='o')\n    ax.set(xlabel='Month',ylabel='Orders',title='Full observed period')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Misleading visualizations",
+  "chartLab": {
+    "kind": "comparison",
+    "title": "Misleading vs redesigned",
+    "question": "Which claim would you infer from each representation, and what would you audit?",
+    "chart": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Truncated bars exaggerate difference",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "The values differ by 4; visible bar lengths are 8 and 12 (a 1.5× ratio) because the baseline starts at 90.",
+      "yDomain": [
+        90,
+        110
+      ]
+    },
+    "variants": [
+      {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Truncated bars exaggerate difference",
+        "xLabel": "Group",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Orders",
+            "points": [
+              {
+                "x": 0,
+                "y": 98,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 102,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "The values differ by 4; visible bar lengths are 8 and 12 (a 1.5× ratio) because the baseline starts at 90.",
+        "yDomain": [
+          90,
+          110
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Zero-baseline comparison",
+        "xLabel": "Group",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Orders",
+            "points": [
+              {
+                "x": 0,
+                "y": 98,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 102,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "The same 98 and 102 counts with zero baseline. Position labels preserve the small absolute difference.",
+        "yDomain": [
+          0,
+          120
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "line",
+        "title": "Cherry-picked rising segment",
+        "xLabel": "Month",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 3,
+                "y": 18
+              },
+              {
+                "x": 4,
+                "y": 21
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "Only months 3–5 are shown; earlier declines are omitted.",
+        "xTicks": [
+          3,
+          4,
+          5
+        ],
+        "yDomain": [
+          15,
+          25
+        ],
+        "yTicks": [
+          15,
+          20,
+          25
+        ]
+      },
+      {
+        "type": "data-chart",
+        "kind": "line",
+        "title": "Full observation period",
+        "xLabel": "Month",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 30
+              },
+              {
+                "x": 1,
+                "y": 20
+              },
+              {
+                "x": 2,
+                "y": 15
+              },
+              {
+                "x": 3,
+                "y": 18
+              },
+              {
+                "x": 4,
+                "y": 21
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "The full period changes the trend story; no values were altered.",
+        "xTicks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "yDomain": [
+          10,
+          35
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25,
+          30,
+          35
+        ]
+      }
+    ],
+    "defaults": {
+      "view": "0"
+    },
+    "controls": [
+      {
+        "key": "view",
+        "label": "Representation",
+        "options": [
+          {
+            "value": "0",
+            "label": "Truncated bars exaggerate difference"
+          },
+          {
+            "value": "1",
+            "label": "Zero-baseline comparison"
+          },
+          {
+            "value": "2",
+            "label": "Cherry-picked rising segment"
+          },
+          {
+            "value": "3",
+            "label": "Full observation period"
+          }
+        ]
+      }
+    ],
+    "guidance": "First compare the two bar views; then compare the short and full time ranges. Name what was hidden and whether the headline survives. More examples below let you inspect other ways a graph can mislead. A rising scatter pattern also does not establish cause: for example, traffic may affect both route choice and delivery time. Revisit the scatter lab to test how a single unusual point changes its summary.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "Choose a second view. Predict what will look different and identify the data values that must stay the same."
+  },
+  "track": "visual",
+  "extensions": [
+    {
+      "title": "Try: why does the same rise look steeper?",
+      "explanation": "Predict whether stretching the plotting area changes the amount of growth. Aspect ratio means the relationship between the picture’s width and height.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "line",
+        "title": "Same measurements, tall plotting area",
+        "xLabel": "Hour",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic teaching data",
+            "points": [
+              {
+                "x": 0,
+                "y": 12
+              },
+              {
+                "x": 1,
+                "y": 15
+              },
+              {
+                "x": 2,
+                "y": 14
+              },
+              {
+                "x": 3,
+                "y": 22
+              },
+              {
+                "x": 4,
+                "y": 18
+              },
+              {
+                "x": 5,
+                "y": 24
+              }
+            ]
+          }
+        ],
+        "caption": "The six hourly counts are unchanged. Read the numeric rise from 12 to 24, not the apparent angle.",
+        "xTicks": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "yDomain": [
+          0,
+          30
+        ],
+        "equalAspect": true
+      },
+      "optional": true,
+      "comparison": {
+        "explanation": "The shorter view uses the same axes and values. Compare 12→24 rather than the apparent line angle. Neither shape proves a faster growth rate.",
+        "visual": {
+          "type": "data-chart",
+          "kind": "line",
+          "title": "Same measurements, shorter plotting area",
+          "xLabel": "Hour",
+          "yLabel": "Orders",
+          "series": [
+            {
+              "name": "Synthetic teaching data",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 12
+                },
+                {
+                  "x": 1,
+                  "y": 15
+                },
+                {
+                  "x": 2,
+                  "y": 14
+                },
+                {
+                  "x": 3,
+                  "y": 22
+                },
+                {
+                  "x": 4,
+                  "y": 18
+                },
+                {
+                  "x": 5,
+                  "y": 24
+                }
+              ]
+            }
+          ],
+          "caption": "The six hourly counts are unchanged. Read the numeric rise from 12 to 24, not the apparent angle.",
+          "xTicks": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "yDomain": [
+            0,
+            30
+          ],
+          "equalAspect": false
+        }
+      }
+    },
+    {
+      "title": "Try: what can an average hide?",
+      "explanation": "Averages of the two route samples are close: 20.8 and 22 minutes. Would that justify saying the routes are equally consistent?",
+      "visual": {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Similar means hide different spreads",
+        "xLabel": "Route",
+        "yLabel": "Time (min)",
+        "series": [
+          {
+            "name": "Mean of five deliveries per route",
+            "points": [
+              {
+                "x": 0,
+                "y": 20.8,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 22,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "Same samples: A totals 104 minutes / 5 = 20.8; B totals 110 / 5 = 22. Bar height shows the mean, not the range. This view cannot show consistency.",
+        "yDomain": [
+          0,
+          40
+        ]
+      },
+      "optional": true,
+      "comparison": {
+        "explanation": "Restore the spread using exactly the same deliveries. A spans 10–35 minutes and B 18–28. Aggregation means combining observations into summaries; keep variation when the question needs it.",
+        "visual": {
+          "type": "data-chart",
+          "kind": "box",
+          "title": "Delivery variation by route",
+          "xLabel": "Route",
+          "yLabel": "Time (min)",
+          "series": [
+            {
+              "name": "Synthetic observations",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 19,
+                  "q1": 15,
+                  "q3": 25,
+                  "low": 10,
+                  "high": 35,
+                  "label": "A"
+                },
+                {
+                  "x": 1,
+                  "y": 21,
+                  "q1": 20,
+                  "q3": 23,
+                  "low": 18,
+                  "high": 28,
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "caption": "Boxes show the middle half of each five-value sample; center lines show medians 19 and 21. whis=(0,100) deliberately makes whiskers min/max, matching this diagram. Matplotlib’s default 1.5-IQR whiskers use a different rule."
+        }
+      }
+    },
+    {
+      "title": "Try: what is hidden when we remove the ranges?",
+      "explanation": "Which region looks better estimated? The dots alone do not answer. Predict what supplied margins will add to the picture.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "error",
+        "title": "Means alone look exact",
+        "xLabel": "Region",
+        "yLabel": "Estimated orders / hour",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 0,
+                "y": 20,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 23,
+                "label": "B"
+              }
+            ]
+          }
+        ],
+        "caption": "The supplied means are 20 and 23. Their stated margins have been hidden. These points alone do not show how uncertain either estimate is.",
+        "yDomain": [
+          15,
+          30
+        ],
+        "yTicks": [
+          15,
+          20,
+          25,
+          30
+        ]
+      },
+      "optional": true,
+      "comparison": {
+        "explanation": "Restore the illustrative ranges 16–24 and 18–28. They show the stated margins, not calculated 95% confidence or ranges of individual orders. Their overlap alone is not a test of equality.",
+        "visual": {
+          "type": "data-chart",
+          "kind": "error",
+          "title": "Mean demand with uncertainty",
+          "xLabel": "Region",
+          "yLabel": "Estimated orders / hour",
+          "series": [
+            {
+              "name": "Synthetic observations",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 20,
+                  "low": 16,
+                  "high": 24,
+                  "label": "A"
+                },
+                {
+                  "x": 1,
+                  "y": 23,
+                  "low": 18,
+                  "high": 28,
+                  "label": "B"
+                }
+              ]
+            }
+          ],
+          "caption": "Supplied illustrative margins: 20 ± 4 gives [16,24], and 23 ± 5 gives [18,28]. This example does not calculate a confidence interval from a sample. A real analysis must identify how its margins were obtained; overlap alone is not a significance test.",
+          "yDomain": [
+            15,
+            30
+          ],
+          "yTicks": [
+            15,
+            20,
+            25,
+            30
+          ]
+        }
+      }
+    },
+    {
+      "title": "Try: is color adding a meaning the data do not have?",
+      "explanation": "Different colors can suggest different groups or alert levels. These categories have only names and order counts; no safety or priority status was measured.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "Different colors can imply different groups",
+        "xLabel": "Category index",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "A",
+            "points": [
+              {
+                "x": 0,
+                "y": 12,
+                "label": "A"
+              }
+            ]
+          },
+          {
+            "name": "B",
+            "points": [
+              {
+                "x": 1,
+                "y": 15,
+                "label": "B"
+              }
+            ]
+          },
+          {
+            "name": "C",
+            "points": [
+              {
+                "x": 2,
+                "y": 24,
+                "label": "C"
+              }
+            ]
+          }
+        ],
+        "caption": "Same counts 12,15,24. Color identifies names here; it does not mean safe, dangerous, low or high.",
+        "xTicks": [
+          0,
+          1,
+          2
+        ],
+        "pointLabels": true,
+        "yDomain": [
+          10,
+          25
+        ],
+        "yTicks": [
+          10,
+          15,
+          20,
+          25
+        ]
+      },
+      "optional": true,
+      "comparison": {
+        "explanation": "One color removes an unsupported grouping cue. The names and heights still identify categories and amounts. For real groups, use a clear legend and redundant shapes or labels rather than color alone.",
+        "visual": {
+          "type": "data-chart",
+          "kind": "scatter",
+          "title": "One color, names preserved",
+          "xLabel": "Category index",
+          "yLabel": "Orders",
+          "series": [
+            {
+              "name": "Orders",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 12,
+                  "label": "A"
+                },
+                {
+                  "x": 1,
+                  "y": 15,
+                  "label": "B"
+                },
+                {
+                  "x": 2,
+                  "y": 24,
+                  "label": "C"
+                }
+              ]
+            }
+          ],
+          "caption": "Same counts 12,15,24. Color identifies names here; it does not mean safe, dangerous, low or high.",
+          "xTicks": [
+            0,
+            1,
+            2
+          ],
+          "pointLabels": true,
+          "yDomain": [
+            10,
+            25
+          ],
+          "yTicks": [
+            10,
+            15,
+            20,
+            25
+          ]
+        }
+      }
+    },
+    {
+      "title": "Try: can the reader find a category among many?",
+      "explanation": "Find the two largest counts before revealing the ordered version. Too many names or colors can overload attention even when the values are accurate.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "bar",
+        "title": "Which category has the most?",
+        "xLabel": "Category",
+        "yLabel": "Orders",
+        "series": [
+          {
+            "name": "Synthetic teaching data",
+            "points": [
+              {
+                "x": 0,
+                "y": 8,
+                "label": "A"
+              },
+              {
+                "x": 1,
+                "y": 3,
+                "label": "B"
+              },
+              {
+                "x": 2,
+                "y": 19,
+                "label": "C"
+              },
+              {
+                "x": 3,
+                "y": 5,
+                "label": "D"
+              },
+              {
+                "x": 4,
+                "y": 12,
+                "label": "E"
+              },
+              {
+                "x": 5,
+                "y": 2,
+                "label": "F"
+              },
+              {
+                "x": 6,
+                "y": 7,
+                "label": "G"
+              },
+              {
+                "x": 7,
+                "y": 4,
+                "label": "H"
+              },
+              {
+                "x": 8,
+                "y": 16,
+                "label": "I"
+              },
+              {
+                "x": 9,
+                "y": 6,
+                "label": "J"
+              },
+              {
+                "x": 10,
+                "y": 11,
+                "label": "K"
+              },
+              {
+                "x": 11,
+                "y": 9,
+                "label": "L"
+              }
+            ]
+          }
+        ],
+        "caption": "Twelve synthetic categories are shown in name order. Every bar has a zero baseline; finding the largest requires scanning across.",
+        "yDomain": [
+          0,
+          20
+        ]
+      },
+      "optional": true,
+      "comparison": {
+        "explanation": "Reordering preserves every category and count while making rank easier to see. Do not silently discard small categories. If combining them into Other, disclose the grouping and retain the full table.",
+        "visual": {
+          "type": "data-chart",
+          "kind": "bar",
+          "title": "Same categories, ordered by count",
+          "xLabel": "Category",
+          "yLabel": "Orders",
+          "series": [
+            {
+              "name": "Same twelve categories",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 19,
+                  "label": "C"
+                },
+                {
+                  "x": 1,
+                  "y": 16,
+                  "label": "I"
+                },
+                {
+                  "x": 2,
+                  "y": 12,
+                  "label": "E"
+                },
+                {
+                  "x": 3,
+                  "y": 11,
+                  "label": "K"
+                },
+                {
+                  "x": 4,
+                  "y": 9,
+                  "label": "L"
+                },
+                {
+                  "x": 5,
+                  "y": 8,
+                  "label": "A"
+                },
+                {
+                  "x": 6,
+                  "y": 7,
+                  "label": "G"
+                },
+                {
+                  "x": 7,
+                  "y": 6,
+                  "label": "J"
+                },
+                {
+                  "x": 8,
+                  "y": 5,
+                  "label": "D"
+                },
+                {
+                  "x": 9,
+                  "y": 4,
+                  "label": "H"
+                },
+                {
+                  "x": 10,
+                  "y": 3,
+                  "label": "B"
+                },
+                {
+                  "x": 11,
+                  "y": 2,
+                  "label": "F"
+                }
+              ]
+            }
+          ],
+          "caption": "All twelve counts are preserved and ordered largest first. C=19 and I=16 are easiest to find. This order helps ranking; name order could be better for looking up a known category.",
+          "yDomain": [
+            0,
+            20
+          ]
+        }
+      }
+    }
+  ],
+  "visualReading": {
+    "question": "Is B really much larger than A?",
+    "data": "Groups A and B have 98 and 102 orders. Below is the flawed source, before the worked code repairs it.",
+    "bridge": "A bar uses distance from its baseline to show amount. Read the baseline before comparing lengths.",
+    "meaning": "The bottom labels name the groups; the vertical ruler counts orders but starts at 90. Visible lengths are therefore 8 and 12, even though the actual counts are 98 and 102.",
+    "terminology": "An axis cut off above zero is truncated. Here it changes the apparent ratio of bar lengths. The scale is the rule connecting positions on the ruler to numbers.",
+    "observe": "B looks 50% longer because 12/8=1.5. Its actual count is only about 4.1% larger because 102/98≈1.041. The zero-baseline repair below preserves the two counts.",
+    "limit": "A difference in counts does not explain its cause, or account for different exposure or group sizes. A fair chart can still support an incomplete claim.",
+    "predict": "Before calculating, how much larger does B look? Now read both numbers and compare that impression.",
+    "visual": {
+      "type": "data-chart",
+      "kind": "bar",
+      "title": "Truncated bars exaggerate difference",
+      "xLabel": "Group",
+      "yLabel": "Orders",
+      "series": [
+        {
+          "name": "Orders",
+          "points": [
+            {
+              "x": 0,
+              "y": 98,
+              "label": "A"
+            },
+            {
+              "x": 1,
+              "y": 102,
+              "label": "B"
+            }
+          ]
+        }
+      ],
+      "caption": "Same observations A=98, B=102. Baseline 90 makes visible lengths 8 and 12: B looks 1.5 times as long. Actual count ratio is 102/98 ≈ 1.041.",
+      "yDomain": [
+        90,
+        110
+      ]
+    }
+  }
+}

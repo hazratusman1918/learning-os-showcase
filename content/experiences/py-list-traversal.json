@@ -1,0 +1,759 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-list-traversal",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A program can visit list items one at a time, display them, or build a second list.",
+      "explanation": [
+        "A program can visit list items one at a time, display them, or build a second list."
+      ],
+      "bridge": "A list stores ordered values. Review how a for loop visits each item and how append adds one item to the end of a list.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "for item in list",
+          "Visits each list value in order."
+        ],
+        [
+          "Loop body",
+          "Indented statements that run once for each item."
+        ],
+        [
+          "append(value)",
+          "Adds one value to the end of a list."
+        ],
+        [
+          "Accumulator list",
+          "A new list that is filled during a loop."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A for loop can visit each list item in order. You can update an item or use append() to build another list as the loop runs.",
+    "Predict the result, trace the collection values, and then run the example to compare your reasoning with Python."
+  ],
+  "why": "Loops make list processing scalable: the same action can be applied to every value without copying the code for each position.",
+  "takeaway": "A for loop can visit each list item in order. You can update an item or use append() to build another list as the loop runs.",
+  "objectives": [
+    "for loops over lists",
+    "list mutation",
+    "Predict and explain a changed case",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Each loop pass receives one item. The indented body handles that item; append() places a new result at the end of a collection.",
+  "vocabulary": [
+    [
+      "iteration",
+      "One pass through a loop body."
+    ],
+    [
+      "mutation",
+      "A change to an existing collection."
+    ],
+    [
+      "append(value)",
+      "Adds one value to the end of a list."
+    ],
+    [
+      "result list",
+      "A collection built from the source values."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A list index starts at 1.",
+      "correction": "Python sequence indexes start at 0. Use -1 when you need the last item."
+    },
+    {
+      "belief": "Assigning a list to another name makes a copy.",
+      "correction": "Assignment creates another reference to the same list. Use copy() for a separate shallow copy of the outer list."
+    },
+    {
+      "belief": "A set keeps items in a reliable display order.",
+      "correction": "Sets are for unique membership, not position. Do not depend on their display order."
+    }
+  ],
+  "depth": {
+    "detailed": "A for loop can visit each list item in order. You can update an item or use append() to build another list as the loop runs. Loops make list processing scalable: the same action can be applied to every value without copying the code for each position.",
+    "technical": "These examples use Python built-in collections and small data. A shallow list copy duplicates only the outer list; nested mutable values may still be shared. Large transformations, custom classes and reusable functions come in later units."
+  },
+  "worked": {
+    "filename": "py-list-traversal.py",
+    "code": "source = [2, 4, 6]\ndoubled = []\nfor number in source:\n    doubled.append(number * 2)\nprint(doubled)",
+    "output": "[4, 8, 12]",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[4, 8, 12]\"], 'Check each displayed line and its order.'",
+    "steps": [
+      {
+        "title": "Store the source values",
+        "syntax": "The list contains 2, 4 and 6 in that order.",
+        "state": "source refers to three integers.",
+        "returned": "No output yet.",
+        "misunderstanding": "The loop will visit each value from the source list."
+      },
+      {
+        "title": "Start an empty result",
+        "syntax": "The empty brackets create a new list.",
+        "state": "doubled contains no items yet.",
+        "returned": "No output yet.",
+        "misunderstanding": "A result list can grow as the loop visits source values."
+      },
+      {
+        "title": "Begin each pass",
+        "syntax": "The for statement assigns each source item to number in turn.",
+        "state": "number will be 2, then 4, then 6.",
+        "returned": "The loop header displays nothing.",
+        "misunderstanding": "The loop variable changes once per iteration."
+      },
+      {
+        "title": "Add a transformed value",
+        "syntax": "The body doubles number and appends the result.",
+        "state": "doubled grows to [4], then [4, 8], then [4, 8, 12].",
+        "returned": "append changes the list without printing.",
+        "misunderstanding": "The indentation makes this operation run for every source value."
+      },
+      {
+        "title": "Display the completed list",
+        "syntax": "The loop has finished all three passes.",
+        "state": "doubled contains [4, 8, 12].",
+        "returned": "print displays the result list.",
+        "misunderstanding": "The print statement is outside the loop, so it runs once."
+      }
+    ],
+    "notice": [
+      "Keep track of whether an operation creates a new collection or changes an existing one.",
+      "The examples use small collections so every value can be traced."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Each source item contributes to a new list",
+      "caption": "The loop transforms each number and append() stores each result.",
+      "frames": [
+        {
+          "description": "Store the source values",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "source",
+              "kind": "table",
+              "label": "Source list",
+              "lines": [
+                "[2, 4, 6]"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "state",
+              "label": "Loop transformation",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "result",
+              "kind": "state",
+              "label": "New result list",
+              "lines": [
+                "[]"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "source",
+              "to": "operation",
+              "label": "visited by",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "operation",
+              "to": "result",
+              "label": "appended to",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "source = [2, 4, 6]",
+            "syntax": "The list contains 2, 4 and 6 in that order.",
+            "state": "source refers to three integers.",
+            "returned": "No output yet.",
+            "misunderstanding": "The loop will visit each value from the source list."
+          }
+        },
+        {
+          "description": "Start an empty result",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "source",
+              "kind": "table",
+              "label": "Source list",
+              "lines": [
+                "[2, 4, 6]"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "state",
+              "label": "Loop transformation",
+              "lines": [
+                "not started"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "result",
+              "kind": "state",
+              "label": "New result list",
+              "lines": [
+                "empty list"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "source",
+              "to": "operation",
+              "label": "visited by",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "operation",
+              "to": "result",
+              "label": "appended to",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "doubled = []",
+            "syntax": "The empty brackets create a new list.",
+            "state": "doubled contains no items yet.",
+            "returned": "No output yet.",
+            "misunderstanding": "A result list can grow as the loop visits source values."
+          }
+        },
+        {
+          "description": "Begin each pass",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "source",
+              "kind": "table",
+              "label": "Source list",
+              "lines": [
+                "2 → 4 → 6"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "state",
+              "label": "Loop transformation",
+              "lines": [
+                "for number in source"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": true
+            },
+            {
+              "id": "result",
+              "kind": "state",
+              "label": "New result list",
+              "lines": [
+                "empty at start"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "source",
+              "to": "operation",
+              "label": "visited by",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "operation",
+              "to": "result",
+              "label": "appended to",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "for number in source:",
+            "syntax": "The for statement assigns each source item to number in turn.",
+            "state": "number will be 2, then 4, then 6.",
+            "returned": "The loop header displays nothing.",
+            "misunderstanding": "The loop variable changes once per iteration."
+          }
+        },
+        {
+          "description": "Add a transformed value",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "source",
+              "kind": "table",
+              "label": "Source list",
+              "lines": [
+                "2, 4, 6"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "state",
+              "label": "Loop transformation",
+              "lines": [
+                "append(number * 2)"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "result",
+              "kind": "state",
+              "label": "New result list",
+              "lines": [
+                "[4] → [4, 8] → [4, 8, 12]"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "source",
+              "to": "operation",
+              "label": "visited by",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "operation",
+              "to": "result",
+              "label": "appended to",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "    doubled.append(number * 2)",
+            "syntax": "The body doubles number and appends the result.",
+            "state": "doubled grows to [4], then [4, 8], then [4, 8, 12].",
+            "returned": "append changes the list without printing.",
+            "misunderstanding": "The indentation makes this operation run for every source value."
+          }
+        },
+        {
+          "description": "Display the completed list",
+          "height": 360,
+          "nodes": [
+            {
+              "id": "source",
+              "kind": "table",
+              "label": "Source list",
+              "lines": [
+                "unchanged"
+              ],
+              "x": 80,
+              "y": 20,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "state",
+              "label": "Loop transformation",
+              "lines": [
+                "loop complete"
+              ],
+              "x": 80,
+              "y": 140,
+              "w": 480,
+              "h": 80,
+              "active": false
+            },
+            {
+              "id": "result",
+              "kind": "state",
+              "label": "New result list",
+              "lines": [
+                "[4, 8, 12]"
+              ],
+              "x": 80,
+              "y": 260,
+              "w": 480,
+              "h": 80,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "source",
+              "to": "operation",
+              "label": "visited by",
+              "points": [
+                [
+                  320,
+                  100
+                ],
+                [
+                  320,
+                  140
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 125
+            },
+            {
+              "from": "operation",
+              "to": "result",
+              "label": "appended to",
+              "points": [
+                [
+                  320,
+                  220
+                ],
+                [
+                  320,
+                  260
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 245
+            }
+          ],
+          "insight": {
+            "code": "print(doubled)",
+            "syntax": "The loop has finished all three passes.",
+            "state": "doubled contains [4, 8, 12].",
+            "returned": "print displays the result list.",
+            "misunderstanding": "The print statement is outside the loop, so it runs once."
+          }
+        }
+      ]
+    },
+    "question": "When does doubled grow, and what happens to source?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "items = [3, 5]\nfor item in items:\n    print(item + 1)",
+    "output": "4\n6",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"4\",\"6\"], 'Check each displayed line and its order.'",
+    "prompt": "What two lines are displayed as the loop visits the list?",
+    "options": [
+      "4 then 6.",
+      "3 then 5.",
+      "4 only."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: each item is increased by one and printed.",
+      "The loop body prints item + 1, not item.",
+      "The loop runs once for each of the two list items."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Use a loop to build and print a new list containing each number in [1, 3, 5] increased by 2.",
+    "filename": "py-list-traversal.py",
+    "known": [
+      "Variables can refer to collection values.",
+      "for loops and if statements can process one item at a time.",
+      "print displays the final result."
+    ],
+    "before": [
+      "Identify the source collection and the result you need.",
+      "Trace one or two values through the operation.",
+      "Run to observe the result, then use Check to verify it."
+    ],
+    "plan": [
+      "Write the source collection first.",
+      "Choose an index, loop, lookup, membership check or transformation that fits the goal.",
+      "Display the result and explain whether the source changed."
+    ],
+    "starter": "source = [1, 3, 5]\nresult = []\n# Visit each value, then append its changed value",
+    "solution": "source = [1, 3, 5]\nresult = []\nfor number in source:\n    result.append(number + 2)\nprint(result)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"[3, 5, 7]\"], 'Check each displayed line and its order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"[3, 5, 7]\"], 'Check each displayed line and its order.'",
+        "meaning": "The output check verifies the requested collection result and its displayed form."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Say which values should be selected, changed, grouped or displayed."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose a collection operation that matches the task: position, key, membership or iteration."
+      },
+      {
+        "title": "Plan",
+        "text": "Keep the source and result clear; decide whether the operation should modify or create a collection."
+      },
+      {
+        "title": "Small example",
+        "code": "source = [1, 3, 5]\nresult = []\nfor number in source:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The full solution is guided practice. Return later and attempt the changed case without help for independent evidence."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Print the list of words longer than three letters in their original order. Begin with words = ['maple', 'oak', 'elm']. Give each its own line. Checks vary these starting values. Write the starting data as literals.",
+    "filename": "py-list-traversal-advanced.py",
+    "known": [
+      "Use the same collection idea with changed data."
+    ],
+    "before": [
+      "Read the changed values carefully.",
+      "Decide what the new collection should contain.",
+      "Predict the exact output before running."
+    ],
+    "plan": [
+      "Write the input collection and the condition or lookup.",
+      "Build or update the result.",
+      "Print it and check one boundary or repeated value."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "words = [\"maple\", \"oak\", \"elm\"]\nlong_words = []\nfor word in words:\n    if len(word) > 3:\n        long_words.append(word)\nprint(long_words)",
+    "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for words, in [(['maple', 'oak', 'elm'],), (['dog', 'tree', 'tree', ''],), ([],)]:\n        _patch=dict(zip(['words'],(words,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[[x for x in words if len(x)>3]])), 'Recheck the output after changing words.'\n        assert True, 'Check the resulting data for the changed case.'\n_replay()",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Print the list of words longer than three letters in their original order. Begin with words = ['maple', 'oak', 'elm']. Give each its own line. Checks vary these starting values."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Identify the output collection and how each value gets there."
+      },
+      {
+        "title": "Direction",
+        "text": "Check positions, keys and conditions against the actual values supplied."
+      },
+      {
+        "title": "Plan",
+        "text": "For a new list, make sure each source value is processed once."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Use a short word between two identical long words. Should both copies survive?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Use the solution only after a genuine attempt; later retrieval should be completed without it."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the transformation",
+      "question": "Add 3 instead of multiplying by 2. What result list is built?",
+      "code": "source = [2, 4]\nresult = []\nfor n in source:\n    result.append(n * 2)\nprint(result)",
+      "tests": "assert True"
+    },
+    {
+      "title": "Append one item",
+      "question": "Call append() once before the loop. How does the list change?",
+      "code": "result = []\nresult.append(\"start\")\nprint(result)",
+      "tests": "assert True"
+    },
+    {
+      "title": "Trace each pass",
+      "question": "Write down result after each loop iteration.",
+      "code": "source = [1, 3]\nresult = []\nfor n in source:\n    result.append(n + 1)",
+      "tests": "assert True"
+    }
+  ],
+  "debug": {
+    "code": "source = [2, 4, 6]\ndoubled = []\nfor number in source:\n    doubled.append(number + 2)\nprint(doubled)",
+    "starter": "source = [2, 4, 6]\ndoubled = []\nfor number in source:\n    doubled.append(number + 2)\nprint(doubled)",
+    "observedOutput": "[4, 6, 8]",
+    "prompt": "The task is to double each value, but the result only adds 2. Repair the transformation. Keep the initial assignment lines for source. Keep the original starting values.",
+    "explanation": "Multiplying each number by 2 produces [4, 8, 12]. Keep append() inside the loop so each transformed item is collected.",
+    "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for source, in [([2, 4, 6],), ([],), ([1, -3],)]:\n        _patch=dict(zip(['source'],(source,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[[x*2 for x in source]])), 'Recheck the output after changing source.'\n        assert True, 'Check the resulting data for the changed case.'\n_replay()"
+  },
+  "reflection": "Explain what happens during one loop pass. How does append() differ from print()?",
+  "reflectionChecks": [
+    "Did I identify what each collection contains and in what order?",
+    "Did I explain whether the code changed a collection or made a new one?",
+    "Did I check a boundary, duplicate or missing value?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "You append twice each source number to a new list. What happens if the source is empty?",
+    "correct": 0,
+    "options": [
+      "The new list stays empty",
+      "One zero appears"
+    ],
+    "explanation": "With no items the body never appends anything."
+  },
+  "connections": [
+    "Unit 03 builds on comparisons, decisions and loops from Units 01–02.",
+    "Functions and reusable collection processing come next in Unit 04."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "From memory, use a for loop to build a new list with each source value increased by one.",
+    "reference": "Each loop pass receives one item. The indented body handles that item; append() places a new result at the end of a collection. A for loop can visit each list item in order. You can update an item or use append() to build another list as the loop runs.",
+    "transfer": {
+      "goal": "Print the lengths of all nonempty words as a list. Begin with words = ['tea', '', 'a']. Give each its own line. Checks vary these starting values. Write the starting data as literals.",
+      "tests": "def _replay():\n    import ast, contextlib, io\n    _initial=True\n    for words, in [(['tea', '', 'a'],), ([],), (['ab', 'bc'],)]:\n        _patch=dict(zip(['words'],(words,)))\n        tree=ast.parse(__learning_source__)\n        for stmt in tree.body:\n            if isinstance(stmt,ast.Assign) and len(stmt.targets)==1 and isinstance(stmt.targets[0],ast.Name) and stmt.targets[0].id in _patch:\n                if _initial:\n                    try: given=ast.literal_eval(stmt.value)\n                    except (ValueError,TypeError):raise AssertionError('Use the stated literal starting values.')\n                    expected=_patch[stmt.targets[0].id]\n                    assert type(given) is type(expected) and given==expected, 'Start with the specified value for '+stmt.targets[0].id\n                stmt.value=ast.parse(repr(_patch.pop(stmt.targets[0].id)),mode='eval').body\n        assert not _patch, 'Keep each named starting assignment on a separate line.'\n        _initial=False\n        g={}\n        with contextlib.redirect_stdout(io.StringIO()) as buffer:\n            exec(compile(tree,'<changed example>','exec'),g)\n        assert buffer.getvalue().splitlines()==list(map(str,[[len(x) for x in words if x]])), 'Recheck the output after changing words.'\n        assert True, 'Check the resulting data for the changed case.'\n_replay()"
+    }
+  }
+}

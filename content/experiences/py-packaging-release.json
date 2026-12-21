@@ -1,0 +1,1884 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-packaging-release",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A package makes reusable code importable or installable with metadata and dependencies.",
+      "explanation": [
+        "A package makes reusable code importable or installable with metadata and dependencies."
+      ],
+      "bridge": "Distinguish source files, package metadata, a built distribution and the release artifact.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Package",
+          "Organized importable code distributed for reuse."
+        ],
+        [
+          "Distribution",
+          "Artifact prepared for installation."
+        ],
+        [
+          "Build backend",
+          "Tool that creates package distributions."
+        ],
+        [
+          "Release artifact",
+          "Versioned file or image shipped to users."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A Python package turns organized source code and project metadata into installable distribution artifacts.",
+    "Imports, dependencies and build instructions need to be discoverable beyond an author’s machine. Packaging metadata makes the project name, version and build process explicit for users and automation."
+  ],
+  "why": "Imports, dependencies and build instructions need to be discoverable beyond an author’s machine. Packaging metadata makes the project name, version and build process explicit for users and automation.",
+  "takeaway": "A Python package turns organized source code and project metadata into installable distribution artifacts.",
+  "objectives": [
+    "package layout",
+    "pyproject.toml",
+    "build backend",
+    "wheel",
+    "source distribution",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The project tree separates importable source from tests. pyproject.toml declares metadata and a build backend. The backend creates distributions such as a wheel and source archive; package managers install those artifacts into an environment.",
+  "vocabulary": [
+    [
+      "Package",
+      "Importable Python code organized for reuse."
+    ],
+    [
+      "Distribution",
+      "An artifact prepared for installation or publication."
+    ],
+    [
+      "pyproject.toml",
+      "Standard project configuration for metadata and tools."
+    ],
+    [
+      "Build backend",
+      "Tool that turns source and configuration into distributions."
+    ],
+    [
+      "Wheel",
+      "A built distribution format commonly used for installation."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A project directory and installable distribution are the same.",
+      "correction": "Project source is built into one or more distribution artifacts."
+    },
+    {
+      "belief": "pip is the build backend in every project.",
+      "correction": "pip installs packages; a configured backend builds distributions."
+    },
+    {
+      "belief": "Publishing proves the package is correct.",
+      "correction": "Build, install and test the artifact before publishing."
+    }
+  ],
+  "depth": {
+    "detailed": "A Python package turns organized source code and project metadata into installable distribution artifacts. Imports, dependencies and build instructions need to be discoverable beyond an author’s machine. Packaging metadata makes the project name, version and build process explicit for users and automation.",
+    "technical": "Examples use the bundled Python runtime and local values. The project tree separates importable source from tests. pyproject.toml declares metadata and a build backend. The backend creates distributions such as a wheel and source archive; package managers install those artifacts into an environment. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-packaging-release.py",
+    "code": "import tomllib\nproject_files = [\"pyproject.toml\", \"src/forecast_tools/__init__.py\", \"tests/test_summary.py\"]\nmetadata_text = \"\"\"[project]\nname = \"forecast-tools\"\nversion = \"0.1.0\"\n\"\"\"\nmetadata = tomllib.loads(metadata_text)\nproject = metadata[\"project\"]\nprint(project[\"name\"])\nprint(project[\"version\"])",
+    "output": "forecast-tools\n0.1.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"forecast-tools\",\"0.1.0\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Import TOML parser",
+        "syntax": "tomllib reads TOML into Python mappings.",
+        "state": "The parser is ready in Python 3.11+.",
+        "returned": "No files are built yet.",
+        "misunderstanding": "This example parses in-memory text."
+      },
+      {
+        "title": "Sketch project structure",
+        "syntax": "Paths show metadata, source package and tests.",
+        "state": "Application imports live under src.",
+        "returned": "The list is illustrative.",
+        "misunderstanding": "Tests are not normally installed as application code."
+      },
+      {
+        "title": "Start metadata",
+        "syntax": "The multiline string begins the project table.",
+        "state": "The project section is in the document.",
+        "returned": "More keys follow.",
+        "misunderstanding": "A real project stores this content in pyproject.toml."
+      },
+      {
+        "title": "Declare package name",
+        "syntax": "The distribution name is part of project metadata.",
+        "state": "forecast-tools is install-facing.",
+        "returned": "It can be read after parsing.",
+        "misunderstanding": "Distribution and import names can differ."
+      },
+      {
+        "title": "Declare version",
+        "syntax": "The version identifies this release state.",
+        "state": "0.1.0 is available.",
+        "returned": "Tools can inspect or compare it.",
+        "misunderstanding": "Use a deliberate version policy."
+      },
+      {
+        "title": "Close metadata text",
+        "syntax": "The TOML string ends after the version.",
+        "state": "A complete document is ready.",
+        "returned": "metadata_text stores it.",
+        "misunderstanding": "Build-system configuration is omitted here."
+      },
+      {
+        "title": "Parse TOML",
+        "syntax": "loads converts TOML text to nested mappings.",
+        "state": "The project table becomes a mapping.",
+        "returned": "The section can be selected.",
+        "misunderstanding": "A real build also uses backend configuration."
+      },
+      {
+        "title": "Select project table",
+        "syntax": "The key retrieves the metadata table.",
+        "state": "Name and version are available.",
+        "returned": "Both values can be reported.",
+        "misunderstanding": "Missing required fields should fail clearly."
+      },
+      {
+        "title": "Display name",
+        "syntax": "The distribution name is inspected.",
+        "state": "Value is forecast-tools.",
+        "returned": "The name is printed.",
+        "misunderstanding": "This is not an installation."
+      },
+      {
+        "title": "Display version",
+        "syntax": "The release version is inspected.",
+        "state": "Value is 0.1.0.",
+        "returned": "The version is printed.",
+        "misunderstanding": "Also build and test the artifact before release."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A Python package turns organized source code and project metadata into installable distribution artifacts.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Import TOML parser",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import tomllib"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 1"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "tomllib reads TOML into Python",
+                "mappings."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "The parser is ready in Python 3.11+."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "The parser is ready in Python 3.11+."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import tomllib",
+            "syntax": "tomllib reads TOML into Python mappings.",
+            "state": "The parser is ready in Python 3.11+.",
+            "returned": "No files are built yet.",
+            "misunderstanding": "This example parses in-memory text."
+          }
+        },
+        {
+          "description": "Sketch project structure",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "project_files = [\"pyproject.toml\",",
+                "\"src/forecast_tools/__init__.py\","
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 2"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "Paths show metadata, source package",
+                "and tests."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "Application imports live under src."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "Application imports live under src."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "project_files = [\"pyproject.toml\", \"src/forecast_tools/__init__.py\", \"tests/test_summary.py\"]",
+            "syntax": "Paths show metadata, source package and tests.",
+            "state": "Application imports live under src.",
+            "returned": "The list is illustrative.",
+            "misunderstanding": "Tests are not normally installed as application code."
+          }
+        },
+        {
+          "description": "Start metadata",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "metadata_text = \"\"\"[project]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 3"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The multiline string begins the",
+                "project table."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "The project section is in the",
+                "document."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "The project section is in the",
+                "document."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "metadata_text = \"\"\"[project]",
+            "syntax": "The multiline string begins the project table.",
+            "state": "The project section is in the document.",
+            "returned": "More keys follow.",
+            "misunderstanding": "A real project stores this content in pyproject.toml."
+          }
+        },
+        {
+          "description": "Declare package name",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "name = \"forecast-tools\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 4"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The distribution name is part of",
+                "project metadata."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "forecast-tools is install-facing."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "forecast-tools is install-facing."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "name = \"forecast-tools\"",
+            "syntax": "The distribution name is part of project metadata.",
+            "state": "forecast-tools is install-facing.",
+            "returned": "It can be read after parsing.",
+            "misunderstanding": "Distribution and import names can differ."
+          }
+        },
+        {
+          "description": "Declare version",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "version = \"0.1.0\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 5"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The version identifies this release",
+                "state."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "0.1.0 is available."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "0.1.0 is available."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "version = \"0.1.0\"",
+            "syntax": "The version identifies this release state.",
+            "state": "0.1.0 is available.",
+            "returned": "Tools can inspect or compare it.",
+            "misunderstanding": "Use a deliberate version policy."
+          }
+        },
+        {
+          "description": "Close metadata text",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "\"\"\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 6"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The TOML string ends after the",
+                "version."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "A complete document is ready."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "A complete document is ready."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "\"\"\"",
+            "syntax": "The TOML string ends after the version.",
+            "state": "A complete document is ready.",
+            "returned": "metadata_text stores it.",
+            "misunderstanding": "Build-system configuration is omitted here."
+          }
+        },
+        {
+          "description": "Parse TOML",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "metadata =",
+                "tomllib.loads(metadata_text)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 7"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "loads converts TOML text to nested",
+                "mappings."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "The project table becomes a mapping."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "The project table becomes a mapping."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "metadata = tomllib.loads(metadata_text)",
+            "syntax": "loads converts TOML text to nested mappings.",
+            "state": "The project table becomes a mapping.",
+            "returned": "The section can be selected.",
+            "misunderstanding": "A real build also uses backend configuration."
+          }
+        },
+        {
+          "description": "Select project table",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "project = metadata[\"project\"]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 8"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The key retrieves the metadata table."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "Name and version are available."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "Name and version are available."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "project = metadata[\"project\"]",
+            "syntax": "The key retrieves the metadata table.",
+            "state": "Name and version are available.",
+            "returned": "Both values can be reported.",
+            "misunderstanding": "Missing required fields should fail clearly."
+          }
+        },
+        {
+          "description": "Display name",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(project[\"name\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 9"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The distribution name is inspected."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "Value is forecast-tools."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "Value is forecast-tools."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(project[\"name\"])",
+            "syntax": "The distribution name is inspected.",
+            "state": "Value is forecast-tools.",
+            "returned": "The name is printed.",
+            "misunderstanding": "This is not an installation."
+          }
+        },
+        {
+          "description": "Display version",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(project[\"version\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Source project",
+              "lines": [
+                "source line 10"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Metadata / build config",
+              "lines": [
+                "The release version is inspected."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Built distribution",
+              "lines": [
+                "Value is 0.1.0."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Release artifact",
+              "lines": [
+                "Value is 0.1.0."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is described by",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "selects build behavior",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "packages importable files into",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(project[\"version\"])",
+            "syntax": "The release version is inspected.",
+            "state": "Value is 0.1.0.",
+            "returned": "The version is printed.",
+            "misunderstanding": "Also build and test the artifact before release."
+          }
+        }
+      ]
+    },
+    "question": "Where is the package version nested after parsing?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import tomllib\ninfo = tomllib.loads('[project]\\nname = \"weather-kit\"\\nversion = \"1.2.0\"')\nprint(info[\"project\"][\"version\"])",
+    "output": "1.2.0",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"1.2.0\"], 'Check the output values and order.'",
+    "prompt": "Which declared value identifies the release?",
+    "options": [
+      "1.2.0",
+      "weather-kit",
+      "[project]"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. The version field labels a release.",
+      "That is the project name.",
+      "That is a TOML table header."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Parse project metadata and display its package name and version.",
+    "filename": "py-packaging-release.py",
+    "known": [
+      "TOML uses named fields.",
+      "tomllib.loads returns nested mappings.",
+      "Mappings can be indexed by key."
+    ],
+    "before": [
+      "package layout",
+      "pyproject.toml",
+      "build backend"
+    ],
+    "plan": [
+      "State the input contract.",
+      "Apply the transformation in named steps.",
+      "Report an inspectable result."
+    ],
+    "starter": "import tomllib\ntext = \"\"\"[project]\nname = \"weather-kit\"\nversion = \"1.2.0\"\n\"\"\"\n# TODO: parse and print name and version",
+    "solution": "import tomllib\ntext = \"\"\"[project]\nname = \"weather-kit\"\nversion = \"1.2.0\"\n\"\"\"\nproject = tomllib.loads(text)[\"project\"]\nprint(project[\"name\"])\nprint(project[\"version\"])",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"weather-kit\",\"1.2.0\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"weather-kit\",\"1.2.0\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Parse",
+        "text": "Call tomllib.loads(text)."
+      },
+      {
+        "title": "Select",
+        "text": "Index the project table."
+      },
+      {
+        "title": "Inspect",
+        "text": "Read name and version separately."
+      },
+      {
+        "title": "Small example",
+        "code": "project = tomllib.loads(text)[\"project\"]"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Keep metadata explicit and inspectable."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define ready(steps) returning True only if build, install and test each appear exactly once in that order. Ignore other steps. Test refers to the installed artifact.",
+    "filename": "independent-py-packaging-release.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "Why test the installed wheel from outside the project directory?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def ready(steps):\n    required=[\"build\",\"install\",\"test\"]\n    return [s for s in steps if s in required]==required",
+    "tests": "assert ready(['inspect','build','install','docs','test']) is True and ready(['build','install','test']) is True\nassert all(ready(x) is False for x in [[],['test','install','build'],['build','test'],['build','install','test','build'],['install','build','test']])",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define ready(steps) returning True only if build, install and test each appear exactly once in that order. Ignore other steps. Test refers to the installed artifact."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Failure mode",
+        "text": "A duplicate build can change the artifact after it has been tested."
+      },
+      {
+        "title": "Test a small case",
+        "text": "Ignore unrelated steps while keeping every required step in its original order."
+      },
+      {
+        "title": "Plan",
+        "text": "Where is the package version nested after parsing? Contrast the worked example with your task."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Insert an unrelated inspection step between install and test. Should it matter?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "A source checkout import is not release verification."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare source and distribution names",
+      "question": "Why might a hyphenated distribution name use an underscored Python import?",
+      "code": "distribution_name = \"forecast-tools\"\nimport_name = \"forecast_tools\"\nprint(distribution_name)\nprint(import_name)",
+      "output": "forecast-tools\nforecast_tools",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"forecast-tools\",\"forecast_tools\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "metadata = {\"name\": \"forecast-tools\"}\nprint(metadata[\"version\"])",
+    "starter": "metadata = {\"name\": \"forecast-tools\"}\nprint(metadata[\"version\"])",
+    "observedOutput": "The metadata has no version key, so looking it up raises KeyError.",
+    "prompt": "Declare version 0.1.0 in metadata alongside the original package name. Print the version.",
+    "explanation": "A release needs explicit version metadata; build and installation checks should validate the actual configuration.",
+    "tests": "assert __learning_stdout__.splitlines()==['0.1.0'], 'Check the displayed lines and their order.'\nassert metadata[\"name\"]==\"forecast-tools\" and metadata[\"version\"]==\"0.1.0\""
+  },
+  "reflection": "What must happen between editing source code and declaring a package ready for release?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Why test the installed wheel from outside the project directory?",
+    "correct": 0,
+    "options": [
+      "To catch files missing from the artifact",
+      "To change the source version"
+    ],
+    "explanation": "Local imports can accidentally mask incomplete packaging."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Packaging User Guide: Packaging Python Projects",
+      "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    },
+    {
+      "title": "Python Packaging User Guide: pyproject.toml",
+      "url": "https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What must happen between editing source code and declaring a package ready for release?",
+    "reference": "The project tree separates importable source from tests. pyproject.toml declares metadata and a build backend. The backend creates distributions such as a wheel and source archive; package managers install those artifacts into an environment. A Python package turns organized source code and project metadata into installable distribution artifacts.",
+    "transfer": {
+      "goal": "Define missing(meta) returning a sorted list of absent or empty fields among name and version. Values are strings.",
+      "tests": "assert missing({})==['name','version'] and missing({'name':'pkg'})==['version'] and missing({'name':'','version':'1'})==['name'] and missing({'name':'x','version':'1'})==[]"
+    }
+  }
+}

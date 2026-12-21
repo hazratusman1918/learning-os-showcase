@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-relationships",
+  "simple": [
+    "Do longer deliveries tend to take more time?",
+    "Five deliveries pair distance with time: (1 km,12 min), (2,14), (3,19), (4,18), (5,24). Keep each pair together."
+  ],
+  "why": "One unusual delivery can change the overall impression. Look at individual pairs as well as the pattern.",
+  "takeaway": "A rising pattern alone does not explain its cause.",
+  "objectives": [
+    "Plot every paired distance/time observation as a scatter, preserving pairing.",
+    "Handle missing times explicitly by omitting incomplete pairs; retain valid observations and disclose omissions."
+  ],
+  "mentalModel": "Read distance across the bottom and minutes up the side. One dot represents one delivery. The dot at (3,19) is the delivery that traveled 3 km in 19 minutes.",
+  "vocabulary": [
+    [
+      "Paired observation",
+      "Two measurements from the same delivery."
+    ],
+    [
+      "Association",
+      "A pattern in how two quantities vary together."
+    ],
+    [
+      "Correlation r",
+      "A number from −1 to 1 describing the direction and strength of linear association; it is not defined if a variable has no variation."
+    ],
+    [
+      "Outlier",
+      "An observation far from the main pattern that deserves inspection, not automatic deletion."
+    ],
+    [
+      "Causation",
+      "A change in one thing producing a change in another, requiring evidence beyond a scatter plot."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A correlation coefficient proves distance causes delay.",
+      "correction": "Two complete pairs remain; missing is not zero."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A visually strong trend can be driven by one unusual point or a shared cause. Sorting x and y independently breaks pairing and can invent association.",
+    "technical": "Inspect paired points before summarizing with r. A causal claim needs a design or evidence beyond association. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-relationships.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [(1,12),(2,14),(3,19),(4,18),(5,24)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert list(ax.collections[0].get_offsets()[:,0])==[1,2,3,4,5]\nassert list(ax.collections[0].get_offsets()[:,1])==[12,14,19,18,24]",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting x and y separately can create pairs that were never observed, even if each list still contains the right numbers."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [(1,12),(2,14),(3,19),(4,18),(5,24)] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [(1,12),(2,14),(3,19),(4,18),(5,24)]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "Sorting x and y separately can create pairs that were never observed, even if each list still contains the right numbers."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting x and y separately can create pairs that were never observed, even if each list still contains the right numbers."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.scatter([r[0] for r in data],[r[1] for r in data]) — Map values to visible marks.",
+        "state": "The first list extracts x from each row; the second extracts y in that same row order. Five dots preserve five original distance/time pairs.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting x and y separately can create pairs that were never observed, even if each list still contains the right numbers."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "Sorting x and y separately can create pairs that were never observed, even if each list still contains the right numbers."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "Sorting x and y separately can create pairs that were never observed, even if each list still contains the right numbers."
+      }
+    ],
+    "notice": [
+      "Times generally rise with distance, but the 4 km delivery is one minute faster than the 3 km delivery. A tendency is not a rule that every pair must obey.",
+      "The picture alone cannot establish cause. Traffic or route conditions could also affect times; we have no controlled comparison here.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "scatter",
+      "title": "Delivery distance and time",
+      "xLabel": "Distance (km)",
+      "yLabel": "Delivery time (min)",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 1,
+              "y": 12
+            },
+            {
+              "x": 2,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 19
+            },
+            {
+              "x": 4,
+              "y": 18
+            },
+            {
+              "x": 5,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "Five synthetic deliveries. Position on two axes represents paired observations.",
+      "xTicks": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "yTicks": [
+        10,
+        15,
+        20,
+        25
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Will every dot be higher than the dot immediately to its left? Find a pair that might break that pattern."
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(len([(1,12),(2,None),(3,19)])-1)",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "2",
+    "options": [
+      "Two complete pairs remain; missing is not zero.",
+      "A correlation coefficient proves distance causes delay."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Two complete pairs remain; missing is not zero.",
+      "Revisit the state: Two complete pairs remain; missing is not zero."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Plot every paired distance/time observation as a scatter, preserving pairing.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Plot every paired distance/time observation as a scatter, preserving pairing.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.scatter([r[0] for r in data],[r[1] for r in data])\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')\n    return ax",
+    "tests": "ax=make_plot([(1,12),(2,14),(3,19),(4,18),(5,24)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_offsets()[:,0])==[1,2,3,4,5]\nassert list(ax.collections[0].get_offsets()[:,1])==[12,14,19,18,24]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_offsets()[:,0])==[1,2,3,4,5]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_offsets()[:,0])==[1,2,3,4,5]"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_offsets()[:,1])==[12,14,19,18,24]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_offsets()[:,1])==[12,14,19,18,24]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Predict one mark",
+        "text": "Locate (3,19) and (4,18). Which dot is farther right? Which is higher? What pairing would independent sorting invent?"
+      },
+      {
+        "title": "Choose the mapping",
+        "text": "Extract distance and time from the same sequence of rows. Pass both lists to scatter without separate sorting; label km and minutes."
+      },
+      {
+        "title": "Verify before styling",
+        "code": "Create fig, ax\nMap the original observations to marks\nLabel quantities and units\nCheck coordinates, counts and scale\nReturn ax"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Handle missing times explicitly by omitting incomplete pairs; retain valid observations and disclose omissions.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Handle missing times explicitly by omitting incomplete pairs; retain valid observations and disclose omissions.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    clean=[r for r in data if r[1] is not None]\n    ax.scatter([r[0] for r in clean],[r[1] for r in clean])\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Observed pairs; missing values omitted')\n    return ax",
+    "tests": "ax=make_plot([(1,12),(2,None),(3,19)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert len(ax.collections[0].get_offsets())==2\nassert list(ax.collections[0].get_offsets()[:,1])==[12,19]",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert len(ax.collections[0].get_offsets())==2",
+        "meaning": "Checks the promised observable behavior: len(ax.collections[0].get_offsets())==2"
+      },
+      {
+        "code": "assert list(ax.collections[0].get_offsets()[:,1])==[12,19]",
+        "meaning": "Checks the promised observable behavior: list(ax.collections[0].get_offsets()[:,1])==[12,19]"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Handle missing times explicitly by omitting incomplete pairs; retain valid observations and disclose omissions."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Change only the time for the 4 km delivery from 18 to 30. Predict which dot moves and in which direction; Run and explain why its distance must stay 4. The original Check expects the original observations.",
+      "code": "import matplotlib.pyplot as plt\ndata = [(1,12),(2,14),(3,19),(4,18),(5,24)]\nfig, ax = plt.subplots()\nax.scatter([r[0] for r in data],[r[1] for r in data])\nax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Delivery relationship')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert list(ax.collections[0].get_offsets()[:,0])==[1,2,3,4,5]\nassert list(ax.collections[0].get_offsets()[:,1])==[12,14,19,18,24]"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter(sorted(r[0] for r in data),sorted(r[1] for r in data))\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.scatter(sorted(r[0] for r in data),sorted(r[1] for r in data))\n    ax.set(xlabel='Distance',ylabel='Time')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. Sorting x and y independently breaks pairing and can invent association.",
+    "explanation": "Sorting x and y independently breaks pairing and can invent association.",
+    "tests": "ax=make_plot([(1,12),(2,14),(3,19),(4,18),(5,24)])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.collections[0].get_offsets()[:,0])==[1,2,3,4,5]\nassert list(ax.collections[0].get_offsets()[:,1])==[12,14,19,18,24]"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Correlation describes linear association; outliers, restricted ranges and groups can alter it.",
+    "Give a counterexample to: A correlation coefficient proves distance causes delay.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Two complete pairs remain; missing is not zero.",
+      "A correlation coefficient proves distance causes delay."
+    ],
+    "correct": 0,
+    "explanation": "Two complete pairs remain; missing is not zero."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Handle missing times explicitly by omitting incomplete pairs; retain valid observations and disclose omissions.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    clean=[r for r in data if r[1] is not None]\n    ax.scatter([r[0] for r in clean],[r[1] for r in clean])\n    ax.set(xlabel='Distance (km)',ylabel='Time (min)',title='Observed pairs; missing values omitted')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/axes_api.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "title": "Relationships & correlation laboratory",
+  "chartLab": {
+    "kind": "scatter",
+    "title": "Scatter & correlation laboratory",
+    "question": "Keep slope and sample size fixed. First change noise from 1 to 5; later reset noise and add the unusual point.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "scatter",
+      "title": "Delivery distance and time",
+      "xLabel": "Distance (km)",
+      "yLabel": "Delivery time (min)",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 1,
+              "y": 12
+            },
+            {
+              "x": 2,
+              "y": 14
+            },
+            {
+              "x": 3,
+              "y": 19
+            },
+            {
+              "x": 4,
+              "y": 18
+            },
+            {
+              "x": 5,
+              "y": 24
+            }
+          ]
+        }
+      ],
+      "caption": "Five synthetic deliveries. Position on two axes represents paired observations.",
+      "xDomain": [
+        -0.4,
+        10.4
+      ],
+      "xTicks": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10
+      ]
+    },
+    "defaults": {
+      "noise": "1",
+      "slope": "2",
+      "sample": "60",
+      "outlier": "no"
+    },
+    "controls": [
+      {
+        "key": "noise",
+        "label": "Noise",
+        "options": [
+          {
+            "value": "1",
+            "label": "1"
+          },
+          {
+            "value": "5",
+            "label": "5"
+          },
+          {
+            "value": "12",
+            "label": "12"
+          }
+        ]
+      },
+      {
+        "key": "slope",
+        "label": "Slope",
+        "options": [
+          {
+            "value": "2",
+            "label": "2"
+          },
+          {
+            "value": "0",
+            "label": "0"
+          },
+          {
+            "value": "-2",
+            "label": "-2"
+          }
+        ]
+      },
+      {
+        "key": "sample",
+        "label": "Sample size",
+        "options": [
+          {
+            "value": "60",
+            "label": "60"
+          },
+          {
+            "value": "20",
+            "label": "20"
+          },
+          {
+            "value": "200",
+            "label": "200"
+          }
+        ]
+      },
+      {
+        "key": "outlier",
+        "label": "Add extreme outlier",
+        "options": [
+          {
+            "value": "no",
+            "label": "no"
+          },
+          {
+            "value": "yes",
+            "label": "yes"
+          }
+        ]
+      }
+    ],
+    "guidance": "Noise here is the up-and-down displacement from the line. Slope is how much y rises for one step of x. An outlier is a point far from the main pattern. Compare the dot pattern and r before and after; r describes straight-line association, not cause. This lab uses signed mathematical values, not delivery minutes.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "Will the dots hug the rising line more or less closely? Predict what happens to the correlation summary and why."
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "Do longer deliveries tend to take more time?",
+    "data": "Five deliveries pair distance with time: (1 km,12 min), (2,14), (3,19), (4,18), (5,24). Keep each pair together.",
+    "bridge": "As in a Pandas row, distance and time describe the same observation. Sorting the two columns separately would break that relationship.",
+    "meaning": "Read distance across the bottom and minutes up the side. One dot represents one delivery. The dot at (3,19) is the delivery that traveled 3 km in 19 minutes.",
+    "terminology": "A picture of paired dots is a scatter plot. A tendency for dots to rise or fall together is a relationship. Correlation summarizes how closely they follow a straight rising or falling pattern.",
+    "observe": "Times generally rise with distance, but the 4 km delivery is one minute faster than the 3 km delivery. A tendency is not a rule that every pair must obey.",
+    "limit": "The picture alone cannot establish cause. Traffic or route conditions could also affect times; we have no controlled comparison here.",
+    "predict": "Will every dot be higher than the dot immediately to its left? Find a pair that might break that pattern."
+  }
+}

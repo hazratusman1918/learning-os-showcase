@@ -1,0 +1,2967 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-python-engineering-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A reliable project connects data contracts, tests, configuration, packaging and a reproducible run.",
+      "explanation": [
+        "A reliable project connects data contracts, tests, configuration, packaging and a reproducible run."
+      ],
+      "bridge": "Trace input validation, tested transformation, documented configuration and handoff evidence.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Integration",
+          "Components working together at their boundaries."
+        ],
+        [
+          "Reproducible run",
+          "Documented execution using declared inputs and dependencies."
+        ],
+        [
+          "Acceptance check",
+          "Criterion required before delivery."
+        ],
+        [
+          "Handoff",
+          "Information and artifacts another person needs to continue."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A reliable small data tool makes its inputs, validation, transformation and outputs easy to repeat and test.",
+    "AI/ML engineering combines everyday Python with dependable data handling. This capstone validates records, computes a deterministic summary, keeps behavior in functions and records run settings that explain the result."
+  ],
+  "why": "AI/ML engineering combines everyday Python with dependable data handling. This capstone validates records, computes a deterministic summary, keeps behavior in functions and records run settings that explain the result.",
+  "takeaway": "A reliable small data tool makes its inputs, validation, transformation and outputs easy to repeat and test.",
+  "objectives": [
+    "validated input",
+    "pure functions",
+    "reproducibility",
+    "summary pipeline",
+    "quality evidence",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The validator checks the record type before processing. summarize filters and aggregates accepted values. Metadata records source and settings, giving a reviewer context for the result.",
+  "vocabulary": [
+    [
+      "Pure function",
+      "A function whose result depends on inputs and has no hidden side effects."
+    ],
+    [
+      "Data contract",
+      "Rules input data must satisfy before processing."
+    ],
+    [
+      "Aggregation",
+      "Combine multiple values into a summary."
+    ],
+    [
+      "Run metadata",
+      "Settings and source context attached to an execution."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Skip invalid records silently.",
+      "correction": "State whether invalid input fails or is deliberately excluded."
+    },
+    {
+      "belief": "A result is reproducible because code ran once.",
+      "correction": "Record input identity, parameters and transformations to compare runs."
+    },
+    {
+      "belief": "Tests should duplicate every implementation line.",
+      "correction": "Test observable behavior and edge cases through the public contract."
+    }
+  ],
+  "depth": {
+    "detailed": "A reliable small data tool makes its inputs, validation, transformation and outputs easy to repeat and test. AI/ML engineering combines everyday Python with dependable data handling. This capstone validates records, computes a deterministic summary, keeps behavior in functions and records run settings that explain the result.",
+    "technical": "Examples use the bundled Python runtime and local values. The validator checks the record type before processing. summarize filters and aggregates accepted values. Metadata records source and settings, giving a reviewer context for the result. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-python-engineering-capstone.py",
+    "code": "def validate_readings(rows):\n    for row in rows:\n        if not isinstance(row, int) or isinstance(row, bool):\n            raise ValueError(\"readings must be integers\")\ndef summarize(rows, batch_size):\n    accepted = [value for value in rows if value >= 0]\n    selected = accepted[:batch_size]\n    total = sum(selected)\n    return {\"count\": len(selected), \"total\": total}\nreadings = [3, -1, 4, 2]\nvalidate_readings(readings)\nresult = summarize(readings, 3)\nmetadata = {\"source\": \"sensor-week-01\", \"batch_size\": 3}\nprint(result)\nprint(metadata)",
+    "output": "{'count': 3, 'total': 9}\n{'source': 'sensor-week-01', 'batch_size': 3}",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'count': 3, 'total': 9}\",\"{'source': 'sensor-week-01', 'batch_size': 3}\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define input contract",
+        "syntax": "validate_readings names the boundary check.",
+        "state": "It checks rows before transformation.",
+        "returned": "Valid input returns normally.",
+        "misunderstanding": "This example rejects bad types rather than silently dropping them."
+      },
+      {
+        "title": "Visit each row",
+        "syntax": "The loop checks one reading at a time.",
+        "state": "Every value is examined.",
+        "returned": "The loop advances through the iterable.",
+        "misunderstanding": "Validation first avoids partial summaries."
+      },
+      {
+        "title": "Check numeric policy",
+        "syntax": "The condition accepts integers and excludes bool.",
+        "state": "True and False are rejected.",
+        "returned": "Only supported values continue.",
+        "misunderstanding": "bool is a subclass of int."
+      },
+      {
+        "title": "Reject invalid row",
+        "syntax": "ValueError states the violated contract.",
+        "state": "The sample passes, so this branch is skipped.",
+        "returned": "Bad input stops clearly.",
+        "misunderstanding": "Explain the expected data type."
+      },
+      {
+        "title": "Define summary",
+        "syntax": "summarize accepts data and a limit.",
+        "state": "Its work is isolated from I/O.",
+        "returned": "It returns a mapping.",
+        "misunderstanding": "Separating configuration improves testability."
+      },
+      {
+        "title": "Filter negatives",
+        "syntax": "The rule intentionally excludes negative readings.",
+        "state": "Accepted values are 3, 4, 2.",
+        "returned": "The input stays unchanged.",
+        "misunderstanding": "Document exclusion policy."
+      },
+      {
+        "title": "Apply batch limit",
+        "syntax": "Slicing selects at most batch_size readings.",
+        "state": "Three values are selected.",
+        "returned": "A short input remains shorter.",
+        "misunderstanding": "Validate a real external limit first."
+      },
+      {
+        "title": "Aggregate selected data",
+        "syntax": "sum combines the selected values.",
+        "state": "The total is nine.",
+        "returned": "A summary number is ready.",
+        "misunderstanding": "Interpret total with its count and filter rule."
+      },
+      {
+        "title": "Return summary",
+        "syntax": "The mapping includes count and total.",
+        "state": "Count is three and total is nine.",
+        "returned": "The result is structured.",
+        "misunderstanding": "A stable schema helps tests and downstream use."
+      },
+      {
+        "title": "Declare source data",
+        "syntax": "The fixed sample has one negative reading.",
+        "state": "Values are ready for validation.",
+        "returned": "No transformation occurs yet.",
+        "misunderstanding": "Production should retain an input identifier."
+      },
+      {
+        "title": "Validate before work",
+        "syntax": "The validator checks every item.",
+        "state": "All four values meet the type contract.",
+        "returned": "Processing can continue.",
+        "misunderstanding": "Type validity and filtering policy differ."
+      },
+      {
+        "title": "Run summary",
+        "syntax": "The summary filters and limits the input.",
+        "state": "Three accepted values are selected.",
+        "returned": "result stores count and total.",
+        "misunderstanding": "Explicit settings make the run repeatable."
+      },
+      {
+        "title": "Record context",
+        "syntax": "Metadata identifies the source and batch size.",
+        "state": "A reviewer can relate result to settings.",
+        "returned": "No secret is recorded.",
+        "misunderstanding": "Also retain code and runtime versions for strong provenance."
+      },
+      {
+        "title": "Display result",
+        "syntax": "The summary mapping is shown.",
+        "state": "It reports three records totaling nine.",
+        "returned": "Print displays result.",
+        "misunderstanding": "Production may persist a structured artifact."
+      },
+      {
+        "title": "Display metadata",
+        "syntax": "The input label and setting accompany the result.",
+        "state": "Run context is visible.",
+        "returned": "Print displays metadata.",
+        "misunderstanding": "This is a starting point, not a complete audit trail."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A reliable small data tool makes its inputs, validation, transformation and outputs easy to repeat and test.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define input contract",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def validate_readings(rows):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 1"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "validate_readings names the boundary",
+                "check."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "It checks rows before transformation."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "It checks rows before transformation."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def validate_readings(rows):",
+            "syntax": "validate_readings names the boundary check.",
+            "state": "It checks rows before transformation.",
+            "returned": "Valid input returns normally.",
+            "misunderstanding": "This example rejects bad types rather than silently dropping them."
+          }
+        },
+        {
+          "description": "Visit each row",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "for row in rows:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 2"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The loop checks one reading at a time."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Every value is examined."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Every value is examined."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    for row in rows:",
+            "syntax": "The loop checks one reading at a time.",
+            "state": "Every value is examined.",
+            "returned": "The loop advances through the iterable.",
+            "misunderstanding": "Validation first avoids partial summaries."
+          }
+        },
+        {
+          "description": "Check numeric policy",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "if not isinstance(row, int) or",
+                "isinstance(row, bool):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 3"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The condition accepts integers and",
+                "excludes bool."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "True and False are rejected."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "True and False are rejected."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        if not isinstance(row, int) or isinstance(row, bool):",
+            "syntax": "The condition accepts integers and excludes bool.",
+            "state": "True and False are rejected.",
+            "returned": "Only supported values continue.",
+            "misunderstanding": "bool is a subclass of int."
+          }
+        },
+        {
+          "description": "Reject invalid row",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "raise ValueError(\"readings must be",
+                "integers\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 4"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "ValueError states the violated",
+                "contract."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "The sample passes, so this branch is",
+                "skipped."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "The sample passes, so this branch is",
+                "skipped."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "            raise ValueError(\"readings must be integers\")",
+            "syntax": "ValueError states the violated contract.",
+            "state": "The sample passes, so this branch is skipped.",
+            "returned": "Bad input stops clearly.",
+            "misunderstanding": "Explain the expected data type."
+          }
+        },
+        {
+          "description": "Define summary",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "def summarize(rows, batch_size):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 5"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "summarize accepts data and a limit."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Its work is isolated from I/O."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Its work is isolated from I/O."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def summarize(rows, batch_size):",
+            "syntax": "summarize accepts data and a limit.",
+            "state": "Its work is isolated from I/O.",
+            "returned": "It returns a mapping.",
+            "misunderstanding": "Separating configuration improves testability."
+          }
+        },
+        {
+          "description": "Filter negatives",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "accepted = [value for value in rows if",
+                "value >= 0]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 6"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The rule intentionally excludes",
+                "negative readings."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Accepted values are 3, 4, 2."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Accepted values are 3, 4, 2."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    accepted = [value for value in rows if value >= 0]",
+            "syntax": "The rule intentionally excludes negative readings.",
+            "state": "Accepted values are 3, 4, 2.",
+            "returned": "The input stays unchanged.",
+            "misunderstanding": "Document exclusion policy."
+          }
+        },
+        {
+          "description": "Apply batch limit",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "selected = accepted[:batch_size]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 7"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "Slicing selects at most batch_size",
+                "readings."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Three values are selected."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Three values are selected."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    selected = accepted[:batch_size]",
+            "syntax": "Slicing selects at most batch_size readings.",
+            "state": "Three values are selected.",
+            "returned": "A short input remains shorter.",
+            "misunderstanding": "Validate a real external limit first."
+          }
+        },
+        {
+          "description": "Aggregate selected data",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "total = sum(selected)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 8"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "sum combines the selected values."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "The total is nine."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "The total is nine."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    total = sum(selected)",
+            "syntax": "sum combines the selected values.",
+            "state": "The total is nine.",
+            "returned": "A summary number is ready.",
+            "misunderstanding": "Interpret total with its count and filter rule."
+          }
+        },
+        {
+          "description": "Return summary",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "return {\"count\": len(selected),",
+                "\"total\": total}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 9"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The mapping includes count and total."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Count is three and total is nine."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Count is three and total is nine."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return {\"count\": len(selected), \"total\": total}",
+            "syntax": "The mapping includes count and total.",
+            "state": "Count is three and total is nine.",
+            "returned": "The result is structured.",
+            "misunderstanding": "A stable schema helps tests and downstream use."
+          }
+        },
+        {
+          "description": "Declare source data",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "readings = [3, -1, 4, 2]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 10"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The fixed sample has one negative",
+                "reading."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Values are ready for validation."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Values are ready for validation."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "readings = [3, -1, 4, 2]",
+            "syntax": "The fixed sample has one negative reading.",
+            "state": "Values are ready for validation.",
+            "returned": "No transformation occurs yet.",
+            "misunderstanding": "Production should retain an input identifier."
+          }
+        },
+        {
+          "description": "Validate before work",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "validate_readings(readings)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 11"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The validator checks every item."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "All four values meet the type",
+                "contract."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "All four values meet the type",
+                "contract."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "validate_readings(readings)",
+            "syntax": "The validator checks every item.",
+            "state": "All four values meet the type contract.",
+            "returned": "Processing can continue.",
+            "misunderstanding": "Type validity and filtering policy differ."
+          }
+        },
+        {
+          "description": "Run summary",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "result = summarize(readings, 3)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 12"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The summary filters and limits the",
+                "input."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Three accepted values are selected."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Three accepted values are selected."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "result = summarize(readings, 3)",
+            "syntax": "The summary filters and limits the input.",
+            "state": "Three accepted values are selected.",
+            "returned": "result stores count and total.",
+            "misunderstanding": "Explicit settings make the run repeatable."
+          }
+        },
+        {
+          "description": "Record context",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "metadata = {\"source\":",
+                "\"sensor-week-01\", \"batch_size\": 3}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 13"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "Metadata identifies the source and",
+                "batch size."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "A reviewer can relate result to",
+                "settings."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "A reviewer can relate result to",
+                "settings."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "metadata = {\"source\": \"sensor-week-01\", \"batch_size\": 3}",
+            "syntax": "Metadata identifies the source and batch size.",
+            "state": "A reviewer can relate result to settings.",
+            "returned": "No secret is recorded.",
+            "misunderstanding": "Also retain code and runtime versions for strong provenance."
+          }
+        },
+        {
+          "description": "Display result",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "print(result)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 14"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The summary mapping is shown."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "It reports three records totaling",
+                "nine."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "It reports three records totaling",
+                "nine."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(result)",
+            "syntax": "The summary mapping is shown.",
+            "state": "It reports three records totaling nine.",
+            "returned": "Print displays result.",
+            "misunderstanding": "Production may persist a structured artifact."
+          }
+        },
+        {
+          "description": "Display metadata",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 15",
+              "lines": [
+                "print(metadata)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Configuration and data",
+              "lines": [
+                "source line 15"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Validated pipeline",
+              "lines": [
+                "The input label and setting accompany",
+                "the result."
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Tests and package",
+              "lines": [
+                "Run context is visible."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Reproducible handoff",
+              "lines": [
+                "Run context is visible."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "is checked and transformed by",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "provides evidence about",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "effect",
+              "to": "context",
+              "label": "documents how to repeat",
+              "points": [
+                [
+                  145,
+                  300
+                ],
+                [
+                  145,
+                  246
+                ]
+              ],
+              "labelX": 220,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line updates the workflow",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(metadata)",
+            "syntax": "The input label and setting accompany the result.",
+            "state": "Run context is visible.",
+            "returned": "Print displays metadata.",
+            "misunderstanding": "This is a starting point, not a complete audit trail."
+          }
+        }
+      ]
+    },
+    "question": "Which part of the result depends on batch size and which describes provenance?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def summarize(rows, limit):\n    accepted = [x for x in rows if x >= 0]\n    selected = accepted[:limit]\n    return {\"count\": len(selected), \"total\": sum(selected)}\nprint(summarize([5, -2, 1], 1))",
+    "output": "{'count': 1, 'total': 5}",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'count': 1, 'total': 5}\"], 'Check the output values and order.'",
+    "prompt": "Which values contribute after filtering and applying a limit of one?",
+    "options": [
+      "Only 5",
+      "5 and 1",
+      "Only 1"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. The negative value is filtered and the first accepted item fills the limit.",
+      "The limit keeps only one accepted value.",
+      "The first accepted value is five."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Practise summarize(rows, limit) with a list of already validated integers and a positive integer limit. Keep nonnegative readings in their original order, including zeros and duplicates. Take at most the first limit of those readings. Return a dictionary with exactly two integer fields, count and total. Both are zero when nothing qualifies. Leave rows unchanged. Printing is optional.",
+    "filename": "py-python-engineering-capstone.py",
+    "known": [
+      "The readings and limit have already been checked.",
+      "A function can return a dictionary.",
+      "The order of filtering and slicing matters."
+    ],
+    "before": [
+      "validated input",
+      "pure functions",
+      "reproducibility"
+    ],
+    "plan": [
+      "Decide which readings qualify.",
+      "Apply the limit to the qualifying readings.",
+      "Check the empty case and verify the original list is unchanged."
+    ],
+    "starter": "def summarize(rows, limit):\n    # TODO: keep nonnegative values within limit and return count + total\n    pass\nrows = [6, -3, 2]\nprint(summarize(rows, 2))",
+    "solution": "def summarize(rows, limit):\n    accepted = [value for value in rows if value >= 0]\n    selected = accepted[:limit]\n    return {\"count\": len(selected), \"total\": sum(selected)}\nrows = [6, -3, 2]\nprint(summarize(rows, 2))",
+    "tests": "def _check_capstone():\n    import builtins as b\n    fn = b.globals().get('summarize')\n    assert b.callable(fn), 'Define summarize(rows, limit) before checking.'\n    for rows, limit, expected in [\n        ([-4, 0, 5, 9], 2, (2, 5)),\n        ([], 3, (0, 0)),\n        ([-4, -2], 1, (0, 0)),\n        ([8, 2, 8], 7, (3, 18)),\n        ([9, 1, 7], 2, (2, 10)),\n        ([3, -1, 4], 2, (2, 7)),\n        ([0, 0], 1, (1, 0)),\n        ([6, -3, 2], 2, (2, 8)),\n        ([0, -8, 7, 7, 3], 3, (3, 14)),\n        ([1, -2, 3], 2, (2, 4)),\n        ([-5, 1, -2, 3], 2, (2, 4)),\n        ([-4, 0, 5, 9], 2, (2, 5))\n    ]:\n        before = [(b.type(x), x) for x in rows]\n        case = f'summarize({rows!r}, {limit!r})'\n        try:\n            result = fn(rows, limit)\n        except b.ValueError:\n            assert expected is None, f'{case} is valid. Check which inputs you reject.'\n        else:\n            assert expected is not None, f'{case} must raise ValueError. Review the input contract.'\n            assert b.isinstance(result, b.dict) and b.set(result) == {'count', 'total'}, f'{case} must return a dictionary with just count and total.'\n            assert b.type(result['count']) is b.int and b.type(result['total']) is b.int, f'{case} needs two integer fields.'\n            assert (result['count'], result['total']) == expected, f'{case} expected (count, total) = {expected}. Check order, zeros and when you apply the limit.'\n        assert [(b.type(x), x) for x in rows] == before, f'{case} changed the original readings.'\n\n_check_capstone()",
+    "checks": [
+      {
+        "code": "assert summarize([-4, 0, 5, 9], 2) == {'count': 2, 'total': 5}",
+        "meaning": "Filtering before limiting keeps zero and five. Further calls check exact integer fields, empty lists, duplicates, order and unchanged inputs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Filter",
+        "text": "Keep values that meet the nonnegative rule."
+      },
+      {
+        "title": "Limit",
+        "text": "Slice the accepted list."
+      },
+      {
+        "title": "Summary",
+        "text": "Return both count and total."
+      },
+      {
+        "title": "Small example",
+        "code": "selected = accepted[:limit]"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Make the output mapping stable and testable."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write validate(rows) for a list of readings. Accept an empty list and any signed integers, including zeros and duplicates. Raise ValueError for any Boolean or other non-integer anywhere in the list. Leave rows unchanged on success and failure. For valid data, return normally. The return value and printed output are ignored.",
+    "filename": "independent-py-python-engineering-capstone.py",
+    "known": [
+      "A Boolean can compare equal to an integer.",
+      "A validator can reject a whole batch by raising ValueError."
+    ],
+    "before": [
+      "validated input",
+      "pure functions",
+      "reproducibility"
+    ],
+    "plan": [
+      "Decide which values qualify as readings.",
+      "Consider a bad reading at the end of a batch.",
+      "Test a valid list again after a rejection."
+    ],
+    "starter": "def validate(rows):\n    # Check the entire batch without changing it.\n    pass",
+    "solution": "def validate(rows):\n    for value in rows:\n        if type(value) is not int:\n            raise ValueError('readings must be integers')",
+    "tests": "def _check_capstone():\n    import builtins as b\n    fn = b.globals().get('validate')\n    assert b.callable(fn), 'Define validate(rows) before checking.'\n    for rows, expected in [\n        ([-9, 0, 4, 4], True),\n        ([], True),\n        ([1, 2], True),\n        ([0], True),\n        ([9, -2], True),\n        ([True], None),\n        ([0, False], None),\n        ([1.0], None),\n        ([1, 1.5], None),\n        (['2', 3], None),\n        ([4, None], None),\n        ([7, False], None),\n        ([1, 2, '3'], None),\n        ([1, -1.5], None),\n        ([None], None),\n        ([9, True], None),\n        ([1, 2, 3, False], None),\n        ([0, ''], None),\n        ([1, 0.0], None),\n        ([2, 3, []], None),\n        ([7, {}], None),\n        ([3, (1+0j)], None),\n        ([-9, 0, 4, 4], True)\n    ]:\n        before = [(b.type(x), x) for x in rows]\n        case = f'validate({rows!r})'\n        try:\n            result = fn(rows)\n        except b.ValueError:\n            assert expected is None, f'{case} is valid. Check which inputs you reject.'\n        else:\n            assert expected is not None, f'{case} must raise ValueError. Check every reading, including Booleans.'\n        assert [(b.type(x), x) for x in rows] == before, f'{case} changed the original readings.'\n\n_check_capstone()",
+    "checks": [
+      {
+        "code": "validate([-9, 0, 4, 4])",
+        "meaning": "Valid signed readings may repeat. This call must finish normally."
+      },
+      {
+        "code": "try:\n    validate([7, False])\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError('A Boolean slipped through.')",
+        "meaning": "Even a late Boolean must cause ValueError. Other cases check different invalid types and unchanged inputs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Loop",
+        "text": "Check each reading."
+      },
+      {
+        "title": "Subtype detail",
+        "text": "bool is a subclass of int."
+      },
+      {
+        "title": "Reject",
+        "text": "Raise a clear ValueError for unsupported input."
+      },
+      {
+        "title": "Small example",
+        "code": "print(isinstance(True, int), type(True) is int)"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare how your validator handles a Boolean and the integer 1."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Probe the data contract",
+      "question": "Add True to the readings. Why does the validator reject it even though bool is a subclass of int?",
+      "code": "rows = [3, True, 4]\nvalid = all(isinstance(value, int) and not isinstance(value, bool) for value in rows)\nprint(valid)",
+      "output": "False",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def summarize(rows, limit):\n    selected = [value for value in rows if value >= 0][:limit]\n    return {\"count\": len(selected), \"total\": sum(selected)}\nprint(summarize([3, -1, 4], 2))",
+    "starter": "def summarize(rows, limit):\n    selected = [value for value in rows if value >= 0][:limit]\n    return {\"count\": len(selected), \"total\": sum(selected)}\nprint(summarize([3, -1, 4], 2))",
+    "observedOutput": "The sample looks correct. A Boolean can be counted as a reading, a string can cause TypeError, and a zero limit silently returns an empty summary.",
+    "prompt": "Repair summarize(rows, limit). Check the entire list of readings, even beyond the limit. Raise ValueError if any reading is a Boolean or other non-integer, or if limit is not a positive integer (Booleans excluded). Keep the first limit nonnegative readings in order, including zeros and duplicates. Return exactly the integer fields count and total in a dictionary, both zero if none qualify. Never change rows, even on failure. Printing is optional.",
+    "explanation": "The limit controls selection. It does not excuse an invalid reading later in the batch. Check the limit and every reading before selecting values.",
+    "tests": "def _check_capstone():\n    import builtins as b\n    fn = b.globals().get('summarize')\n    assert b.callable(fn), 'Define summarize(rows, limit) before checking.'\n    for rows, limit, expected in [\n        ([-4, 0, 5, 9], 2, (2, 5)),\n        ([], 3, (0, 0)),\n        ([-4, -2], 1, (0, 0)),\n        ([8, 2, 8], 7, (3, 18)),\n        ([9, 1, 7], 2, (2, 10)),\n        ([3, -1, 4], 2, (2, 7)),\n        ([0, 0], 1, (1, 0)),\n        ([6, -3, 2], 2, (2, 8)),\n        ([0, -8, 7, 7, 3], 3, (3, 14)),\n        ([1, -2, 3], 2, (2, 4)),\n        ([-5, 1, -2, 3], 2, (2, 4)),\n        ([True], 1, None),\n        ([0, False], 1, None),\n        ([1.0], 1, None),\n        ([1, 1.5], 1, None),\n        (['2', 3], 1, None),\n        ([4, None], 1, None),\n        ([7, False], 1, None),\n        ([1, 2, '3'], 1, None),\n        ([1, -1.5], 1, None),\n        ([None], 1, None),\n        ([9, True], 1, None),\n        ([1, 2, 3, False], 1, None),\n        ([0, ''], 1, None),\n        ([1, 0.0], 1, None),\n        ([2, 3, []], 1, None),\n        ([7, {}], 1, None),\n        ([3, (1+0j)], 1, None),\n        ([3], 0, None),\n        ([3], -1, None),\n        ([3], True, None),\n        ([3], False, None),\n        ([3], 1.0, None),\n        ([3], 1.5, None),\n        ([3], '2', None),\n        ([3], None, None),\n        ([3], [], None),\n        ([3], {}, None),\n        ([], 0, None),\n        ([-4, 0, 5, 9], 2, (2, 5))\n    ]:\n        before = [(b.type(x), x) for x in rows]\n        case = f'summarize({rows!r}, {limit!r})'\n        try:\n            result = fn(rows, limit)\n        except b.ValueError:\n            assert expected is None, f'{case} is valid. Check which inputs you reject.'\n        else:\n            assert expected is not None, f'{case} must raise ValueError. Check all readings and the positive integer limit.'\n            assert b.isinstance(result, b.dict) and b.set(result) == {'count', 'total'}, f'{case} must return a dictionary with just count and total.'\n            assert b.type(result['count']) is b.int and b.type(result['total']) is b.int, f'{case} needs two integer fields.'\n            assert (result['count'], result['total']) == expected, f'{case} expected (count, total) = {expected}. Check order, zeros and when you apply the limit.'\n        assert [(b.type(x), x) for x in rows] == before, f'{case} changed the original readings.'\n\n_check_capstone()"
+  },
+  "reflection": "Why can the last reading matter when the limit is one? Give your own example, name a limitation of the check and explain what you would record to repeat the run.",
+  "reflectionChecks": [
+    "Did I separate validity from selection?",
+    "Did I trace a changed batch and explain a limitation?",
+    "Could another engineer reproduce the result from my description?"
+  ],
+  "checkpoint": {
+    "prompt": "Under the repaired contract, what should summarize([7, False], 1) do?",
+    "options": [
+      "Return count 1 and total 7 because the first reading fills the limit.",
+      "Raise ValueError because the batch contains a Boolean.",
+      "Return count 2 and total 7 by including False as zero."
+    ],
+    "correct": 1,
+    "explanation": "The limit applies to the summary only. Every reading must pass validation before the batch can be used."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python exceptions and validation patterns",
+      "url": "https://docs.python.org/3/tutorial/errors.html"
+    },
+    {
+      "title": "Python Packaging User Guide: Packaging Python Projects",
+      "url": "https://packaging.python.org/en/latest/tutorials/packaging-projects/"
+    },
+    {
+      "title": "NumPy: The absolute basics for beginners",
+      "url": "https://numpy.org/doc/stable/user/absolute_beginners.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Which parts of this capstone make its result reproducible, testable and safe to hand to another engineer?",
+    "reference": "The validator checks the record type before processing. summarize filters and aggregates accepted values. Metadata records source and settings, giving a reviewer context for the result. A reliable small data tool makes its inputs, validation, transformation and outputs easy to repeat and test.",
+    "transfer": {
+      "goal": "Write count_at_least(rows, threshold) from memory. Given a list of signed integer readings, return an integer count of readings greater than or equal to the signed integer threshold. Count duplicates separately and allow negative thresholds. An empty list gives zero for a valid threshold. Raise ValueError for a Boolean or other non-integer anywhere in rows or as the threshold, even for an empty list. Never change rows, even on failure. Printing is optional.",
+      "tests": "def _check_capstone():\n    import builtins as b\n    fn = b.globals().get('count_at_least')\n    assert b.callable(fn), 'Define count_at_least(rows, threshold) before checking.'\n    for rows, threshold, expected in [\n        ([-4, -2, -2, 3], -2, 3),\n        ([], 0, 0),\n        ([0, 0, 5], 0, 3),\n        ([0, 0, 5], 5, 1),\n        ([0, 0, 5], 6, 0),\n        ([3, -9, 1, 8], 2, 2),\n        ([3, -9, 1, 8, 2], 2, 3),\n        ([-7], -8, 1),\n        ([], 4, 0),\n        ([True], 2, None),\n        ([0, False], 2, None),\n        ([1.0], 2, None),\n        ([1, 1.5], 2, None),\n        (['2', 3], 2, None),\n        ([4, None], 2, None),\n        ([7, False], 2, None),\n        ([1, 2, '3'], 2, None),\n        ([1, -1.5], 2, None),\n        ([None], 2, None),\n        ([9, True], 2, None),\n        ([1, 2, 3, False], 2, None),\n        ([0, ''], 2, None),\n        ([1, 0.0], 2, None),\n        ([2, 3, []], 2, None),\n        ([7, {}], 2, None),\n        ([3, (1+0j)], 2, None),\n        ([1], True, None),\n        ([1], False, None),\n        ([1], 1.0, None),\n        ([1], 1.5, None),\n        ([1], '2', None),\n        ([1], None, None),\n        ([1], [], None),\n        ([1], {}, None),\n        ([], 1.5, None),\n        ([-4, -2, -2, 3], -2, 3)\n    ]:\n        before = [(b.type(x), x) for x in rows]\n        case = f'count_at_least({rows!r}, {threshold!r})'\n        try:\n            result = fn(rows, threshold)\n        except b.ValueError:\n            assert expected is None, f'{case} is valid. Check which inputs you reject.'\n        else:\n            assert expected is not None, f'{case} must raise ValueError. Validate the threshold and every reading.'\n            assert b.type(result) is b.int, f'{case} must return an integer count.'\n            assert result == expected, f'{case} should count {expected}. Check the threshold and equality.'\n        assert [(b.type(x), x) for x in rows] == before, f'{case} changed the original readings.'\n\n_check_capstone()"
+    }
+  }
+}

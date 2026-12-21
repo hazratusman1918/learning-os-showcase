@@ -1,0 +1,5 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';import {createHash} from 'node:crypto';
+const root=new URL('../public/vendor/pyodide/',import.meta.url),manifest=new URL('../vendor-checksums.json',import.meta.url);
+async function files(dir,prefix=''){let result=[];for(const item of await readdir(dir,{withFileTypes:true})){const name=prefix+item.name;if(item.isDirectory())result.push(...await files(new URL(item.name+'/',dir),name+'/'));else result.push(name);}return result;}
+const hashes={};for(const name of await files(root))hashes[name]=createHash('sha256').update(await readFile(new URL(name,root))).digest('hex');
+if(process.argv.includes('--write')){await writeFile(manifest,JSON.stringify(hashes,null,2));console.log('Wrote vendor integrity manifest');}else{const expected=JSON.parse(await readFile(manifest,'utf8'));for(const [name,hash] of Object.entries(expected))if(hashes[name]!==hash)throw Error('Vendor integrity mismatch: '+name);console.log(`Verified ${Object.keys(expected).length} bundled runtime files.`);}

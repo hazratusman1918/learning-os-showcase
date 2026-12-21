@@ -1,0 +1,495 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "masks",
+  "simple": [
+    "A Boolean mask is an array of True and False values. It answers a yes/no question for each position.",
+    "a > 0 asks whether each value is positive. a[mask] keeps the values whose mask entries are True.",
+    "Combine conditions element by element with &. A finite number is neither infinity nor NaN, the marker often used for missing numeric data."
+  ],
+  "why": "Cleaning measurements means deciding which observations satisfy your rules. A visible mask helps you inspect that decision before discarding data.",
+  "takeaway": "Build the condition first, inspect it, then select the matching values.",
+  "objectives": [
+    "Explain boolean masks & selection using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "Creating the decisions is one step; using them to select [3, 5] is another. Selection keeps the original order.",
+  "vocabulary": [
+    [
+      "Boolean array",
+      "An array of True and False elements. It can describe several decisions at once rather than a single truth value."
+    ],
+    [
+      "Mask",
+      "A Boolean selection rule aligned with the data being selected. True means keep this position and False means leave it out."
+    ],
+    [
+      "Elementwise comparison",
+      "A comparison producing a decision for each element, such as a > 0. It does not sort the array or remove values by itself."
+    ],
+    [
+      "Strictly positive",
+      "Greater than zero. Zero is not strictly positive, so > and >= express different policies."
+    ],
+    [
+      "Finite",
+      "Neither positive/negative infinity nor NaN. Large finite values can still be finite; magnitude and finiteness are different properties."
+    ],
+    [
+      "NaN",
+      "Not-a-number, a special floating value used for invalid arithmetic or some missing values. NaN does not compare equal to itself."
+    ],
+    [
+      "Infinity",
+      "A floating value outside finite numeric bounds, written np.inf. Positive infinity satisfies > 0 but is not finite."
+    ],
+    [
+      "np.isfinite",
+      "A function returning one Boolean per input element to indicate finiteness. It tests representation, not whether the measurement is plausible."
+    ],
+    [
+      "& and |",
+      "Elementwise AND and OR for Boolean arrays. AND requires both conditions at a position; OR requires at least one."
+    ],
+    [
+      "~",
+      "Elementwise logical inversion for Boolean arrays: True becomes False and False becomes True. Do not assume this same meaning for arbitrary integer arrays."
+    ],
+    [
+      "all and any reduction",
+      "all requires every decision in the chosen group; any requires at least one. An axis argument says which decisions are grouped together."
+    ],
+    [
+      "Row mask",
+      "A one-dimensional Boolean array with one entry per row. Applied to a 2D array, it retains whole rows and their columns."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Boolean",
+      "A True or False value."
+    ],
+    [
+      "&",
+      "Elementwise AND for Boolean arrays."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Use and between array comparisons.",
+      "correction": "and asks for one truth value; multi-element NumPy arrays are ambiguous. Use & with parentheses."
+    },
+    {
+      "belief": "Positive means valid.",
+      "correction": "Positive infinity is greater than zero but is not finite. These are two separate conditions."
+    },
+    {
+      "belief": "Use a == np.nan to detect missing values.",
+      "correction": "NaN is not equal to itself. Use np.isnan or exclude non-finite values with np.isfinite."
+    }
+  ],
+  "depth": {
+    "detailed": "A full-shape Boolean mask selects elements in row-major order into a 1D result. A row mask for a matrix instead selects rows. This lesson’s main task accepts a 1D numeric array.",
+    "technical": "Boolean indexing is advanced indexing and returns a copy when read. Parentheses matter because bitwise operators and comparisons have different precedence. A full-array mask can change both the number of values and their dimensional arrangement."
+  },
+  "worked": {
+    "filename": "masks.py",
+    "code": "import numpy as np\na = np.array([-2, 0, 3, 5])\nmask = a > 0\nkept = a[mask]\nprint(mask.tolist())\nprint(kept.tolist())",
+    "output": "[False, False, True, True]\n[3, 5]",
+    "tests": "assert mask.tolist() == [False, False, True, True]\nassert kept.tolist() == [3, 5]",
+    "steps": [
+      {
+        "title": "Import NumPy",
+        "syntax": "The alias np gives access to array operations.",
+        "state": "np → array tools",
+        "returned": "Nothing is printed.",
+        "misunderstanding": "There is no array yet."
+      },
+      {
+        "title": "Store measurements",
+        "syntax": "Create four integers in a 1D array.",
+        "state": "a:     -2   0   3   5",
+        "returned": "np.array returns the array.",
+        "misunderstanding": "Zero is neither positive nor negative."
+      },
+      {
+        "title": "Ask one question per value",
+        "syntax": "> compares each element with zero.",
+        "state": "a:     -2   0   3   5\n> 0:    F   F   T   T",
+        "returned": "A Boolean array of shape (4,) is returned.",
+        "misunderstanding": "The comparison does not remove values."
+      },
+      {
+        "title": "Select the yes positions",
+        "syntax": "Brackets containing a Boolean array perform filtering.",
+        "state": "F F T T\n    ↓ ↓\n    3 5",
+        "returned": "kept has shape (2,).",
+        "misunderstanding": "Filtering creates a result; it does not shorten a."
+      },
+      {
+        "title": "Inspect the decisions",
+        "syntax": "tolist makes the mask easy to print.",
+        "state": "[False, False, True, True]",
+        "returned": "The printed values are Python Booleans.",
+        "misunderstanding": "True represents selection, not the original number."
+      },
+      {
+        "title": "Inspect the kept data",
+        "syntax": "Print the values chosen by the mask.",
+        "state": "kept: [3, 5]\na remains [-2, 0, 3, 5]",
+        "returned": "print returns None.",
+        "misunderstanding": "Order is preserved; filtering does not sort."
+      }
+    ],
+    "notice": [
+      "The mask has one decision per input value.",
+      "The filtered output may be shorter or empty.",
+      "Selection preserves the original order."
+    ],
+    "visual": {
+      "type": "boolean-mask",
+      "title": "Condition → mask → selection",
+      "data": {
+        "values": [
+          -2,
+          0,
+          3,
+          5
+        ],
+        "threshold": 0
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Create original values",
+          "phase": "create"
+        },
+        {
+          "label": "Compare every value with zero",
+          "phase": "compare"
+        },
+        {
+          "label": "Gather True positions",
+          "phase": "filter"
+        },
+        {
+          "label": "Print the mask",
+          "phase": "print-mask"
+        },
+        {
+          "label": "Print the filtered array",
+          "phase": "print-result"
+        }
+      ],
+      "caption": "Each decision sits beneath its original value. Only ✓ True values flow into the result."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\na = np.array([-1., 0., 2., np.nan, np.inf])\nmask = np.isfinite(a) & (a > 0)\nprint(a[mask].tolist())",
+    "output": "[2.0]",
+    "prompt": "Which values survive both conditions? Explain why infinity is removed.",
+    "options": [
+      "2 and infinity survive because both are positive.",
+      "Only 2 survives both finite and positive.",
+      "NaN passes because it is not negative."
+    ],
+    "correct": 1,
+    "feedback": [
+      "Infinity passes positivity but fails isfinite.",
+      "Correct: only 2 satisfies both conditions.",
+      "NaN is not finite and does not satisfy > 0."
+    ],
+    "tests": "assert a[mask].tolist() == [2.0]"
+  },
+  "implementation": {
+    "goal": "Implement valid_positive(a) for a 1D numeric array. Return only finite values strictly greater than zero, in their original order. Do not alter a.",
+    "known": [
+      "Comparisons produce masks.",
+      "np.isfinite produces another mask.",
+      "& combines two Boolean arrays."
+    ],
+    "before": [
+      "Input: a 1D numeric array that may contain NaN or infinity.",
+      "Output: selected finite positive values.",
+      "Preserve: input and relative order.",
+      "No matches and empty inputs must return empty arrays."
+    ],
+    "plan": [
+      "Compute the finite-value mask.",
+      "Compute the greater-than-zero mask.",
+      "Combine the masks with elementwise AND.",
+      "Use the combined mask to index a."
+    ],
+    "starter": "import numpy as np\ndef valid_positive(a):\n    # Return finite values strictly greater than zero.\n    pass",
+    "solution": "import numpy as np\ndef valid_positive(a):\n    return a[np.isfinite(a) & (a > 0)]",
+    "tests": "np.testing.assert_array_equal(valid_positive(np.array([-1., 0., 2., np.nan, np.inf])), [2.])\nassert valid_positive(np.array([-1.])).size == 0\nassert valid_positive(np.array([])).size == 0\na = np.array([3., 1., 2.])\nnp.testing.assert_array_equal(valid_positive(a), [3, 1, 2])\nnp.testing.assert_array_equal(a, [3, 1, 2])",
+    "checks": [
+      {
+        "code": "valid_positive(np.array([-1., 0., 2., np.nan, np.inf]))",
+        "meaning": "Only 2 should remain. This distinguishes positivity from finiteness."
+      },
+      {
+        "code": "assert valid_positive(np.array([-1.])).size == 0",
+        "meaning": "A valid filter may select nothing."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "A value must pass two independent checks."
+      },
+      {
+        "title": "Direction",
+        "text": "np.isfinite(a) and (a > 0) each return Boolean arrays."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Compute the finite-value mask.\nCompute the greater-than-zero mask.\nCombine the masks with elementwise AND.\nUse the combined mask to index a."
+      },
+      {
+        "title": "Partial code",
+        "code": "finite = np.isfinite(a)\npositive = a > 0\n# Select using their elementwise intersection."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "& intersects the two masks. Parenthesize the comparison when writing the combined expression in one line."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write filter_rows(x): keep rows of a nonempty-width 2D numeric array only if every value in the row is finite and positive.",
+    "before": [
+      "Input: a 2D numeric matrix with at least one column.",
+      "Output: whole rows, not flattened values.",
+      "Preserve the column count and row order.",
+      "An all-invalid matrix returns shape (0, columns)."
+    ],
+    "plan": [
+      "Form a per-element finite-and-positive mask.",
+      "Reduce each row to one decision with all(axis=1).",
+      "Select rows using those decisions."
+    ],
+    "starter": "import numpy as np\ndef filter_rows(x):\n    pass",
+    "solution": "import numpy as np\ndef filter_rows(x):\n    mask = (np.isfinite(x) & (x > 0)).all(axis=1)\n    return x[mask]",
+    "tests": "x = np.array([[1., 2.], [3., np.nan], [-1., 4.]])\nr = filter_rows(x)\nnp.testing.assert_array_equal(r, [[1, 2]])\nassert r.shape == (1, 2)\nassert filter_rows(np.zeros((2, 3))).shape == (0, 3)",
+    "checks": [
+      {
+        "code": "assert r.shape == (1, 2)",
+        "meaning": "A row mask preserves the table structure; a full element mask would flatten it."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "One decision per row is different from one per cell."
+      },
+      {
+        "title": "Direction",
+        "text": "all(axis=1) asks whether every cell in each row passed."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Form a per-element finite-and-positive mask.\nReduce each row to one decision with all(axis=1).\nSelect rows using those decisions."
+      },
+      {
+        "title": "Partial code",
+        "code": "valid_cells = np.isfinite(x) & (x > 0)\n# Reduce across columns before indexing."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The reduction creates a length-rows mask. Indexing x with it keeps complete rows."
+      }
+    ],
+    "known": [
+      "Comparisons produce masks.",
+      "np.isfinite produces another mask.",
+      "& combines two Boolean arrays."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Include zero?",
+      "question": "What changes if > becomes >=?",
+      "code": "import numpy as np\na = np.array([-1, 0, 2])\nprint(a[a >= 0].tolist())",
+      "tests": "assert a[a >= 0].tolist() == [0, 2]"
+    },
+    {
+      "title": "No matches",
+      "question": "What shape should an empty selection have?",
+      "code": "import numpy as np\na = np.array([-3, -1])\nprint(a[a > 0].shape)",
+      "tests": "assert a[a > 0].shape == (0,)"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef valid_positive(a):\n    return a[a > 0]\nprint(valid_positive(np.array([2., np.inf])).tolist())",
+    "starter": "import numpy as np\ndef valid_positive(a):\n    return a[a > 0]",
+    "observedOutput": "[2.0, inf]",
+    "prompt": "The function returns a non-finite value. Diagnose the missing condition and repair it.",
+    "explanation": "Infinity is positive. Add np.isfinite(a) and combine it with (a > 0) using &."
+  },
+  "reflection": "Explain the difference between creating a mask and using it. Show why checking positivity alone is insufficient.",
+  "reflectionChecks": [
+    "Did I align each condition with its input position?",
+    "Did I explain & rather than and?",
+    "Did I account for NaN, infinity and zero?"
+  ],
+  "connections": [
+    "Cleaning sensor data before estimating statistics.",
+    "Keeping complete observations when selecting a dataset."
+  ],
+  "checkpoint": {
+    "id": "masks-quiz",
+    "type": "single",
+    "prompt": "Which operator combines two elementwise Boolean masks?",
+    "options": [
+      "and",
+      "&",
+      "is"
+    ],
+    "correct": 1,
+    "explanation": "& combines masks element by element; parenthesize each comparison."
+  },
+  "sources": [
+    "https://numpy.org/doc/2.0/user/basics.indexing.html#boolean-array-indexing",
+    "https://numpy.org/doc/2.0/reference/generated/numpy.isfinite.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "prediction",
+    "prompt": "Without running code, filter [-1, 0, 2, NaN, infinity] for finite positive values. Explain each rejection.",
+    "reference": "Only 2 survives. -1 and 0 fail strict positivity; NaN and infinity fail finiteness. Use np.isfinite(a) & (a > 0)."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "A Boolean mask is a set of yes-or-no decisions aligned with data positions. Learn how comparisons create those decisions, how conditions combine and which axis is being selected before filtering any values.",
+    "prerequisites": [
+      "True and False are Boolean values. A condition represents a yes-or-no decision.",
+      "NumPy applies many operators element by element to an array. The result can itself be an array.",
+      "Indexing reads selected positions; changing a selected target is a separate operation."
+    ],
+    "sections": [
+      {
+        "title": "Build the question before applying the selection",
+        "paragraphs": [
+          "The worked a > 0 returns [False, False, True, True] for [-2, 0, 3, 5]. All four decisions remain present in mask. Only a[mask] performs the selection and returns [3, 5]. A Boolean array and the selected numeric values are different outputs.",
+          "Masks preserve the order of the chosen positions. They do not rank or sort matches. If nothing matches a 1D condition, selection yields an empty 1D array; that is a legitimate answer to a question that has no matching observations."
+        ]
+      },
+      {
+        "title": "Combine meaning, not just syntax",
+        "paragraphs": [
+          "The implementation wants finite and strictly positive values. Testing a > 0 alone would keep positive infinity. Testing finiteness alone would also keep finite zero and negative numbers. Combine both decisions with &: only a position satisfying both survives.",
+          "Use parentheses around comparisons when combining them, as in (a > 0) & np.isfinite(a). Operator precedence can otherwise group an expression differently from your intended meaning. Python and/or ask for scalar truth and are not substitutes for elementwise Boolean-array operations."
+        ]
+      },
+      {
+        "title": "Decide whether you are selecting elements or rows",
+        "paragraphs": [
+          "A same-shape 2D Boolean mask selects individual matched elements into a one-dimensional result. The advanced task instead requires complete rows only when every column passes. First construct per-cell decisions, then reduce with all(axis=1) to obtain one decision per row.",
+          "axis=1 groups across the column direction, so the result has shape (number_of_rows,). Selecting x with that row mask keeps all columns of surviving rows. Using any instead would keep a row with just one valid cell, a different contract. The nonempty-width precondition avoids treating an empty row’s all result as substantive evidence."
+        ]
+      },
+      {
+        "title": "Keep selection and cleaning policies separate",
+        "paragraphs": [
+          "The beginner function returns selected values without editing a. It removes unacceptable observations under its stated policy; it does not replace them, explain why they were missing or guarantee that every retained value is sensible in its real-world context.",
+          "Boolean advanced selection creates an independent gathered array of these numeric values. Direct assignment such as a[mask] = 0 would instead alter selected locations in a. State whether the goal is filtering or replacement before choosing the expression."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "mask = a > 0",
+        "Compute one greater-than-zero comparison per element and store those decisions."
+      ],
+      [
+        "kept = a[mask]",
+        "Gather values at True positions into the result, retaining their original order."
+      ],
+      [
+        "np.isfinite(a) & (a > 0)",
+        "Keep positions that meet both the finite-number and positivity tests."
+      ],
+      [
+        "(condition).all(axis=1)",
+        "Combine decisions across each row’s columns; produce one decision per row."
+      ],
+      [
+        "x[row_mask]",
+        "Select entire rows when row_mask is one-dimensional and matches axis 0."
+      ],
+      [
+        "a[a >= 0]",
+        "A different rule that includes zero. Check the policy before changing > to >=."
+      ],
+      [
+        "mask.tolist()",
+        "Convert the Boolean array to a Python list for readable display; this does not apply the mask."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why does checking a > 0 not guarantee finite values?",
+        "answer": "Positive infinity is greater than zero. A separate finiteness check is needed."
+      },
+      {
+        "question": "What distinguishes a cell mask from a row mask?",
+        "answer": "A cell mask has a decision per cell; a row mask has a decision per row. Reducing the cell decisions across columns can form a row mask."
+      },
+      {
+        "question": "Does creating mask change a?",
+        "answer": "No. It calculates decisions. Selection or assignment using those decisions is a later, separate step."
+      }
+    ],
+    "focus": {
+      "problem": "Your readings are [-2, 0, 3, 5]. You want only the positive ones. How can you decide what to keep without changing the original readings?",
+      "explanation": [
+        "Ask the same yes/no question at every position. The answers False, False, True, True form a Boolean mask.",
+        "Creating the decisions is one step; using them to select [3, 5] is another. Selection keeps the original order."
+      ],
+      "bridge": "Remember: > means strictly greater than, so zero does not satisfy > 0. An array comparison gives a decision for each element.",
+      "terms": [
+        [
+          "Boolean",
+          "A True or False value."
+        ],
+        [
+          "Mask",
+          "Decisions aligned with data positions."
+        ],
+        [
+          "Finite",
+          "Neither infinity nor not-a-number (NaN)."
+        ]
+      ],
+      "worked": "Calculate a > 0, then use a[mask] to gather the accepted values. tolist makes the decisions and the selected numbers easy to display separately.",
+      "practice": "The task also rejects infinity and NaN. np.isfinite checks that condition; & combines it with (a > 0) element by element. Keep parentheses around comparisons. The later row task uses all(axis=1) to require every column to pass."
+    }
+  }
+}

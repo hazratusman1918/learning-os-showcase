@@ -1,0 +1,1241 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-trees-traversal",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A tree connects one root to child nodes in a branching structure.",
+      "explanation": [
+        "A tree connects one root to child nodes in a branching structure."
+      ],
+      "bridge": "Follow the explicit stack order to perform preorder depth-first traversal.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Root",
+          "The starting node of a tree."
+        ],
+        [
+          "Child",
+          "A node reached from another node."
+        ],
+        [
+          "Leaf",
+          "A node with no children."
+        ],
+        [
+          "Depth first",
+          "Explore one branch before another."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A tree traversal visits nodes according to a chosen order while following child relationships.",
+    "Trees represent nested and hierarchical data. Traversal makes the order explicit and is used in file systems, syntax trees and search structures."
+  ],
+  "why": "Trees represent nested and hierarchical data. Traversal makes the order explicit and is used in file systems, syntax trees and search structures.",
+  "takeaway": "A tree traversal visits nodes according to a chosen order while following child relationships.",
+  "objectives": [
+    "root and children",
+    "tree representation",
+    "depth-first traversal",
+    "explicit stack",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The stack stores pending nodes. Pop visits the current node; pushing right before left makes left pop first, producing preorder depth-first order.",
+  "vocabulary": [
+    [
+      "Root",
+      "The entry node of a tree."
+    ],
+    [
+      "Child",
+      "A node connected below another node."
+    ],
+    [
+      "Leaf",
+      "A node with no children."
+    ],
+    [
+      "Depth-first",
+      "Explore one branch before returning to another."
+    ],
+    [
+      "Preorder",
+      "Visit a node before its children."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A tree is already in traversal order.",
+      "correction": "The traversal algorithm determines visit order."
+    },
+    {
+      "belief": "Push left then right to visit left first with a stack.",
+      "correction": "A stack is LIFO, so push right first if left should pop first."
+    },
+    {
+      "belief": "A tree must be binary.",
+      "correction": "Trees can have any number of children; this example uses child lists."
+    }
+  ],
+  "depth": {
+    "detailed": "A tree traversal visits nodes according to a chosen order while following child relationships. Trees represent nested and hierarchical data. Traversal makes the order explicit and is used in file systems, syntax trees and search structures.",
+    "technical": "Examples use the bundled Python runtime and local values. The stack stores pending nodes. Pop visits the current node; pushing right before left makes left pop first, producing preorder depth-first order. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-trees-traversal.py",
+    "code": "tree = {\"value\": \"A\", \"children\": [{\"value\": \"B\", \"children\": [{\"value\": \"D\", \"children\": []}]}, {\"value\": \"C\", \"children\": []}]}\nstack = [tree]\nwhile stack:\n    node = stack.pop()\n    print(node[\"value\"])\n    stack.extend(reversed(node[\"children\"]))",
+    "output": "A\nB\nD\nC",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"B\",\"D\",\"C\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Build hierarchy",
+        "syntax": "The nested dictionaries describe root A with branches B and C.",
+        "state": "B has child D; C is a leaf.",
+        "returned": "The relationships form a tree.",
+        "misunderstanding": "Nested shape is data; traversal order comes later."
+      },
+      {
+        "title": "Seed stack",
+        "syntax": "Traversal begins with the root pending.",
+        "state": "A is the next node to visit.",
+        "returned": "The stack stores not-yet-visited nodes.",
+        "misunderstanding": "Stack order is last-in, first-out."
+      },
+      {
+        "title": "Continue while pending",
+        "syntax": "The loop runs until every reachable node has been removed.",
+        "state": "Each iteration visits one node.",
+        "returned": "The stack may grow as children are discovered.",
+        "misunderstanding": "Empty stack means traversal is complete."
+      },
+      {
+        "title": "Pop next node",
+        "syntax": "The most recently pushed pending node becomes current.",
+        "state": "Current node is visited before its children.",
+        "returned": "Preorder begins.",
+        "misunderstanding": "Stack order affects traversal order."
+      },
+      {
+        "title": "Visit current",
+        "syntax": "The node value is displayed.",
+        "state": "A, B, D, C are visited.",
+        "returned": "One node is processed.",
+        "misunderstanding": "Printing is only one possible visitor action."
+      },
+      {
+        "title": "Push children",
+        "syntax": "Children are extended in reverse so leftmost is popped first.",
+        "state": "Pending stack preserves desired left-to-right preorder.",
+        "returned": "The next loop visits the left branch.",
+        "misunderstanding": "Reverse push order because the stack reverses retrieval order."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A tree traversal visits nodes according to a chosen order while following child relationships.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Build hierarchy",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "tree = {\"value\": \"A\", \"children\":",
+                "[{\"value\": \"B\", \"children\": [{\"value\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Root node",
+              "lines": [
+                "A→B,C; B→D"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Traversal stack",
+              "lines": [
+                "Create tree"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current node",
+              "lines": [
+                "B has child D; C is a leaf."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Children / visit order",
+              "lines": [
+                "Hierarchy"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts at",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "stores pending nodes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is visited before",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "tree = {\"value\": \"A\", \"children\": [{\"value\": \"B\", \"children\": [{\"value\": \"D\", \"children\": []}]}, {\"value\": \"C\", \"children\": []}]}",
+            "syntax": "The nested dictionaries describe root A with branches B and C.",
+            "state": "B has child D; C is a leaf.",
+            "returned": "The relationships form a tree.",
+            "misunderstanding": "Nested shape is data; traversal order comes later."
+          }
+        },
+        {
+          "description": "Seed stack",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "stack = [tree]"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Root node",
+              "lines": [
+                "root A"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Traversal stack",
+              "lines": [
+                "Push root"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current node",
+              "lines": [
+                "A is the next node to visit."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Children / visit order",
+              "lines": [
+                "[A]"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts at",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "stores pending nodes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is visited before",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "stack = [tree]",
+            "syntax": "Traversal begins with the root pending.",
+            "state": "A is the next node to visit.",
+            "returned": "The stack stores not-yet-visited nodes.",
+            "misunderstanding": "Stack order is last-in, first-out."
+          }
+        },
+        {
+          "description": "Continue while pending",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "while stack:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Root node",
+              "lines": [
+                "stack"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Traversal stack",
+              "lines": [
+                "Check pending"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current node",
+              "lines": [
+                "Each iteration visits one node."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Children / visit order",
+              "lines": [
+                "Continue or finish"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts at",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "stores pending nodes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is visited before",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "while stack:",
+            "syntax": "The loop runs until every reachable node has been removed.",
+            "state": "Each iteration visits one node.",
+            "returned": "The stack may grow as children are discovered.",
+            "misunderstanding": "Empty stack means traversal is complete."
+          }
+        },
+        {
+          "description": "Pop next node",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "node = stack.pop()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Root node",
+              "lines": [
+                "top of stack"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Traversal stack",
+              "lines": [
+                "Pop"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current node",
+              "lines": [
+                "Current node is visited before its",
+                "children."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Children / visit order",
+              "lines": [
+                "Current node"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts at",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "stores pending nodes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is visited before",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    node = stack.pop()",
+            "syntax": "The most recently pushed pending node becomes current.",
+            "state": "Current node is visited before its children.",
+            "returned": "Preorder begins.",
+            "misunderstanding": "Stack order affects traversal order."
+          }
+        },
+        {
+          "description": "Visit current",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(node[\"value\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Root node",
+              "lines": [
+                "node.value"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Traversal stack",
+              "lines": [
+                "Visit"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current node",
+              "lines": [
+                "A, B, D, C are visited."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Children / visit order",
+              "lines": [
+                "Value displayed"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts at",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "stores pending nodes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is visited before",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(node[\"value\"])",
+            "syntax": "The node value is displayed.",
+            "state": "A, B, D, C are visited.",
+            "returned": "One node is processed.",
+            "misunderstanding": "Printing is only one possible visitor action."
+          }
+        },
+        {
+          "description": "Push children",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "stack.extend(reversed(node[\"children\"]",
+                "))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Root node",
+              "lines": [
+                "node.children"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Traversal stack",
+              "lines": [
+                "Push reverse order"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Current node",
+              "lines": [
+                "Pending stack preserves desired",
+                "left-to-right preorder."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Children / visit order",
+              "lines": [
+                "Depth-first sequence"
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "starts at",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "stores pending nodes",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is visited before",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    stack.extend(reversed(node[\"children\"]))",
+            "syntax": "Children are extended in reverse so leftmost is popped first.",
+            "state": "Pending stack preserves desired left-to-right preorder.",
+            "returned": "The next loop visits the left branch.",
+            "misunderstanding": "Reverse push order because the stack reverses retrieval order."
+          }
+        }
+      ]
+    },
+    "question": "Why does reversing the children change the order of visits?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "tree = {\"value\": \"R\", \"children\": [{\"value\": \"L\", \"children\": []}, {\"value\": \"Q\", \"children\": []}]}\nstack = [tree]\nwhile stack:\n    node = stack.pop()\n    print(node[\"value\"])\n    stack.extend(reversed(node[\"children\"]))",
+    "output": "R\nL\nQ",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"R\",\"L\",\"Q\"], 'Check the output values and order.'",
+    "prompt": "Which order is printed when children are pushed in reverse before popping from a stack?",
+    "options": [
+      "R, Q, L",
+      "R, L, Q",
+      "L, Q, R"
+    ],
+    "correct": 1,
+    "feedback": [
+      "The stack reverses push order, so reverse the children first.",
+      "Correct. Root prints first, then left child, then right.",
+      "The root is popped before its children."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Perform preorder traversal on a small tree using an explicit stack.",
+    "filename": "py-trees-traversal.py",
+    "known": [
+      "A stack is LIFO.",
+      "A node can contain a list of child nodes.",
+      "Preorder visits parent before children."
+    ],
+    "before": [
+      "Seed pending work with the root.",
+      "Visit a node when popped.",
+      "Push children in reverse if left-to-right order is wanted."
+    ],
+    "plan": [
+      "Create a small nested tree.",
+      "Initialize stack with root.",
+      "Pop and print a node.",
+      "Push its children in reverse order."
+    ],
+    "starter": "root = {\"value\": \"A\", \"children\": [{\"value\": \"B\", \"children\": []}, {\"value\": \"C\", \"children\": []}]}\nstack = [root]\n# TODO: visit nodes until stack is empty\n# TODO: push children in reverse order",
+    "solution": "root = {\"value\": \"A\", \"children\": [{\"value\": \"B\", \"children\": []}, {\"value\": \"C\", \"children\": []}]}\nstack = [root]\nwhile stack:\n    node = stack.pop()\n    print(node[\"value\"])\n    stack.extend(reversed(node[\"children\"]))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"B\",\"C\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"B\",\"C\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Pending nodes",
+        "text": "Keep them in a list used as a stack."
+      },
+      {
+        "title": "Visit",
+        "text": "Pop one node and display its value."
+      },
+      {
+        "title": "Order",
+        "text": "Extend with reversed children."
+      },
+      {
+        "title": "Small example",
+        "code": "stack.extend(reversed(node[\"children\"]))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Repeat until stack is empty."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write count_leaves(root) for a tree of dictionaries with \"value\" and \"children\" fields. Count nodes with an empty children list. A lone root counts as one. Preserve the tree.",
+    "filename": "independent-py-trees-traversal.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "root and children",
+      "tree representation",
+      "depth-first traversal"
+    ],
+    "plan": [
+      "root and children",
+      "tree representation",
+      "depth-first traversal",
+      "explicit stack"
+    ],
+    "starter": "def count_leaves(root):\n    # TODO\n    pass\nprint(count_leaves({'value':1, 'children':[]}))",
+    "solution": "def count_leaves(root):\n    stack = [root]\n    leaves = 0\n    while stack:\n        node = stack.pop()\n        if not node['children']:\n            leaves += 1\n        stack.extend(node['children'])\n    return leaves\nprint(count_leaves({'value':1, 'children':[]}))",
+    "tests": "assert callable(globals().get('count_leaves')), 'Define count_leaves before checking.'\ndef _node(value,*children):\n    return {'value':value, 'children':list(children)}\n_root=_node('A',_node('B',_node('D'),_node('E')),_node('C'))\nfrom copy import deepcopy\n_before=deepcopy(_root)\nassert count_leaves(_root)==3 and _root==_before, 'Count all branches without editing the tree.'\nassert count_leaves(_node(5))==1 and count_leaves(_node(1,_node(1)))==1",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('count_leaves')), 'Define count_leaves before checking.'\ndef _node(value,*children):\n    return {'value':value, 'children':list(children)}\n_root=_node('A',_node('B',_node('D'),_node('E')),_node('C'))\nfrom copy import deepcopy\n_before=deepcopy(_root)\nassert count_leaves(_root)==3 and _root==_before, 'Count all branches without editing the tree.'\nassert count_leaves(_node(5))==1 and count_leaves(_node(1,_node(1)))==1",
+        "meaning": "Write count_leaves(root) for a tree of dictionaries with \"value\" and \"children\" fields. Count nodes with an empty children list. A lone root counts as one. Preserve the tree."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Leaf rule",
+        "text": "A node is a leaf when its children list is empty."
+      },
+      {
+        "title": "Count",
+        "text": "Increment a counter for each leaf."
+      },
+      {
+        "title": "Traversal",
+        "text": "Keep the stack process unchanged."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "Draw a root with one child and two grandchildren under that child. Circle nodes with no children. Does the intermediate node qualify?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Check each popped node before pushing children."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Reverse the child insertion order",
+      "question": "Push children left-to-right instead. Which branch is visited first and why?",
+      "code": "root = {\"value\": \"A\", \"children\": [{\"value\": \"B\", \"children\": []}, {\"value\": \"C\", \"children\": []}]}\nstack = [root]\nwhile stack:\n    node = stack.pop()\n    print(node[\"value\"])\n    stack.extend(node[\"children\"])",
+      "output": "A\nC\nB",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"A\",\"C\",\"B\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "tree = {'value':'A', 'children':[{'value':'B','children':[]}, {'value':'C','children':[]}]}\nstack = [tree]\nwhile stack:\n    node = stack.pop()\n    print(node[\"value\"])\n    stack.extend(node[\"children\"])",
+    "starter": "tree = {'value':'A', 'children':[{'value':'B','children':[]}, {'value':'C','children':[]}]}\nstack = [tree]\nwhile stack:\n    node = stack.pop()\n    print(node[\"value\"])\n    stack.extend(node[\"children\"])",
+    "observedOutput": "The traversal visits right-side children before left because a stack pops the most recently added child.",
+    "prompt": "Preserve left-to-right traversal while using a LIFO stack. Print A, B and C on separate lines and preserve the tree. The check also tries a deeper tree.",
+    "explanation": "Push children in reverse order so the leftmost child is popped first.",
+    "tests": "assert __learning_stdout__.strip().splitlines()==['A','B','C'] and stack==[] and len(tree['children'])==2\ndef _variant():\n    import ast,contextlib,io,types\n    tree=ast.parse(__learning_source__)\n    stmt=next(n for n in tree.body if isinstance(n,ast.Assign) and getattr(n.targets[0],'id',None)=='tree')\n    stmt.value=ast.parse(\"{'value':'X','children':[{'value':'L','children':[{'value':'K','children':[]}]},{'value':'R','children':[]}]}\",mode='eval').body\n    g={}\n    with contextlib.redirect_stdout(io.StringIO()) as buf:\n        exec(compile(tree,'<changed repair>','exec'),g)\n    lines=buf.getvalue().splitlines()\n    assert lines==['X','L','K','R'] and not g['stack'], 'Keep the same behavior after changing tree.'\n_variant()"
+  },
+  "reflection": "Why are children pushed in reverse order to get left-to-right depth-first traversal with a stack?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A root has two leaf children. One of them grows two children of its own. How many leaves are there now?",
+    "options": [
+      "Four",
+      "Two",
+      "Three"
+    ],
+    "correct": 2,
+    "explanation": "The original child stops being a leaf. The other child remains a leaf and two new leaves appear."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Data Structures",
+      "url": "https://docs.python.org/3/tutorial/datastructures.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Why are children pushed in reverse order to get left-to-right depth-first traversal with a stack?",
+    "reference": "The stack stores pending nodes. Pop visits the current node; pushing right before left makes left pop first, producing preorder depth-first order. A tree traversal visits nodes according to a chosen order while following child relationships.",
+    "transfer": {
+      "goal": "Write preorder(root) for nodes represented as dictionaries with \"value\" and \"children\" fields. Return a list of values, visiting each node before its subtrees from left to right. Keep the tree intact.",
+      "tests": "assert callable(globals().get('preorder')), 'Define preorder before checking.'\ndef _node(value,*children):\n    return {'value':value, 'children':list(children)}\n_root=_node('A',_node('B',_node('D'),_node('E')),_node('C'))\nfrom copy import deepcopy\n_before=deepcopy(_root)\nassert preorder(_root)==list('ABDEC') and _root==_before\nassert preorder(_node(0))==[0]"
+    }
+  }
+}

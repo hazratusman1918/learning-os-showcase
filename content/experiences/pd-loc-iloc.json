@@ -1,0 +1,791 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-loc-iloc",
+  "simple": [
+    "loc asks for a label. iloc asks for a position counted from zero. A row labeled 20 can be in position 1.",
+    "For a single cell, put the row selector before the comma and the column selector after it. df.loc[20, \"score\"] means row label 20 and column label score."
+  ],
+  "why": "After filtering or sorting, row labels often no longer match positions. Confusing them can select a plausible but wrong record.",
+  "takeaway": "loc reads names; iloc counts places.",
+  "objectives": [
+    "Select records by label or position without confusing the two.",
+    "Return the first two rows by position, regardless of their labels. Preserve the original index."
+  ],
+  "mentalModel": "loc reads names; iloc counts places.",
+  "vocabulary": [
+    [
+      "Pandas and pd",
+      "Pandas is a library for labeled data. import pandas as pd gives it the conventional local alias pd. NumPy supplies arrays; Pandas adds labeled structures and selection rules."
+    ],
+    [
+      "DataFrame",
+      "A table with labeled row and column axes. Different columns may have different dtypes."
+    ],
+    [
+      "Index label",
+      "An identifier on the row axis, such as 10, \"student-a\" or a date. It can survive a change in the row’s physical position."
+    ],
+    [
+      "Integer position",
+      "The current zero-based location along an axis. Position 1 means the second item, regardless of its label."
+    ],
+    [
+      "loc",
+      "A DataFrame or Series indexer primarily selecting by labels. Its row and column selectors refer to their respective axis labels."
+    ],
+    [
+      "iloc",
+      "An indexer selecting by integer positions. Its row and column selectors refer to zero-based locations on their respective axes."
+    ],
+    [
+      "Selector",
+      "The instruction inside indexing brackets: one label/position, a list, a slice or a supported Boolean condition. The selector type affects both membership and result dimensions."
+    ],
+    [
+      "Label slice",
+      "A range requested through loc. On the ordered, unique index taught here, a present stopping label is included. It is not a Python positional half-open slice."
+    ],
+    [
+      "Positional slice",
+      "A start:stop range through iloc, including start and excluding stop. iloc[:2] requests positions 0 and 1."
+    ],
+    [
+      "Scalar selector versus list selector",
+      "One selector can remove an axis, while a list selector retains it. With unique labels, df.loc[20, \"score\"] is scalar; df.loc[[20], [\"score\"]] is a one-cell DataFrame."
+    ],
+    [
+      "at and iat",
+      "Pandas accessors intended for a single row/column pair: at uses labels and iat uses positions. Use them when both selectors identify one cell, not a range."
+    ],
+    [
+      "KeyError and IndexError",
+      "KeyError commonly reports a missing requested label. IndexError reports an invalid single positional location. A positional slice can clip at the table boundary instead of raising for a large stop."
+    ],
+    [
+      "Unique and duplicate labels",
+      "Unique labels identify one location each. Duplicate labels can match several rows and change result type or make some slicing requests ambiguous. The scalar task assumes unique row labels."
+    ],
+    [
+      "Copy and explicit assignment",
+      "copy creates a separate selected object for this lesson’s ordinary numeric data. To update an original DataFrame, express the row and column selectors together on the assignment target instead of chaining two selections."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Slice endpoint",
+      "Where a range ends; loc label slices include the endpoint when found."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "loc[1] always selects the second row.",
+      "correction": "It looks for label 1, regardless of position."
+    },
+    {
+      "belief": "loc and iloc slices have identical endpoints.",
+      "correction": "For these sorted unique labels, loc includes both bounds; iloc excludes the stop position."
+    }
+  ],
+  "depth": {
+    "detailed": "For ordered unique labels, df.loc[20:40] includes 20 and 40. df.iloc[1:3] includes positions 1 and 2, but not 3. A colon in the column slot means all columns. at and iat are scalar-access conveniences for labels and positions respectively.",
+    "technical": "Duplicate labels may make a label selection return multiple rows. Slice behavior depends on index ordering and whether bounds exist. Use unique ordered labels while learning; inspect df.index before applying a range to unfamiliar data."
+  },
+  "worked": {
+    "filename": "pd-loc-iloc.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"score\": [82, 61, 91, 74, 88]}, index=[10, 20, 30, 40, 50])\nselected = df.loc[20:40, [\"score\"]]\nprint(selected.index.tolist())",
+    "output": "[20, 30, 40]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "It looks for label 1, regardless of position."
+      },
+      {
+        "title": "Create five labeled rows",
+        "syntax": "Create five labeled rows. Label 20 is the second row, at position 1.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "For these sorted unique labels, loc includes both bounds; iloc excludes the stop position."
+      },
+      {
+        "title": "Select row labels 20 through 40 inclusive and retain score as a table.",
+        "syntax": "Select row labels 20 through 40 inclusive and retain score as a table.",
+        "state": "selected has labels 20, 30, 40 and scores 61, 91, 74: three rows and one column. It is not positions 20–40.",
+        "returned": "DataFrame",
+        "misunderstanding": "It looks for label 1, regardless of position.",
+        "before": "df has labels 10, 20, 30, 40, 50 at positions 0–4."
+      },
+      {
+        "title": "Print labels so we can inspect exactly which records were selected.",
+        "syntax": "Print labels so we can inspect exactly which records were selected.",
+        "state": "Inspect df and selected. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "For these sorted unique labels, loc includes both bounds; iloc excludes the stop position."
+      }
+    ],
+    "notice": [
+      "selected has labels 20, 30, 40 and scores 61, 91, 74: three rows and one column. It is not positions 20–40.",
+      "loc reads names; iloc counts places.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "loc reads names; iloc counts places.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create five labeled rows",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "10",
+                "20",
+                "30",
+                "40",
+                "50"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create five labeled rows. Label 20 is the second row, at position 1."
+        },
+        {
+          "operation": "Select row labels 20 through 40 inclusive and retain score as a table.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "10",
+                "20",
+                "30",
+                "40",
+                "50"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                1
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "20",
+                "30",
+                "40"
+              ],
+              "rows": [
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "score"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Select row labels 20 through 40 inclusive and retain score as a table."
+        },
+        {
+          "operation": "Print labels so we can inspect exactly which records were selected.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "10",
+                "20",
+                "30",
+                "40",
+                "50"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                1
+              ],
+              "columns": [
+                "score"
+              ],
+              "index": [
+                "20",
+                "30",
+                "40"
+              ],
+              "rows": [
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Print labels so we can inspect exactly which records were selected."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "What labels are printed when the slice uses positions 1:3?",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"score\": [82, 61, 91, 74, 88]}, index=[10, 20, 30, 40, 50])\nselected = df.iloc[1:3]\nprint(selected.index.tolist())",
+    "output": "[20, 30]",
+    "tests": "assert True",
+    "options": [
+      "iloc excludes stop position 3; positions 1 and 2 have labels 20 and 30.",
+      "iloc treats 1 and 3 as row labels."
+    ],
+    "correct": 0,
+    "feedback": [
+      "iloc excludes stop position 3; positions 1 and 2 have labels 20 and 30.",
+      "iloc excludes stop position 3; positions 1 and 2 have labels 20 and 30."
+    ]
+  },
+  "implementation": {
+    "goal": "Return the first two rows by position, regardless of their labels. Preserve the original index.",
+    "known": [
+      "Zero-based NumPy indexing",
+      "DataFrame labels"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return the first two rows by position, regardless of their labels. Preserve the original index.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Use positional selection, not labels.",
+      "Slice from the beginning up to but excluding position 2."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.iloc[:2].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [9, 7, 8]}, index=[20, 5, 90])\nbefore = df.copy()\nassert solve(df).index.tolist() == [20, 5]\nassert solve(df.iloc[:1]).shape == (1, 1)\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert solve(df).index.tolist() == [20, 5]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df.iloc[:1]).shape == (1, 1)",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "An index label is a row’s name. A position is its current place, counted from zero. Labels remain attached to rows when rows move; positions change."
+      },
+      {
+        "title": "Direction",
+        "text": "Use positional selection, not labels."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Use positional selection, not labels.\nSlice from the beginning up to but excluding position 2."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    start, stop = 0, 2\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "This task asks for the first two rows regardless of labels. .iloc[:2] takes positions 0 and 1; the stop 2 is excluded. .copy() makes a separate result. In the experiment a scalar means one cell value."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Given unique row labels, return the score at a requested row label as a scalar.",
+    "known": [
+      "Zero-based NumPy indexing",
+      "DataFrame labels"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Given unique row labels, return the score at a requested row label as a scalar.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Use scalar label access with the score column.",
+      "Return the value, not a one-row table."
+    ],
+    "starter": "import pandas as pd\ndef solve(df, label):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df, label):\n    return df.at[label, \"score\"]",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [5, 8]}, index=[99, 10])\nassert solve(df, 10) == 8\nassert solve(df, 99) == 5",
+    "checks": [
+      {
+        "code": "assert solve(df, 10) == 8",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df, 99) == 5",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "loc reads names; iloc counts places."
+      },
+      {
+        "title": "Direction",
+        "text": "Use scalar label access with the score column."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Use scalar label access with the score column.\nReturn the value, not a one-row table."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df, label):\n    return df.at[label, \"score\"]\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "After filtering or sorting, row labels often no longer match positions. Confusing them can select a plausible but wrong record. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Scalar access",
+      "question": "A scalar is one cell value. Before running, locate label 20 at position 1 and column score at position 0. Both selectors should reach the same value. Why do two different selectors reach the same cell here?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"score\": [82, 61]}, index=[10, 20])\nprint(df.loc[20, \"score\"])\nprint(df.iloc[1, 0])",
+      "tests": "assert df.at[20, \"score\"] == df.iat[1, 0] == 61"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df.iloc[1:3].copy()\nprint(solve(pd.DataFrame({\"x\": [1, 2, 3]}, index=[20, 5, 90])).index.tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df.iloc[1:3].copy()",
+    "observedOutput": "[5, 90]",
+    "prompt": "The first record vanished. Trace the starting position and stop position.",
+    "explanation": "iloc[1:3] starts at the second row. iloc[:2] includes positions 0 and 1."
+  },
+  "reflection": "Draw a three-row table whose labels are not 0, 1, 2. Explain a loc and an iloc selection.",
+  "reflectionChecks": [
+    "Select records by label or position without confusing the two.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "For unique sorted labels, loc[20:40]…",
+    "options": [
+      "Excludes label 40.",
+      "Includes label 40 when it exists.",
+      "Counts twenty positions."
+    ],
+    "correct": 1,
+    "explanation": "Includes label 40 when it exists."
+  },
+  "relatedLesson": "indexing",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/indexing.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "After sorting, how do you reliably take the top three rows?",
+    "reference": "Use iloc[:3] for positions. Labels may have stayed attached to their original records."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "orientation": "loc and iloc are Pandas indexers, not NumPy operations or Python keywords. They both select data, but they answer different questions: “which label?” and “which position?”. Understand that distinction, the brackets and the result type before writing a selection.",
+    "prerequisites": [
+      "A DataFrame is a two-dimensional labeled table. Each row has an index label and each column has a label.",
+      "A Series is a one-dimensional labeled collection. A scalar is one value, such as one score.",
+      "Positions are counted from zero. Labels are identifiers stored on an axis; a numeric label does not become a position just because it is a number."
+    ],
+    "sections": [
+      {
+        "title": "Give every row both a label and a position",
+        "paragraphs": [
+          "The worked table has row labels 10, 20, 30, 40 and 50. Their positions are 0, 1, 2, 3 and 4. Row label 20 is therefore at position 1. df.loc[20] asks for the label 20, while df.iloc[1] asks for the second row. In this particular table those requests reach the same row for different reasons.",
+          "An integer argument to loc remains a label. df.loc[1] does not mean “second row”; with these labels it raises KeyError. Conversely, df.iloc[20] asks for the twenty-first row, which is out of bounds. Write down the intended meaning before choosing the indexer."
+        ]
+      },
+      {
+        "title": "Read the bracket expression from outside inward",
+        "paragraphs": [
+          "In df.loc[20:40, [\"score\"]], df is the table, .loc chooses label-based rules, and square brackets contain the selectors. The comma separates row selection from column selection. The left side requests the label range; the right side is a list containing one column label.",
+          "The ordered unique labels 20, 30 and 40 are included in this worked range. The column list retains a table-shaped result. The expression does not call a function named loc with parentheses, and the 20:40 range does not request row positions twenty through thirty-nine."
+        ]
+      },
+      {
+        "title": "Compare slice boundaries using the same table",
+        "paragraphs": [
+          "With this table, df.loc[20:40] includes labels 20, 30 and 40. df.iloc[1:3] instead includes positions 1 and 2, which have labels 20 and 30. To reach those three worked rows by position, use iloc[1:4]. Both select ranges, but their stopping rules differ.",
+          "The simple label-slice explanation assumes an ordered, unique index. Do not treat label slicing as a universal numeric inequality filter on unsorted or duplicate labels. When the intention is a condition such as “all labels between two values”, an explicit Boolean condition may state that intention more clearly."
+        ]
+      },
+      {
+        "title": "Predict the returned object before using it",
+        "paragraphs": [
+          "With unique axes, df.loc[20, \"score\"] chooses one row and one column and returns a scalar. df.loc[[20], [\"score\"]] retains both axes and returns a DataFrame of shape (1, 1). Selecting one row with all columns usually returns a Series; selecting several rows and a column list returns a DataFrame.",
+          "The beginner task asks for the first two rows regardless of labels, so iloc[:2] matches the meaning. It preserves the selected rows’ original index labels and keeps all columns; it does not reset labels to 0 and 1. Calling copy then makes the intended independence explicit for subsequent work."
+        ]
+      },
+      {
+        "title": "Handle single-cell access and modification deliberately",
+        "paragraphs": [
+          "The advanced task requests one score at a unique row label. df.at[label, \"score\"] expresses that scalar lookup; df.iat[row_position, column_position] is its positional counterpart. A missing label is not silently replaced by the row with a similar position.",
+          "Selection does not itself alter the table. If a later task requires an update, write the complete target together, such as df.loc[row_label, \"score\"] = value. Chained forms such as df[\"score\"][row_label] = value can have version- and configuration-dependent behavior. This course uses Pandas 2.2.3; explicit selection and copying avoid relying on incidental sharing behavior."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "import pandas as pd",
+        "Import Pandas and give it the alias used by the constructors below."
+      ],
+      [
+        "pd.DataFrame({\"score\": [82, 61, 91, 74, 88]}, index=[10, 20, 30, 40, 50])",
+        "Create one column from the supplied values and attach the five explicit row labels. The dictionary key names the column."
+      ],
+      [
+        "df.loc[row_labels, column_labels]",
+        "Select through labels on both axes. The comma separates rows from columns."
+      ],
+      [
+        "df.iloc[row_positions, column_positions]",
+        "Select through zero-based integer positions on both axes. Row and column labels are not used to interpret these positions."
+      ],
+      [
+        "df.loc[20:40, [\"score\"]]",
+        "Select the inclusive label range on this ordered unique index and retain a one-column DataFrame."
+      ],
+      [
+        "df.iloc[:2].copy()",
+        "Select at most the first two positions, keep their existing labels, and copy the selection. Works with fewer than two rows."
+      ],
+      [
+        "df.at[label, \"score\"] and df.iat[1, 0]",
+        "Read one cell by its row/column labels or by its row/column positions."
+      ],
+      [
+        "selected.index.tolist()",
+        "Read the selected row labels through index and convert them to a list for display. It does not return zero-based positions."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "With labels [10, 20, 30], what do loc[20] and iloc[1] mean?",
+        "answer": "loc asks for row label 20; iloc asks for the second row. They happen to reach the same row here, but sorting or reordering can separate those meanings."
+      },
+      {
+        "question": "Why does loc[20:40] include label 40 while iloc[1:3] excludes position 3?",
+        "answer": "They use different slicing rules: the ordered label range includes its present stop label; the positional range uses an excluded stop."
+      },
+      {
+        "question": "Why use [\"score\"] instead of \"score\" in the worked selection?",
+        "answer": "The list retains the column axis, so the multirow result remains a DataFrame with one column instead of becoming a Series."
+      },
+      {
+        "question": "Does iloc[:2] relabel the selected rows as 0 and 1?",
+        "answer": "No. It selects positions while preserving the existing labels. Resetting an index is a different operation."
+      }
+    ],
+    "focus": {
+      "problem": "The second exam record is labeled 20. Asking for row 1 and asking for label 20 are different instructions.",
+      "explanation": [
+        "An index label is a row’s name. A position is its current place, counted from zero. Labels remain attached to rows when rows move; positions change.",
+        "Use .loc for labels and .iloc for positions. Both take rows before the comma and columns after it. In this ordered, unique index, .loc[20:40] includes both endpoint labels; .iloc[1:3] stops before position 3."
+      ],
+      "bridge": "Remember NumPy positions counted from zero. Pandas adds row names, so decide whether your question names a row or counts its place.",
+      "terms": [
+        [
+          "Label",
+          "A row or column name, such as 20 or score."
+        ],
+        [
+          "Position",
+          "A place counted from zero in the current order."
+        ],
+        [
+          "Selector",
+          "The value, list or range specifying what to keep."
+        ]
+      ],
+      "worked": "Keep rows labeled 20 through 40 and the score column. The list [\"score\"] keeps a DataFrame. Compare the highlighted labels with their positions before running the slice.",
+      "practice": "This task asks for the first two rows regardless of labels. .iloc[:2] takes positions 0 and 1; the stop 2 is excluded. .copy() makes a separate result. In the experiment a scalar means one cell value.",
+      "tables": [
+        {
+          "title": "Two ways to request the second row",
+          "explanation": "Label 20 is at position 1. The highlighted row can be named or located by counting. The list keeps a table instead of returning a single row Series.",
+          "operation": "df.loc[[20], [\"score\"]]  OR  df.iloc[[1], [0]]",
+          "result": "Both return the same one-row, one-column DataFrame. 20 is a label, not the twentieth position.",
+          "tables": [
+            {
+              "label": "Before · names versus places",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ],
+                [
+                  88
+                ]
+              ],
+              "index": [
+                "10",
+                "20",
+                "30",
+                "40",
+                "50"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "positions": true,
+              "focusRows": [
+                "20"
+              ]
+            },
+            {
+              "label": "After · selected row",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  61
+                ]
+              ],
+              "index": [
+                "20"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Compare the two slice endpoints",
+          "explanation": "Use the same ordered, unique index. Label slices include the endpoint; positional slices stop before it.",
+          "operation": "Compare loc and iloc",
+          "result": "loc[20:40] returns three rows; iloc[1:3] returns two. They are different requests.",
+          "tables": [
+            {
+              "label": "df.loc[20:40, [\"score\"]]",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  61
+                ],
+                [
+                  91
+                ],
+                [
+                  74
+                ]
+              ],
+              "index": [
+                "20",
+                "30",
+                "40"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                1
+              ]
+            },
+            {
+              "label": "df.iloc[1:3, [0]]",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  61
+                ],
+                [
+                  91
+                ]
+              ],
+              "index": [
+                "20",
+                "30"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

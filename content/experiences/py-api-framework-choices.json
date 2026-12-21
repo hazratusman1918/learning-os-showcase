@@ -1,0 +1,1734 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-api-framework-choices",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A service framework surrounds application behavior; it does not replace clear data contracts.",
+      "explanation": [
+        "A service framework surrounds application behavior; it does not replace clear data contracts."
+      ],
+      "bridge": "Trace request input through parsing, validation, core logic and response; compare frameworks by requirements.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "API",
+          "Defined interface exchanging requests and results."
+        ],
+        [
+          "Request validation",
+          "Check input against an explicit contract."
+        ],
+        [
+          "Framework",
+          "Conventions and tools for structuring an application."
+        ],
+        [
+          "Boundary",
+          "Point where data enters or leaves a component."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A service boundary validates external data before calling ordinary testable Python functions.",
+    "Web frameworks help route requests and produce responses, but core behavior should remain understandable without a running server. Choose a framework after identifying protocol, deployment, validation and team constraints."
+  ],
+  "why": "Web frameworks help route requests and produce responses, but core behavior should remain understandable without a running server. Choose a framework after identifying protocol, deployment, validation and team constraints.",
+  "takeaway": "A service boundary validates external data before calling ordinary testable Python functions.",
+  "objectives": [
+    "request boundary",
+    "input validation",
+    "core logic",
+    "serialization",
+    "framework choice",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "The mapping represents untrusted input. Validation checks presence, type and content before the core greeting function runs. The response mapping is an explicit boundary result; a framework can adapt HTTP requests and responses to this contract.",
+  "vocabulary": [
+    [
+      "Request boundary",
+      "The point where external data enters a program."
+    ],
+    [
+      "Validation",
+      "Reject malformed or unsupported input before core work."
+    ],
+    [
+      "Core logic",
+      "Behavior kept separate from transport details."
+    ],
+    [
+      "Serialization",
+      "Convert response data into a transport representation such as JSON."
+    ],
+    [
+      "Framework",
+      "A library supplying common routing and request-handling structure."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A framework removes the need to validate requests.",
+      "correction": "External input still needs explicit validation."
+    },
+    {
+      "belief": "Business rules belong inside route handlers.",
+      "correction": "Keep reusable logic in ordinary functions; let handlers adapt inputs and outputs."
+    },
+    {
+      "belief": "The most popular framework is always best.",
+      "correction": "Choose based on requirements, deployment and team fit."
+    }
+  ],
+  "depth": {
+    "detailed": "A service boundary validates external data before calling ordinary testable Python functions. Web frameworks help route requests and produce responses, but core behavior should remain understandable without a running server. Choose a framework after identifying protocol, deployment, validation and team constraints.",
+    "technical": "Examples use the bundled Python runtime and local values. The mapping represents untrusted input. Validation checks presence, type and content before the core greeting function runs. The response mapping is an explicit boundary result; a framework can adapt HTTP requests and responses to this contract. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-api-framework-choices.py",
+    "code": "def greeting(name):\n    return \"Hello, \" + name\nrequest = {\"name\": \"Mina\"}\nname = request.get(\"name\")\nif not isinstance(name, str) or not name.strip():\n    response = {\"status\": 400, \"error\": \"name is required\"}\nelse:\n    response = {\"status\": 200, \"message\": greeting(name.strip())}\nprint(response)",
+    "output": "{'status': 200, 'message': 'Hello, Mina'}",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'status': 200, 'message': 'Hello, Mina'}\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Define core function",
+        "syntax": "greeting builds a message from a validated name.",
+        "state": "No framework or network dependency is needed.",
+        "returned": "The text is returned to its caller.",
+        "misunderstanding": "Plain functions are straightforward to test."
+      },
+      {
+        "title": "Return business result",
+        "syntax": "String concatenation forms the greeting.",
+        "state": "The result includes the supplied name.",
+        "returned": "No network response is sent.",
+        "misunderstanding": "Transport formatting is separate."
+      },
+      {
+        "title": "Represent request",
+        "syntax": "The mapping stands in for parsed external data.",
+        "state": "It contains a name field.",
+        "returned": "The next line reads it.",
+        "misunderstanding": "Real requests may be absent, malformed or hostile."
+      },
+      {
+        "title": "Read optional field",
+        "syntax": "get returns the value or None when missing.",
+        "state": "name is \"Mina\".",
+        "returned": "The value remains untrusted.",
+        "misunderstanding": "Do not assume a field has the expected type."
+      },
+      {
+        "title": "Validate request",
+        "syntax": "The condition checks type and nonblank content.",
+        "state": "This input is a valid string.",
+        "returned": "The success branch can run.",
+        "misunderstanding": "bool is a subclass of int; this contract specifically expects a string."
+      },
+      {
+        "title": "Build error response",
+        "syntax": "The invalid path has a clear client-error result.",
+        "state": "It is skipped for Mina.",
+        "returned": "A framework adapter could serialize it.",
+        "misunderstanding": "Do not expose internal exception details."
+      },
+      {
+        "title": "Select success path",
+        "syntax": "else runs only after validation succeeds.",
+        "state": "The request reaches core behavior.",
+        "returned": "A success response is produced.",
+        "misunderstanding": "Keep the handler thin."
+      },
+      {
+        "title": "Create success response",
+        "syntax": "The core result enters an explicit response mapping.",
+        "state": "Status and message are ready for an adapter.",
+        "returned": "A framework can serialize the mapping.",
+        "misunderstanding": "Core logic stays independent of HTTP specifics."
+      },
+      {
+        "title": "Inspect result",
+        "syntax": "Printing reveals status and response data.",
+        "state": "The example is successful.",
+        "returned": "Displays a Python mapping.",
+        "misunderstanding": "A printed mapping is not itself an HTTP response."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A service boundary validates external data before calling ordinary testable Python functions.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Define core function",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "def greeting(name):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 1"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "greeting builds a message from a",
+                "validated name."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "No framework or network dependency is",
+                "needed."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "No framework or network dependency is",
+                "needed."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def greeting(name):",
+            "syntax": "greeting builds a message from a validated name.",
+            "state": "No framework or network dependency is needed.",
+            "returned": "The text is returned to its caller.",
+            "misunderstanding": "Plain functions are straightforward to test."
+          }
+        },
+        {
+          "description": "Return business result",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "return \"Hello, \" + name"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 2"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "String concatenation forms the",
+                "greeting."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "The result includes the supplied name."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "The result includes the supplied name."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return \"Hello, \" + name",
+            "syntax": "String concatenation forms the greeting.",
+            "state": "The result includes the supplied name.",
+            "returned": "No network response is sent.",
+            "misunderstanding": "Transport formatting is separate."
+          }
+        },
+        {
+          "description": "Represent request",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "request = {\"name\": \"Mina\"}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 3"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "The mapping stands in for parsed",
+                "external data."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "It contains a name field."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "It contains a name field."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "request = {\"name\": \"Mina\"}",
+            "syntax": "The mapping stands in for parsed external data.",
+            "state": "It contains a name field.",
+            "returned": "The next line reads it.",
+            "misunderstanding": "Real requests may be absent, malformed or hostile."
+          }
+        },
+        {
+          "description": "Read optional field",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "name = request.get(\"name\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 4"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "get returns the value or None when",
+                "missing."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "name is \"Mina\"."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "name is \"Mina\"."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "name = request.get(\"name\")",
+            "syntax": "get returns the value or None when missing.",
+            "state": "name is \"Mina\".",
+            "returned": "The value remains untrusted.",
+            "misunderstanding": "Do not assume a field has the expected type."
+          }
+        },
+        {
+          "description": "Validate request",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "if not isinstance(name, str) or not",
+                "name.strip():"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 5"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "The condition checks type and nonblank",
+                "content."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "This input is a valid string."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "This input is a valid string."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "if not isinstance(name, str) or not name.strip():",
+            "syntax": "The condition checks type and nonblank content.",
+            "state": "This input is a valid string.",
+            "returned": "The success branch can run.",
+            "misunderstanding": "bool is a subclass of int; this contract specifically expects a string."
+          }
+        },
+        {
+          "description": "Build error response",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "response = {\"status\": 400, \"error\":",
+                "\"name is required\"}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 6"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "The invalid path has a clear",
+                "client-error result."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "It is skipped for Mina."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "It is skipped for Mina."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    response = {\"status\": 400, \"error\": \"name is required\"}",
+            "syntax": "The invalid path has a clear client-error result.",
+            "state": "It is skipped for Mina.",
+            "returned": "A framework adapter could serialize it.",
+            "misunderstanding": "Do not expose internal exception details."
+          }
+        },
+        {
+          "description": "Select success path",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "else:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 7"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "else runs only after validation",
+                "succeeds."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "The request reaches core behavior."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "The request reaches core behavior."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "else:",
+            "syntax": "else runs only after validation succeeds.",
+            "state": "The request reaches core behavior.",
+            "returned": "A success response is produced.",
+            "misunderstanding": "Keep the handler thin."
+          }
+        },
+        {
+          "description": "Create success response",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "response = {\"status\": 200, \"message\":",
+                "greeting(name.strip())}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 8"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "The core result enters an explicit",
+                "response mapping."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "Status and message are ready for an",
+                "adapter."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "Status and message are ready for an",
+                "adapter."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    response = {\"status\": 200, \"message\": greeting(name.strip())}",
+            "syntax": "The core result enters an explicit response mapping.",
+            "state": "Status and message are ready for an adapter.",
+            "returned": "A framework can serialize the mapping.",
+            "misunderstanding": "Core logic stays independent of HTTP specifics."
+          }
+        },
+        {
+          "description": "Inspect result",
+          "height": 420,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(response)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Request boundary",
+              "lines": [
+                "source line 9"
+              ],
+              "x": 20,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Parse and validate",
+              "lines": [
+                "Printing reveals status and response",
+                "data."
+              ],
+              "x": 360,
+              "y": 142,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Core Python behavior",
+              "lines": [
+                "The example is successful."
+              ],
+              "x": 20,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Response / framework",
+              "lines": [
+                "The example is successful."
+              ],
+              "x": 360,
+              "y": 288,
+              "w": 260,
+              "h": 102,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "enters through",
+              "points": [
+                [
+                  280,
+                  193
+                ],
+                [
+                  360,
+                  193
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 185,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "protects",
+              "points": [
+                [
+                  371.2328767123288,
+                  244
+                ],
+                [
+                  268.7671232876712,
+                  288
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 258,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "should remain testable apart from",
+              "points": [
+                [
+                  280,
+                  339
+                ],
+                [
+                  360,
+                  339
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 331,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances this stage",
+              "points": [
+                [
+                  375.82089552238807,
+                  103
+                ],
+                [
+                  425.2985074626866,
+                  142
+                ]
+              ],
+              "labelX": 400.55970149253733,
+              "labelY": 114.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(response)",
+            "syntax": "Printing reveals status and response data.",
+            "state": "The example is successful.",
+            "returned": "Displays a Python mapping.",
+            "misunderstanding": "A printed mapping is not itself an HTTP response."
+          }
+        }
+      ]
+    },
+    "question": "Which validation must pass before the greeting function receives a name?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "request = {\"name\": \"  \"}\nname = request.get(\"name\")\nvalid = isinstance(name, str) and bool(name.strip())\nprint(valid)",
+    "output": "False",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\"], 'Check the output values and order.'",
+    "prompt": "Should whitespace-only input reach the core function?",
+    "options": [
+      "No; stripping reveals it is empty.",
+      "Yes; it is a string.",
+      "Only if a framework is installed."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct. Type alone is not enough.",
+      "The string also needs non-whitespace characters.",
+      "Validation is ordinary Python and needs no framework."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Validate a request mapping, call plain core logic only for valid input and create a response mapping.",
+    "filename": "py-api-framework-choices.py",
+    "known": [
+      "Dictionaries store request fields.",
+      "Functions isolate core behavior.",
+      "if/else selects a response path."
+    ],
+    "before": [
+      "request boundary",
+      "input validation",
+      "core logic"
+    ],
+    "plan": [
+      "State the input contract.",
+      "Apply the transformation in named steps.",
+      "Report an inspectable result."
+    ],
+    "starter": "def double_name(name):\n    return name + name\nrequest = {\"name\": \"Ali\"}\n# TODO: validate the field before calling double_name",
+    "solution": "def double_name(name):\n    return name + name\nrequest = {\"name\": \"Ali\"}\nname = request.get(\"name\")\nif not isinstance(name, str) or not name.strip():\n    response = {\"status\": 400}\nelse:\n    response = {\"status\": 200, \"result\": double_name(name.strip())}\nprint(response)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'status': 200, 'result': 'AliAli'}\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"{'status': 200, 'result': 'AliAli'}\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Boundary",
+        "text": "Use get because a key may be absent."
+      },
+      {
+        "title": "Validation",
+        "text": "Check string type and nonblank content."
+      },
+      {
+        "title": "Delegation",
+        "text": "Call the ordinary function only in the valid branch."
+      },
+      {
+        "title": "Small example",
+        "code": "if not isinstance(name, str) or not name.strip():"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Make error and success shapes explicit."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define shortlist(needs). Return a list of required checks in order. Add \"async\" for true async_io and \"schema\" for true automatic_docs. Always end with \"deployment\". Missing flags are false.",
+    "filename": "independent-py-api-framework-choices.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "When should a request containing only spaces be rejected?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def shortlist(needs):\n    checks=[]\n    if needs.get(\"async_io\"): checks.append(\"async\")\n    if needs.get(\"automatic_docs\"): checks.append(\"schema\")\n    return checks+[\"deployment\"]",
+    "tests": "assert shortlist({})==['deployment']\nassert shortlist({'async_io':True,'automatic_docs':True})==['async','schema','deployment']\nassert shortlist({'async_io':False,'automatic_docs':True})==['schema','deployment'] and shortlist({'async_io':True})==['async','deployment']",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define shortlist(needs). Return a list of required checks in order. Add \"async\" for true async_io and \"schema\" for true automatic_docs. Always end with \"deployment\". Missing flags are false."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Requirements",
+        "text": "List required behavior first."
+      },
+      {
+        "title": "Test a small case",
+        "text": "Each flag can be true without the other. Try a missing flag as well."
+      },
+      {
+        "title": "Plan",
+        "text": "Which validation must pass before the greeting function receives a name? Contrast the worked example with your task."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Trace the case where documentation alone is requested."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Choose after comparing requirements and operational evidence."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the request boundary",
+      "question": "Replace the name with a number. Does core logic still receive it?",
+      "code": "request = {\"name\": 4}\nname = request.get(\"name\")\nif not isinstance(name, str) or not name.strip():\n    response = {\"status\": 400, \"error\": \"name is required\"}\nelse:\n    response = {\"status\": 200, \"message\": \"Hello, \" + name.strip()}\nprint(response)",
+      "output": "{'status': 400, 'error': 'name is required'}",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"{'status': 400, 'error': 'name is required'}\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def greeting(name):return \"Hello, \"+name\ndef handle(request):return greeting(request[\"name\"])\nprint(handle({\"name\":4}))",
+    "starter": "def greeting(name):return \"Hello, \"+name\ndef handle(request):return greeting(request[\"name\"])\nprint(handle({\"name\":4}))",
+    "observedOutput": "TypeError when joining text and a number.",
+    "prompt": "In handle(request) raise ValueError for missing, blank or non-string names before calling greeting. Return the greeting otherwise. Catch or remove the invalid demo.",
+    "explanation": "The boundary checks type and content, then delegates only accepted values to core logic.",
+    "tests": "assert handle({\"name\":\"A\"})==\"Hello, A\"\ngreeting=lambda n:\"ok\"\nassert handle({\"name\":\"Z\"})==\"ok\"\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert all(rejects(handle,r) for r in [{},{\"name\":\" \"},{\"name\":4}]), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+  },
+  "reflection": "What belongs at a service boundary, and which parts should remain in ordinary Python functions testable without a server?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "When should a request containing only spaces be rejected?",
+    "correct": 1,
+    "options": [
+      "After storing a success result",
+      "Before calling the business function"
+    ],
+    "explanation": "The service boundary validates external data first."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "FastAPI documentation",
+      "url": "https://fastapi.tiangolo.com/"
+    },
+    {
+      "title": "Flask documentation",
+      "url": "https://flask.palletsprojects.com/"
+    },
+    {
+      "title": "Django documentation",
+      "url": "https://docs.djangoproject.com/"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What belongs at a service boundary, and which parts should remain in ordinary Python functions testable without a server?",
+    "reference": "The mapping represents untrusted input. Validation checks presence, type and content before the core greeting function runs. The response mapping is an explicit boundary result; a framework can adapt HTTP requests and responses to this contract. A service boundary validates external data before calling ordinary testable Python functions.",
+    "transfer": {
+      "goal": "Define status(request) returning 200 for a nonblank string name and 400 for absent, blank or non-string names. Input is a dictionary.",
+      "tests": "assert status({'name':' Ali '})==200 and all(status(r)==400 for r in [{},{'name':' '},{'name':5}])"
+    }
+  }
+}

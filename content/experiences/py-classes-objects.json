@@ -1,0 +1,1930 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-classes-objects",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A class describes a kind of thing; each object made from it can keep its own values and use shared behavior.",
+      "explanation": [
+        "A class describes a kind of thing; each object made from it can keep its own values and use shared behavior."
+      ],
+      "bridge": "You already know names, functions, lists and module organization. Before the example, connect a class definition to the objects it creates, then follow each object’s attributes into a method call.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Class",
+          "A definition describing the data and behavior a kind of object can have."
+        ],
+        [
+          "Object / instance",
+          "One particular value created from a class; two instances can hold different data."
+        ],
+        [
+          "__init__",
+          "A special method Python calls to initialize a new instance."
+        ],
+        [
+          "self",
+          "The parameter that refers to the particular instance receiving a method call."
+        ],
+        [
+          "Attribute / method",
+          "An attribute is data reached through a dot; a method is behavior reached through a dot and called with parentheses."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A class describes a kind of value that can combine related data and behavior. Creating an object from the class gives you one particular instance; another call can make a separate instance with different data.",
+    "In this lesson, a Book class stores a title and page count on each object. Its summary method uses that object’s attributes and returns a string. The examples use familiar class syntax only; inheritance, dataclasses and special methods come later in this unit."
+  ],
+  "why": "Classes are useful when a program repeatedly handles values that belong together and need related behavior. A Book object can keep its title and page count together, while a method can describe that one book. Small objects can make a larger program easier to name, pass around and maintain.",
+  "takeaway": "A class defines a kind of object. Each constructor call creates an instance, __init__ initializes that instance, self refers to it inside methods, and dot notation reads its attributes or calls its methods.",
+  "objectives": [
+    "Distinguish a class from an instance.",
+    "Explain what __init__ and self do in an instance method.",
+    "Store instance attributes and read them with dot notation.",
+    "Call a method on two separate objects and explain why their state stays separate."
+  ],
+  "mentalModel": "Think of a class as a shared recipe, not a finished object. Every time Book(...) is called, Python makes a new instance and passes it to __init__ as self. Assignments such as self.title attach data to that one instance. When first.summary() is called, first becomes self for that call; the returned string uses first’s own attributes.",
+  "vocabulary": [
+    [
+      "Class",
+      "A definition describing the attributes and methods instances can have."
+    ],
+    [
+      "Object / instance",
+      "One particular value created from a class. In ordinary Python use, object and instance often describe the same value."
+    ],
+    [
+      "Constructor call",
+      "Calling a class, such as Book(\"River\", 120), to create an instance."
+    ],
+    [
+      "__init__",
+      "An initializer Python calls after creating a new instance. It sets up its starting state."
+    ],
+    [
+      "self",
+      "The conventional first parameter of an instance method; it refers to the instance receiving the call."
+    ],
+    [
+      "Instance attribute",
+      "Data attached to one particular instance, commonly assigned as self.name."
+    ],
+    [
+      "Method",
+      "A function defined in a class and called through an instance or class."
+    ],
+    [
+      "Dot notation",
+      "The period in first.title or first.summary that accesses a value or behavior on an object."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Writing class Book: immediately creates a Book instance.",
+      "correction": "It defines the class. A constructor call such as first = Book(\"River\", 120) creates an instance."
+    },
+    {
+      "belief": "self is a keyword or must be typed in the call.",
+      "correction": "self is a conventional parameter name. Python supplies the instance when you call first.summary()."
+    },
+    {
+      "belief": "title and self.title are interchangeable.",
+      "correction": "title is an initializer parameter. self.title is an attribute stored on the current instance."
+    },
+    {
+      "belief": "All instances of a class share one set of instance attributes.",
+      "correction": "Each object gets its own instance attributes when __init__ assigns through self."
+    },
+    {
+      "belief": "return automatically displays a value.",
+      "correction": "return gives a value to the caller; print is needed to display it."
+    }
+  ],
+  "depth": {
+    "detailed": "A class statement creates a class object and executes its body to define names such as methods. Calling that class creates an instance and invokes __init__(self, ...), if defined. An instance method is a function stored on the class; attribute lookup through an instance binds the instance as the first argument. Assigning self.title creates or updates an attribute on that instance. This lesson uses ordinary, mutable instance attributes and methods; class attributes, properties and inheritance are not needed yet.",
+    "technical": "In Python, classes are objects created by a metaclass, and instances are values whose type is that class. The familiar expression first.summary() performs attribute lookup and descriptor binding so the instance is supplied as the method receiver. __init__ initializes an already-created instance and must return None; __new__ is responsible for instance creation and is outside this beginner lesson. Attribute storage can be customized; these examples use the common instance __dict__ model. Identity is separate from equality: two instances can have equal attribute values and still be distinct objects."
+  },
+  "worked": {
+    "filename": "py-classes-objects.py",
+    "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def summary(self):\n        return f\"{self.title}: {self.pages} pages\"\nfirst = Book(\"River\", 120)\nsecond = Book(\"Cloud\", 80)\nprint(first.summary())\nprint(second.title)",
+    "output": "River: 120 pages\nCloud",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"River: 120 pages\",\"Cloud\"], 'Check the values and their order.'",
+    "steps": [
+      {
+        "title": "Declare a class",
+        "syntax": "class starts a reusable definition; its indented body describes Book objects.",
+        "state": "Python now has a class named Book; no Book instance exists yet.",
+        "returned": "The definition itself prints nothing.",
+        "misunderstanding": "Defining a class describes a kind of object; it does not create an instance."
+      },
+      {
+        "title": "Define initialization",
+        "syntax": "__init__ is called when Book(...) creates an instance; its parameters receive the supplied title and pages.",
+        "state": "The initializer describes how each new Book receives its starting data.",
+        "returned": "The method is defined now, not run now.",
+        "misunderstanding": "self is the instance being initialized; it is supplied automatically when the method is called through an instance."
+      },
+      {
+        "title": "Store the title on this instance",
+        "syntax": "self.title = title stores the argument as an attribute on this particular Book.",
+        "state": "Each Book instance can keep its own title.",
+        "returned": "A later expression such as first.title can read this attribute.",
+        "misunderstanding": "title alone is a parameter; self.title is data attached to the instance."
+      },
+      {
+        "title": "Store the page count",
+        "syntax": "self.pages = pages stores the second argument on this instance.",
+        "state": "Each Book instance can keep its own page count.",
+        "returned": "A later method can use this stored number.",
+        "misunderstanding": "The assignment belongs to the current self instance, not to every Book."
+      },
+      {
+        "title": "Define a method",
+        "syntax": "summary is a function defined inside Book and receives its instance as self.",
+        "state": "Book instances will have a summary method.",
+        "returned": "Calling it later runs its body for one particular instance.",
+        "misunderstanding": "The method body does not run when Python reads the def line."
+      },
+      {
+        "title": "Return a description",
+        "syntax": "The f-string reads this instance’s title and page count, then return sends the new string to the caller.",
+        "state": "summary returns readable text without printing it itself.",
+        "returned": "A caller can print or store the returned string.",
+        "misunderstanding": "return sends a value back; print is a separate action."
+      },
+      {
+        "title": "Create the first instance",
+        "syntax": "Book(...) creates one instance and Python calls __init__ with title River and pages 120.",
+        "state": "first refers to a Book whose attributes are River and 120.",
+        "returned": "The constructor call returns the new instance.",
+        "misunderstanding": "The class is the shared definition; first is one individual object."
+      },
+      {
+        "title": "Create a second instance",
+        "syntax": "A second Book(...) call creates another instance and initializes its own attributes.",
+        "state": "second refers to a different Book with Cloud and 80.",
+        "returned": "first keeps River and 120; second keeps Cloud and 80.",
+        "misunderstanding": "Instances made from one class do not automatically share their instance attributes."
+      },
+      {
+        "title": "Call the first object’s method",
+        "syntax": "first.summary() binds first to self, builds a description and returns it to print.",
+        "state": "The first object supplies its own title and pages.",
+        "returned": "Displays River: 120 pages.",
+        "misunderstanding": "The call does not change either Book’s stored attributes."
+      },
+      {
+        "title": "Read the second object’s attribute",
+        "syntax": "second.title reads the title attribute from the second instance.",
+        "state": "The expression reads Cloud from second.",
+        "returned": "Displays Cloud.",
+        "misunderstanding": "Dot notation names an attribute or method belonging to the object before the dot."
+      }
+    ],
+    "notice": [
+      "Watch the transition: the class definition creates a reusable type, while each Book(...) call creates one individual instance.",
+      "Follow self: it means first during first.summary() and second during a call on the second object.",
+      "The method returns text; print displays it. The objects keep their separate title and pages."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A class defines objects; each instance keeps its own state",
+      "caption": "Follow the class blueprint into two separate Book instances, then trace each attribute and method result.",
+      "frames": [
+        {
+          "description": "Declare a class",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "class Book:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Source statement: class Book"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Names a reusable class blueprint"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "Python now has a class named Book; no",
+                "Book instance exists yet."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "No instance has been made yet"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "class Book:",
+            "syntax": "class starts a reusable definition; its indented body describes Book objects.",
+            "state": "Python now has a class named Book; no Book instance exists yet.",
+            "returned": "The definition itself prints nothing.",
+            "misunderstanding": "Defining a class describes a kind of object; it does not create an instance."
+          }
+        },
+        {
+          "description": "Define initialization",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def __init__(self, title, pages):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Class Book"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Defines __init__(self, title, pages)"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "The initializer describes how each new",
+                "Book receives its starting data."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "Future instances will receive their",
+                "own title and pages"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def __init__(self, title, pages):",
+            "syntax": "__init__ is called when Book(...) creates an instance; its parameters receive the supplied title and pages.",
+            "state": "The initializer describes how each new Book receives its starting data.",
+            "returned": "The method is defined now, not run now.",
+            "misunderstanding": "self is the instance being initialized; it is supplied automatically when the method is called through an instance."
+          }
+        },
+        {
+          "description": "Store the title on this instance",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "self.title = title"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Initializer argument: title"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Assigns this value to self.title"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "Each Book instance can keep its own",
+                "title."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "The current instance stores its title"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.title = title",
+            "syntax": "self.title = title stores the argument as an attribute on this particular Book.",
+            "state": "Each Book instance can keep its own title.",
+            "returned": "A later expression such as first.title can read this attribute.",
+            "misunderstanding": "title alone is a parameter; self.title is data attached to the instance."
+          }
+        },
+        {
+          "description": "Store the page count",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "self.pages = pages"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Initializer argument: pages"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Assigns this value to self.pages"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "Each Book instance can keep its own",
+                "page count."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "The current instance stores its page",
+                "count"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        self.pages = pages",
+            "syntax": "self.pages = pages stores the second argument on this instance.",
+            "state": "Each Book instance can keep its own page count.",
+            "returned": "A later method can use this stored number.",
+            "misunderstanding": "The assignment belongs to the current self instance, not to every Book."
+          }
+        },
+        {
+          "description": "Define a method",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "def summary(self):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Function body inside class Book"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Defines summary(self) as instance",
+                "behavior"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "Book instances will have a summary",
+                "method."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "A Book can later answer a summary call"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    def summary(self):",
+            "syntax": "summary is a function defined inside Book and receives its instance as self.",
+            "state": "Book instances will have a summary method.",
+            "returned": "Calling it later runs its body for one particular instance.",
+            "misunderstanding": "The method body does not run when Python reads the def line."
+          }
+        },
+        {
+          "description": "Return a description",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "return f\"{self.title}: {self.pages}",
+                "pages\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "self.title and self.pages"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Builds and returns an f-string"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "summary returns readable text without",
+                "printing it itself."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "Caller receives a description; nothing",
+                "is printed yet"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        return f\"{self.title}: {self.pages} pages\"",
+            "syntax": "The f-string reads this instance’s title and page count, then return sends the new string to the caller.",
+            "state": "summary returns readable text without printing it itself.",
+            "returned": "A caller can print or store the returned string.",
+            "misunderstanding": "return sends a value back; print is a separate action."
+          }
+        },
+        {
+          "description": "Create the first instance",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "first = Book(\"River\", 120)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Arguments: River, 120"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Book(...) creates one object; __init__",
+                "stores values"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "first refers to a Book whose",
+                "attributes are River and 120."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "first → Book(title=\"River\", pages=120)"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "first = Book(\"River\", 120)",
+            "syntax": "Book(...) creates one instance and Python calls __init__ with title River and pages 120.",
+            "state": "first refers to a Book whose attributes are River and 120.",
+            "returned": "The constructor call returns the new instance.",
+            "misunderstanding": "The class is the shared definition; first is one individual object."
+          }
+        },
+        {
+          "description": "Create a second instance",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "second = Book(\"Cloud\", 80)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "Arguments: Cloud, 80"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "A second constructor call creates",
+                "another object"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "second refers to a different Book with",
+                "Cloud and 80."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "second → Book(title=\"Cloud\",",
+                "pages=80); first is unchanged"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "second = Book(\"Cloud\", 80)",
+            "syntax": "A second Book(...) call creates another instance and initializes its own attributes.",
+            "state": "second refers to a different Book with Cloud and 80.",
+            "returned": "first keeps River and 120; second keeps Cloud and 80.",
+            "misunderstanding": "Instances made from one class do not automatically share their instance attributes."
+          }
+        },
+        {
+          "description": "Call the first object’s method",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(first.summary())"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "first → River, 120"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Calls summary with first as self"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "The first object supplies its own",
+                "title and pages."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "print receives and displays River: 120",
+                "pages"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(first.summary())",
+            "syntax": "first.summary() binds first to self, builds a description and returns it to print.",
+            "state": "The first object supplies its own title and pages.",
+            "returned": "Displays River: 120 pages.",
+            "misunderstanding": "The call does not change either Book’s stored attributes."
+          }
+        },
+        {
+          "description": "Read the second object’s attribute",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "print(second.title)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Class blueprint",
+              "lines": [
+                "second → Cloud, 80"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Construction / initialization",
+              "lines": [
+                "Reads second.title through dot",
+                "notation"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "This instance’s attributes",
+              "lines": [
+                "The expression reads Cloud from",
+                "second."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Method result / display",
+              "lines": [
+                "print displays Cloud"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "describes",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "creates and initializes",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "uses this object’s values",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line defines or uses the blueprint",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "print(second.title)",
+            "syntax": "second.title reads the title attribute from the second instance.",
+            "state": "The expression reads Cloud from second.",
+            "returned": "Displays Cloud.",
+            "misunderstanding": "Dot notation names an attribute or method belonging to the object before the dot."
+          }
+        }
+      ]
+    },
+    "question": "Which book is self when the summary is requested?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "class Lamp:\n    def __init__(self, color):\n        self.color = color\n    def describe(self):\n        return self.color\n\nlamp = Lamp(\"amber\")\nprint(lamp.describe())",
+    "output": "amber",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"amber\"], 'Check the values and their order.'",
+    "prompt": "What line does the program display? Trace the value stored by Lamp(...) into the instance method.",
+    "options": [
+      "Lamp",
+      "amber",
+      "color"
+    ],
+    "correct": 1,
+    "feedback": [
+      "Lamp is the class name; the method returns the instance’s stored color.",
+      "Correct. The constructor stores amber on lamp, then describe returns lamp.color.",
+      "color is a parameter name used while initializing; the instance attribute stores the supplied value amber."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Create a Plant class whose grow method updates one plant instance and displays its new height.",
+    "filename": "plant.py",
+    "known": [
+      "Names store values.",
+      "Functions can receive parameters and return values.",
+      "Lists and formatted strings were introduced earlier.",
+      "A class groups data and behavior for instances."
+    ],
+    "before": [
+      "Mark the class name and constructor arguments.",
+      "Trace each argument into an attribute on self.",
+      "Identify which object receives the method call.",
+      "Predict the final output before running."
+    ],
+    "plan": [
+      "Define Plant and initialize name and height.",
+      "Define grow(amount) to update this instance’s height.",
+      "Create one plant, call its method, then format the current attributes."
+    ],
+    "starter": "# Define Plant with name and height attributes.\n# Add grow(amount) to increase this plant’s height.\n# Create Fern at 12 cm, grow it by 3 cm, then print: Fern: 15 cm",
+    "solution": "class Plant:\n    def __init__(self, name, height):\n        self.name = name\n        self.height = height\n    def grow(self, amount):\n        self.height += amount\nplant = Plant(\"Fern\", 12)\nplant.grow(3)\nprint(f\"{plant.name}: {plant.height} cm\")",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Fern: 15 cm\"], 'Check the values and their order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Fern: 15 cm\"], 'Check the values and their order.'",
+        "meaning": "The exact output verifies that the new instance received its starting values and that grow changed the plant’s height."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "The class needs to describe one plant with a name, a height and behavior for growth."
+      },
+      {
+        "title": "Instance data",
+        "text": "Use __init__(self, name, height), then store each argument on self."
+      },
+      {
+        "title": "Method state",
+        "text": "grow needs self and amount. Add amount to self.height."
+      },
+      {
+        "title": "Small example",
+        "code": "class Plant:\n    def __init__(self, name, height):\n        self.name = name\n        self.height = height\n    def grow(self, amount):\n        self.height += amount"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create Plant(\"Fern\", 12), call grow(3), then print its attributes. Open the full solution only after trying."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define Product(name, price) with those attributes. Return price times quantity from line_total(quantity), including zero. Try combining two line totals. Each product must retain its own price across calls.",
+    "filename": "product_totals.py",
+    "known": [
+      "Classes create instances that can keep separate attributes.",
+      "Methods use self to read an instance’s data.",
+      "Lists can store multiple related objects."
+    ],
+    "before": [
+      "Choose which data belongs to each Product.",
+      "Keep quantity as an argument because it can change per calculation.",
+      "Trace each method result into the combined total."
+    ],
+    "plan": [
+      "Store each product name and price during initialization.",
+      "Return price multiplied by the supplied quantity.",
+      "Create two products in a list and add two returned line totals."
+    ],
+    "starter": "# Define Product(name, price) and line_total(quantity).\n# Try 3 pens at 2 each and 2 books at 5 each.",
+    "solution": "class Product:\n    def __init__(self, name, price):\n        self.name = name\n        self.price = price\n    def line_total(self, quantity):\n        return self.price * quantity\nproducts = [Product(\"Pen\", 2), Product(\"Book\", 5)]\ntotal = products[0].line_total(3) + products[1].line_total(2)\nprint(total)",
+    "tests": "assert callable(globals().get('Product')), 'Define Product before checking.'\n_a, _b = Product('Cup', 3.5), Product('Tea', 7)\nassert (_a.name, _a.price, _b.name, _b.price) == ('Cup', 3.5, 'Tea', 7), 'Store the fields on each object.'\nassert _a.line_total(2) == 7 and _b.line_total(3) == 21 and _a.line_total(4) == 14, 'Use the current instance and quantity.'\nassert _a.line_total(0) == 0 and Product('Sample',0).line_total(9) == 0, 'A zero factor makes the line free.'",
+    "checks": [
+      {
+        "code": "assert callable(globals().get('Product')), 'Define Product before checking.'\n_a, _b = Product('Cup', 3.5), Product('Tea', 7)\nassert (_a.name, _a.price, _b.name, _b.price) == ('Cup', 3.5, 'Tea', 7), 'Store the fields on each object.'\nassert _a.line_total(2) == 7 and _b.line_total(3) == 21 and _a.line_total(4) == 14, 'Use the current instance and quantity.'\nassert _a.line_total(0) == 0 and Product('Sample',0).line_total(9) == 0, 'A zero factor makes the line free.'",
+        "meaning": "Define Product(name, price) with those attributes. Return price times quantity from line_total(quantity), including zero. Try combining two line totals. Each product must retain its own price across calls."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Each Product should own its name and unit price."
+      },
+      {
+        "title": "Method input",
+        "text": "line_total needs self plus a quantity supplied for that calculation."
+      },
+      {
+        "title": "Return",
+        "text": "Return self.price * quantity so the caller can add the result."
+      },
+      {
+        "title": "Trace a smaller case",
+        "text": "A pen costs 2. Order three pens, then order one more in a separate call. The second line should cost 2. Which number must stay on the object between calls?"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Create the two Product instances, store them in a list, call each line_total method and add the results."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change only the second book",
+      "question": "Change the second title to \"Stone\". Does the first title change too? Explain why.",
+      "code": "class Book:\n    def __init__(self, title):\n        self.title = title\nfirst = Book(\"River\")\nsecond = Book(\"Stone\")\nprint(first.title)\nprint(second.title)",
+      "output": "River\nStone",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"River\",\"Stone\"], 'Check the values and their order.'"
+    },
+    {
+      "title": "Make the method return a different view",
+      "question": "Add a short label in summary while keeping the stored title and page count unchanged.",
+      "code": "class Book:\n    def __init__(self, title, pages):\n        self.title = title\n        self.pages = pages\n    def summary(self):\n        return f\"{self.title} ({self.pages})\"\nbook = Book(\"Delta\", 44)\nprint(book.summary())\nprint(book.title)",
+      "output": "Delta (44)\nDelta",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"Delta (44)\",\"Delta\"], 'Check the values and their order.'"
+    }
+  ],
+  "debug": {
+    "code": "class Badge:\n    def __init__(self, name):\n        name = name\n    def show(self):\n        return \"Hello, \" + self.name\nbadge = Badge(\"Mina\")\nprint(badge.show())",
+    "starter": "class Badge:\n    def __init__(self, name):\n        name = name\n    def show(self):\n        return \"Hello, \" + self.name\nbadge = Badge(\"Mina\")\nprint(badge.show())",
+    "observedOutput": "AttributeError: 'Badge' object has no attribute 'name'",
+    "prompt": "Repair the initializer so the Badge instance stores the value needed by show(). Keep the method call and output contract.",
+    "explanation": "name = name only reassigns the local parameter to itself. It never creates the instance attribute. Assign self.name = name inside __init__; then badge.show() can read the attribute through self.",
+    "tests": "assert __learning_stdout__.strip() == 'Hello, Mina'\n_b = Badge('Ira')\nassert _b.name == 'Ira' and _b.show() == 'Hello, Ira' and Badge('Jo').show() == 'Hello, Jo'"
+  },
+  "reflection": "In your own words, distinguish the class, an instance, an instance attribute and a method. Trace how self changes when two different objects call the same method.",
+  "reflectionChecks": [
+    "Did I distinguish the class definition from each created instance?",
+    "Can I explain what self refers to during a particular method call?",
+    "Did I say which data belongs to each individual object?",
+    "Did I distinguish returning a value from displaying it?",
+    "Return later and rebuild one class without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "You assign backup = book and then change backup.title. Which title changes?",
+    "options": [
+      "Only backup shows the new title.",
+      "Both names show the changed title.",
+      "The title on every book changes."
+    ],
+    "correct": 1,
+    "explanation": "Assignment gives the same object another name. Changing that object is visible through both names."
+  },
+  "connections": [
+    "Unit 06 introduced modules and packages; classes can later be organized inside those project files.",
+    "This first Unit 07 lesson adds class instances to the functions, collections and files learned earlier. Next, the route can deepen object composition, inheritance, dataclasses and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Classes",
+      "url": "https://docs.python.org/3/tutorial/classes.html"
+    },
+    {
+      "title": "Python Data Model",
+      "url": "https://docs.python.org/3/reference/datamodel.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "Explain why first.title and second.title can hold different values even though both objects were created from Book.",
+    "reference": "Each constructor call creates a distinct instance. __init__ stores arguments on that instance through self, and a method call receives its instance as self.",
+    "transfer": {
+      "goal": "Build Wallet(balance). Its deposit(amount) method adds a nonnegative amount to that wallet and returns its updated balance. Store the running amount as balance.",
+      "tests": "assert callable(globals().get('Wallet')), 'Define Wallet before checking.'\n_a, _b = Wallet(5), Wallet(0)\nassert _a.deposit(2) == 7 and _b.deposit(4) == 4 and _a.deposit(0) == 7\nassert _a.deposit(1) == _a.balance == 8 and _b.balance == 4"
+    }
+  }
+}

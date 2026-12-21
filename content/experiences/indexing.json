@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 2,
+  "lessonId": "indexing",
+  "simple": [
+    "An index picks a position. A slice picks a range of positions. NumPy uses zero-based positions and leaves out the slice’s stop position.",
+    "A basic NumPy slice is a view: another array looking at part of the same data. Editing that view can change the original.",
+    "Use .copy() when the extracted values must be independent."
+  ],
+  "why": "Taking a small training subset and editing it can unexpectedly overwrite raw observations. You need to know whether you selected values or created independent storage.",
+  "takeaway": "Before modifying a selection, ask whether it shares memory with its source.",
+  "objectives": [
+    "Explain indexing, views & copies using a concrete counterexample.",
+    "Implement and test the idea without a revealed solution."
+  ],
+  "mentalModel": "Use a copy when you need to edit the selection without changing the original. Choosing which values you want and choosing whether to share them are two decisions.",
+  "vocabulary": [
+    [
+      "Index",
+      "A position on an axis. Zero selects the first position; an index is not the value stored at that position."
+    ],
+    [
+      "Negative index",
+      "A position counted from the end: -1 is the last, -2 the second last. It is converted relative to the axis length."
+    ],
+    [
+      "Slice",
+      "A range specified by start:stop:step inside brackets. With a positive step, start is included and stop is excluded."
+    ],
+    [
+      "Step",
+      "The change in position between selections. A step of 2 visits every other position; a negative step travels backward. Zero is not a valid step."
+    ],
+    [
+      "Basic slicing",
+      "Selecting with slices and ordinary integer axis selectors. A NumPy array produced by basic slicing shares data with its source."
+    ],
+    [
+      "View",
+      "Another array description reaching the same underlying data. It may have a different shape or order while mutations can still reach the source."
+    ],
+    [
+      "Copy",
+      "An array with separate numeric storage. In this lesson, editing its elements does not edit the original numeric buffer."
+    ],
+    [
+      "Integer-array (fancy) indexing",
+      "Selection using a list or array of positions. Reading a selection this way gathers data into a new array; it can request nonadjacent or repeated positions."
+    ],
+    [
+      "Buffer and stride",
+      "A buffer is the underlying storage. A stride describes how far to move in storage to advance one position on an axis. A reversed view can have a negative stride."
+    ],
+    [
+      "np.shares_memory",
+      "An inspection function asking whether two arrays overlap in their data storage. Different Python object identities alone cannot answer this."
+    ],
+    [
+      "tolist",
+      "An array method that produces a Python scalar or nested Python lists suitable for inspection. It is a conversion, not a test of storage ownership."
+    ],
+    [
+      "Independent middle",
+      "For this exercise, all elements except the first and last, in a copied array. For fewer than three input elements the selection is empty."
+    ],
+    [
+      "Python keyword versus library name",
+      "A Python keyword is a reserved part of the language, such as def, return or if. NumPy and Pandas supply library names, methods and attributes. shape, reshape, loc and iloc are not Python keywords. Learn which object owns an operation before using its name."
+    ],
+    [
+      "Attribute, method and function call",
+      "A dot accesses a named part of an object. a.shape reads an attribute; a.copy() calls a method. Parentheses supply arguments to a callable operation. Square brackets select or assign parts of a collection. These punctuation marks have different jobs."
+    ],
+    [
+      "Input, output and side effect",
+      "An input is information supplied to an operation. An output is its returned result. A side effect is an additional change, such as changing an input array or printing text. A correct-looking result does not establish that the input was preserved."
+    ],
+    [
+      "Contract and precondition",
+      "A contract describes accepted inputs, promised outputs and failure behavior. A precondition is assumed to hold before an operation. A short educational function may assume valid numeric input rather than validate every possible object. Read that boundary before using it."
+    ],
+    [
+      "Assignment and comparison",
+      "The = operator binds a name or writes a selected location. The == operator compares values. For NumPy arrays, == usually gives one Boolean result per element, not a single decision about the entire array."
+    ],
+    [
+      "Scalar, sequence and tuple",
+      "A scalar is one value. A sequence holds values in order. A tuple is an ordered collection whose elements cannot be reassigned, often used for shapes. The comma makes (3,) a one-element tuple; (3) is just the number 3 in parentheses."
+    ],
+    [
+      "Fancy indexing",
+      "Selecting with integer arrays or lists; the result is a copy."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "NumPy slices copy like Python list slices.",
+      "correction": "Basic NumPy slicing shares data. A Python list slice creates a new outer list."
+    },
+    {
+      "belief": "Different array objects must have separate data.",
+      "correction": "Views are distinct array objects but share the data buffer. Test shares_memory."
+    },
+    {
+      "belief": "The stop index is included.",
+      "correction": "a[1:3] selects positions 1 and 2."
+    }
+  ],
+  "depth": {
+    "detailed": "a[1:-1] starts at the second element and stops before the last. For arrays too short to have a middle, it returns an empty selection.",
+    "technical": "Basic slicing creates views through shape, offset and stride metadata. Advanced integer and Boolean indexing return copies when reading. Assignment such as a[[1,2]] = 0 still writes into a; do not infer assignment behavior from the returned-array rule."
+  },
+  "worked": {
+    "filename": "indexing.py",
+    "code": "import numpy as np\na = np.array([10, 20, 30, 40])\nb = a[1:3]\nb[0] = 99\nprint(a.tolist())",
+    "output": "[10, 99, 30, 40]",
+    "tests": "assert np.shares_memory(a, b)\nassert a[1] == 99",
+    "steps": [
+      {
+        "title": "Import NumPy",
+        "syntax": "np names the imported numerical library.",
+        "state": "np → array operations",
+        "returned": "Nothing is printed.",
+        "misunderstanding": "Import does not create any data yet."
+      },
+      {
+        "title": "Create the source",
+        "syntax": "np.array stores four integers in order.",
+        "state": "index: 0  1  2  3\na:    10 20 30 40",
+        "returned": "A 1D array is returned.",
+        "misunderstanding": "Index 1 means the second element."
+      },
+      {
+        "title": "Open a window",
+        "syntax": "a[1:3] selects two values and returns a view.",
+        "state": "a: [10 |20 30| 40]\nb:     [20 30]",
+        "returned": "b has shape (2,).",
+        "misunderstanding": "Stop 3 is excluded."
+      },
+      {
+        "title": "Edit through the window",
+        "syntax": "b[0] maps to a[1], so the shared position changes.",
+        "state": "a: [10 |99 30| 40]\nb:     [99 30]",
+        "returned": "Assignment has no printed result.",
+        "misunderstanding": "New name b does not imply new storage.",
+        "before": "b is a view of a[1:3]. b[0] and a[1] both reach the number 20."
+      },
+      {
+        "title": "Observe the original",
+        "syntax": "tolist makes a display-friendly list of current values.",
+        "state": "a now: [10, 99, 30, 40]",
+        "returned": "print displays the updated values.",
+        "misunderstanding": "The original was not a saved snapshot."
+      }
+    ],
+    "notice": [
+      "The view’s index 0 maps to the source’s index 1.",
+      "The source shape stays (4,); only one value changes.",
+      "Adding .copy() at selection would detach b."
+    ],
+    "visual": {
+      "type": "array-view",
+      "title": "A window on shared storage",
+      "data": {
+        "values": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "start": 1,
+        "stop": 3,
+        "replacement": 99
+      },
+      "stages": [
+        {
+          "label": "Load NumPy",
+          "phase": "import"
+        },
+        {
+          "label": "Allocate the source array",
+          "phase": "create"
+        },
+        {
+          "label": "Create a shared view",
+          "phase": "slice"
+        },
+        {
+          "label": "Mutate the shared element",
+          "phase": "mutate"
+        },
+        {
+          "label": "Observe the original array",
+          "phase": "print"
+        }
+      ],
+      "caption": "b[0] and a[1] address the same element. The dashed enclosure is a window, not a copied buffer."
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "code": "import numpy as np\na = np.array([10, 20, 30])\nb = a[1:].copy()\nb[0] = 7\nprint(a.tolist())\nprint(b.tolist())",
+    "output": "[10, 20, 30]\n[7, 30]",
+    "prompt": "Predict both lists. Which operation creates independence?",
+    "options": [
+      "The slice alone protects a.",
+      "The explicit copy separates b from a.",
+      "Changing b always changes a."
+    ],
+    "correct": 1,
+    "feedback": [
+      "The slice alone is a view; copy is essential here.",
+      "Correct: b has separate storage before it is changed.",
+      "Sharing ended at .copy()."
+    ],
+    "tests": "assert not np.shares_memory(a, b)\nassert a[1] == 20"
+  },
+  "implementation": {
+    "goal": "Implement independent_middle(a) for a 1D numeric array. Return a copy of all but the first and last elements. Short arrays should produce an empty array.",
+    "known": [
+      "Slices exclude their stop.",
+      "-1 identifies the last position.",
+      ".copy() detaches numeric storage."
+    ],
+    "before": [
+      "Input: a 1D numeric array.",
+      "Output: middle values in a new array.",
+      "Preserve: all source values when the result is edited.",
+      "Edge cases: zero, one or two elements."
+    ],
+    "plan": [
+      "Select from index 1 up to but not including -1.",
+      "Copy that selection.",
+      "Return the detached array."
+    ],
+    "starter": "import numpy as np\ndef independent_middle(a):\n    # Copy everything except the first and last elements.\n    pass",
+    "solution": "import numpy as np\ndef independent_middle(a):\n    return a[1:-1].copy()",
+    "tests": "a = np.arange(5)\nb = independent_middle(a)\nnp.testing.assert_array_equal(b, [1, 2, 3])\nassert not np.shares_memory(a, b)\nb[0] = 99\nassert a[1] == 1\nassert independent_middle(np.array([1])).size == 0\nfor n in [0, 1, 2]:\n    assert independent_middle(np.arange(n)).size == 0",
+    "checks": [
+      {
+        "code": "assert not np.shares_memory(a, b)",
+        "meaning": "Two different Python objects can share data; this checks actual numeric storage."
+      },
+      {
+        "code": "b[0] = 99\nassert a[1] == 1",
+        "meaning": "The behavioral promise is that editing output does not alter input."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "You need a range selection and an ownership decision."
+      },
+      {
+        "title": "Direction",
+        "text": "Use a[1:-1], but do not return that view directly."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Select from index 1 up to but not including -1.\nCopy that selection.\nReturn the detached array."
+      },
+      {
+        "title": "Partial code",
+        "code": "middle = a[1:-1]\n# Return an independent version."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "The slice finds the middle; copy gives it independent storage. Empty slices already handle short arrays."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write every_other(a) returning an independent copy of positions 0, 2, 4, … even when the input itself has negative strides.",
+    "before": [
+      "Input: a 1D numeric array, including reversed views.",
+      "Output: every second logical element.",
+      "Preserve the original data.",
+      "Empty arrays should work."
+    ],
+    "plan": [
+      "Slice the logical positions with step 2.",
+      "Copy the result.",
+      "Test against a reversed input and check independence."
+    ],
+    "starter": "import numpy as np\ndef every_other(a):\n    pass",
+    "solution": "import numpy as np\ndef every_other(a):\n    return a[::2].copy()",
+    "tests": "a = np.arange(6)[::-1]\nb = every_other(a)\nnp.testing.assert_array_equal(b, [5, 3, 1])\nassert not np.shares_memory(a, b)\nassert every_other(np.array([])).size == 0",
+    "checks": [
+      {
+        "code": "np.testing.assert_array_equal(b, [5, 3, 1])",
+        "meaning": "Logical order is determined by the reversed input view, not underlying memory order."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Index in the input’s logical order."
+      },
+      {
+        "title": "Direction",
+        "text": "A slice can specify a step after a second colon."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Slice the logical positions with step 2.\nCopy the result.\nTest against a reversed input and check independence."
+      },
+      {
+        "title": "Partial code",
+        "code": "chosen = a[::2]\n# Detach chosen before returning."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Strides describe storage, but slicing still follows logical indices. copy separates the selected values."
+      }
+    ],
+    "known": [
+      "Slices exclude their stop.",
+      "-1 identifies the last position.",
+      ".copy() detaches numeric storage."
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Fancy indexing",
+      "question": "Does selecting with a list of positions share data?",
+      "code": "import numpy as np\na = np.array([10, 20, 30])\nb = a[[1, 2]]\nb[0] = 7\nprint(a.tolist())",
+      "tests": "assert a[1] == 20 and not np.shares_memory(a, b)"
+    },
+    {
+      "title": "Reverse a view",
+      "question": "Which source position changes when the first reversed element changes?",
+      "code": "import numpy as np\na = np.arange(4)\nb = a[::-1]\nb[0] = 9\nprint(a.tolist())",
+      "tests": "assert a.tolist() == [0, 1, 2, 9]"
+    }
+  ],
+  "debug": {
+    "code": "import numpy as np\ndef independent_middle(a):\n    return a[1:-1]\na = np.arange(5)\nb = independent_middle(a)\nb[0] = 99\nprint(a.tolist())",
+    "starter": "import numpy as np\ndef independent_middle(a):\n    return a[1:-1]",
+    "observedOutput": "[0, 99, 2, 3, 4]",
+    "prompt": "The selected values are correct, but the function violates its name. Explain and fix the ownership failure.",
+    "explanation": "The slice is a view. Return a[1:-1].copy() so modifying its first element no longer writes into a[1]."
+  },
+  "reflection": "Compare Python list slicing, NumPy basic slicing and explicit .copy(). Use an edit to demonstrate the difference.",
+  "reflectionChecks": [
+    "Did I mention shared storage rather than just shared names?",
+    "Did I explain the excluded stop?",
+    "Did I show a mutation test?"
+  ],
+  "connections": [
+    "Preserving raw sensor measurements during cleaning.",
+    "Understanding array views before reshaping and transposing."
+  ],
+  "checkpoint": {
+    "id": "indexing-quiz",
+    "type": "single",
+    "prompt": "If b = a[1:3] and b[0] = 99, what happens to a[1]?",
+    "options": [
+      "It stays unchanged",
+      "It becomes 99",
+      "The array grows"
+    ],
+    "correct": 1,
+    "explanation": "a[1] becomes 99 because this basic slice is a view into a."
+  },
+  "relatedLesson": "objects",
+  "sources": [
+    "https://numpy.org/doc/2.0/user/basics.indexing.html",
+    "https://numpy.org/doc/2.0/user/basics.copies.html"
+  ],
+  "attribution": "Original teaching content and diagrams; executable examples verified with the bundled Python/NumPy runtime.",
+  "review": {
+    "kind": "debug",
+    "prompt": "Repair return a[1:-1] when the contract promises independence. Which test catches the bug?",
+    "reference": "Return a[1:-1].copy(). Check np.shares_memory and edit the result to verify that a is unchanged."
+  },
+  "foundation": {
+    "revision": 2,
+    "orientation": "Indexing means choosing data. Before selecting anything, identify the positions requested, the result’s shape and whether that result shares storage. A correct selection can still be wrong for a task that requires an independent copy.",
+    "prerequisites": [
+      "An array has axis lengths recorded in shape. A 1D array has one positional axis.",
+      "An assignment can rebind a name or change a selected element; those are different actions.",
+      "Python lists can hold other objects, while this lesson uses NumPy arrays with ordinary numeric dtypes."
+    ],
+    "sections": [
+      {
+        "title": "Read a slice as a rule over positions",
+        "paragraphs": [
+          "On [10, 20, 30, 40], the slice 1:3 chooses positions 1 and 2, so its values are 20 and 30. The 3 is the excluded stop position; it is not a count of items and does not request the value 3. An omitted start or stop uses the boundary appropriate to the direction.",
+          "The slice 1:-1 starts at the second element and stops before the last. The slice ::2 visits positions 0, 2, 4 and so on. The slice ::-1 visits positions in reverse. Explain the chosen positions before using the displayed values to judge a result."
+        ]
+      },
+      {
+        "title": "Map selected positions back to shared data",
+        "paragraphs": [
+          "The worked b = a[1:3] produces a view. Its position zero corresponds to a’s position one. Writing b[0] = 99 therefore changes a[1]. The names differ and the array objects can differ, but their descriptions still reach overlapping stored numbers.",
+          "Insert .copy() after the selection when later edits must not reach the source. This is not required for merely reading data; it is required by the independent-output contract. The original object/reference lesson and this storage lesson are related, but object identity and shared numeric buffer are not the same question."
+        ]
+      },
+      {
+        "title": "Contrast ordinary lists, array slices and indexed assignment",
+        "paragraphs": [
+          "A Python list slice creates a new outer list. A NumPy basic array slice shares numeric data. Selecting an array with an integer list, such as a[[1, 2]], returns gathered data instead. Always identify the collection type and selection type before predicting ownership.",
+          "The copy rule for an advanced-indexing result is a rule about reading a selection into another array. Direct assignment such as a[[1, 2]] = 0 writes into a. It is not equivalent to saving a gathered result and mutating that saved result later. The target of assignment matters."
+        ]
+      },
+      {
+        "title": "Handle small inputs and reversed views deliberately",
+        "paragraphs": [
+          "A valid range can contain no positions. The middle of arrays of length zero, one or two is empty, and copying that empty selection still satisfies the contract. A slice can clip a boundary; selecting one out-of-range integer position instead raises IndexError.",
+          "The advanced input may already be a reversed view. Select every other element in its logical order, then detach the selected result with copy. Do not reinterpret logical position zero as the earliest address in the original memory buffer. Strides describe storage traversal; the task describes visible array positions."
+        ]
+      }
+    ],
+    "syntax": [
+      [
+        "a[1:3]",
+        "Select positions 1 and 2 along the one axis. Basic slicing yields a view with shape (2,)."
+      ],
+      [
+        "a[1:-1].copy()",
+        "Select the middle and then copy its numeric storage. Selection and ownership are separate steps."
+      ],
+      [
+        "a[::2] and a[::-1]",
+        "Visit every other logical position, or all positions backward. The second colon introduces the step."
+      ],
+      [
+        "a[[1, 2]]",
+        "Use an inner Python list as the collection of requested positions. Reading this selection produces a copy."
+      ],
+      [
+        "a[:, 1]",
+        "For a 2D array, select all rows and column position 1. A single integer column selector removes that axis from the result."
+      ],
+      [
+        "np.shares_memory(a, b)",
+        "Return a single Boolean describing whether the arrays overlap in storage."
+      ],
+      [
+        "b[0] = 99",
+        "Change the element reached by b at its first logical position. Sharing determines whether a also observes this change."
+      ]
+    ],
+    "readiness": [
+      {
+        "question": "Why does b[0] change a[1] when b = a[1:3]?",
+        "answer": "The slice begins at a’s second position and shares storage. Its own index zero maps to that source location."
+      },
+      {
+        "question": "Is a[1:3] equivalent to a[[1, 2]] for later mutation?",
+        "answer": "They initially select the same values, but the basic slice shares storage while the integer-list selection produces a copy when read."
+      },
+      {
+        "question": "Does an empty middle mean the function failed?",
+        "answer": "No. It is the intended result when there are no positions between the first and last elements."
+      }
+    ],
+    "focus": {
+      "problem": "You take the middle two readings from [10, 20, 30, 40] and change the first selected reading to 99. Should the original readings change?",
+      "explanation": [
+        "With NumPy, an ordinary slice is a window onto the original data. The selected array can use different position numbers while reaching the same stored values.",
+        "Use a copy when you need to edit the selection without changing the original. Choosing which values you want and choosing whether to share them are two decisions."
+      ],
+      "bridge": "Remember: positions start at zero. a[1:3] selects positions 1 and 2; the stop position 3 is left out.",
+      "terms": [
+        [
+          "Slice",
+          "A range of positions written start:stop. The stop is excluded."
+        ],
+        [
+          "View",
+          "An array that shares data with another array."
+        ],
+        [
+          "Copy",
+          "An array with its own numeric storage."
+        ]
+      ],
+      "worked": "Select a[1:3] as b, then change b[0]. Follow its connection back to a[1]: that is why printing a shows 99. tolist only makes the resulting array easy to display.",
+      "practice": "Return the middle values with independent storage. a[1:-1] excludes the first and last positions; .copy() detaches the result. A short array may have no middle values, which is a valid empty result.",
+      "visual": {
+        "type": "mechanism",
+        "title": "A selected position points into the original",
+        "caption": "b[0] and a[1] reach the same stored number; they do not have to use the same index.",
+        "frames": [
+          {
+            "description": "A selected position points into the original",
+            "height": 275,
+            "nodes": [
+              {
+                "id": "a0",
+                "label": "a[0]",
+                "lines": [
+                  "10"
+                ],
+                "x": 10,
+                "y": 10,
+                "w": 135,
+                "h": 85,
+                "kind": "table"
+              },
+              {
+                "id": "a1",
+                "label": "a[1]",
+                "lines": [
+                  "20 → 99"
+                ],
+                "x": 170,
+                "y": 10,
+                "w": 135,
+                "h": 85,
+                "kind": "table"
+              },
+              {
+                "id": "a2",
+                "label": "a[2]",
+                "lines": [
+                  "30"
+                ],
+                "x": 330,
+                "y": 10,
+                "w": 135,
+                "h": 85,
+                "kind": "table"
+              },
+              {
+                "id": "a3",
+                "label": "a[3]",
+                "lines": [
+                  "40"
+                ],
+                "x": 490,
+                "y": 10,
+                "w": 135,
+                "h": 85,
+                "kind": "table"
+              },
+              {
+                "id": "b0",
+                "label": "b[0]",
+                "lines": [
+                  "write 99 here"
+                ],
+                "x": 170,
+                "y": 170,
+                "w": 135,
+                "h": 85,
+                "kind": "table"
+              },
+              {
+                "id": "b1",
+                "label": "b[1]",
+                "lines": [
+                  "30"
+                ],
+                "x": 330,
+                "y": 170,
+                "w": 135,
+                "h": 85,
+                "kind": "table"
+              }
+            ],
+            "edges": [
+              {
+                "from": "b0",
+                "to": "a1",
+                "label": "same storage",
+                "points": [
+                  [
+                    238,
+                    170
+                  ],
+                  [
+                    238,
+                    95
+                  ]
+                ],
+                "labelX": 185,
+                "labelY": 135
+              },
+              {
+                "from": "b1",
+                "to": "a2",
+                "label": "same storage",
+                "points": [
+                  [
+                    398,
+                    170
+                  ],
+                  [
+                    398,
+                    95
+                  ]
+                ],
+                "labelX": 440,
+                "labelY": 135
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

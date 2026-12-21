@@ -1,0 +1,804 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-columns",
+  "simple": [
+    "Use a column name when you want one Series. Use a list of names when you want a table, even if the list contains just one name.",
+    "The order of names in your list becomes the order of the result’s columns. The source table keeps its original order."
+  ],
+  "why": "Functions often require a table with particular columns in a particular order. Returning the right values in the wrong shape can break later steps.",
+  "takeaway": "A name selects one column; a list of names requests a table.",
+  "objectives": [
+    "Control whether a selection returns a Series or DataFrame.",
+    "Return a DataFrame containing only the score column; preserve its row labels."
+  ],
+  "mentalModel": "A name selects one column; a list of names requests a table.",
+  "vocabulary": [
+    [
+      "Column label",
+      "The name used to identify a column."
+    ],
+    [
+      "Selection",
+      "A requested part of a dataset."
+    ],
+    [
+      "Scalar",
+      "One individual value."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Double brackets are just decoration.",
+      "correction": "The inner brackets construct a list; that changes the result type."
+    },
+    {
+      "belief": "Selecting columns deletes other columns from df.",
+      "correction": "Selection returns a result; df remains intact unless you assign a change."
+    }
+  ],
+  "depth": {
+    "detailed": "df[\"score\"] returns a Series with shape (n,). df[[\"score\"]] returns a DataFrame with shape (n, 1). df.loc[row_label, \"score\"] returns one value when that label identifies exactly one row.",
+    "technical": "Duplicate column names can change selection behavior. The teaching tables have unique column names; inspect df.columns.is_unique before relying on this contract for unfamiliar data."
+  },
+  "worked": {
+    "filename": "pd-columns.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nselected = df[[\"score\", \"name\"]]\nprint(selected.columns.tolist())\nprint(selected.shape)",
+    "output": "['score', 'name']\n(5, 2)",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "The inner brackets construct a list; that changes the result type."
+      },
+      {
+        "title": "Create a table with names and scores.",
+        "syntax": "Create a table with names and scores.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Selection returns a result; df remains intact unless you assign a change."
+      },
+      {
+        "title": "The inner list names two columns in the requested order",
+        "syntax": "The inner list names two columns in the requested order. The outer brackets apply that selection to df.",
+        "state": "selected columns are score, then name. All five row labels and their values remain attached.",
+        "returned": "DataFrame",
+        "misunderstanding": "The inner brackets construct a list; that changes the result type.",
+        "before": "df columns are name, then score."
+      },
+      {
+        "title": "Print the selected column labels, not the row values.",
+        "syntax": "Print the selected column labels, not the row values.",
+        "state": "Inspect df and selected. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Selection returns a result; df remains intact unless you assign a change."
+      },
+      {
+        "title": "The result still has five rows and two columns.",
+        "syntax": "The result still has five rows and two columns.",
+        "state": "Inspect df and selected. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Selection returns a result; df remains intact unless you assign a change."
+      }
+    ],
+    "notice": [
+      "selected columns are score, then name. All five row labels and their values remain attached.",
+      "A name selects one column; a list of names requests a table.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "A name selects one column; a list of names requests a table.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create a table with names and scores.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create a table with names and scores."
+        },
+        {
+          "operation": "The inner list names two columns in the requested order",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "score",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82,
+                  "Ali"
+                ],
+                [
+                  61,
+                  "Ahmed"
+                ],
+                [
+                  91,
+                  "Sara"
+                ],
+                [
+                  74,
+                  "Usman"
+                ],
+                [
+                  88,
+                  "Noor"
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "score"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "The inner list names two columns in the requested order. The outer brackets apply that selection to df."
+        },
+        {
+          "operation": "Print the selected column labels, not the row values.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "score",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82,
+                  "Ali"
+                ],
+                [
+                  61,
+                  "Ahmed"
+                ],
+                [
+                  91,
+                  "Sara"
+                ],
+                [
+                  74,
+                  "Usman"
+                ],
+                [
+                  88,
+                  "Noor"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Print the selected column labels, not the row values."
+        },
+        {
+          "operation": "The result still has five rows and two columns.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ]
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "score",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82,
+                  "Ali"
+                ],
+                [
+                  61,
+                  "Ahmed"
+                ],
+                [
+                  91,
+                  "Sara"
+                ],
+                [
+                  74,
+                  "Usman"
+                ],
+                [
+                  88,
+                  "Noor"
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "The result still has five rows and two columns."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the printed column list and shape with only score requested.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nselected = df[[\"score\"]]\nprint(selected.columns.tolist())\nprint(selected.shape)",
+    "output": "['score']\n(5, 1)",
+    "tests": "assert True",
+    "options": [
+      "A one-item list still requests a DataFrame.",
+      "One column always becomes a Series."
+    ],
+    "correct": 0,
+    "feedback": [
+      "A one-item list still requests a DataFrame.",
+      "A one-item list still requests a DataFrame."
+    ]
+  },
+  "implementation": {
+    "goal": "Return a DataFrame containing only the score column; preserve its row labels.",
+    "known": [
+      "DataFrame and Series",
+      "Python lists"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a DataFrame containing only the score column; preserve its row labels.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Build a list containing the column name.",
+      "Select using that list.",
+      "Return an independent table."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df[[\"score\"]].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"score\": [4, 8], \"name\": [\"A\", \"B\"]}, index=[7, 2])\nbefore = df.copy()\nr = solve(df)\nassert isinstance(r, pd.DataFrame)\nassert r.shape == (2, 1)\nassert r.index.tolist() == [7, 2]\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert isinstance(r, pd.DataFrame)",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.shape == (2, 1)",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      },
+      {
+        "code": "assert r.index.tolist() == [7, 2]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "A single name, df[\"score\"], selects a Series. A list of names, df[[\"score\", \"name\"]], requests a DataFrame in that column order."
+      },
+      {
+        "title": "Direction",
+        "text": "Build a list containing the column name."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Build a list containing the column name.\nSelect using that list.\nReturn an independent table."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    columns = [\"score\"]\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Return columns in the requested order and use .copy() for an independent result. A scalar is one cell value, different from either a Series or table."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return requested columns in order. Raise KeyError when a required name is absent; do not silently discard it.",
+    "known": [
+      "DataFrame and Series",
+      "Python lists"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return requested columns in order. Raise KeyError when a required name is absent; do not silently discard it.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Use the requested names directly for selection.",
+      "Let a missing required column fail visibly."
+    ],
+    "starter": "import pandas as pd\ndef solve(df, required):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df, required):\n    return df.loc[:, required].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"x\": [1], \"y\": [2]})\nassert solve(df, [\"y\", \"x\"]).columns.tolist() == [\"y\", \"x\"]\nassert solve(df, []).shape == (1, 0)\ntry:\n    solve(df, [\"absent\"])\nexcept KeyError:\n    pass\nelse:\n    raise AssertionError(\"Missing required column was ignored\")",
+    "checks": [
+      {
+        "code": "assert solve(df, [\"y\", \"x\"]).columns.tolist() == [\"y\", \"x\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert solve(df, []).shape == (1, 0)",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "A name selects one column; a list of names requests a table."
+      },
+      {
+        "title": "Direction",
+        "text": "Use the requested names directly for selection."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Use the requested names directly for selection.\nLet a missing required column fail visibly."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df, required):\n    return df.loc[:, required].copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Functions often require a table with particular columns in a particular order. Returning the right values in the wrong shape can break later steps. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Compare the three types",
+      "question": "A scalar is a single value with no row axis. .loc[0, \"score\"] selects the cell at row label 0 and column score. type(...).__name__ prints an object’s type name; compare that with the two bracket forms. Which selection returns a scalar? Does its shape still contain a row axis?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"name\": [\"Ali\", \"Ahmed\", \"Sara\", \"Usman\", \"Noor\"], \"score\": [82, 61, 91, 74, 88]})\nprint(type(df[\"score\"]).__name__)\nprint(type(df[[\"score\"]]).__name__)\nprint(df.loc[0, \"score\"])",
+      "tests": "assert isinstance(df[\"score\"], pd.Series)\nassert isinstance(df[[\"score\"]], pd.DataFrame)\nassert df.loc[0, \"score\"] == 82"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[\"score\"]\nprint(type(solve(pd.DataFrame({\"score\": [4, 8]}))).__name__)",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[\"score\"]",
+    "observedOutput": "Series",
+    "prompt": "The downstream function requires a two-dimensional table. Why does this implementation fail?",
+    "explanation": "The implementation uses a string selector. Use a list of names to preserve the column axis."
+  },
+  "reflection": "Explain the syntax difference between df[\"score\"] and df[[\"score\"]] without saying “double brackets just work”.",
+  "reflectionChecks": [
+    "Control whether a selection returns a Series or DataFrame.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Which returns a one-column DataFrame?",
+    "options": [
+      "df[\"score\"]",
+      "df[[\"score\"]]",
+      "df.loc[0, \"score\"]"
+    ],
+    "correct": 1,
+    "explanation": "df[[\"score\"]]"
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/indexing.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "A function expected shape (5, 1) but received (5,). Diagnose it.",
+    "reference": "A Series was selected with one column name. Select a list of column names to preserve a DataFrame."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "You need a report with score first and name second, while preserving the original student table.",
+      "explanation": [
+        "A single name, df[\"score\"], selects a Series. A list of names, df[[\"score\", \"name\"]], requests a DataFrame in that column order.",
+        "Even a list containing one name keeps a table: df[[\"score\"]] has a row axis and a column axis. That matters when another operation expects a DataFrame."
+      ],
+      "bridge": "Remember Python lists: [\"score\", \"name\"] is one list passed inside the outer selection brackets.",
+      "terms": [
+        [
+          "Column label",
+          "The name identifying a column."
+        ],
+        [
+          "Series",
+          "One labeled sequence, with shape such as (5,)."
+        ],
+        [
+          "DataFrame",
+          "A labeled table, with shape such as (5, 2)."
+        ]
+      ],
+      "worked": "Reorder the two columns using a list of names. .columns.tolist() prints the new order; .shape shows that all five rows remain.",
+      "practice": "Return columns in the requested order and use .copy() for an independent result. A scalar is one cell value, different from either a Series or table.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "df columns are name, then score.",
+          "operation": "selected = df[[\"score\", \"name\"]]",
+          "result": "selected columns are score, then name. All five row labels and their values remain attached.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "name",
+                "score"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Ali",
+                  82
+                ],
+                [
+                  "Ahmed",
+                  61
+                ],
+                [
+                  "Sara",
+                  91
+                ],
+                [
+                  "Usman",
+                  74
+                ],
+                [
+                  "Noor",
+                  88
+                ]
+              ],
+              "focus": [
+                "score",
+                "name"
+              ],
+              "keys": []
+            },
+            {
+              "label": "selected",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                2
+              ],
+              "columns": [
+                "score",
+                "name"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  82,
+                  "Ali"
+                ],
+                [
+                  61,
+                  "Ahmed"
+                ],
+                [
+                  91,
+                  "Sara"
+                ],
+                [
+                  74,
+                  "Usman"
+                ],
+                [
+                  88,
+                  "Noor"
+                ]
+              ],
+              "focus": [
+                "score",
+                "name"
+              ],
+              "keys": []
+            }
+          ]
+        },
+        {
+          "title": "One column: Series or DataFrame?",
+          "explanation": "Both contain the same values; only the list form keeps a column axis.",
+          "operation": "Compare brackets",
+          "result": "Read the type and shape, not just the printed values.",
+          "tables": [
+            {
+              "label": "df[\"score\"]",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ]
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "type": "Series",
+              "shape": [
+                2
+              ]
+            },
+            {
+              "label": "df[[\"score\"]]",
+              "columns": [
+                "score"
+              ],
+              "rows": [
+                [
+                  82
+                ],
+                [
+                  61
+                ]
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

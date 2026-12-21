@@ -1,0 +1,683 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-text",
+  "simple": [
+    "Computers treat \" Lahore \", \"lahore\" and \"LAHORE\" as different strings. A small normalization policy can make them comparable.",
+    "The .str accessor applies string methods to each value in a Series. strip removes surrounding whitespace; lower changes letters to lower case."
+  ],
+  "why": "Unclean categories split one real group into several apparent groups and distort counts.",
+  "takeaway": "Normalize representation, not the meaning of the record.",
+  "objectives": [
+    "Normalize inconsistent category text with explicit string operations.",
+    "Return a city Series with surrounding whitespace removed and letters lowercased; preserve missing entries."
+  ],
+  "mentalModel": "Normalize representation, not the meaning of the record.",
+  "vocabulary": [
+    [
+      "Accessor",
+      "A gateway such as .str to type-specific operations."
+    ],
+    [
+      "Normalization",
+      "A consistent representation of equivalent values."
+    ],
+    [
+      "Literal replacement",
+      "Replace exact text rather than treating it as a pattern."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "lower removes whitespace.",
+      "correction": "Use strip for whitespace and lower for letter case."
+    },
+    {
+      "belief": "Every similar-looking category should be merged.",
+      "correction": "Different names may be meaningful. Document approved equivalences."
+    }
+  ],
+  "depth": {
+    "detailed": "Break the work into city = df[\"city\"], trimmed = city.str.strip(), cleaned = trimmed.str.lower(). str.contains(\"lah\", na=False, regex=False) makes missing and pattern behavior explicit. str.replace(\"-\", \" \", regex=False) is literal replacement; str.split separates text into pieces.",
+    "technical": "String operations generally propagate missing values rather than converting them to the word \"nan\". Avoid astype(str) as a universal cleaning step because it can hide missingness. Validate category counts before and after normalization."
+  },
+  "worked": {
+    "filename": "pd-text.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\" Lahore \", \"lahore\", \"LAHORE\", \" Karachi\", None]})\ntrimmed = df[\"city\"].str.strip()\ncleaned = trimmed.str.lower()\nprint(cleaned.dropna().tolist())",
+    "output": "['lahore', 'lahore', 'lahore', 'karachi']",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "Use strip for whitespace and lower for letter case."
+      },
+      {
+        "title": "Create inconsistent city strings plus a missing entry.",
+        "syntax": "Create inconsistent city strings plus a missing entry.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "Different names may be meaningful. Document approved equivalences."
+      },
+      {
+        "title": "Use .str to apply strip to every nonmissing string.",
+        "syntax": "Use .str to apply strip to every nonmissing string.",
+        "state": "Inspect df and trimmed. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "Different names may be meaningful. Document approved equivalences."
+      },
+      {
+        "title": "Normalize case while retaining the missing value.",
+        "syntax": "Normalize case while retaining the missing value.",
+        "state": "cleaned contains three lahore entries, one karachi and the same missing value.",
+        "returned": "Series",
+        "misunderstanding": "Use strip for whitespace and lower for letter case.",
+        "before": "trimmed contains Lahore, lahore, LAHORE, Karachi and a gap."
+      },
+      {
+        "title": "Print observed cleaned cities only; this display does not alter the source.",
+        "syntax": "Print observed cleaned cities only; this display does not alter the source.",
+        "state": "Inspect df and cleaned. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "Different names may be meaningful. Document approved equivalences."
+      }
+    ],
+    "notice": [
+      "cleaned contains three lahore entries, one karachi and the same missing value.",
+      "Normalize representation, not the meaning of the record."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Normalize representation, not the meaning of the record.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create inconsistent city strings plus a missing entry.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  " Lahore "
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "LAHORE"
+                ],
+                [
+                  " Karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create inconsistent city strings plus a missing entry."
+        },
+        {
+          "operation": "Use .str to apply strip to every nonmissing string.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  " Lahore "
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "LAHORE"
+                ],
+                [
+                  " Karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            },
+            {
+              "label": "trimmed",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "Lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "LAHORE"
+                ],
+                [
+                  "Karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Use .str to apply strip to every nonmissing string."
+        },
+        {
+          "operation": "Normalize case while retaining the missing value.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  " Lahore "
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "LAHORE"
+                ],
+                [
+                  " Karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            },
+            {
+              "label": "cleaned",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Normalize case while retaining the missing value."
+        },
+        {
+          "operation": "Print observed cleaned cities only; this display does not alter the source.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  " Lahore "
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "LAHORE"
+                ],
+                [
+                  " Karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            },
+            {
+              "label": "cleaned",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "karachi"
+                ],
+                [
+                  null
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Print observed cleaned cities only; this display does not alter the source."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the observed city strings after upper instead of lower.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\" Lahore \", \"lahore\", \"LAHORE\", \" Karachi\", None]})\ntrimmed = df[\"city\"].str.strip()\ncleaned = trimmed.str.upper()\nprint(cleaned.dropna().tolist())",
+    "output": "['LAHORE', 'LAHORE', 'LAHORE', 'KARACHI']",
+    "tests": "assert True",
+    "options": [
+      "strip still runs first; upper changes case afterward.",
+      "upper restores removed spaces."
+    ],
+    "correct": 0,
+    "feedback": [
+      "strip still runs first; upper changes case afterward.",
+      "strip still runs first; upper changes case afterward."
+    ]
+  },
+  "implementation": {
+    "goal": "Return a city Series with surrounding whitespace removed and letters lowercased; preserve missing entries.",
+    "known": [
+      "Python string methods",
+      "Selecting a Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return a city Series with surrounding whitespace removed and letters lowercased; preserve missing entries.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Strip surrounding whitespace.",
+      "Lowercase letters without stringifying missing cells."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    trimmed = df[\"city\"].str.strip()\n    return trimmed.str.lower()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\" Lahore \", None, \"KARACHI\"]})\nbefore = df.copy()\nr = solve(df)\nassert r.iloc[0] == \"lahore\"\nassert pd.isna(r.iloc[1])\nassert r.iloc[2] == \"karachi\"\nassert df.equals(before)",
+    "checks": [
+      {
+        "code": "assert r.iloc[0] == \"lahore\"",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert pd.isna(r.iloc[1])",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.iloc[2] == \"karachi\"",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Remove surrounding spaces, then make letter case consistent. This standardizes representation without inventing a new city."
+      },
+      {
+        "title": "Direction",
+        "text": "Strip surrounding whitespace."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Strip surrounding whitespace.\nLowercase letters without stringifying missing cells."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    trimmed = df[\"city\"].str.strip()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Keep missing values instead of turning them into the literal string \"None\". Literal replacement matches exact text; regex replacement interprets a pattern."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return rows whose city contains the literal text lah, case-insensitively. Missing cities should not match.",
+    "known": [
+      "Python string methods",
+      "Selecting a Series"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return rows whose city contains the literal text lah, case-insensitively. Missing cities should not match.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Create a literal case-insensitive contains mask.",
+      "Set missing decisions to False for this explicit contract."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    mask = df[\"city\"].str.contains(\"lah\", case=False, regex=False, na=False)\n    return df[mask].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\"LAHORE\", None, \"Karachi\"]})\nassert solve(df).index.tolist() == [0]\nassert len(df) == 3",
+    "checks": [
+      {
+        "code": "assert solve(df).index.tolist() == [0]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(df) == 3",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Normalize representation, not the meaning of the record."
+      },
+      {
+        "title": "Direction",
+        "text": "Create a literal case-insensitive contains mask."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Create a literal case-insensitive contains mask.\nSet missing decisions to False for this explicit contract."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    mask = df[\"city\"].str.contains(\"lah\", case=False, regex=False, na=False)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Unclean categories split one real group into several apparent groups and distort counts. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Replace then split",
+      "question": "regex=False treats the hyphen as literal text rather than a pattern. split(\" \") separates each string at spaces and returns a list of pieces for each row. Why is regex=False helpful when replacing a literal symbol?",
+      "code": "import pandas as pd\ns = pd.Series([\"north-zone\", \"south-zone\"])\nclean = s.str.replace(\"-\", \" \", regex=False)\nparts = clean.str.split(\" \")\nprint(parts.tolist())",
+      "tests": "assert parts.iloc[0] == [\"north\", \"zone\"]"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df[\"city\"].str.lower()\nprint(solve(pd.DataFrame({\"city\": [\" Lahore \"]})).tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df[\"city\"].str.lower()",
+    "observedOutput": "[' lahore ']",
+    "prompt": "The city looks almost right but still creates a separate group. Inspect repr(value) to reveal spaces.",
+    "explanation": "lower changes letter case only. strip is a separate operation that must happen too."
+  },
+  "reflection": "Define a cleaning policy for city text and identify one change you would not make automatically.",
+  "reflectionChecks": [
+    "Normalize inconsistent category text with explicit string operations.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Which operation removes surrounding spaces?",
+    "options": [
+      ".str.lower()",
+      ".str.strip()",
+      ".str.split()"
+    ],
+    "correct": 1,
+    "explanation": ".str.strip()"
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/text.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why avoid converting a missing string to ordinary text?",
+    "reference": "The literal word \"nan\" is no longer recognized as missing and can become a false category."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "“ Lahore ”, “lahore” and “LAHORE” should belong to one city group in this report.",
+      "explanation": [
+        "Remove surrounding spaces, then make letter case consistent. This standardizes representation without inventing a new city.",
+        "Missing cells stay missing. Only combine spellings known to be equivalent; different names are not automatically mistakes."
+      ],
+      "bridge": "Remember string methods strip and lower. A Series exposes these per-value operations through .str.",
+      "terms": [
+        [
+          "Whitespace",
+          "Spaces or similar invisible characters around text."
+        ],
+        [
+          "Normalization",
+          "One representation for known equivalent values."
+        ],
+        [
+          ".str",
+          "Access text operations for Series values."
+        ]
+      ],
+      "worked": "Apply .str.strip() before .str.lower(). Inspect trimmed and cleaned separately. dropna() affects only the printed display; cleaned still contains the gap.",
+      "practice": "Keep missing values instead of turning them into the literal string \"None\". Literal replacement matches exact text; regex replacement interprets a pattern.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "trimmed contains Lahore, lahore, LAHORE, Karachi and a gap.",
+          "operation": "Strip surrounding spaces → lowercase letters",
+          "result": "cleaned contains three lahore entries, one karachi and the same missing value.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                1
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  " Lahore "
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "LAHORE"
+                ],
+                [
+                  " Karachi"
+                ],
+                [
+                  null
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "cleaned",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "city"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  "lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "lahore"
+                ],
+                [
+                  "karachi"
+                ],
+                [
+                  null
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

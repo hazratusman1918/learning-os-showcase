@@ -1,0 +1,760 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-duplicates",
+  "simple": [
+    "Two identical rows might be a repeated file import. Two orders from the same customer might be perfectly legitimate. Decide what one row represents before removing anything.",
+    "duplicated marks repeated records. drop_duplicates returns a table with selected repetitions removed. The subset argument defines which columns determine identity."
+  ],
+  "why": "Blindly keeping one row per customer can erase valid orders and understate revenue.",
+  "takeaway": "Define the unit of observation before deciding what counts as the same record.",
+  "objectives": [
+    "Choose the right record identity before deduplicating.",
+    "Remove exact duplicate rows while preserving the first occurrence and all distinct orders."
+  ],
+  "mentalModel": "Define the unit of observation before deciding what counts as the same record.",
+  "vocabulary": [
+    [
+      "Key",
+      "Columns intended to identify one record."
+    ],
+    [
+      "Duplicate",
+      "A repetition under a specified comparison rule."
+    ],
+    [
+      "Grain",
+      "What one row represents, such as one order."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Repeated customers are duplicate orders.",
+      "correction": "A customer may place many distinct orders."
+    },
+    {
+      "belief": "drop_duplicates verifies conflicting records.",
+      "correction": "It keeps a chosen occurrence; it does not resolve conflicting facts. Inspect conflicts first."
+    }
+  ],
+  "depth": {
+    "detailed": "duplicated() marks later exact repeats by default. duplicated(subset=[\"order_id\"], keep=False) marks every occurrence of a repeated key, including the first. Inspect those rows before deciding whether records agree.",
+    "technical": "Deduplication depends on ordering when keep=\"first\" or \"last\". Sorting first can therefore alter which record survives. A valid uniqueness rule is a domain decision, not a Pandas default."
+  },
+  "worked": {
+    "filename": "pd-duplicates.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"order_id\": [1, 1, 2, 3, 4], \"customer\": [7, 7, 7, 8, 8], \"amount\": [10, 10, 20, 30, 40]})\nmask = df.duplicated()\nclean = df.drop_duplicates()\nprint(clean[\"order_id\"].tolist())",
+    "output": "[1, 2, 3, 4]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "A customer may place many distinct orders."
+      },
+      {
+        "title": "Create one exact repeated order and several legitimate repeat customers.",
+        "syntax": "Create one exact repeated order and several legitimate repeat customers.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "It keeps a chosen occurrence; it does not resolve conflicting facts. Inspect conflicts first."
+      },
+      {
+        "title": "Mark later exact repeated rows as True.",
+        "syntax": "Mark later exact repeated rows as True.",
+        "state": "Inspect df and mask. This line does not mutate the source table.",
+        "returned": "Series",
+        "misunderstanding": "It keeps a chosen occurrence; it does not resolve conflicting facts. Inspect conflicts first."
+      },
+      {
+        "title": "Remove only exact duplicate rows; repeated customers with different orders remain.",
+        "syntax": "Remove only exact duplicate rows; repeated customers with different orders remain.",
+        "state": "clean has orders 1, 2, 3 and 4. Customer 7 still has two legitimate orders.",
+        "returned": "DataFrame",
+        "misunderstanding": "A customer may place many distinct orders.",
+        "before": "Five rows include order 1 twice with identical values."
+      },
+      {
+        "title": "Print surviving order identities.",
+        "syntax": "Print surviving order identities.",
+        "state": "Inspect df and clean. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "It keeps a chosen occurrence; it does not resolve conflicting facts. Inspect conflicts first."
+      }
+    ],
+    "notice": [
+      "clean has orders 1, 2, 3 and 4. Customer 7 still has two legitimate orders.",
+      "Define the unit of observation before deciding what counts as the same record."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Define the unit of observation before deciding what counts as the same record.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create one exact repeated order and several legitimate repeat customers.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create one exact repeated order and several legitimate repeat customers."
+        },
+        {
+          "operation": "Mark later exact repeated rows as True.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ]
+            },
+            {
+              "label": "mask",
+              "type": "Series",
+              "shape": [
+                5
+              ],
+              "columns": [
+                "value"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  false
+                ],
+                [
+                  true
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ],
+                [
+                  false
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Mark later exact repeated rows as True."
+        },
+        {
+          "operation": "Remove only exact duplicate rows; repeated customers with different orders remain.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ]
+            },
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Remove only exact duplicate rows; repeated customers with different orders remain."
+        },
+        {
+          "operation": "Print surviving order identities.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ]
+            },
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Print surviving order identities."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the surviving order IDs under the unsafe customer-based rule.",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"order_id\": [1, 1, 2, 3, 4], \"customer\": [7, 7, 7, 8, 8], \"amount\": [10, 10, 20, 30, 40]})\nmask = df.duplicated()\nclean = df.drop_duplicates(subset=[\"customer\"])\nprint(clean[\"order_id\"].tolist())",
+    "output": "[1, 3]",
+    "tests": "assert True",
+    "options": [
+      "Only the first row for customer 7 and customer 8 survives.",
+      "All distinct order IDs are preserved."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Only the first row for customer 7 and customer 8 survives.",
+      "Only the first row for customer 7 and customer 8 survives."
+    ]
+  },
+  "implementation": {
+    "goal": "Remove exact duplicate rows while preserving the first occurrence and all distinct orders.",
+    "known": [
+      "Boolean masks",
+      "Column selection"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Remove exact duplicate rows while preserving the first occurrence and all distinct orders.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Compare entire records, not just customers.",
+      "Keep the first occurrence of each distinct row."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    return df.drop_duplicates().copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"order_id\": [1, 1, 2], \"customer\": [7, 7, 7]})\nbefore = df.copy()\nassert solve(df)[\"order_id\"].tolist() == [1, 2]\nassert df.equals(before)\nassert solve(df.iloc[:0]).empty",
+    "checks": [
+      {
+        "code": "assert solve(df)[\"order_id\"].tolist() == [1, 2]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert df.equals(before)",
+        "meaning": "The caller’s original table must still equal its saved copy after your function runs."
+      },
+      {
+        "code": "assert solve(df.iloc[:0]).empty",
+        "meaning": "An input with no rows must return an empty result without failing."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Choose what counts as the same record before removing anything. Here every column of the first two rows matches, so the second is an exact duplicate."
+      },
+      {
+        "title": "Direction",
+        "text": "Compare entire records, not just customers."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Compare entire records, not just customers.\nKeep the first occurrence of each distinct row."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    repeated = df.duplicated()\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Compare the required columns together. keep=\"first\" retains the first occurrence, not necessarily the most recent record. Investigate conflicting rows sharing an order ID."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Return all records with a repeated order_id, including the first occurrence, for human inspection.",
+    "known": [
+      "Boolean masks",
+      "Column selection"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Return all records with a repeated order_id, including the first occurrence, for human inspection.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Mark all occurrences of repeated order keys.",
+      "Return conflicting candidates rather than deciding which is true."
+    ],
+    "starter": "import pandas as pd\ndef solve(df):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(df):\n    repeated = df.duplicated(subset=[\"order_id\"], keep=False)\n    return df[repeated].copy()",
+    "tests": "import pandas as pd\ndf = pd.DataFrame({\"order_id\": [1, 1, 2], \"amount\": [10, 12, 20]})\nassert solve(df)[\"amount\"].tolist() == [10, 12]\nassert len(df) == 3",
+    "checks": [
+      {
+        "code": "assert solve(df)[\"amount\"].tolist() == [10, 12]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert len(df) == 3",
+        "meaning": "Check that the operation returns exactly the required number of rows or columns."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Define the unit of observation before deciding what counts as the same record."
+      },
+      {
+        "title": "Direction",
+        "text": "Mark all occurrences of repeated order keys."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Mark all occurrences of repeated order keys.\nReturn conflicting candidates rather than deciding which is true."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(df):\n    repeated = df.duplicated(subset=[\"order_id\"], keep=False)\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Blindly keeping one row per customer can erase valid orders and understate revenue. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Conflicting keys",
+      "question": "Without a subset, duplicated compares all columns. With \"order_id\", it compares only that key. keep=False marks every occurrence of repeated keys, including the first; it does not drop rows. Why can no full rows repeat while a key still conflicts?",
+      "code": "import pandas as pd\ndf = pd.DataFrame({\"order_id\": [1, 1, 2], \"amount\": [10, 12, 20]})\nprint(df.duplicated().tolist())\nprint(df.duplicated(\"order_id\", keep=False).tolist())",
+      "tests": "assert not df.duplicated().any()\nassert df.duplicated(\"order_id\", keep=False).sum() == 2"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(df):\n    return df.drop_duplicates(subset=[\"customer\"])\ndf = pd.DataFrame({\"order_id\": [1, 1, 2], \"customer\": [7, 7, 7]})\nprint(solve(df)[\"order_id\"].tolist())",
+    "starter": "import pandas as pd\ndef solve(df):\n    return df.drop_duplicates(subset=[\"customer\"])",
+    "observedOutput": "[1]",
+    "prompt": "An independent second order vanished. What grain did the faulty rule assume?",
+    "explanation": "It treats one customer as one record. The dataset’s grain is one order, so exact row deduplication retains order 2."
+  },
+  "reflection": "Give an example where repeated rows should remain and one where removal is justified.",
+  "reflectionChecks": [
+    "Choose the right record identity before deduplicating.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What must be decided before deduplication?",
+    "options": [
+      "Which method is fastest.",
+      "What one row represents and which fields identify it.",
+      "Whether the index starts at zero."
+    ],
+    "correct": 1,
+    "explanation": "What one row represents and which fields identify it."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/indexing.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Why inspect keep=False duplicate keys?",
+    "reference": "It reveals all candidate records, including the first, so you can compare conflicts instead of silently discarding evidence."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "An extract contains the same order twice. But one customer can also make several genuinely different purchases.",
+      "explanation": [
+        "Choose what counts as the same record before removing anything. Here every column of the first two rows matches, so the second is an exact duplicate.",
+        "Repeated customer IDs alone do not prove an error: customer 7 also placed order 2 for a different amount. Removing repeats by customer would erase that purchase."
+      ],
+      "bridge": "Remember a Boolean mask marks decisions. duplicated() marks repeated records; drop_duplicates() returns records surviving your rule.",
+      "terms": [
+        [
+          "Duplicate",
+          "A repeated record under a stated comparison rule."
+        ],
+        [
+          "Subset",
+          "Columns used to decide whether records match."
+        ],
+        [
+          "Keep policy",
+          "Which matching occurrence survives."
+        ]
+      ],
+      "worked": "Remove only exact repeated rows. duplicated() marks later copies by default; drop_duplicates() keeps the first occurrence and preserves other orders.",
+      "practice": "Compare the required columns together. keep=\"first\" retains the first occurrence, not necessarily the most recent record. Investigate conflicting rows sharing an order ID.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "Five rows include order 1 twice with identical values.",
+          "operation": "clean = df.drop_duplicates()",
+          "result": "clean has orders 1, 2, 3 and 4. Customer 7 still has two legitimate orders.",
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                5,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                3
+              ],
+              "columns": [
+                "order_id",
+                "customer",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "2",
+                "3",
+                "4"
+              ],
+              "rows": [
+                [
+                  1,
+                  7,
+                  10
+                ],
+                [
+                  2,
+                  7,
+                  20
+                ],
+                [
+                  3,
+                  8,
+                  30
+                ],
+                [
+                  4,
+                  8,
+                  40
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

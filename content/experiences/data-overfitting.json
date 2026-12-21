@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "data-overfitting",
+  "why": "A more flexible curve follows the learning points more closely but misses new points more often. Is it better?",
+  "simple": [
+    "Use the same input/output measurement story as the generalization lesson. Compare three possible patterns of learning and validation error before choosing more complexity.",
+    "The error on reused observations and the error on new observations measure different things."
+  ],
+  "mentalModel": "Underfitting means the rule misses important repeatable structure. Overfitting means it follows details of the learning sample that do not carry over reliably. Start with these behaviors before using bias and variance labels.",
+  "takeaway": "Underfitting means the rule misses important repeatable structure. Overfitting means it follows details of the learning sample that do not carry over reliably. Start with these behaviors before using bias and variance labels.",
+  "objectives": [
+    "Identify the observation, available inputs, outcome and information clock in this example.",
+    "Predict a result, inspect the experiment, and explain what the evidence supports.",
+    "Diagnose an invalid claim and reason through a changed case independently."
+  ],
+  "vocabulary": [
+    [
+      "overfitting",
+      "Underfitting means the rule misses important repeatable structure. Overfitting means it follows details of the learning sample that do not carry over reliably. Start with these behaviors before using bias and variance labels."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The highest observed score is the strongest conclusion.",
+      "correction": "A valid measurement design, baseline and uncertainty are required before comparing scores."
+    },
+    {
+      "belief": "Re-running a tuned experiment makes the test independent.",
+      "correction": "Preserve the history of decisions and obtain new untouched confirmation data when needed."
+    }
+  ],
+  "connections": [
+    "Mathematics supplies the quantities; experimental design determines what they can mean.",
+    "Detailed model families belong to later subjects."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "A larger rule improves training but worsens independent error. Is its larger score improvement sufficient for adoption? Answer yes or no.",
+    "reference": "The improvement is on reused data, while the target is future performance."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-overfitting:prediction",
+        "data-overfitting:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "data-overfitting:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "data-overfitting:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "data-overfitting:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "data-overfitting:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "investigation",
+    "lab": "overfitting",
+    "labQuestion": "The lab generates independent noisy measurements of a square curve; x is available before y. Degree 1 allows a straight line and higher degrees allow more bends. Hold size and noise fixed, predict the effect of changing degree, reveal and compare both errors and the fit. Then change size alone. Its fixed-seed sample does not prove a universal ranking or measure repeated-sample variance.",
+    "worked": [
+      {
+        "title": "Inspect the simple shape",
+        "text": "A straight line cannot reproduce a curved mean throughout an interval. If both errors stay high, limited structure is a plausible explanation."
+      },
+      {
+        "title": "Compute a gap",
+        "text": "For training .01 and validation 1.0, subtract 1.0−.01=.99. For .5 and .6, the gap is .1; a small gap does not make both errors good."
+      },
+      {
+        "title": "Run one controlled change",
+        "text": "Keep the same data-generation settings and change flexibility alone. Record both errors and the shape; do not choose by training error."
+      },
+      {
+        "title": "Challenge the diagnosis",
+        "text": "A gap can also reflect sampling fluctuation or a changed evaluation population. Try more independent training data or a simpler rule, and look for repeated evidence before claiming the cause."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Train MSE=.5, validation MSE=.6. Gap?",
+          "answer": {
+            "type": "number",
+            "value": 0.1
+          },
+          "options": [
+            "A small gap guarantees good predictions.",
+            "The small gap alone does not show both errors are acceptable."
+          ],
+          "correct": 1,
+          "explanation": "The small gap alone does not show both errors are acceptable.",
+          "hints": [
+            "Compare both errors and their gap; separate an observed pattern from a proven cause.",
+            "Method cue: The small gap alone does not show both errors are acceptable.",
+            "Reasoning check: The small gap alone does not show both errors are acceptable. Expected answer: 0.1. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "Train MSE=.01, validation MSE=1.0. Gap?",
+          "answer": {
+            "type": "number",
+            "value": 0.99
+          },
+          "options": [
+            "A low training score settles quality.",
+            "Subtract train error from validation error."
+          ],
+          "correct": 1,
+          "explanation": "Subtract train error from validation error.",
+          "hints": [
+            "Compare both errors and their gap; separate an observed pattern from a proven cause.",
+            "Method cue: Subtract train error from validation error.",
+            "Reasoning check: Subtract train error from validation error. Expected answer: 0.99. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "A learner lowers training error by increasing flexibility and assumes validation error must also fall. Is that necessary: yes or no? Use the supplied comparison to explain.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Fitting noise may reduce only reused-sample error.",
+            "The two errors measure the same observations."
+          ],
+          "correct": 0,
+          "explanation": "Fitting noise may reduce only reused-sample error.",
+          "hints": [
+            "Compare both errors and their gap; separate an observed pattern from a proven cause.",
+            "Method cue: Fitting noise may reduce only reused-sample error.",
+            "Reasoning check: Fitting noise may reduce only reused-sample error. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "Can more independent data sometimes reduce variance for a flexible rule? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "Data size never affects fit stability.",
+            "It can constrain sample-specific fits under a stable process."
+          ],
+          "correct": 1,
+          "explanation": "It can constrain sample-specific fits under a stable process.",
+          "hints": [
+            "Compare both errors and their gap; separate an observed pattern from a proven cause.",
+            "Method cue: It can constrain sample-specific fits under a stable process.",
+            "Reasoning check: It can constrain sample-specific fits under a stable process. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "Both errors are high with a straight-line fit to a quadratic truth. Is underfitting plausible? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "High validation error always means excessive flexibility.",
+            "The model cannot express the conditional mean shape."
+          ],
+          "correct": 1,
+          "explanation": "The model cannot express the conditional mean shape.",
+          "hints": [
+            "Compare both errors and their gap; separate an observed pattern from a proven cause.",
+            "Method cue: The model cannot express the conditional mean shape.",
+            "Reasoning check: The model cannot express the conditional mean shape. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "A larger rule improves training but worsens independent error. Is its larger score improvement sufficient for adoption? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "no"
+            ]
+          },
+          "options": [
+            "Training optimization is the only objective.",
+            "The improvement is on reused data, while the target is future performance."
+          ],
+          "correct": 1,
+          "explanation": "The improvement is on reused data, while the target is future performance.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The improvement is on reused data, while the target is future performance.",
+            "Reasoning check: The improvement is on reused data, while the target is future performance. Expected answer: no. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        },
+        {
+          "prompt": "A discharge summary is used to predict illness at admission. Is this a timing leak? Answer yes or no.",
+          "answer": {
+            "type": "structural",
+            "values": [
+              "yes"
+            ]
+          },
+          "options": [
+            "The summary contains information produced after the decision.",
+            "It is valid because it exists somewhere in the dataset."
+          ],
+          "correct": 0,
+          "explanation": "The summary contains information produced after the decision.",
+          "hints": [
+            "Identify the decision, available information and requested quantity. Choose the earlier idea that fits this changed case.",
+            "Method cue: The summary contains information produced after the decision.",
+            "Reasoning check: The summary contains information produced after the decision. Expected answer: yes. Explain the information boundary or denominator that makes this answer valid."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write an investigation note: question, population, prediction time, evidence observed, an alternative explanation, and one next experiment. Explain which conclusion the evidence does and does not support.",
+    "reflectionChecks": [
+      "I stated the population, unit and prediction time.",
+      "I connected the measurement to the decision and baseline.",
+      "I named a plausible failure mode and a test of it."
+    ],
+    "dataReading": {
+      "story": [
+        "One independent synthetic input/output measurement.",
+        "Input x and a later measured response y.",
+        "x is available when the prediction is requested.",
+        "The response y; in the lab its underlying mean is x².",
+        "y is generated after the prediction; random measurement noise is added in the adjustable lab.",
+        "Using check-only responses to choose the curve turns them into development information."
+      ],
+      "table": {
+        "label": "Illustrative diagnostic runs, same score units",
+        "type": "Teaching table",
+        "columns": [
+          "Rule",
+          "Train error",
+          "Validation error"
+        ],
+        "rows": [
+          [
+            "Too rigid",
+            0.5,
+            0.6
+          ],
+          [
+            "Useful flexibility",
+            0.2,
+            0.3
+          ],
+          [
+            "Very flexible",
+            0.01,
+            1
+          ]
+        ],
+        "index": [
+          "1",
+          "2",
+          "3"
+        ],
+        "shape": [
+          3,
+          3
+        ]
+      },
+      "tableMeaning": "Each displayed row is a diagnostic run summary. The underlying records are separate synthetic input/output measurements.",
+      "prediction": "Which row makes you suspect missed structure? Which makes you suspect fitting sample-specific details? What other evidence would you ask for?",
+      "experiment": "Compare both columns, not training error alone. The supplied diagnostic scores illustrate patterns; use the adjustable lab below to obtain actual fitted errors under controlled noise and flexibility.",
+      "charts": [
+        {
+          "type": "data-chart",
+          "kind": "grouped",
+          "title": "Compare learning and new-case errors",
+          "xLabel": "Candidate rule",
+          "yLabel": "Mean squared error",
+          "caption": "Synthetic teaching data; compare the stated rows and assumptions.",
+          "series": [
+            {
+              "name": "Train",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0.5,
+                  "label": "Rigid"
+                },
+                {
+                  "x": 1,
+                  "y": 0.2,
+                  "label": "Useful"
+                },
+                {
+                  "x": 2,
+                  "y": 0.01,
+                  "label": "Flexible"
+                }
+              ]
+            },
+            {
+              "name": "Validation",
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0.6,
+                  "label": "Rigid"
+                },
+                {
+                  "x": 1,
+                  "y": 0.3,
+                  "label": "Useful"
+                },
+                {
+                  "x": 2,
+                  "y": 1,
+                  "label": "Flexible"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "diagrams": [],
+      "observation": "Both errors are relatively high for the rigid rule. The flexible rule has the lowest training error but a .99 gap to validation. The middle choice performs better on new cases in this example. These scores are diagnostic clues, not a unique explanation of every cause.",
+      "meaning": "Underfitting means the rule misses important repeatable structure. Overfitting means it follows details of the learning sample that do not carry over reliably. Start with these behaviors before using bias and variance labels.",
+      "deeper": [
+        "Flexibility is only one possible explanation. Input quality, target noise, sampling and population changes can also limit performance. Later lessons distinguish consistently wrong predictions from unstable ones."
+      ]
+    }
+  }
+}

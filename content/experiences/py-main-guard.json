@@ -1,0 +1,1596 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-main-guard",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "One Python file can provide reusable functions and also be run as a script.",
+      "explanation": [
+        "One Python file can provide reusable functions and also be run as a script."
+      ],
+      "bridge": "Before the example, compare __name__ during direct execution and import, then predict when main() should start.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "__name__",
+          "A special variable showing how a module is running."
+        ],
+        [
+          "__main__",
+          "The name used for the top-level script Python is executing."
+        ],
+        [
+          "Entry point",
+          "The function that begins an application workflow."
+        ],
+        [
+          "Import side effect",
+          "A visible action that happens only because a file was imported."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "The __main__ guard runs an entry point only when a file is started as a script.",
+    "No previous programming is required for the new idea. Read the names below, then trace the worked lines before running the example in the local Python runtime."
+  ],
+  "why": "A file can be both reusable and directly runnable. Guarding its entry point prevents startup behavior from happening just because another module imports it.",
+  "takeaway": "The __main__ guard runs an entry point only when a file is started as a script.",
+  "objectives": [
+    "__name__",
+    "__main__",
+    "main function",
+    "import side effects",
+    "entry point",
+    "Predict and explain a changed case",
+    "Build a small reusable or repeatable workflow independently"
+  ],
+  "mentalModel": "Python assigns __name__ according to how a file is used. Direct execution uses __main__; importing uses the module path. An if guard chooses the direct-run behavior.",
+  "vocabulary": [
+    [
+      "__name__",
+      "A special name identifying how the current module is running."
+    ],
+    [
+      "__main__",
+      "The name assigned to the top-level script being executed."
+    ],
+    [
+      "Entry point",
+      "The function or command that starts an application workflow."
+    ],
+    [
+      "Import side effect",
+      "A visible action performed merely because a module was imported."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The guarded main function runs during an ordinary import.",
+      "correction": "The guard is false during import, so the entry point is skipped."
+    },
+    {
+      "belief": "Every statement belongs inside main().",
+      "correction": "Reusable definitions can stay at module level; startup actions belong in main()."
+    },
+    {
+      "belief": "__main__.py and the name guard are the same thing.",
+      "correction": "The expression is a guard; __main__.py is a package execution file."
+    }
+  ],
+  "depth": {
+    "detailed": "The __main__ guard runs an entry point only when a file is started as a script. A file can be both reusable and directly runnable. Guarding its entry point prevents startup behavior from happening just because another module imports it.",
+    "technical": "Examples use the bundled Python runtime and small isolated inputs. Terminal commands are project setup guidance; the browser lesson runner does not install packages or change the learner’s machine. Imports, metadata and environment behavior are explained separately so setup assumptions stay visible."
+  },
+  "worked": {
+    "filename": "py-main-guard.py",
+    "code": "import math\ndef circumference(radius):\n    return round(2 * math.pi * radius, 2)\ndef main():\n    print(\"Study circle\")\n    print(circumference(3))\nif __name__ == \"__main__\":\n    main()",
+    "output": "Study circle\n18.85",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Study circle\",\"18.85\"], \"Check the output and its order.\"",
+    "steps": [
+      {
+        "title": "Import a library",
+        "syntax": "Load the math module and bind it as math.",
+        "state": "math is available in the current module namespace.",
+        "returned": "The module name math can now qualify its public tools.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Define reusable behavior",
+        "syntax": "Define circumference with parameters radius; the indented body waits for a call.",
+        "state": "Function circumference is saved; its body has not run.",
+        "returned": "A reusable function name is available to later lines.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Return a calculation",
+        "syntax": "return sends round(2 * math.pi * radius, 2) back to the caller and ends this function call.",
+        "state": "The current function call is leaving its body.",
+        "returned": "Caller receives round(2 * math.pi * radius, 2); return does not print it.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Define the entry point",
+        "syntax": "Define main with parameters none; the indented body waits for a call.",
+        "state": "Function main is saved; its body has not run.",
+        "returned": "A reusable function name is available to later lines.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Display a heading",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "This display happens when the containing function or loop runs.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Call the reusable function",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "This display happens when the containing function or loop runs.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Check the execution mode",
+        "syntax": "if checks __name__ == \"__main__\" before choosing or repeating an indented block.",
+        "state": "The next block depends on the condition or current item.",
+        "returned": "Only the selected branch or current loop pass runs now.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      },
+      {
+        "title": "Start the entry point",
+        "syntax": "Start the entry point: main()",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "The guard is false during import, so the entry point is skipped."
+      }
+    ],
+    "notice": [
+      "Follow each imported name or project file into the result it enables.",
+      "Distinguish lesson Python code from commands that belong in a project terminal."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "The main guard controls startup",
+      "caption": "Follow reusable definitions into an entry point, then see the execution-mode check decide whether it runs.",
+      "frames": [
+        {
+          "description": "Import a library",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import math"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: module · math → module math"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "Load the math module and bind it as",
+                "math."
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "math is available in the current",
+                "module namespace."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "The module name math can now qualify",
+                "its public tools."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import math",
+            "syntax": "Load the math module and bind it as math.",
+            "state": "math is available in the current module namespace.",
+            "returned": "The module name math can now qualify its public tools.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Define reusable behavior",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "def circumference(radius):"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: module · math → module math ·"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "Define circumference with parameters",
+                "radius; the indented body waits for a"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "Function circumference is saved; its",
+                "body has not run."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "A reusable function name is available",
+                "to later lines."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def circumference(radius):",
+            "syntax": "Define circumference with parameters radius; the indented body waits for a call.",
+            "state": "Function circumference is saved; its body has not run.",
+            "returned": "A reusable function name is available to later lines.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Return a calculation",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "return round(2 * math.pi * radius, 2)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: indented block · math → module"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "return sends round(2 * math.pi *",
+                "radius, 2) back to the caller and ends"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "The current function call is leaving",
+                "its body."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "Caller receives round(2 * math.pi *",
+                "radius, 2); return does not print it."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    return round(2 * math.pi * radius, 2)",
+            "syntax": "return sends round(2 * math.pi * radius, 2) back to the caller and ends this function call.",
+            "state": "The current function call is leaving its body.",
+            "returned": "Caller receives round(2 * math.pi * radius, 2); return does not print it.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Define the entry point",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "def main():"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: module · math → module math ·"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "Define main with parameters none; the",
+                "indented body waits for a call."
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "Function main is saved; its body has",
+                "not run."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "A reusable function name is available",
+                "to later lines."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "def main():",
+            "syntax": "Define main with parameters none; the indented body waits for a call.",
+            "state": "Function main is saved; its body has not run.",
+            "returned": "A reusable function name is available to later lines.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Display a heading",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "print(\"Study circle\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: indented block · math → module"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "This display happens when the",
+                "containing function or loop runs."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(\"Study circle\")",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "This display happens when the containing function or loop runs.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Call the reusable function",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "print(circumference(3))"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: indented block · math → module"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "This display happens when the",
+                "containing function or loop runs."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(circumference(3))",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "This display happens when the containing function or loop runs.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Check the execution mode",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "if __name__ == \"__main__\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: module · math → module math ·"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "if checks __name__ == \"__main__\"",
+                "before choosing or repeating an"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "The next block depends on the",
+                "condition or current item."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "Only the selected branch or current",
+                "loop pass runs now."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "if __name__ == \"__main__\":",
+            "syntax": "if checks __name__ == \"__main__\" before choosing or repeating an indented block.",
+            "state": "The next block depends on the condition or current item.",
+            "returned": "Only the selected branch or current loop pass runs now.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        },
+        {
+          "description": "Start the entry point",
+          "height": 490,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "main()"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Module / run context",
+              "lines": [
+                "Module definitions and startup work ·",
+                "Scope: indented block · math → module"
+              ],
+              "x": 195,
+              "y": 125,
+              "w": 250,
+              "h": 92,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Guard or definition",
+              "lines": [
+                "Start the entry point: main()"
+              ],
+              "x": 195,
+              "y": 265,
+              "w": 250,
+              "h": 92,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "State after this line",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 20,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Entrypoint behavior",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 370,
+              "y": 405,
+              "w": 250,
+              "h": 78,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is compared by",
+              "points": [
+                [
+                  320,
+                  217
+                ],
+                [
+                  320,
+                  265
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 241,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "keeps import safe",
+              "points": [
+                [
+                  259.4736842105263,
+                  357
+                ],
+                [
+                  196.31578947368422,
+                  405
+                ]
+              ],
+              "labelX": 227.89473684210526,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "effect",
+              "label": "permits direct execution",
+              "points": [
+                [
+                  380.5263157894737,
+                  357
+                ],
+                [
+                  443.6842105263158,
+                  405
+                ]
+              ],
+              "labelX": 412.10526315789474,
+              "labelY": 373,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line enters this path",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  125
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 114,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    main()",
+            "syntax": "Start the entry point: main()",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "The guard is false during import, so the entry point is skipped."
+          }
+        }
+      ]
+    },
+    "question": "What would an importer skip when the main guard is false?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "def main():\n    print(\"started\")\nif __name__ == \"another_module\":\n    main()\nprint(\"module ready\")",
+    "output": "module ready",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"module ready\"], \"Check the output and its order.\"",
+    "prompt": "If Python imports this code under another module name, which lines run?",
+    "options": [
+      "Only module ready",
+      "started, then module ready",
+      "Nothing"
+    ],
+    "correct": 0,
+    "feedback": [
+      "The guard is false, but the unguarded print still runs.",
+      "main is skipped; only the final line runs.",
+      "The final top-level print runs during import."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Put startup behavior in main and guard its call so importing the module does not start the app.",
+    "filename": "py-main-guard.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "The __main__ guard runs an entry point only when a file is started as a script."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "def make_message(topic):\n    return \"Ready: \" + topic\ndef main():\n    # TODO: print a message for Python\n    pass\n# TODO: call main only when __name__ is \"__main__\"",
+    "solution": "def make_message(topic):\n    return \"Ready: \" + topic\ndef main():\n    print(make_message(\"Python\"))\nif __name__ == \"__main__\":\n    main()",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Ready: Python\"], \"Check the output and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Ready: Python\"], \"Check the output and its order.\"",
+        "meaning": "The checks verify the requested behavior and exact output."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "def make_message(topic):\n    return \"Ready: \" + topic\ndef main():\n    print(make_message(\"Python\"))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Write total(values) and a zero-argument main() that calls total on [12, 8, 5] and prints the result. Direct execution must invoke main once. Importing must be silent.",
+    "filename": "py-main-guard-advanced.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "The __main__ guard runs an entry point only when a file is started as a script."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "def total(values):\n    return sum(values)\ndef main():\n    # TODO: display the total of [12, 8, 5]\n    pass\n# TODO: guard the call to main",
+    "solution": "def total(values):\n    return sum(values)\ndef main():\n    print(total([12, 8, 5]))\nif __name__ == \"__main__\":\n    main()",
+    "tests": "def _verify_learning_task():\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    env,lines=replay(name=\"reports.entry\")\n    assert not lines and callable(env.get(\"main\")), \"An import should expose main quietly.\"\n\n    assert replay()[1]==[\"25\"], \"Display the total once during a direct run.\"\n    for nums,want in [([],0),([-4,1],-3),([1,2,9],12)]:\n        assert env[\"total\"](nums)==want, \"Sum any supplied values.\"\n    env[\"total\"]=lambda values: 73 if list(values)==[12,8,5] else -1\n    buf=io.StringIO()\n    with contextlib.redirect_stdout(buf): env[\"main\"]()\n    assert buf.getvalue().strip()==\"73\", \"Have main display the value returned by total.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    env,lines=replay(name=\"reports.entry\")\n    assert not lines and callable(env.get(\"main\")), \"An import should expose main quietly.\"\n\n    assert replay()[1]==[\"25\"], \"Display the total once during a direct run.\"\n    for nums,want in [([],0),([-4,1],-3),([1,2,9],12)]:\n        assert env[\"total\"](nums)==want, \"Sum any supplied values.\"\n    env[\"total\"]=lambda values: 73 if list(values)==[12,8,5] else -1\n    buf=io.StringIO()\n    with contextlib.redirect_stdout(buf): env[\"main\"]()\n    assert buf.getvalue().strip()==\"73\", \"Have main display the value returned by total.\"\n_verify_learning_task()",
+        "meaning": "Tests load the script under two module names and replace total with another callable to check delegation."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "def greet(name):\n    return \"Hi \" + name\ndef main():\n    print(greet(\"Kai\"))"
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Check an imported name",
+      "question": "Compare a package module name with the direct-run name.",
+      "code": "module_name = \"study_tools.report\"\nprint(module_name == \"__main__\")\nprint(\"definitions can still be imported\")",
+      "output": "False\ndefinitions can still be imported",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"False\",\"definitions can still be imported\"], \"Check the output and its order.\""
+    },
+    {
+      "title": "Add a second helper",
+      "question": "Call reusable behavior from guarded startup.",
+      "code": "def square(value):\n    return value * value\ndef main():\n    print(square(6))\nif __name__ == \"__main__\":\n    main()",
+      "output": "36",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"36\"], \"Check the output and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "def main():\n    print(\"I run during import\")\nmain()",
+    "starter": "def main():\n    print(\"I run during import\")\nmain()",
+    "observedOutput": "I run during import",
+    "prompt": "Keep main and its original message. Call it only on direct execution, leaving imports quiet.",
+    "explanation": "A module-level main() call runs whenever the file is imported. Use if __name__ == \"__main__\": main() so ordinary imports can reuse definitions without starting the application.",
+    "tests": "def _verify_learning_task():\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    env,lines=replay(name=\"reports.entry\")\n    assert not lines and callable(env.get(\"main\")), \"An import should expose main quietly.\"\n\n    assert replay()[1]==[\"I run during import\"], \"Keep the original message for direct runs.\"\n_verify_learning_task()"
+  },
+  "reflection": "Explain the different __name__ values during direct execution and import. Which statements should be in main()?",
+  "reflectionChecks": [
+    "Can I explain where each imported name or dependency comes from?",
+    "Did I distinguish a module from a package or environment tool?",
+    "Could another developer follow the declared setup?",
+    "Did I keep generated local files out of the source package?",
+    "Return later and rebuild the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "The guard is correct, but a print above it still runs during import. Why?",
+    "options": [
+      "Import ignores all guards",
+      "Defining main calls it",
+      "Only the indented block is conditional"
+    ],
+    "correct": 2,
+    "explanation": "The guard controls its suite. Earlier top-level statements still execute during import."
+  },
+  "connections": [
+    "Unit 06 builds on reusable functions, files, collections and error handling from Units 01–05.",
+    "Unit 07 will use modules and packages to organize classes and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Modules",
+      "url": "https://docs.python.org/3/tutorial/modules.html"
+    },
+    {
+      "title": "Python: The import system",
+      "url": "https://docs.python.org/3/reference/import.html"
+    },
+    {
+      "title": "Python: The __main__ top-level environment",
+      "url": "https://docs.python.org/3/library/__main__.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Why place main() behind if __name__ == \"__main__\"?",
+    "reference": "Python assigns __name__ according to how a file is used. Direct execution uses __main__; importing uses the module path. An if guard chooses the direct-run behavior. The __main__ guard runs an entry point only when a file is started as a script.",
+    "transfer": {
+      "goal": "Make a module with double(n) returning twice a number. Direct execution should print the result of double(7). Import must expose the helper without output.",
+      "tests": "def _verify_learning_task():\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    env,lines=replay(name=\"util\")\n    assert not lines and callable(env.get(\"double\")), \"Leave imports quiet.\"\n    for x in (-4,0,11):\n        assert env[\"double\"](x)==2*x, \"Double the argument.\"\n    assert replay()[1]==[\"14\"] and replay(literals={7:9})[1]==[\"18\"], \"Use the helper on the direct-run number.\"\n_verify_learning_task()"
+    }
+  }
+}

@@ -1,0 +1,623 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-concat",
+  "simple": [
+    "concat can stack one month’s rows under another month’s rows. It does not look for matching customer IDs.",
+    "Column names align during a row-wise concat. If one table lacks a column, the combined table contains missing values there."
+  ],
+  "why": "Monthly extracts should usually be appended, while lookup information should usually be merged. Mixing these operations changes the dataset’s meaning.",
+  "takeaway": "Concat adds blocks along an axis; merge matches records by key.",
+  "objectives": [
+    "Distinguish appending compatible records from relational matching.",
+    "Stack two tables with identical ordered columns. Raise ValueError for different schemas; return a fresh consecutive index."
+  ],
+  "mentalModel": "Concat adds blocks along an axis; merge matches records by key.",
+  "vocabulary": [
+    [
+      "Concatenation",
+      "Join blocks along an axis."
+    ],
+    [
+      "ignore_index",
+      "Create fresh positional row labels for the concatenated result."
+    ],
+    [
+      "Schema",
+      "The expected column names and types."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "concat removes repeated records.",
+      "correction": "It appends them; deduplication is a separate policy."
+    },
+    {
+      "belief": "concat by rows matches same IDs.",
+      "correction": "It aligns columns, not row keys. Use merge for relational matching."
+    }
+  ],
+  "depth": {
+    "detailed": "pd.concat([jan, feb], ignore_index=True) stacks rows with fresh labels. Without ignore_index, overlapping input indices remain repeated. axis=1 places columns side by side, aligning row labels; do not confuse that with a key merge.",
+    "technical": "Inspect schemas before stacking files. Unexpected extra columns can silently introduce missing values. For index-based joins, DataFrame.join can combine a table with an indexed lookup; explicit merge on named keys is often clearer for beginners."
+  },
+  "worked": {
+    "filename": "pd-concat.py",
+    "code": "import pandas as pd\njan = pd.DataFrame({\"amount\": [10, 20]})\nfeb = pd.DataFrame({\"amount\": [30, 40]})\ncombined = pd.concat([jan, feb], ignore_index=True)\nprint(combined[\"amount\"].tolist())",
+    "output": "[10, 20, 30, 40]",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "It appends them; deduplication is a separate policy."
+      },
+      {
+        "title": "Create January records.",
+        "syntax": "Create January records.",
+        "state": "Inspect jan. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "It aligns columns, not row keys. Use merge for relational matching."
+      },
+      {
+        "title": "Create February records with the same column schema.",
+        "syntax": "Create February records with the same column schema.",
+        "state": "Inspect jan and feb. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "It aligns columns, not row keys. Use merge for relational matching."
+      },
+      {
+        "title": "Stack records and create fresh row labels.",
+        "syntax": "Stack records and create fresh row labels.",
+        "state": "combined has labels 0–3 and amounts 10, 20, 30, 40. Neither source changed.",
+        "returned": "DataFrame",
+        "misunderstanding": "It appends them; deduplication is a separate policy.",
+        "before": "jan and feb each have two rows labeled 0 and 1."
+      },
+      {
+        "title": "Check the block order of the amounts.",
+        "syntax": "Check the block order of the amounts.",
+        "state": "Inspect combined. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "It aligns columns, not row keys. Use merge for relational matching."
+      }
+    ],
+    "notice": [
+      "combined has labels 0–3 and amounts 10, 20, 30, 40. Neither source changed.",
+      "Concat adds blocks along an axis; merge matches records by key.",
+      "Read both labels and values; a plausible number is not proof of correctness."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Concat adds blocks along an axis; merge matches records by key.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Create January records.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "jan",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create January records."
+        },
+        {
+          "operation": "Create February records with the same column schema.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "jan",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ]
+              ]
+            },
+            {
+              "label": "feb",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  30
+                ],
+                [
+                  40
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Create February records with the same column schema."
+        },
+        {
+          "operation": "Stack records and create fresh row labels.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "jan",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ]
+              ]
+            },
+            {
+              "label": "feb",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  30
+                ],
+                [
+                  40
+                ]
+              ]
+            },
+            {
+              "label": "combined",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  30
+                ],
+                [
+                  40
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Stack records and create fresh row labels."
+        },
+        {
+          "operation": "Check the block order of the amounts.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "combined",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  30
+                ],
+                [
+                  40
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Check the block order of the amounts."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict the values if February is stacked first.",
+    "code": "import pandas as pd\njan = pd.DataFrame({\"amount\": [10, 20]})\nfeb = pd.DataFrame({\"amount\": [30, 40]})\ncombined = pd.concat([feb, jan], ignore_index=True)\nprint(combined[\"amount\"].tolist())",
+    "output": "[30, 40, 10, 20]",
+    "tests": "assert True",
+    "options": [
+      "concat preserves the order of the input blocks.",
+      "concat sorts the amounts automatically."
+    ],
+    "correct": 0,
+    "feedback": [
+      "concat preserves the order of the input blocks.",
+      "concat preserves the order of the input blocks."
+    ]
+  },
+  "implementation": {
+    "goal": "Stack two tables with identical ordered columns. Raise ValueError for different schemas; return a fresh consecutive index.",
+    "known": [
+      "Merge keys",
+      "DataFrame indices"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Stack two tables with identical ordered columns. Raise ValueError for different schemas; return a fresh consecutive index.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Compare ordered column labels.",
+      "Reject incompatible schemas.",
+      "Stack compatible records with a fresh index."
+    ],
+    "starter": "import pandas as pd\ndef solve(first, second):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(first, second):\n    if first.columns.tolist() != second.columns.tolist():\n        raise ValueError(\"Different columns\")\n    return pd.concat([first, second], ignore_index=True)",
+    "tests": "import pandas as pd\na = pd.DataFrame({\"amount\": [10]}, index=[7])\nb = pd.DataFrame({\"amount\": [20]}, index=[7])\nr = solve(a, b)\nassert r[\"amount\"].tolist() == [10, 20]\nassert r.index.tolist() == [0, 1]\ntry:\n    solve(a, pd.DataFrame({\"other\": [3]}))\nexcept ValueError:\n    pass\nelse:\n    raise AssertionError(\"Schema mismatch ignored\")",
+    "checks": [
+      {
+        "code": "assert r[\"amount\"].tolist() == [10, 20]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r.index.tolist() == [0, 1]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Concatenation stacks compatible tables. It does not search for matching customers or combine their amounts. Column labels determine which columns line up."
+      },
+      {
+        "title": "Direction",
+        "text": "Compare ordered column labels."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Compare ordered column labels.\nReject incompatible schemas.\nStack compatible records with a fresh index."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(first, second):\n    if first.columns.tolist() != second.columns.tolist():\n        raise ValueError(\"Column names or order differ\")\n    # Finish the plan and return the requested result.\n    raise NotImplementedError(\"Complete this scaffold\")"
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Check column names before stacking. If a column is absent from one input, its rows can gain missing cells there. Concatenation does not enforce your schema."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Join a unique indexed customer lookup onto orders using customer_id, preserving all orders.",
+    "known": [
+      "Merge keys",
+      "DataFrame indices"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Join a unique indexed customer lookup onto orders using customer_id, preserving all orders.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant."
+    ],
+    "plan": [
+      "Use the lookup index as the matching key.",
+      "Validate many orders to one lookup record."
+    ],
+    "starter": "import pandas as pd\ndef solve(orders, lookup):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(orders, lookup):\n    return orders.join(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\")",
+    "tests": "import pandas as pd\norders = pd.DataFrame({\"customer_id\": [2, 9]})\nlookup = pd.DataFrame({\"name\": [\"A\", \"B\"]}, index=pd.Index([1, 2], name=\"customer_id\"))\nr = solve(orders, lookup)\nassert r.loc[0, \"name\"] == \"B\"\nassert pd.isna(r.loc[1, \"name\"])",
+    "checks": [
+      {
+        "code": "assert r.loc[0, \"name\"] == \"B\"",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert pd.isna(r.loc[1, \"name\"])",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Concat adds blocks along an axis; merge matches records by key."
+      },
+      {
+        "title": "Direction",
+        "text": "Use the lookup index as the matching key."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Use the lookup index as the matching key.\nValidate many orders to one lookup record."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(orders, lookup):\n    return orders.join(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\")\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Monthly extracts should usually be appended, while lookup information should usually be merged. Mixing these operations changes the dataset’s meaning. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Different column sets",
+      "question": "concat aligns column names while stacking rows. Where one input lacks a column, the combined table has a missing cell. isna().sum() counts those cells per column. Where do missing cells come from when no input value was missing?",
+      "code": "import pandas as pd\na = pd.DataFrame({\"x\": [1]})\nb = pd.DataFrame({\"y\": [2]})\nr = pd.concat([a, b], ignore_index=True)\nprint(r.shape)\nprint(r.isna().sum().to_dict())",
+      "tests": "assert r.shape == (2, 2)\nassert r.isna().sum().sum() == 2"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(first, second):\n    return pd.concat([first, second])\na = pd.DataFrame({\"amount\": [10]}, index=[7])\nprint(solve(a, a).index.tolist())",
+    "starter": "import pandas as pd\ndef solve(first, second):\n    return pd.concat([first, second])",
+    "observedOutput": "[7, 7]",
+    "prompt": "Both rows have label 7. Which option would satisfy the fresh-index contract?",
+    "explanation": "The implementation preserves input indices. ignore_index=True assigns a new RangeIndex while keeping both records."
+  },
+  "reflection": "Explain when you would concatenate monthly data and when you would merge a lookup.",
+  "reflectionChecks": [
+    "Distinguish appending compatible records from relational matching.",
+    "Explain the result type and whether the original changes.",
+    "Give one failure case and the inspection that would expose it."
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "Does row-wise concat match customer keys?",
+    "options": [
+      "Yes, like an inner join.",
+      "No; it stacks rows and aligns column labels.",
+      "Only if the index is reset."
+    ],
+    "correct": 1,
+    "explanation": "No; it stacks rows and aligns column labels."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/merging.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "What should you inspect before concatenating CSV extracts?",
+    "reference": "Column names, column order, dtypes, units, time coverage and duplicate-record policy. Concat itself does not validate their meaning."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "January and February store the same kind of amount records in separate tables. Combine all four records.",
+      "explanation": [
+        "Concatenation stacks compatible tables. It does not search for matching customers or combine their amounts. Column labels determine which columns line up.",
+        "ignore_index=True gives fresh labels 0–3. That renumbers labels; it does not remove duplicates."
+      ],
+      "bridge": "Remember merge matches keys. Here we append more records of the same kind.",
+      "terms": [
+        [
+          "Concatenation",
+          "Place sequences or tables together."
+        ],
+        [
+          "Schema",
+          "Expected column names and value types."
+        ],
+        [
+          "Row index",
+          "Labels identifying the resulting rows."
+        ]
+      ],
+      "worked": "Pass [jan, feb] to pd.concat in the desired order. combined contains January’s 10 and 20 followed by February’s 30 and 40.",
+      "practice": "Check column names before stacking. If a column is absent from one input, its rows can gain missing cells there. Concatenation does not enforce your schema.",
+      "tables": [
+        {
+          "title": "See the data change",
+          "explanation": "jan and feb each have two rows labeled 0 and 1.",
+          "operation": "combined = pd.concat([jan, feb], ignore_index=True)",
+          "result": "combined has labels 0–3 and amounts 10, 20, 30, 40. Neither source changed.",
+          "tables": [
+            {
+              "label": "jan",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "feb",
+              "type": "DataFrame",
+              "shape": [
+                2,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1"
+              ],
+              "rows": [
+                [
+                  30
+                ],
+                [
+                  40
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "combined",
+              "type": "DataFrame",
+              "shape": [
+                4,
+                1
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ],
+              "rows": [
+                [
+                  10
+                ],
+                [
+                  20
+                ],
+                [
+                  30
+                ],
+                [
+                  40
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ],
+          "inputs": 2
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,704 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "vr-distributions",
+  "simple": [
+    "How are eight delivery times spread out?",
+    "Deliveries took 5, 8, 12, 15, 17, 24, 28 and 33 minutes. Count the values in four ten-minute groups instead of memorizing the list."
+  ],
+  "why": "Putting too many or too few values in each interval can hide useful detail or suggest patterns that are not stable.",
+  "takeaway": "Changing the grouping must not change the total number of observations.",
+  "objectives": [
+    "Create four specified histogram bins and preserve the total count of eight observations.",
+    "Create an ECDF from unsorted observations with sorted x and cumulative fraction ending at 1; explain duplicate-value behavior."
+  ],
+  "mentalModel": "The bottom ruler measures minutes. Each bar covers a ten-minute interval; its height counts deliveries in that interval. For example, 12, 15 and 17 produce the bar of height 3.",
+  "vocabulary": [
+    [
+      "Bin",
+      "A numeric interval used to collect observations; [10,20) includes 10 but excludes 20."
+    ],
+    [
+      "Frequency",
+      "How many observations fall into a bin."
+    ],
+    [
+      "Distribution",
+      "How values are spread across possible ranges."
+    ],
+    [
+      "Density",
+      "Count divided by sample count and bin width; total bar area, not total height, is 1."
+    ],
+    [
+      "ECDF",
+      "At each threshold, the fraction of observations at or below it."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Higher bins prove a larger sample even when bin widths changed.",
+      "correction": "Changing bins redistributes eight observations; it does not create more observations."
+    },
+    {
+      "belief": "A passing example establishes every property.",
+      "correction": "Test the stated boundary cases and explain what the checks cannot establish."
+    }
+  ],
+  "depth": {
+    "detailed": "A coarse histogram can hide multiple groups; very fine bins can turn sampling noise into apparent structure. The graph silently drops six observations. Check mass conservation as well as appearance.",
+    "technical": "Bins count observations; density divides by sample count and bin width. ECDF gives the fraction at or below a threshold without choosing bins. The examples use deterministic local data. Written interpretations are self-reviewed, and these tests check only the stated behavior."
+  },
+  "worked": {
+    "filename": "vr-distributions.py",
+    "code": "import matplotlib.pyplot as plt\ndata = [5,8,12,15,17,24,28,33]\nfig, ax = plt.subplots()\nax.hist(data,bins=[0,10,20,30,40])\nax.set(xlabel='Time (min)',ylabel='Observations',title='Delivery distribution')\nprint(\"figure ready\")",
+    "output": "figure ready",
+    "tests": "assert len(fig.axes)>=1\nassert sum(p.get_height() for p in ax.patches)==8\nassert len(ax.patches)==4",
+    "steps": [
+      {
+        "title": "Load plotting tools",
+        "syntax": "import matplotlib.pyplot as plt — Load plotting tools.",
+        "state": "Before: no local plt name. After: plt refers to Matplotlib’s plotting interface. No data or figure has been created.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "hist receives the eight raw times, not the four already computed counts. Feeding [2,3,2,1] would plot a different dataset."
+      },
+      {
+        "title": "Keep the source observations",
+        "syntax": "data = [5,8,12,15,17,24,28,33] — Keep the source observations.",
+        "state": "Before: no local data sample. After: data = [5,8,12,15,17,24,28,33]. These are the values the chart must preserve.",
+        "returned": "The list is stored in data; nothing is printed.",
+        "misunderstanding": "hist receives the eight raw times, not the four already computed counts. Feeding [2,3,2,1] would plot a different dataset."
+      },
+      {
+        "title": "Create an empty plotting area",
+        "syntax": "fig, ax = plt.subplots() — Create an empty plotting area.",
+        "state": "Before: no figure. After: fig is the whole canvas and ax is one coordinate system on it. There are no data marks yet.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "hist receives the eight raw times, not the four already computed counts. Feeding [2,3,2,1] would plot a different dataset."
+      },
+      {
+        "title": "Map values to visible marks",
+        "syntax": "ax.hist(data,bins=[0,10,20,30,40]) — Map values to visible marks.",
+        "state": "The explicit edges [0,10,20,30,40] create four bins with counts [2,3,2,1]. The first three intervals exclude their right edge; the final interval includes 40.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "hist receives the eight raw times, not the four already computed counts. Feeding [2,3,2,1] would plot a different dataset."
+      },
+      {
+        "title": "Explain the axes and question",
+        "syntax": "ax.set(xlabel='Time (min)',ylabel='Observations',title='Delivery distribution') — Explain the axes and question.",
+        "state": "The marks are unchanged. Axis labels now identify quantities and units, and the title tells the reader what comparison to inspect.",
+        "returned": "This updates the plotting objects; it does not print a numeric answer.",
+        "misunderstanding": "hist receives the eight raw times, not the four already computed counts. Feeding [2,3,2,1] would plot a different dataset."
+      },
+      {
+        "title": "Finish and inspect the figure",
+        "syntax": "print(\"figure ready\") — Finish and inspect the figure.",
+        "state": "The chart is now complete. The text “figure ready” only confirms that execution reached this line; it does not check whether the chart communicates honestly.",
+        "returned": "print displays figure ready; the runtime separately displays the Matplotlib figure.",
+        "misunderstanding": "hist receives the eight raw times, not the four already computed counts. Feeding [2,3,2,1] would plot a different dataset."
+      }
+    ],
+    "notice": [
+      "The counts are 2, 3, 2 and 1, totaling eight. Most of this tiny sample is below 20 minutes. The first interval includes 0 but excludes 10; the final one includes 40.",
+      "Eight teaching observations cannot establish the delivery times of all customers. Changing the intervals can change the visible shape without changing any delivery.",
+      "Read the chart first; now trace how the code places and labels its values. The image shows the completed chart, not a live trace."
+    ],
+    "visual": {
+      "type": "data-chart",
+      "kind": "histogram",
+      "title": "Delivery-time distribution",
+      "xLabel": "Delivery time (min)",
+      "yLabel": "Observations",
+      "series": [
+        {
+          "name": "Eight deliveries",
+          "points": [
+            {
+              "x": 5,
+              "y": 2,
+              "binStart": 0,
+              "binEnd": 10
+            },
+            {
+              "x": 15,
+              "y": 3,
+              "binStart": 10,
+              "binEnd": 20
+            },
+            {
+              "x": 25,
+              "y": 2,
+              "binStart": 20,
+              "binEnd": 30
+            },
+            {
+              "x": 35,
+              "y": 1,
+              "binStart": 30,
+              "binEnd": 40
+            }
+          ]
+        }
+      ],
+      "caption": "Eight synthetic deliveries grouped into ten-minute intervals. Read time across and the number of deliveries up. The laboratory later generates a different, larger sample.",
+      "xDomain": [
+        0,
+        40
+      ],
+      "xTicks": [
+        0,
+        10,
+        20,
+        30,
+        40
+      ],
+      "yDomain": [
+        0,
+        4
+      ],
+      "yTicks": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "question": "From this question to plotting code",
+    "predict": "Which interval will have the tallest bar? Should all four heights add to eight?"
+  },
+  "prediction": {
+    "format": "text",
+    "code": "print(sum([2,3,2,1]))",
+    "prompt": "Predict each printed result, then explain which operation produces it.",
+    "output": "8",
+    "options": [
+      "Changing bins redistributes eight observations; it does not create more observations.",
+      "Higher bins prove a larger sample even when bin widths changed."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Changing bins redistributes eight observations; it does not create more observations.",
+      "Revisit the state: Changing bins redistributes eight observations; it does not create more observations."
+    ],
+    "tests": "assert True"
+  },
+  "implementation": {
+    "goal": "Create four specified histogram bins and preserve the total count of eight observations.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Create four specified histogram bins and preserve the total count of eight observations.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Create fig, ax with plt.subplots().",
+      "Use data coordinates for the requested marks.",
+      "Label the quantities and units; return ax."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    ax.hist(data,bins=[0,10,20,30,40])\n    ax.set(xlabel='Time (min)',ylabel='Observations',title='Delivery distribution')\n    return ax",
+    "tests": "ax=make_plot([5,8,12,15,17,24,28,33])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert sum(p.get_height() for p in ax.patches)==8\nassert len(ax.patches)==4",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert sum(p.get_height() for p in ax.patches)==8",
+        "meaning": "Checks the promised observable behavior: sum(p.get_height() for p in ax.patches)==8"
+      },
+      {
+        "code": "assert len(ax.patches)==4",
+        "meaning": "Checks the promised observable behavior: len(ax.patches)==4"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Predict one mark",
+        "text": "Count the observations in 0–10, 10–20, 20–30 and 30–40. If two neighboring bins merge, what happens to their counts and the total?"
+      },
+      {
+        "title": "Choose the mapping",
+        "text": "Supply all eight raw times to ax.hist with bins=[0,10,20,30,40]. Check that the returned bar counts sum to 8, then label time and observation count."
+      },
+      {
+        "title": "Verify before styling",
+        "code": "Create fig, ax\nMap the original observations to marks\nLabel quantities and units\nCheck coordinates, counts and scale\nReturn ax"
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Create an ECDF from unsorted observations with sorted x and cumulative fraction ending at 1; explain duplicate-value behavior.",
+    "known": [
+      "Python functions return values; assertions check behavior.",
+      "All files, imports and command simulations run inside a fresh disposable Python worker."
+    ],
+    "before": [
+      "Create an ECDF from unsorted observations with sorted x and cumulative fraction ending at 1; explain duplicate-value behavior.",
+      "Preserve inputs; consider empty and invalid inputs."
+    ],
+    "plan": [
+      "Choose the representation from the stated question.",
+      "Implement without copying the worked example.",
+      "Check the plotted values and interpretation limits."
+    ],
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    pass",
+    "solution": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    values=sorted(data)\n    ax.step(values,[(i+1)/len(values) for i in range(len(values))],where='post')\n    ax.set(xlabel='Time (min)',ylabel='Fraction at or below',title='Empirical cumulative distribution')\n    return ax",
+    "tests": "ax=make_plot([5,8,12,15,17,24,28,33])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert list(ax.lines[0].get_xdata())==[5,8,12,15,17,24,28,33]\nassert ax.lines[0].get_ydata()[-1]==1",
+    "checks": [
+      {
+        "code": "assert ax.get_xlabel() and ax.get_ylabel()",
+        "meaning": "Checks the promised observable behavior: ax.get_xlabel() and ax.get_ylabel()"
+      },
+      {
+        "code": "assert list(ax.lines[0].get_xdata())==[5,8,12,15,17,24,28,33]",
+        "meaning": "Checks the promised observable behavior: list(ax.lines[0].get_xdata())==[5,8,12,15,17,24,28,33]"
+      },
+      {
+        "code": "assert ax.lines[0].get_ydata()[-1]==1",
+        "meaning": "Checks the promised observable behavior: ax.lines[0].get_ydata()[-1]==1"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Contract",
+        "text": "Create an ECDF from unsorted observations with sorted x and cumulative fraction ending at 1; explain duplicate-value behavior."
+      },
+      {
+        "title": "Direction",
+        "text": "Choose the representation from the stated question. Implement without copying the worked example. Check the plotted values and interpretation limits."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Choose the representation from the stated question.\nImplement without copying the worked example.\nCheck the plotted values and interpretation limits."
+      },
+      {
+        "title": "Partial implementation",
+        "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()"
+      },
+      {
+        "title": "Guided solution explanation",
+        "text": "Trace the solution on the normal and boundary test inputs. Revealing it counts as assistance."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Predict one change, then explain it",
+      "question": "Keep all eight times and change the edges to [0,20,40]. Predict the two counts, then Run. Explain why the total stays eight even though the bars are taller. The original Check still expects four bins.",
+      "code": "import matplotlib.pyplot as plt\ndata = [5,8,12,15,17,24,28,33]\nfig, ax = plt.subplots()\nax.hist(data,bins=[0,10,20,30,40])\nax.set(xlabel='Time (min)',ylabel='Observations',title='Delivery distribution')\nprint(\"figure ready\")",
+      "tests": "assert len(fig.axes)>=1\nassert sum(p.get_height() for p in ax.patches)==8\nassert len(ax.patches)==4"
+    }
+  ],
+  "debug": {
+    "code": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.hist(data[:2],bins=[0,10,20,30,40])\n    ax.set(xlabel='Time',ylabel='Observations')\n    return ax",
+    "starter": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig,ax=plt.subplots()\n    ax.hist(data[:2],bins=[0,10,20,30,40])\n    ax.set(xlabel='Time',ylabel='Observations')\n    return ax",
+    "observedOutput": "The broken version violates the contract. Run it and compare with the checks.",
+    "prompt": "Diagnose symptom → cause → repair. The graph silently drops six observations. Check mass conservation as well as appearance.",
+    "explanation": "The graph silently drops six observations. Check mass conservation as well as appearance.",
+    "tests": "ax=make_plot([5,8,12,15,17,24,28,33])\nassert ax.get_xlabel() and ax.get_ylabel()\nassert sum(p.get_height() for p in ax.patches)==8\nassert len(ax.patches)==4"
+  },
+  "reflection": "What is this chart trying to communicate? What do you notice first? What could confuse or mislead someone? What would you change? Why is your redesign better?",
+  "reflectionChecks": [
+    "Binning trades detail for stability; compare counts, density, quantiles and cumulative fractions.",
+    "Give a counterexample to: Higher bins prove a larger sample even when bin widths changed.",
+    "State one limitation of your evidence."
+  ],
+  "connections": [
+    "Reuse this contract in a reproducible data project.",
+    "Independent retrieval asks you to reconstruct the advanced solution later."
+  ],
+  "checkpoint": {
+    "prompt": "Which statement correctly explains the example?",
+    "options": [
+      "Changing bins redistributes eight observations; it does not create more observations.",
+      "Higher bins prove a larger sample even when bin widths changed."
+    ],
+    "correct": 0,
+    "explanation": "Changing bins redistributes eight observations; it does not create more observations."
+  },
+  "review": {
+    "kind": "coding",
+    "prompt": "Without the worked example, reconstruct this contract: Create an ECDF from unsorted observations with sorted x and cumulative fraction ending at 1; explain duplicate-value behavior.",
+    "reference": "import matplotlib.pyplot as plt\ndef make_plot(data):\n    fig, ax = plt.subplots()\n    values=sorted(data)\n    ax.step(values,[(i+1)/len(values) for i in range(len(values))],where='post')\n    ax.set(xlabel='Time (min)',ylabel='Fraction at or below',title='Empirical cumulative distribution')\n    return ax"
+  },
+  "sources": [
+    "https://matplotlib.org/3.8.4/api/_as_gen/matplotlib.axes.Axes.hist.html",
+    "https://matplotlib.org/3.8.4/api/_as_gen/matplotlib.axes.Axes.ecdf.html"
+  ],
+  "attribution": "Original lessons and deterministic synthetic examples authored for Usman Learning OS.",
+  "extensions": [
+    {
+      "title": "Optional: how many finished by 15 minutes?",
+      "explanation": "Four of eight times are at or below 15 minutes. Read 15 across and 0.5 up. This running fraction is called an empirical cumulative distribution (ECDF). Unlike the histogram, it needs no bins.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "ecdf",
+        "title": "Fraction at or below",
+        "xLabel": "Time (min)",
+        "yLabel": "Cumulative fraction",
+        "series": [
+          {
+            "name": "Synthetic observations",
+            "points": [
+              {
+                "x": 5,
+                "y": 0.125
+              },
+              {
+                "x": 8,
+                "y": 0.25
+              },
+              {
+                "x": 12,
+                "y": 0.375
+              },
+              {
+                "x": 15,
+                "y": 0.5
+              },
+              {
+                "x": 17,
+                "y": 0.625
+              },
+              {
+                "x": 24,
+                "y": 0.75
+              },
+              {
+                "x": 28,
+                "y": 0.875
+              },
+              {
+                "x": 33,
+                "y": 1
+              }
+            ]
+          }
+        ],
+        "caption": "Eight observations. At 15 minutes, half of observations are at or below the threshold.",
+        "yDomain": [
+          0,
+          1
+        ]
+      },
+      "optional": true
+    },
+    {
+      "title": "Optional: a smooth shape is not extra data",
+      "explanation": "This curve is a defined mathematical shape, not the eight deliveries. Horizontal position is a standardized value (distance from the center in units of spread); vertical height is density. Probability belongs to area over an interval, not height at a point.",
+      "visual": {
+        "type": "data-chart",
+        "kind": "density",
+        "title": "Defined normal density",
+        "xLabel": "Standardized value",
+        "yLabel": "Density",
+        "series": [
+          {
+            "name": "Defined mathematical curve",
+            "points": [
+              {
+                "x": -3,
+                "y": 0.0044318484119380075
+              },
+              {
+                "x": -2.85,
+                "y": 0.006872766690613971
+              },
+              {
+                "x": -2.7,
+                "y": 0.010420934814422592
+              },
+              {
+                "x": -2.55,
+                "y": 0.015449347134395174
+              },
+              {
+                "x": -2.4,
+                "y": 0.0223945302948429
+              },
+              {
+                "x": -2.25,
+                "y": 0.03173965183566742
+              },
+              {
+                "x": -2.1,
+                "y": 0.0439835959804272
+              },
+              {
+                "x": -1.95,
+                "y": 0.059594706068816075
+              },
+              {
+                "x": -1.8,
+                "y": 0.07895015830089415
+              },
+              {
+                "x": -1.6500000000000001,
+                "y": 0.102264924563978
+              },
+              {
+                "x": -1.5,
+                "y": 0.12951759566589174
+              },
+              {
+                "x": -1.35,
+                "y": 0.1603833273419196
+              },
+              {
+                "x": -1.2000000000000002,
+                "y": 0.19418605498321292
+              },
+              {
+                "x": -1.05,
+                "y": 0.22988214068423302
+              },
+              {
+                "x": -0.8999999999999999,
+                "y": 0.26608524989875487
+              },
+              {
+                "x": -0.75,
+                "y": 0.30113743215480443
+              },
+              {
+                "x": -0.6000000000000001,
+                "y": 0.33322460289179967
+              },
+              {
+                "x": -0.4500000000000002,
+                "y": 0.36052696246164795
+              },
+              {
+                "x": -0.30000000000000027,
+                "y": 0.3813878154605241
+              },
+              {
+                "x": -0.1499999999999999,
+                "y": 0.39447933090788895
+              },
+              {
+                "x": 0,
+                "y": 0.3989422804014327
+              },
+              {
+                "x": 0.1499999999999999,
+                "y": 0.39447933090788895
+              },
+              {
+                "x": 0.2999999999999998,
+                "y": 0.38138781546052414
+              },
+              {
+                "x": 0.44999999999999973,
+                "y": 0.360526962461648
+              },
+              {
+                "x": 0.5999999999999996,
+                "y": 0.3332246028917997
+              },
+              {
+                "x": 0.75,
+                "y": 0.30113743215480443
+              },
+              {
+                "x": 0.8999999999999999,
+                "y": 0.26608524989875487
+              },
+              {
+                "x": 1.0499999999999998,
+                "y": 0.2298821406842331
+              },
+              {
+                "x": 1.2000000000000002,
+                "y": 0.19418605498321292
+              },
+              {
+                "x": 1.3499999999999996,
+                "y": 0.16038332734191968
+              },
+              {
+                "x": 1.5,
+                "y": 0.12951759566589174
+              },
+              {
+                "x": 1.6499999999999995,
+                "y": 0.10226492456397811
+              },
+              {
+                "x": 1.7999999999999998,
+                "y": 0.07895015830089419
+              },
+              {
+                "x": 1.9500000000000002,
+                "y": 0.059594706068816054
+              },
+              {
+                "x": 2.0999999999999996,
+                "y": 0.04398359598042723
+              },
+              {
+                "x": 2.25,
+                "y": 0.03173965183566742
+              },
+              {
+                "x": 2.3999999999999995,
+                "y": 0.02239453029484293
+              },
+              {
+                "x": 2.55,
+                "y": 0.015449347134395174
+              },
+              {
+                "x": 2.7,
+                "y": 0.010420934814422592
+              },
+              {
+                "x": 2.8499999999999996,
+                "y": 0.006872766690613978
+              },
+              {
+                "x": 3,
+                "y": 0.0044318484119380075
+              }
+            ]
+          }
+        ],
+        "caption": "Analytic standard normal density. Area integrates to one over the full real line; height is not probability.",
+        "showPoints": false
+      },
+      "optional": true
+    }
+  ],
+  "title": "Distributions & histogram laboratory",
+  "chartLab": {
+    "kind": "histogram",
+    "title": "Histogram laboratory",
+    "question": "Start with 60 generated times. Keep sample size and shape fixed; change only 8 bins to 4. Then try one other control at a time.",
+    "chart": {
+      "type": "data-chart",
+      "kind": "histogram",
+      "title": "Delivery-time distribution",
+      "xLabel": "Delivery time (min)",
+      "yLabel": "Observations",
+      "series": [
+        {
+          "name": "Synthetic observations",
+          "points": [
+            {
+              "x": 10,
+              "y": 2
+            },
+            {
+              "x": 15,
+              "y": 6
+            },
+            {
+              "x": 20,
+              "y": 11
+            },
+            {
+              "x": 25,
+              "y": 7
+            },
+            {
+              "x": 30,
+              "y": 3
+            }
+          ]
+        }
+      ],
+      "caption": "Synthetic histogram; each bar counts observations in a five-minute interval."
+    },
+    "defaults": {
+      "bins": "8",
+      "sample": "60",
+      "distribution": "unimodal"
+    },
+    "controls": [
+      {
+        "key": "bins",
+        "label": "Bin count",
+        "options": [
+          {
+            "value": "8",
+            "label": "8"
+          },
+          {
+            "value": "4",
+            "label": "4"
+          },
+          {
+            "value": "16",
+            "label": "16"
+          },
+          {
+            "value": "24",
+            "label": "24"
+          }
+        ]
+      },
+      {
+        "key": "sample",
+        "label": "Sample size",
+        "options": [
+          {
+            "value": "60",
+            "label": "60"
+          },
+          {
+            "value": "20",
+            "label": "20"
+          },
+          {
+            "value": "200",
+            "label": "200"
+          }
+        ]
+      },
+      {
+        "key": "distribution",
+        "label": "Generated shape",
+        "options": [
+          {
+            "value": "unimodal",
+            "label": "One main cluster"
+          },
+          {
+            "value": "bimodal",
+            "label": "Two clusters"
+          },
+          {
+            "value": "skewed",
+            "label": "Long right tail"
+          }
+        ]
+      }
+    ],
+    "guidance": "Compare the accessible table before and after: counts must still sum to 60. Fewer bins merge detail. Next try 20 versus 200 observations: this changes the sample itself, so both range and shape can change. A generated pattern is not evidence about real deliveries.",
+    "observePrompt": "What changed after reveal? Compare it with your prediction, give a visible value or feature as evidence, and explain one limit.",
+    "predictPrompt": "With half as many bins, what should happen to interval width and counts? What total must stay the same?"
+  },
+  "track": "visual",
+  "visualReading": {
+    "question": "How are eight delivery times spread out?",
+    "data": "Deliveries took 5, 8, 12, 15, 17, 24, 28 and 33 minutes. Count the values in four ten-minute groups instead of memorizing the list.",
+    "bridge": "Remember counting selected rows in Pandas? Here each group selects times in one interval and counts its rows.",
+    "meaning": "The bottom ruler measures minutes. Each bar covers a ten-minute interval; its height counts deliveries in that interval. For example, 12, 15 and 17 produce the bar of height 3.",
+    "terminology": "An interval used for counting is a bin. This count-by-interval picture is a histogram. The overall spread and concentration of values is their distribution.",
+    "observe": "The counts are 2, 3, 2 and 1, totaling eight. Most of this tiny sample is below 20 minutes. The first interval includes 0 but excludes 10; the final one includes 40.",
+    "limit": "Eight teaching observations cannot establish the delivery times of all customers. Changing the intervals can change the visible shape without changing any delivery.",
+    "predict": "Which interval will have the tallest bar? Should all four heights add to eight?"
+  }
+}

@@ -1,0 +1,2415 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-own-modules",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "A project can put a reusable function in its own .py file.",
+      "explanation": [
+        "A project can put a reusable function in its own .py file."
+      ],
+      "bridge": "Before the example, trace the source filename to its import name and see how Python searches for the file.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Module file",
+          "A Python source file that can be imported."
+        ],
+        [
+          "Import path",
+          "Folders Python searches to resolve a module name."
+        ],
+        [
+          "Namespace",
+          "The names available through a module or scope."
+        ],
+        [
+          "Top-level statement",
+          "Code that runs when a module is first imported."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A Python module can be your own .py file containing reusable names.",
+    "No previous programming is required for the new idea. Read the names below, then trace the worked lines before running the example in the local Python runtime."
+  ],
+  "why": "Moving a focused function into its own file gives it a clear home and lets other files reuse it rather than copying its code.",
+  "takeaway": "A Python module can be your own .py file containing reusable names.",
+  "objectives": [
+    "module files",
+    "import path",
+    "module namespace",
+    "reusable functions",
+    "Predict and explain a changed case",
+    "Build a small reusable or repeatable workflow independently"
+  ],
+  "mentalModel": "A .py file becomes a module name. Python searches its import path, loads the file, then makes its defined names available through that module.",
+  "vocabulary": [
+    [
+      "Module file",
+      "A Python source file, usually ending in .py."
+    ],
+    [
+      "Import path",
+      "Places Python searches when resolving an import."
+    ],
+    [
+      "Namespace",
+      "Names available through a module or scope."
+    ],
+    [
+      "Top-level code",
+      "Statements Python executes when it first imports a module."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A module file must be copied into every program that uses it.",
+      "correction": "Place it where the project can import it and reuse its module name."
+    },
+    {
+      "belief": "The filename and import spelling can differ freely.",
+      "correction": "Use the exact valid module name created from the filename."
+    },
+    {
+      "belief": "Top-level statements are harmless during import.",
+      "correction": "Python runs module-level statements at first import; keep reusable modules focused."
+    }
+  ],
+  "depth": {
+    "detailed": "A Python module can be your own .py file containing reusable names. Moving a focused function into its own file gives it a clear home and lets other files reuse it rather than copying its code.",
+    "technical": "Examples use the bundled Python runtime and small isolated inputs. Terminal commands are project setup guidance; the browser lesson runner does not install packages or change the learner’s machine. Imports, metadata and environment behavior are explained separately so setup assumptions stay visible."
+  },
+  "worked": {
+    "filename": "py-own-modules.py",
+    "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nmodule_source = \"def word_count(text):\\n    return len(text.split())\\n\"\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"reading_tools.py\"\n    path.write_text(module_source, encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    import reading_tools\n    count = reading_tools.word_count(\"Python modules share useful work\")\n    print(count)\n    sys.path.remove(folder)\n    sys.modules.pop(\"reading_tools\", None)",
+    "output": "5",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"5\"], \"Check the output and its order.\"",
+    "steps": [
+      {
+        "title": "Load import support",
+        "syntax": "Load the sys module and bind it as sys.",
+        "state": "sys is available in the current module namespace.",
+        "returned": "The module name sys can now qualify its public tools.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Import path tools",
+        "syntax": "Select Path from pathlib; selected names enter this module directly.",
+        "state": "Path is available without a module prefix.",
+        "returned": "The import binds Path from pathlib.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Create isolated folder",
+        "syntax": "Select TemporaryDirectory from tempfile; selected names enter this module directly.",
+        "state": "TemporaryDirectory is available without a module prefix.",
+        "returned": "The import binds TemporaryDirectory from tempfile.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Define reusable source",
+        "syntax": "Evaluate \"def word_count(text):\\n    return len(text.split())\\n\" first, then bind module_source.",
+        "state": "module_source now records \"def word_count(text):\\n    return len(text.split())\\n\".",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Open a temporary workspace",
+        "syntax": "Enter TemporaryDirectory() as folder; its cleanup runs when the indented block exits.",
+        "state": "folder is bound for the managed block.",
+        "returned": "The resource stays open only inside its with block.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Choose the module path",
+        "syntax": "Evaluate Path(folder) / \"reading_tools.py\" first, then bind path.",
+        "state": "path now records Path(folder) / \"reading_tools.py\".",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Write UTF-8 source",
+        "syntax": "Write UTF-8 source: path.write_text(module_source, encoding=\"utf-8\")",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Add its folder to search",
+        "syntax": "Add its folder to search: sys.path.insert(0, folder)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Import the module",
+        "syntax": "Load the reading_tools module and bind it as reading_tools.",
+        "state": "reading_tools is available in the current module namespace.",
+        "returned": "The module name reading_tools can now qualify its public tools.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Call its function",
+        "syntax": "Evaluate reading_tools.word_count(\"Python modules share useful work\") first, then bind count.",
+        "state": "count now records reading_tools.word_count(\"Python modules share useful work\").",
+        "returned": "Assignment updates the program state; it does not display the value.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Display the result",
+        "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+        "state": "The program's stored names remain available after display.",
+        "returned": "This display happens when the containing function or loop runs.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Restore the search path",
+        "syntax": "Restore the search path: sys.path.remove(folder)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      },
+      {
+        "title": "Clear the import cache",
+        "syntax": "Clear the import cache: sys.modules.pop(\"reading_tools\", None)",
+        "state": "Follow this statement in the current scope.",
+        "returned": "The next line continues the same program path.",
+        "misunderstanding": "Place it where the project can import it and reuse its module name."
+      }
+    ],
+    "notice": [
+      "Follow each imported name or project file into the result it enables.",
+      "Distinguish lesson Python code from commands that belong in a project terminal."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "A project file becomes a module",
+      "caption": "Follow source code into Python’s import path, then call a function through its module namespace.",
+      "frames": [
+        {
+          "description": "Load import support",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import sys"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "module · sys → module sys"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Load the sys module and bind it as",
+                "sys."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "sys is available in the current module",
+                "namespace."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The module name sys can now qualify",
+                "its public tools."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import sys",
+            "syntax": "Load the sys module and bind it as sys.",
+            "state": "sys is available in the current module namespace.",
+            "returned": "The module name sys can now qualify its public tools.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Import path tools",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "module · sys → module sys · Path →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Select Path from pathlib; selected",
+                "names enter this module directly."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "Path is available without a module",
+                "prefix."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The import binds Path from pathlib."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Select Path from pathlib; selected names enter this module directly.",
+            "state": "Path is available without a module prefix.",
+            "returned": "The import binds Path from pathlib.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Create isolated folder",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "module · sys → module sys · Path →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Select TemporaryDirectory from",
+                "tempfile; selected names enter this"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "TemporaryDirectory is available",
+                "without a module prefix."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The import binds TemporaryDirectory",
+                "from tempfile."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "Select TemporaryDirectory from tempfile; selected names enter this module directly.",
+            "state": "TemporaryDirectory is available without a module prefix.",
+            "returned": "The import binds TemporaryDirectory from tempfile.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Define reusable source",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "module_source = \"def",
+                "word_count(text):\\n return"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "module · Path → pathlib.Path ·"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Evaluate \"def word_count(text):\\n",
+                "return len(text.split())\\n\" first,"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "module_source now records \"def",
+                "word_count(text):\\n return"
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "module_source = \"def word_count(text):\\n    return len(text.split())\\n\"",
+            "syntax": "Evaluate \"def word_count(text):\\n    return len(text.split())\\n\" first, then bind module_source.",
+            "state": "module_source now records \"def word_count(text):\\n    return len(text.split())\\n\".",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Open a temporary workspace",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "module · TemporaryDirectory →"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Enter TemporaryDirectory() as folder;",
+                "its cleanup runs when the indented"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "folder is bound for the managed block."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The resource stays open only inside",
+                "its with block."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "Enter TemporaryDirectory() as folder; its cleanup runs when the indented block exits.",
+            "state": "folder is bound for the managed block.",
+            "returned": "The resource stays open only inside its with block.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Choose the module path",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "path = Path(folder) /",
+                "\"reading_tools.py\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · module_source ← \"def"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Evaluate Path(folder) /",
+                "\"reading_tools.py\" first, then bind"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "path now records Path(folder) /",
+                "\"reading_tools.py\"."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    path = Path(folder) / \"reading_tools.py\"",
+            "syntax": "Evaluate Path(folder) / \"reading_tools.py\" first, then bind path.",
+            "state": "path now records Path(folder) / \"reading_tools.py\".",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Write UTF-8 source",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "path.write_text(module_source,",
+                "encoding=\"utf-8\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · module_source ← \"def"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Write UTF-8 source:",
+                "path.write_text(module_source,"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    path.write_text(module_source, encoding=\"utf-8\")",
+            "syntax": "Write UTF-8 source: path.write_text(module_source, encoding=\"utf-8\")",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Add its folder to search",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "sys.path.insert(0, folder)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · module_source ← \"def"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Add its folder to search:",
+                "sys.path.insert(0, folder)"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.path.insert(0, folder)",
+            "syntax": "Add its folder to search: sys.path.insert(0, folder)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Import the module",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "import reading_tools"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · folder → managed"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Load the reading_tools module and bind",
+                "it as reading_tools."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "reading_tools is available in the",
+                "current module namespace."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The module name reading_tools can now",
+                "qualify its public tools."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    import reading_tools",
+            "syntax": "Load the reading_tools module and bind it as reading_tools.",
+            "state": "reading_tools is available in the current module namespace.",
+            "returned": "The module name reading_tools can now qualify its public tools.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Call its function",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "count =",
+                "reading_tools.word_count(\"Python"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · path ← Path(folder) /"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Evaluate",
+                "reading_tools.word_count(\"Python"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "count now records",
+                "reading_tools.word_count(\"Python"
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "Assignment updates the program state;",
+                "it does not display the value."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    count = reading_tools.word_count(\"Python modules share useful work\")",
+            "syntax": "Evaluate reading_tools.word_count(\"Python modules share useful work\") first, then bind count.",
+            "state": "count now records reading_tools.word_count(\"Python modules share useful work\").",
+            "returned": "Assignment updates the program state; it does not display the value.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Display the result",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "print(count)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · path ← Path(folder) /"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "print(...) evaluates its argument and",
+                "writes one line to the program output."
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "The program's stored names remain",
+                "available after display."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "This display happens when the",
+                "containing function or loop runs."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(count)",
+            "syntax": "print(...) evaluates its argument and writes one line to the program output.",
+            "state": "The program's stored names remain available after display.",
+            "returned": "This display happens when the containing function or loop runs.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Restore the search path",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "sys.path.remove(folder)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · path ← Path(folder) /"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Restore the search path:",
+                "sys.path.remove(folder)"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.path.remove(folder)",
+            "syntax": "Restore the search path: sys.path.remove(folder)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        },
+        {
+          "description": "Clear the import cache",
+          "height": 500,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "sys.modules.pop(\"reading_tools\", None)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Project context",
+              "lines": [
+                "A small project module file · Scope:",
+                "indented block · path ← Path(folder) /"
+              ],
+              "x": 180,
+              "y": 128,
+              "w": 280,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Module file / import",
+              "lines": [
+                "Clear the import cache:",
+                "sys.modules.pop(\"reading_tools\", None)"
+              ],
+              "x": 20,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Namespace state",
+              "lines": [
+                "Follow this statement in the current",
+                "scope."
+              ],
+              "x": 370,
+              "y": 275,
+              "w": 250,
+              "h": 90,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Caller result",
+              "lines": [
+                "The next line continues the same",
+                "program path."
+              ],
+              "x": 180,
+              "y": 405,
+              "w": 280,
+              "h": 82,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "contains",
+              "points": [
+                [
+                  266.42857142857144,
+                  218
+                ],
+                [
+                  198.57142857142856,
+                  275
+                ]
+              ],
+              "labelX": 232.5,
+              "labelY": 238.5,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "defines or imports",
+              "points": [
+                [
+                  373.57142857142856,
+                  218
+                ],
+                [
+                  441.42857142857144,
+                  275
+                ]
+              ],
+              "labelX": 407.5,
+              "labelY": 238.5,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is used by",
+              "points": [
+                [
+                  432.5,
+                  365
+                ],
+                [
+                  376.94444444444446,
+                  405
+                ]
+              ],
+              "labelX": 404.72222222222223,
+              "labelY": 377,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "context",
+              "label": "current line updates the project tree",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  128
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 115.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    sys.modules.pop(\"reading_tools\", None)",
+            "syntax": "Clear the import cache: sys.modules.pop(\"reading_tools\", None)",
+            "state": "Follow this statement in the current scope.",
+            "returned": "The next line continues the same program path.",
+            "misunderstanding": "Place it where the project can import it and reuse its module name."
+          }
+        }
+      ]
+    },
+    "question": "When can Python first locate the new module by its name?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import math as m\nprint(m.__name__)\nprint(round(m.sqrt(25)))",
+    "output": "math\n5",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"math\",\"5\"], \"Check the output and its order.\"",
+    "prompt": "Which module name is printed, and what whole-number result does sqrt return for 25?",
+    "options": [
+      "math and 5",
+      "m and 25",
+      "sqrt and 5.0"
+    ],
+    "correct": 0,
+    "feedback": [
+      "The alias m refers to the module named math, and its square root is 5.",
+      "m is the local alias, not the module’s own name.",
+      "sqrt is a function name and the result is the integer 5."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Write a tiny Python module in an isolated folder and import its function.",
+    "filename": "py-own-modules.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "A Python module can be your own .py file containing reusable names."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nmodule_source = \"def double(value):\\n    return value * 2\\n\"\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"number_tools.py\"\n    # TODO: write source, add folder to sys.path and import number_tools\n    # TODO: print double(7), then restore path and module cache",
+    "solution": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nmodule_source = \"def double(value):\\n    return value * 2\\n\"\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"number_tools.py\"\n    path.write_text(module_source, encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    import number_tools\n    print(number_tools.double(7))\n    sys.path.remove(folder)\n    sys.modules.pop(\"number_tools\", None)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"14\"], \"Check the output and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"14\"], \"Check the output and its order.\"",
+        "meaning": "The checks verify the requested behavior and exact output."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nmodule_source = \"def double(value):\\n    return value * 2\\n\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Use the temporary name_tools.py module. Import it as name_tools, then print initials for Ada Lovelace through that module. Remove the temporary search path and module cache entry afterward. Keep name_tools bound in your program.",
+    "filename": "py-own-modules-advanced.py",
+    "known": [
+      "Earlier lessons introduced variables, functions, collections and step-by-step reasoning.",
+      "A Python module can be your own .py file containing reusable names."
+    ],
+    "before": [
+      "Identify what should be imported, created or declared.",
+      "Predict the result before running the example.",
+      "Keep project setup separate from code the lesson runner executes."
+    ],
+    "plan": [
+      "Give each module or environment one clear purpose.",
+      "Use the documented names and commands for this project.",
+      "Check the result and make setup easy to recreate."
+    ],
+    "starter": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\ncode = \"def initials(name):\\n    return ''.join(part[0].upper() for part in name.split())\\n\"\nwith TemporaryDirectory() as folder:\n    (Path(folder) / \"name_tools.py\").write_text(code, encoding=\"utf-8\")\n    # TODO: import name_tools and print initials for Ada Lovelace",
+    "solution": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\ncode = \"def initials(name):\\n    return ''.join(part[0].upper() for part in name.split())\\n\"\nwith TemporaryDirectory() as folder:\n    (Path(folder) / \"name_tools.py\").write_text(code, encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    import name_tools\n    print(name_tools.initials(\"Ada Lovelace\"))\n    sys.path.remove(folder)\n    sys.modules.pop(\"name_tools\", None)",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['AL'], \"Check the displayed lines and their order.\"\n\n    import sys,types\n    from pathlib import Path\n    m=globals().get(\"name_tools\")\n    assert isinstance(m,types.ModuleType) and Path(m.__file__).name==\"name_tools.py\", \"Import the module from the temporary file.\"\n    assert str(Path(m.__file__).parent) not in sys.path and \"name_tools\" not in sys.modules, \"Restore the search path and remove the temporary cache entry.\"\n    for text,want in [(\"  bo   chen lee \",\"BCL\"),(\"sam\",\"S\"),(\"\",\"\")]:\n        assert m.initials(text)==want, \"Split on whitespace and uppercase each first letter.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay(literals={\"Ada Lovelace\":\"Jo Doe\"})[1]==[\"JD\"], \"Use the module to calculate the displayed initials.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['AL'], \"Check the displayed lines and their order.\"\n\n    import sys,types\n    from pathlib import Path\n    m=globals().get(\"name_tools\")\n    assert isinstance(m,types.ModuleType) and Path(m.__file__).name==\"name_tools.py\", \"Import the module from the temporary file.\"\n    assert str(Path(m.__file__).parent) not in sys.path and \"name_tools\" not in sys.modules, \"Restore the search path and remove the temporary cache entry.\"\n    for text,want in [(\"  bo   chen lee \",\"BCL\"),(\"sam\",\"S\"),(\"\",\"\")]:\n        assert m.initials(text)==want, \"Split on whitespace and uppercase each first letter.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay(literals={\"Ada Lovelace\":\"Jo Doe\"})[1]==[\"JD\"], \"Use the module to calculate the displayed initials.\"\n_verify_learning_task()",
+        "meaning": "The module object and its helper are checked with empty, lowercase and multiword names. Its temporary path and cache entry must be gone."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Name the responsibility this code or setup step has."
+      },
+      {
+        "title": "Names",
+        "text": "Use the exact module, package, environment or metadata name."
+      },
+      {
+        "title": "Order",
+        "text": "Make the needed tool available before using its result."
+      },
+      {
+        "title": "Small example",
+        "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\ncode = \"def initials(name):\\n    return ''.join(part[0].upper() for part in name.split())\\n\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "Compare after a genuine attempt, then retrieve the idea later without opening the lesson."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Change the helper",
+      "question": "Create and import a function that triples an input.",
+      "code": "import sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    (Path(folder) / \"tiny_math.py\").write_text(\"def triple(n):\\n    return n * 3\\n\", encoding=\"utf-8\")\n    sys.path.insert(0, folder)\n    import tiny_math\n    print(tiny_math.triple(4))\n    sys.path.remove(folder)\n    sys.modules.pop(\"tiny_math\", None)",
+      "output": "12",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"12\"], \"Check the output and its order.\""
+    },
+    {
+      "title": "Inspect module names",
+      "question": "Separate a module name from one function name.",
+      "code": "import statistics\nprint(statistics.__name__)\nprint(statistics.mean.__name__)",
+      "output": "statistics\nmean",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"statistics\",\"mean\"], \"Check the output and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import types\nreading_tools = types.ModuleType(\"reading_tools\")\nreading_tools.word_count = lambda text: len(text.split())\nprint(reading_tool.word_count(\"one two\"))",
+    "starter": "import types\nreading_tools = types.ModuleType(\"reading_tools\")\nreading_tools.word_count = lambda text: len(text.split())\nprint(reading_tool.word_count(\"one two\"))",
+    "observedOutput": "NameError: reading_tool is not defined; the module filename is reading_tools.py.",
+    "expectedError": "NameError",
+    "prompt": "The supplied module object represents reading_tools.py. Use its helper to print the word count for \"one two\".",
+    "explanation": "The file is reading_tools.py, so its module name is reading_tools. Python names must match at the import and use sites.",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['2'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    assert replay(literals={\"one two\":\"one two three\"})[1]==[\"3\"], \"Use the helper on the text.\"\n_verify_learning_task()"
+  },
+  "reflection": "Explain how the filename, import name, search path and reusable function relate. Why does a normal project not need to edit sys.path?",
+  "reflectionChecks": [
+    "Can I explain where each imported name or dependency comes from?",
+    "Did I distinguish a module from a package or environment tool?",
+    "Could another developer follow the declared setup?",
+    "Did I keep generated local files out of the source package?",
+    "Return later and rebuild the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Two folders each contain name_tools.py. The module is already imported. You only reorder sys.path and import it again. What normally happens?",
+    "options": [
+      "The cached module is reused",
+      "Both files are combined",
+      "Python always reloads the first file"
+    ],
+    "correct": 0,
+    "explanation": "Python normally looks in the module cache before searching folders for a module."
+  },
+  "connections": [
+    "Unit 06 builds on reusable functions, files, collections and error handling from Units 01–05.",
+    "Unit 07 will use modules and packages to organize classes and Python protocols."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: Modules",
+      "url": "https://docs.python.org/3/tutorial/modules.html"
+    },
+    {
+      "title": "Python: The import system",
+      "url": "https://docs.python.org/3/reference/import.html"
+    },
+    {
+      "title": "Python: The __main__ top-level environment",
+      "url": "https://docs.python.org/3/library/__main__.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "If a project contains reading_tools.py, which import statement binds reading_tools?",
+    "reference": "A .py file becomes a module name. Python searches its import path, loads the file, then makes its defined names available through that module. A Python module can be your own .py file containing reusable names.",
+    "transfer": {
+      "goal": "Define heading(module, name). The supplied module exposes initials(name). Return the module name, a slash and its helper result as a single string. Call the supplied helper even when the name is empty.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('heading')\n    assert callable(f), \"Define the requested heading function.\"\n    from types import ModuleType\n    for title,name,result in [(\"labels\",\"A Jones\",\"aj\"),(\"letters\",\"\",\"?\"),(\"profile\",\"A Jones\",\"A.J.\")]:\n        m=ModuleType(title)\n        calls=[]\n        def helper(x):\n            calls.append(x)\n            return result\n        m.initials=helper\n        assert f(m,name)==title+\"/\"+result and calls==[name], \"Read the module name and delegate once to its own helper.\"\n_verify_learning_task()"
+    }
+  }
+}

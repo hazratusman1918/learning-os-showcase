@@ -1,0 +1,553 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-variables",
+  "contentVersion": 3,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Two books arrive after you count the shelf. How can you report both the opening count and the new total?",
+      "explanation": [
+        "A name lets you use a value again. With books = 3, Python associates the name books with the integer 3.",
+        "Read an assignment from the right. Python first works out a value, then gives the name on the left that value. A second name can still refer to the earlier integer."
+      ],
+      "bridge": "You can already print a calculation. Now keep the answer so the next line can use it.",
+      "worked": "Follow a shelf count through a delivery.",
+      "practice": "Try one update before keeping two counts independently.",
+      "terms": [
+        [
+          "Name",
+          "A word Python uses to find a value, such as books."
+        ],
+        [
+          "Assignment",
+          "The = sign gives the name on its left the result on its right."
+        ],
+        [
+          "Reassignment",
+          "Another assignment gives an existing name its next value."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "A name lets you use a value again. With books = 3, Python associates the name books with the integer 3.",
+    "Read an assignment from the right. Python first works out a value, then gives the name on the left that value. A second name can still refer to the earlier integer."
+  ],
+  "why": "A library report needs a before and an after. Keeping only the latest total loses the comparison.",
+  "takeaway": "Changing which integer one name refers to leaves the other name alone.",
+  "objectives": [
+    "variables",
+    "assignment",
+    "Predict and explain a changed example",
+    "Build a short program independently"
+  ],
+  "mentalModel": "Point at the current value each time you read a name. Move a pointer only when its name is assigned.",
+  "vocabulary": [
+    [
+      "Name",
+      "A word Python uses to find a value, such as books."
+    ],
+    [
+      "Assignment",
+      "The = sign gives the name on its left the result on its right."
+    ],
+    [
+      "Reassignment",
+      "Another assignment gives an existing name its next value."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "The two sides of = must already be equal.",
+      "correction": "The right side uses the current value. The left names the result."
+    },
+    {
+      "belief": "An earlier assignment keeps watching the name on its right.",
+      "correction": "Python reads the value once, when that line runs."
+    }
+  ],
+  "depth": {
+    "detailed": "Two names can refer to the same integer. Adding creates a result. Assignment decides which name will refer to it.",
+    "technical": "Integers cannot be edited in place. A calculation can give you a different integer. The expression on the right finishes before the name on the left changes."
+  },
+  "worked": {
+    "filename": "py-variables.py",
+    "code": "books = 3\nearlier = books\nbooks = books + 2\nprint(earlier)\nprint(books)",
+    "output": "3\n5",
+    "tests": "def _check_update():\n    import ast, contextlib, io\n    tree = ast.parse(__learning_source__)\n    first = tree.body[0] if tree.body else None\n    assert isinstance(first, ast.Assign) and len(first.targets)==1 and isinstance(first.targets[0], ast.Name) and first.targets[0].id==\"books\" and isinstance(first.value, ast.Constant) and type(first.value.value) is int and first.value.value==3, \"Begin with the requested whole-number assignment.\"\n    for initial in [3, 0, 8]:\n        first.value.value = initial\n        capture, env = io.StringIO(), {}\n        with contextlib.redirect_stdout(capture):\n            exec(compile(tree, \"<changed start>\", \"exec\"), env)\n        expected = initial + (2)\n        assert type(env.get(\"books\")) is int and env[\"books\"] == expected, f\"With a start of {initial}, update books itself. A calculation alone leaves the name unchanged.\"\n        assert type(env.get(\"earlier\")) is int and env[\"earlier\"] == initial, f\"Keep the opening value in earlier when the start changes to {initial}.\"\n        lines = [str(initial), str(expected)]\n        assert capture.getvalue().splitlines() == lines, f\"Check the order and number of printed lines for a start of {initial}.\"\n        if initial == 3:\n            assert __learning_stdout__.splitlines() == lines, \"Check the output of your original program.\"\n_check_update()",
+    "question": "Which count changes when two books arrive?",
+    "predict": "Write the two printed lines and explain which assignment matters.",
+    "steps": [
+      {
+        "title": "Count",
+        "syntax": "Assign the opening count.",
+        "state": "books refers to 3.",
+        "returned": "Nothing printed.",
+        "misunderstanding": "Assignment alone is silent."
+      },
+      {
+        "title": "Remember",
+        "syntax": "Read books once.",
+        "state": "earlier and books both refer to 3.",
+        "returned": "Nothing printed.",
+        "misunderstanding": "earlier has its own name."
+      },
+      {
+        "title": "Update",
+        "syntax": "Read, add, then assign.",
+        "state": "books now refers to 5. earlier still refers to 3.",
+        "returned": "Nothing printed.",
+        "misunderstanding": "The old integer did not grow."
+      },
+      {
+        "title": "Read earlier",
+        "syntax": "Look up earlier.",
+        "state": "earlier still refers to 3.",
+        "returned": "3",
+        "misunderstanding": "Printing leaves both names alone."
+      },
+      {
+        "title": "Read books",
+        "syntax": "Look up books.",
+        "state": "books refers to 5.",
+        "returned": "5",
+        "misunderstanding": "Order of printing matters."
+      }
+    ],
+    "notice": [
+      "Assignment alone is silent.",
+      "earlier has its own name.",
+      "The old integer did not grow.",
+      "Printing leaves both names alone.",
+      "Order of printing matters."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Which count changes when two books arrive?",
+      "caption": "Fixed example. Changing which integer one name refers to leaves the other name alone.",
+      "frames": [
+        {
+          "description": "books refers to 3.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "books",
+              "lines": [
+                "name"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "integer",
+              "lines": [
+                "3"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "refers to",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "earlier and books both refer to 3.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "earlier and books",
+              "lines": [
+                "two names"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "integer",
+              "lines": [
+                "3"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "both refer to",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "books now refers to 5. earlier still refers to 3.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "earlier",
+              "lines": [
+                "3"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "books",
+              "lines": [
+                "5"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "two more",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "earlier still refers to 3.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "earlier",
+              "lines": [
+                "3"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "output",
+              "lines": [
+                "3"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "print",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        },
+        {
+          "description": "books refers to 5.",
+          "height": 130,
+          "nodes": [
+            {
+              "id": "a",
+              "kind": "state",
+              "label": "books",
+              "lines": [
+                "5"
+              ],
+              "x": 10,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            },
+            {
+              "id": "b",
+              "kind": "state",
+              "label": "output",
+              "lines": [
+                "5"
+              ],
+              "x": 440,
+              "y": 20,
+              "w": 190,
+              "h": 82
+            }
+          ],
+          "edges": [
+            {
+              "from": "a",
+              "to": "b",
+              "label": "print",
+              "points": [
+                [
+                  200,
+                  60
+                ],
+                [
+                  440,
+                  60
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 47
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "code": "pens = 7\nspare = pens\npens = pens - 1\nprint(pens)\nprint(spare)",
+    "prompt": "A pen is lent out. Predict both lines, in order.",
+    "output": "6\n7",
+    "options": [
+      "Both names track every change.",
+      "Only the name on the left receives the result.",
+      "Subtraction immediately prints its answer."
+    ],
+    "correct": 1,
+    "feedback": [
+      "spare was assigned only once.",
+      "pens receives 6. spare still refers to 7.",
+      "Only the two print calls produce output."
+    ],
+    "format": "text",
+    "tests": "assert __learning_stdout__.strip()=='6\\n7'"
+  },
+  "implementation": {
+    "goal": "Begin with tickets = 6. Two tickets sell. Update tickets and print only the remaining count.",
+    "filename": "py-variables.py",
+    "known": [
+      "A name holds the current count."
+    ],
+    "before": [
+      "Does tickets itself change?",
+      "Will it also work when the start is two?"
+    ],
+    "plan": [
+      "Record the starting number.",
+      "Subtract the tickets sold and store the result.",
+      "Print the current count."
+    ],
+    "starter": "tickets = 6\n# Update and display the count",
+    "solution": "tickets = 6\ntickets = tickets - 2\nprint(tickets)",
+    "tests": "def _check_update():\n    import ast, contextlib, io\n    tree = ast.parse(__learning_source__)\n    first = tree.body[0] if tree.body else None\n    assert isinstance(first, ast.Assign) and len(first.targets)==1 and isinstance(first.targets[0], ast.Name) and first.targets[0].id==\"tickets\" and isinstance(first.value, ast.Constant) and type(first.value.value) is int and first.value.value==6, \"Begin with the requested whole-number assignment.\"\n    for initial in [6, 2, 11]:\n        first.value.value = initial\n        capture, env = io.StringIO(), {}\n        with contextlib.redirect_stdout(capture):\n            exec(compile(tree, \"<changed start>\", \"exec\"), env)\n        expected = initial + (-2)\n        assert type(env.get(\"tickets\")) is int and env[\"tickets\"] == expected, f\"With a start of {initial}, update tickets itself. A calculation alone leaves the name unchanged.\"\n        lines = [str(expected)]\n        assert capture.getvalue().splitlines() == lines, f\"Check the order and number of printed lines for a start of {initial}.\"\n        if initial == 6:\n            assert __learning_stdout__.splitlines() == lines, \"Check the output of your original program.\"\n_check_update()",
+    "checks": [
+      {
+        "code": "Check 1",
+        "meaning": "Does tickets itself change?"
+      },
+      {
+        "code": "Check 2",
+        "meaning": "Will it also work when the start is two?"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Meaning",
+        "text": "Selling reduces the total."
+      },
+      {
+        "title": "Trace",
+        "text": "Start at six and count back twice."
+      },
+      {
+        "title": "Operation",
+        "text": "Use subtraction on tickets."
+      },
+      {
+        "title": "Structure",
+        "text": "Put tickets on the left of = again."
+      },
+      {
+        "title": "Solution",
+        "text": "Compare the reference with your last attempt. Then close it and explain the difference."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Begin with seats = 8. Save the opening count in opening. Three seats are added. Update seats itself. Print opening, then seats, one number per line. Your program must still work if the first number changes.",
+    "filename": "py-variables-advanced.py",
+    "known": [
+      "Read a name before changing it."
+    ],
+    "before": [
+      "Do both names have the requested final values?",
+      "Do the two printed lines follow a changed starting count?"
+    ],
+    "plan": [
+      "Decide when the opening count is known.",
+      "Track the two names on paper."
+    ],
+    "starter": "# Write your program here",
+    "solution": "seats = 8\nopening = seats\nseats = seats + 3\nprint(opening)\nprint(seats)",
+    "tests": "def _check_update():\n    import ast, contextlib, io\n    tree = ast.parse(__learning_source__)\n    first = tree.body[0] if tree.body else None\n    assert isinstance(first, ast.Assign) and len(first.targets)==1 and isinstance(first.targets[0], ast.Name) and first.targets[0].id==\"seats\" and isinstance(first.value, ast.Constant) and type(first.value.value) is int and first.value.value==8, \"Begin with the requested whole-number assignment.\"\n    for initial in [8, 0, 19, 3]:\n        first.value.value = initial\n        capture, env = io.StringIO(), {}\n        with contextlib.redirect_stdout(capture):\n            exec(compile(tree, \"<changed start>\", \"exec\"), env)\n        expected = initial + (3)\n        assert type(env.get(\"seats\")) is int and env[\"seats\"] == expected, f\"With a start of {initial}, update seats itself. A calculation alone leaves the name unchanged.\"\n        assert type(env.get(\"opening\")) is int and env[\"opening\"] == initial, f\"Keep the opening value in opening when the start changes to {initial}.\"\n        lines = [str(initial), str(expected)]\n        assert capture.getvalue().splitlines() == lines, f\"Check the order and number of printed lines for a start of {initial}.\"\n        if initial == 8:\n            assert __learning_stdout__.splitlines() == lines, \"Check the output of your original program.\"\n_check_update()",
+    "checks": [
+      {
+        "code": "Check 1",
+        "meaning": "Do both names have the requested final values?"
+      },
+      {
+        "code": "Check 2",
+        "meaning": "Do the two printed lines follow a changed starting count?"
+      }
+    ],
+    "hints": [
+      {
+        "title": "Meaning",
+        "text": "The first count describes the room before expansion."
+      },
+      {
+        "title": "Trace",
+        "text": "At which line should you take the snapshot?"
+      },
+      {
+        "title": "Operation",
+        "text": "Add to the current value."
+      },
+      {
+        "title": "Structure",
+        "text": "Assign opening before the update to seats."
+      },
+      {
+        "title": "Solution",
+        "text": "Compare the reference with your last attempt. Then close it and explain the difference."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Move the snapshot",
+      "question": "Move saved = cups below the delivery. Which line of output changes?",
+      "code": "cups = 4\nsaved = cups\ncups = cups + 3\nprint(saved)\nprint(cups)",
+      "tests": "assert __learning_stdout__.splitlines()==[\"4\",\"7\"]"
+    },
+    {
+      "title": "Remove the assignment",
+      "question": "Replace the calculation with an assignment. What changes?",
+      "code": "cups = 4\ncups + 3\nprint(cups)",
+      "tests": "assert __learning_stdout__.strip()==\"4\""
+    }
+  ],
+  "debug": {
+    "code": "coins = 9\ncoins - 4\nprint(coins)",
+    "starter": "coins = 9\ncoins - 4\nprint(coins)",
+    "observedOutput": "9",
+    "prompt": "Four coins were spent. Why is the count unchanged? Keep coins = 9 first. Update coins and print only what remains, even for a start of four.",
+    "explanation": "The subtraction produces a value but the next line still reads the original name. Store the result before printing.",
+    "tests": "def _check_update():\n    import ast, contextlib, io\n    tree = ast.parse(__learning_source__)\n    first = tree.body[0] if tree.body else None\n    assert isinstance(first, ast.Assign) and len(first.targets)==1 and isinstance(first.targets[0], ast.Name) and first.targets[0].id==\"coins\" and isinstance(first.value, ast.Constant) and type(first.value.value) is int and first.value.value==9, \"Begin with the requested whole-number assignment.\"\n    for initial in [9, 4, 12]:\n        first.value.value = initial\n        capture, env = io.StringIO(), {}\n        with contextlib.redirect_stdout(capture):\n            exec(compile(tree, \"<changed start>\", \"exec\"), env)\n        expected = initial + (-4)\n        assert type(env.get(\"coins\")) is int and env[\"coins\"] == expected, f\"With a start of {initial}, update coins itself. A calculation alone leaves the name unchanged.\"\n        lines = [str(expected)]\n        assert capture.getvalue().splitlines() == lines, f\"Check the order and number of printed lines for a start of {initial}.\"\n        if initial == 9:\n            assert __learning_stdout__.splitlines() == lines, \"Check the output of your original program.\"\n_check_update()"
+  },
+  "reflection": "Explain why two names that start with the same number can end differently. Use your own count. What if you switch the order of the two assignments?",
+  "reflectionChecks": [
+    "Have I followed the names and values in my own example?",
+    "What changes if I change one value?",
+    "Where would my explanation stop working?"
+  ],
+  "checkpoint": {
+    "prompt": "After stock = 6 and old = stock, someone runs stock + 4 on its own. What will print(stock) display?",
+    "options": [
+      "10 because addition updates stock",
+      "6 because no name received the sum",
+      "4 because Python keeps the last number"
+    ],
+    "correct": 1,
+    "explanation": "The sum was calculated and left unused. stock still refers to 6."
+  },
+  "connections": [
+    "A name can also remember a response. Next, collect text from a reader."
+  ],
+  "sources": [
+    {
+      "title": "Python Tutorial: An Informal Introduction",
+      "url": "https://docs.python.org/3/tutorial/introduction.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "An opening balance and a current balance once referred to the same integer. Why can they differ after a payment? Explain using a new example.",
+    "reference": "Assignment reads the current value once. A later assignment can give just the current balance a different integer.",
+    "transfer": {
+      "goal": "Start with balance = 15. Save the original in prior. Spend 6 by updating balance. Print prior then balance on separate lines. Handle a changed opening amount.",
+      "tests": "def _check_update():\n    import ast, contextlib, io\n    tree = ast.parse(__learning_source__)\n    first = tree.body[0] if tree.body else None\n    assert isinstance(first, ast.Assign) and len(first.targets)==1 and isinstance(first.targets[0], ast.Name) and first.targets[0].id==\"balance\" and isinstance(first.value, ast.Constant) and type(first.value.value) is int and first.value.value==15, \"Begin with the requested whole-number assignment.\"\n    for initial in [15, 6, 23]:\n        first.value.value = initial\n        capture, env = io.StringIO(), {}\n        with contextlib.redirect_stdout(capture):\n            exec(compile(tree, \"<changed start>\", \"exec\"), env)\n        expected = initial + (-6)\n        assert type(env.get(\"balance\")) is int and env[\"balance\"] == expected, f\"With a start of {initial}, update balance itself. A calculation alone leaves the name unchanged.\"\n        assert type(env.get(\"prior\")) is int and env[\"prior\"] == initial, f\"Keep the opening value in prior when the start changes to {initial}.\"\n        lines = [str(initial), str(expected)]\n        assert capture.getvalue().splitlines() == lines, f\"Check the order and number of printed lines for a start of {initial}.\"\n        if initial == 15:\n            assert __learning_stdout__.splitlines() == lines, \"Check the output of your original program.\"\n_check_update()"
+    }
+  },
+  "trace": "bindings"
+}

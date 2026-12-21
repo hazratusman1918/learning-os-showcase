@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "math-capstone",
+  "why": "A sensor gives inputs 1, 2 and 3 with reference targets 2, 4 and 5. We want one multiplier that predicts all three targets reasonably well.",
+  "simple": [
+    "For this exercise the prediction must be zero at input zero. That no-intercept assumption may be inappropriate for a real sensor with a fixed offset; state and defend it in your memo.",
+    "Bring together weighted predictions, squared distances, derivatives and checks of a proposed minimum."
+  ],
+  "mentalModel": "Least squares chooses a multiplier to make the average squared prediction error as small as possible. A residual is prediction minus observed target; squaring stops positive and negative errors cancelling.",
+  "takeaway": "Least squares chooses a multiplier to make the average squared prediction error as small as possible. A residual is prediction minus observed target; squaring stops positive and negative errors cancelling.",
+  "objectives": [
+    "Explain the idea using the example and its representation.",
+    "Justify a calculation, check it, and diagnose an incorrect argument.",
+    "Choose and apply a method in a changed problem without step-by-step prompts."
+  ],
+  "vocabulary": [
+    [
+      "capstone",
+      "Least squares chooses a multiplier to make the average squared prediction error as small as possible. A residual is prediction minus observed target; squaring stops positive and negative errors cancelling."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "A correct final answer proves understanding.",
+      "correction": "Check the assumptions, representation and justification as well."
+    },
+    {
+      "belief": "The picture proves every case.",
+      "correction": "A finite picture illustrates; the argument must explain its valid domain."
+    }
+  ],
+  "connections": [
+    "Projection explains why the fitted residual is orthogonal to the input column.",
+    "Learning from Data will test these assumptions using an explicit evaluation design."
+  ],
+  "sources": [
+    "Original authored mathematical examples and synthetic teaching experiments."
+  ],
+  "review": {
+    "kind": "studio",
+    "prompt": "An independent calibration uses x=(1,3), y=(2,5). Find the best zero-intercept coefficient.",
+    "reference": "Dot numerator 17 divided by squared norm 10."
+  },
+  "competencies": [
+    {
+      "id": "conceptual",
+      "title": "Conceptual reasoning",
+      "description": "Translate meaning and select a valid justification.",
+      "requiredEvidenceKinds": [
+        "prediction",
+        "quiz"
+      ],
+      "mappedTasks": [
+        "math-capstone:prediction",
+        "math-capstone:quiz"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "prediction-stage"
+    },
+    {
+      "id": "transfer",
+      "title": "Independent solving and transfer",
+      "description": "Solve the changed problem with its valid justification without assistance.",
+      "requiredEvidenceKinds": [
+        "quiz"
+      ],
+      "mappedTasks": [
+        "math-capstone:advanced"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "implementation"
+    },
+    {
+      "id": "diagnosis",
+      "title": "Error diagnosis",
+      "description": "Identify the invalid inference and justify its repair.",
+      "requiredEvidenceKinds": [
+        "debug"
+      ],
+      "mappedTasks": [
+        "math-capstone:debug"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "target": "debug-stage"
+    },
+    {
+      "id": "explanation",
+      "title": "Written justification (self-reviewed)",
+      "description": "Compare your reasoning with the explicit rubric; prose is not automatically graded.",
+      "requiredEvidenceKinds": [
+        "explanation"
+      ],
+      "mappedTasks": [
+        "math-capstone:explanation"
+      ],
+      "threshold": 1,
+      "assessments": [
+        "self-review"
+      ],
+      "target": "reflection"
+    },
+    {
+      "id": "retention",
+      "title": "Mixed delayed retrieval",
+      "description": "Choose and apply a method in a changed setting at least 24 hours after demonstration.",
+      "requiredEvidenceKinds": [
+        "review"
+      ],
+      "mappedTasks": [
+        "math-capstone:retrieval"
+      ],
+      "threshold": 1,
+      "independent": true,
+      "delayedHours": 24,
+      "target": "review"
+    }
+  ],
+  "studio": {
+    "kind": "math",
+    "lab": "optimization",
+    "labQuestion": "This separate optimization warm-up uses loss w², not the calibration loss J(w) derived above. At start 3 and rate .2, predict the first step and compare losses. Transfer the update rule to your calibration derivative; do not transfer the bowl’s minimizer zero to the calibration model.",
+    "worked": [
+      {
+        "title": "Known, wanted and assumptions",
+        "text": "Inputs are (1,2,3), targets (2,4,5), and predictions (w,2w,3w). We seek one w with no offset. If input and target units differ, w has target units per input unit."
+      },
+      {
+        "title": "Build the objective from errors",
+        "text": "Subtract each target from its prediction: w−2, 2w−4, 3w−5. Square and average: J(w)=[(w−2)²+(2w−4)²+(3w−5)²]/3. Each squared error has equal weight."
+      },
+      {
+        "title": "Differentiate each path",
+        "text": "For (wx−y)², the outer square contributes 2(wx−y) and the inner expression contributes x. Thus J′(w)=[2(w−2)+4(2w−4)+6(3w−5)]/3. The factors 1,2,3 from the inputs must not disappear."
+      },
+      {
+        "title": "Collect like terms legally",
+        "text": "Inside the numerator, w terms total 2w+8w+18w=28w; constants total −4−16−30=−50. So J′(w)=(28w−50)/3. Setting this to zero, multiply both sides by 3, add 50, then divide by nonzero 28: w=50/28=25/14."
+      },
+      {
+        "title": "Verify minimum and residuals",
+        "text": "The slope increases at constant rate 28/3>0, so this quadratic has a unique minimum. At w=25/14 the residuals are (−3/14,−6/14,5/14). Their input-weighted sum is (−3−12+15)/14=0, a check of the stationary condition."
+      },
+      {
+        "title": "Compare a result and its limits",
+        "text": "The fitted mean squared error is (9+36+25)/(196×3)=5/42, below the value 1/3 at w=2. It fits these data better; independent calibration data and a sampling model are still needed for claims about future error or uncertainty."
+      },
+      {
+        "title": "Translate the compact checks",
+        "text": "Σxᵢ² means add 1²+2²+3²=14; Σxᵢyᵢ means add 1×2+2×4+3×5=25. Xᵀ turns the input column into a row, so Xᵀr is the input-weighted residual sum. These compact checks express the same calculations, not new methods."
+      }
+    ],
+    "tasks": {
+      "implementation": [
+        {
+          "prompt": "Complete the guided derivation: Σxᵢ²=1+4+9=?",
+          "answer": {
+            "type": "number",
+            "value": 14
+          },
+          "options": [
+            "Sum squared inputs before dividing the normal equation.",
+            "Square the sum of inputs."
+          ],
+          "correct": 0,
+          "explanation": "Sum squared inputs before dividing the normal equation.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: Sum squared inputs before dividing the normal equation.",
+            "Work through it: Sum squared inputs before dividing the normal equation. The result to check is 14. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "prediction": [
+        {
+          "prompt": "For x=(1,2,3), how many entries are in Xw?",
+          "answer": {
+            "type": "number",
+            "value": 3
+          },
+          "options": [
+            "A 3×1 matrix times one coefficient returns three predictions.",
+            "Each coefficient creates only one prediction."
+          ],
+          "correct": 0,
+          "explanation": "A 3×1 matrix times one coefficient returns three predictions.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: A 3×1 matrix times one coefficient returns three predictions.",
+            "Work through it: A 3×1 matrix times one coefficient returns three predictions. The result to check is 3. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "advanced": [
+        {
+          "prompt": "New calibration: x=(1,2), y=(1,3). Find the least-squares coefficient with no intercept.",
+          "answer": {
+            "type": "number",
+            "value": 1.4
+          },
+          "options": [
+            "w=(1×1+2×3)/(1²+2²)=7/5.",
+            "Average y/x values without weighting."
+          ],
+          "correct": 0,
+          "explanation": "w=(1×1+2×3)/(1²+2²)=7/5.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: w=(1×1+2×3)/(1²+2²)=7/5.",
+            "Work through it: w=(1×1+2×3)/(1²+2²)=7/5. The result to check is 1.4. Explain why the operation and the reference quantities fit this question."
+          ]
+        },
+        {
+          "prompt": "For that new calibration at w=1.4, compute Xᵀ(Xw−y).",
+          "answer": {
+            "type": "number",
+            "value": 0
+          },
+          "options": [
+            "Residuals .4 and −.2 give .4−.4=0.",
+            "A residual vector must itself be zero at a minimum."
+          ],
+          "correct": 0,
+          "explanation": "Residuals .4 and −.2 give .4−.4=0.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: Residuals .4 and −.2 give .4−.4=0.",
+            "Work through it: Residuals .4 and −.2 give .4−.4=0. The result to check is 0. Explain why the operation and the reference quantities fit this question."
+          ]
+        },
+        {
+          "prompt": "At w=1, gradient −2 and rate .1: new coefficient?",
+          "answer": {
+            "type": "number",
+            "value": 1.2
+          },
+          "options": [
+            "Subtract the loss instead.",
+            "Subtract the gradient times rate."
+          ],
+          "correct": 1,
+          "explanation": "Subtract the gradient times rate.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: Subtract the gradient times rate.",
+            "Work through it: Subtract the gradient times rate. The result to check is 1.2. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "debug": [
+        {
+          "prompt": "For x=(1,2), y=(1,3), a learner omits the input factor when differentiating squared errors. Using J′(w)=Σxᵢ(wxᵢ−yᵢ) for this two-observation mean loss, what is J′(1)? Explain the missing chain-rule factor in the learner’s approach.",
+          "answer": {
+            "type": "number",
+            "value": -2
+          },
+          "options": [
+            "A positive loss requires a positive derivative.",
+            "There are two observations, so 2/n=1; residuals are 0 and −1."
+          ],
+          "correct": 1,
+          "explanation": "There are two observations, so 2/n=1; residuals are 0 and −1.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: There are two observations, so 2/n=1; residuals are 0 and −1.",
+            "Work through it: There are two observations, so 2/n=1; residuals are 0 and −1. The result to check is -2. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "quiz": [
+        {
+          "prompt": "For the original calibration, what is Σxᵢyᵢ?",
+          "answer": {
+            "type": "number",
+            "value": 25
+          },
+          "options": [
+            "1×2+2×4+3×5=25.",
+            "Multiply the separate sums."
+          ],
+          "correct": 0,
+          "explanation": "1×2+2×4+3×5=25.",
+          "hints": [
+            "Write predictions and residuals for each observed pair before combining them.",
+            "Method cue: 1×2+2×4+3×5=25.",
+            "Work through it: 1×2+2×4+3×5=25. The result to check is 25. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ],
+      "retrieval": [
+        {
+          "prompt": "An independent calibration uses x=(1,3), y=(2,5). Find the best zero-intercept coefficient.",
+          "answer": {
+            "type": "number",
+            "value": 1.7
+          },
+          "options": [
+            "Use the final point alone.",
+            "Dot numerator 17 divided by squared norm 10."
+          ],
+          "correct": 1,
+          "explanation": "Dot numerator 17 divided by squared norm 10.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: Dot numerator 17 divided by squared norm 10.",
+            "Work through it: Dot numerator 17 divided by squared norm 10. The result to check is 1.7. Explain why the operation and the reference quantities fit this question."
+          ]
+        },
+        {
+          "prompt": "For the independent calibration at w=1.7, compute the mean squared residual.",
+          "answer": {
+            "type": "number",
+            "value": 0.05
+          },
+          "options": [
+            "Residuals −.3 and .1 have mean squared value (.09+.01)/2.",
+            "Square the mean residual instead."
+          ],
+          "correct": 0,
+          "explanation": "Residuals −.3 and .1 have mean squared value (.09+.01)/2.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: Residuals −.3 and .1 have mean squared value (.09+.01)/2.",
+            "Work through it: Residuals −.3 and .1 have mean squared value (.09+.01)/2. The result to check is 0.05. Explain why the operation and the reference quantities fit this question."
+          ]
+        },
+        {
+          "prompt": "p=.5, n=400: SE?",
+          "answer": {
+            "type": "number",
+            "value": 0.025
+          },
+          "options": [
+            "Quadrupling n quarters SE.",
+            "Quadrupling n halves SE."
+          ],
+          "correct": 1,
+          "explanation": "Quadrupling n halves SE.",
+          "hints": [
+            "First identify what is being asked and which earlier idea relates to it. The method is intentionally not named in the question.",
+            "Method cue: Quadrupling n halves SE.",
+            "Work through it: Quadrupling n halves SE. The result to check is 0.025. Explain why the operation and the reference quantities fit this question."
+          ]
+        }
+      ]
+    },
+    "reflection": "Write a complete calibration memo. Include dimensions and units, a derivation, residual geometry, one gradient update with justified rate, a counterexample to your strongest claim, and an uncertainty plan. Compare the zero-intercept assumption with an affine alternative.",
+    "reflectionChecks": [
+      "I derived the coefficient and checked matrix shapes.",
+      "I verified residual orthogonality and a gradient update.",
+      "I separated training fit from future uncertainty.",
+      "I justified the intercept assumption and stated an alternative."
+    ],
+    "project": [
+      "Define the sensor units, observations, matrix shapes, and zero-intercept assumption.",
+      "Derive the objective, its derivative, and the coefficient; verify with a second method.",
+      "Compare residuals and a gradient update. Explain what a too-large rate could do.",
+      "Write a finite-data uncertainty and validation plan; challenge one conclusion with a counterexample."
+    ],
+    "reading": {
+      "bridge": "Bring together weighted predictions, squared distances, derivatives and checks of a proposed minimum.",
+      "chart": {
+        "type": "data-chart",
+        "kind": "scatter",
+        "title": "One multiplier, three calibration observations",
+        "xLabel": "Sensor input",
+        "yLabel": "Reference target",
+        "caption": "Read the coordinates in the accessible table as well as the picture.",
+        "series": [
+          {
+            "name": "Observed targets",
+            "points": [
+              {
+                "x": 1,
+                "y": 2
+              },
+              {
+                "x": 2,
+                "y": 4
+              },
+              {
+                "x": 3,
+                "y": 5
+              }
+            ]
+          },
+          {
+            "name": "Fitted predictions",
+            "points": [
+              {
+                "x": 0,
+                "y": 0
+              },
+              {
+                "x": 1,
+                "y": 1.7857142857142858
+              },
+              {
+                "x": 2,
+                "y": 3.5714285714285716
+              },
+              {
+                "x": 3,
+                "y": 5.357142857142857
+              }
+            ],
+            "connect": true
+          }
+        ],
+        "xDomain": [
+          0,
+          3.2
+        ],
+        "yDomain": [
+          0,
+          6
+        ]
+      },
+      "read": "The dots are supplied calibration observations. The fitted line goes through zero by assumption. Vertical differences from dots to line are prediction errors; no single line through zero reaches all three dots.",
+      "question": "Why is a fit that passes near the three observations not yet evidence of future accuracy?",
+      "meaning": "Least squares chooses a multiplier to make the average squared prediction error as small as possible. A residual is prediction minus observed target; squaring stops positive and negative errors cancelling.",
+      "symbols": "Use w for the multiplier and ŷ=wx for a prediction (ŷ reads “y hat”). X is the 3×1 column of inputs. Xw lists the three predictions. J(w) names their mean squared error; we build its formula in the worked argument.",
+      "deeper": [
+        "The compact formula w=(Σxᵢyᵢ)/(Σxᵢ²) summarizes the same derivation when at least one input is nonzero: numerator 25, denominator 14. The symbol Σ means sum over the three observations. Xᵀr is the same input-weighted residual sum; transpose turns the input column into a row."
+      ]
+    },
+    "notation": {
+      "type": "text",
+      "value": "ŷ = wx"
+    },
+    "notationLabel": "ŷ = wx"
+  }
+}

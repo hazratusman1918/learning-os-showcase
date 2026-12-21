@@ -1,0 +1,1721 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-concurrency-capstone",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "Choose sequential code, threads, processes or async from the bottleneck and runtime.",
+      "explanation": [
+        "Choose sequential code, threads, processes or async from the bottleneck and runtime."
+      ],
+      "bridge": "Classify the workload first, then compare coordination, data-sharing and measurement costs.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "Workload profile",
+          "Evidence about time spent computing or waiting."
+        ],
+        [
+          "Coordination cost",
+          "Time and complexity spent starting and synchronizing tasks."
+        ],
+        [
+          "Shared state",
+          "Data accessible from multiple execution paths."
+        ],
+        [
+          "Benchmark evidence",
+          "Measurements used to decide whether concurrency helped."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "Choose a concurrency model only after classifying and measuring the workload.",
+    "Concurrency adds coordination and failure modes. This capstone turns workload facts into a defensible first choice, then records what should be measured before claiming improvement."
+  ],
+  "why": "Concurrency adds coordination and failure modes. This capstone turns workload facts into a defensible first choice, then records what should be measured before claiming improvement.",
+  "takeaway": "Choose a concurrency model only after classifying and measuring the workload.",
+  "objectives": [
+    "workload classification",
+    "threads",
+    "processes",
+    "async",
+    "measurement",
+    "Predict and explain a changed case",
+    "Build a small program independently"
+  ],
+  "mentalModel": "Network waits suggest threads or async; CPU-heavy Python suggests processes or optimized native/vectorized code on common GIL-enabled CPython. Unknown workloads should be profiled first. The final choice depends on libraries, deployment and data transfer.",
+  "vocabulary": [
+    [
+      "I/O-bound",
+      "Work dominated by waiting on input or output."
+    ],
+    [
+      "CPU-bound",
+      "Work dominated by computation."
+    ],
+    [
+      "Coordination overhead",
+      "Cost of starting, synchronizing and transferring work."
+    ],
+    [
+      "Target runtime",
+      "The interpreter build and libraries where code will run."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Concurrent always means faster.",
+      "correction": "Startup, synchronization and small workloads can make concurrency slower."
+    },
+    {
+      "belief": "One strategy fits all tasks.",
+      "correction": "Workload, runtime and deployment constraints change the trade-off."
+    },
+    {
+      "belief": "A strategy recommendation is proof of speed.",
+      "correction": "Measure comparable end-to-end behavior."
+    }
+  ],
+  "depth": {
+    "detailed": "Choose a concurrency model only after classifying and measuring the workload. Concurrency adds coordination and failure modes. This capstone turns workload facts into a defensible first choice, then records what should be measured before claiming improvement.",
+    "technical": "Examples use the bundled Python runtime and local values. Network waits suggest threads or async; CPU-heavy Python suggests processes or optimized native/vectorized code on common GIL-enabled CPython. Unknown workloads should be profiled first. The final choice depends on libraries, deployment and data transfer. Read the stated contract and assumptions before applying the pattern to a different program."
+  },
+  "worked": {
+    "filename": "py-concurrency-capstone.py",
+    "code": "workloads = {\"downloads\": \"io\", \"pixels\": \"cpu\", \"unknown_job\": \"unknown\"}\nfor name, kind in workloads.items():\n    if kind == \"io\":\n        choice = \"threads or async\"\n    elif kind == \"cpu\":\n        choice = \"processes or native vectorization\"\n    else:\n        choice = \"profile first\"\n    print(name, choice)",
+    "output": "downloads threads or async\npixels processes or native vectorization\nunknown_job profile first",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"downloads threads or async\",\"pixels processes or native vectorization\",\"unknown_job profile first\"], 'Check the output values and order.'",
+    "steps": [
+      {
+        "title": "Describe workloads",
+        "syntax": "Each task is labeled by its dominant work type.",
+        "state": "Three different cases are represented.",
+        "returned": "The labels are assumptions to verify.",
+        "misunderstanding": "Measure real work instead of guessing."
+      },
+      {
+        "title": "Visit each task",
+        "syntax": "items returns name and category pairs.",
+        "state": "The loop handles one workload at a time.",
+        "returned": "A choice is made per task.",
+        "misunderstanding": "Different components may need different strategies."
+      },
+      {
+        "title": "Check waiting work",
+        "syntax": "I/O-bound tasks may pause while external systems respond.",
+        "state": "Other tasks can progress during waits.",
+        "returned": "Threading or async may suit.",
+        "misunderstanding": "Choose one based on API shape and runtime."
+      },
+      {
+        "title": "Select I/O candidate",
+        "syntax": "Threads share memory; async uses cooperative scheduling.",
+        "state": "Both can overlap waiting.",
+        "returned": "A candidate is stored.",
+        "misunderstanding": "They have different programming models."
+      },
+      {
+        "title": "Check compute work",
+        "syntax": "CPU tasks spend time performing calculations.",
+        "state": "Default GIL-enabled CPython constrains thread parallelism for Python bytecode.",
+        "returned": "Process or native approaches may fit.",
+        "misunderstanding": "Optional free-threaded builds add another runtime case."
+      },
+      {
+        "title": "Select CPU candidate",
+        "syntax": "Processes may parallelize across cores; vectorized libraries may move work to native loops.",
+        "state": "The recommendation includes alternatives.",
+        "returned": "No execution starts.",
+        "misunderstanding": "Measure overhead and data movement."
+      },
+      {
+        "title": "Handle unknown task",
+        "syntax": "No reliable classification is available.",
+        "state": "Performance remains uncertain.",
+        "returned": "Profile first is safer than choosing by fashion.",
+        "misunderstanding": "Gather evidence before adding complexity."
+      },
+      {
+        "title": "Set profile choice",
+        "syntax": "The fallback is a measurement step.",
+        "state": "No architecture commitment yet.",
+        "returned": "The next action is profiling.",
+        "misunderstanding": "Use representative data and target runtime."
+      },
+      {
+        "title": "Report decision",
+        "syntax": "The selected strategy is displayed for this workload.",
+        "state": "Each item receives a reasoned candidate.",
+        "returned": "The loop proceeds to the next.",
+        "misunderstanding": "The map is a decision aid, not measured speed evidence."
+      }
+    ],
+    "notice": [
+      "Select each line and follow its inputs, operation and visible state.",
+      "Use the distinction in the lesson’s mental model when explaining the result."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Choose a concurrency model only after classifying and measuring the workload.",
+      "caption": "Follow each source line through the values, operation and resulting object state.",
+      "frames": [
+        {
+          "description": "Describe workloads",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "workloads = {\"downloads\": \"io\",",
+                "\"pixels\": \"cpu\", \"unknown_job\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "downloads,pixels,unknown"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Create workload map"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "Three different cases are represented."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "Cases"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "workloads = {\"downloads\": \"io\", \"pixels\": \"cpu\", \"unknown_job\": \"unknown\"}",
+            "syntax": "Each task is labeled by its dominant work type.",
+            "state": "Three different cases are represented.",
+            "returned": "The labels are assumptions to verify.",
+            "misunderstanding": "Measure real work instead of guessing."
+          }
+        },
+        {
+          "description": "Visit each task",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "for name, kind in workloads.items():"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "mapping items"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Iterate"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "The loop handles one workload at a",
+                "time."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "Current workload"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "for name, kind in workloads.items():",
+            "syntax": "items returns name and category pairs.",
+            "state": "The loop handles one workload at a time.",
+            "returned": "A choice is made per task.",
+            "misunderstanding": "Different components may need different strategies."
+          }
+        },
+        {
+          "description": "Check waiting work",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "if kind == \"io\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "kind=io"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Classify"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "Other tasks can progress during waits."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "I/O branch"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    if kind == \"io\":",
+            "syntax": "I/O-bound tasks may pause while external systems respond.",
+            "state": "Other tasks can progress during waits.",
+            "returned": "Threading or async may suit.",
+            "misunderstanding": "Choose one based on API shape and runtime."
+          }
+        },
+        {
+          "description": "Select I/O candidate",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "choice = \"threads or async\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "I/O workload"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Recommend"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "Both can overlap waiting."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "threads or async"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        choice = \"threads or async\"",
+            "syntax": "Threads share memory; async uses cooperative scheduling.",
+            "state": "Both can overlap waiting.",
+            "returned": "A candidate is stored.",
+            "misunderstanding": "They have different programming models."
+          }
+        },
+        {
+          "description": "Check compute work",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "elif kind == \"cpu\":"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "kind=cpu"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Classify"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "Default GIL-enabled CPython constrains",
+                "thread parallelism for Python"
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "CPU branch"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    elif kind == \"cpu\":",
+            "syntax": "CPU tasks spend time performing calculations.",
+            "state": "Default GIL-enabled CPython constrains thread parallelism for Python bytecode.",
+            "returned": "Process or native approaches may fit.",
+            "misunderstanding": "Optional free-threaded builds add another runtime case."
+          }
+        },
+        {
+          "description": "Select CPU candidate",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "choice = \"processes or native",
+                "vectorization\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "CPU workload"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Recommend"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "The recommendation includes",
+                "alternatives."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "processes or native"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        choice = \"processes or native vectorization\"",
+            "syntax": "Processes may parallelize across cores; vectorized libraries may move work to native loops.",
+            "state": "The recommendation includes alternatives.",
+            "returned": "No execution starts.",
+            "misunderstanding": "Measure overhead and data movement."
+          }
+        },
+        {
+          "description": "Handle unknown task",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "else:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "unknown kind"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Fallback"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "Performance remains uncertain."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "Profile"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    else:",
+            "syntax": "No reliable classification is available.",
+            "state": "Performance remains uncertain.",
+            "returned": "Profile first is safer than choosing by fashion.",
+            "misunderstanding": "Gather evidence before adding complexity."
+          }
+        },
+        {
+          "description": "Set profile choice",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "choice = \"profile first\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "unknown workload"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Choose"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "No architecture commitment yet."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "Profile first"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        choice = \"profile first\"",
+            "syntax": "The fallback is a measurement step.",
+            "state": "No architecture commitment yet.",
+            "returned": "The next action is profiling.",
+            "misunderstanding": "Use representative data and target runtime."
+          }
+        },
+        {
+          "description": "Report decision",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "print(name, choice)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Measured bottleneck",
+              "lines": [
+                "name,choice"
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "Sequential / threads",
+              "lines": [
+                "Print"
+              ],
+              "x": 230,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Processes / async",
+              "lines": [
+                "Each item receives a reasoned",
+                "candidate."
+              ],
+              "x": 440,
+              "y": 150,
+              "w": 180,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Chosen approach",
+              "lines": [
+                "Recommendation"
+              ],
+              "x": 230,
+              "y": 300,
+              "w": 180,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "classifies",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  230,
+                  198
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "state",
+              "label": "fits simple or I/O work",
+              "points": [
+                [
+                  200,
+                  198
+                ],
+                [
+                  440,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "context",
+              "to": "effect",
+              "label": "fits CPU or awaited I/O",
+              "points": [
+                [
+                  177.2,
+                  246
+                ],
+                [
+                  252.8,
+                  300
+                ]
+              ],
+              "labelX": 215,
+              "labelY": 265,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line describes an option",
+              "points": [
+                [
+                  320,
+                  103
+                ],
+                [
+                  320,
+                  150
+                ]
+              ],
+              "labelX": 395,
+              "labelY": 126.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(name, choice)",
+            "syntax": "The selected strategy is displayed for this workload.",
+            "state": "Each item receives a reasoned candidate.",
+            "returned": "The loop proceeds to the next.",
+            "misunderstanding": "The map is a decision aid, not measured speed evidence."
+          }
+        }
+      ]
+    },
+    "question": "Which workload needs measurement before choosing a strategy?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "kind = \"unknown\"\nchoice = \"profile first\" if kind == \"unknown\" else \"other\"\nprint(choice)",
+    "output": "profile first",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"profile first\"], 'Check the output values and order.'",
+    "prompt": "What should the program recommend when it cannot classify the bottleneck?",
+    "options": [
+      "Threads",
+      "Processes",
+      "Profile first"
+    ],
+    "correct": 2,
+    "feedback": [
+      "An unknown bottleneck does not justify a thread choice.",
+      "A process pool may add unnecessary overhead.",
+      "Correct. Measure and classify before choosing."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Produce a strategy recommendation for I/O, CPU and unknown workload categories.",
+    "filename": "py-concurrency-capstone.py",
+    "known": [
+      "Threads can overlap I/O waits.",
+      "Processes can bypass the default GIL for CPU tasks.",
+      "Async coordinates cooperative I/O."
+    ],
+    "before": [
+      "Name the workload assumptions.",
+      "Include a fallback for unknown cases.",
+      "State that recommendations need target measurements."
+    ],
+    "plan": [
+      "Create workload categories.",
+      "Select candidates by category.",
+      "Print each choice.",
+      "Write one caveat about measurement."
+    ],
+    "starter": "workloads = [\"io\", \"cpu\", \"unknown\"]\n# TODO: print one recommended strategy per category",
+    "solution": "workloads = [\"io\", \"cpu\", \"unknown\"]\nfor kind in workloads:\n    if kind == \"io\":\n        choice = \"threads or async\"\n    elif kind == \"cpu\":\n        choice = \"processes or native code\"\n    else:\n        choice = \"profile first\"\n    print(kind, choice)",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"io threads or async\",\"cpu processes or native code\",\"unknown profile first\"], 'Check the output values and order.'",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"io threads or async\",\"cpu processes or native code\",\"unknown profile first\"], 'Check the output values and order.'",
+        "meaning": "The exact output checks the stated behavior for this lesson’s example."
+      }
+    ],
+    "hints": [
+      {
+        "title": "I/O",
+        "text": "Select a strategy that overlaps waiting."
+      },
+      {
+        "title": "CPU",
+        "text": "Consider processes or optimized native code."
+      },
+      {
+        "title": "Unknown",
+        "text": "Profile first."
+      },
+      {
+        "title": "Small example",
+        "code": "elif kind == \"cpu\":\n    choice = \"processes or native code\""
+      },
+      {
+        "title": "Worked solution",
+        "text": "Handle all three kinds and print the choice."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Define choose(kind, serial, parallel, overhead). For unknown kinds return \"measure\". For io or cpu, keep \"serial\" unless parallel plus overhead is strictly faster. Then return \"async\" for io or \"process\" for cpu.",
+    "filename": "independent-py-concurrency-capstone.py",
+    "known": [
+      "Apply the main concept with a less scaffolded changed case."
+    ],
+    "before": [
+      "Read the callable names and expected result in the task.",
+      "Choose an ordinary case and one that could expose a wrong assumption."
+    ],
+    "plan": [
+      "Serial costs 9 ms. Workers take 6 ms plus 5 ms of overhead. Which is faster?",
+      "Trace one result by hand before writing the program."
+    ],
+    "starter": "# Write your own program here.",
+    "solution": "def choose(kind,serial,parallel,overhead):\n    if kind not in (\"io\",\"cpu\"): return \"measure\"\n    if serial<=parallel+overhead:return \"serial\"\n    return \"async\" if kind==\"io\" else \"process\"",
+    "tests": "for k,answer in [('io','async'),('cpu','process')]:\n    assert choose(k,5,2,1)==answer and choose(k,5,2,3)=='serial' and choose(k,1,2,1)=='serial'\nassert choose('other',4,1,0)=='measure'",
+    "checks": [
+      {
+        "code": "Check the complete contract",
+        "meaning": "Define choose(kind, serial, parallel, overhead). For unknown kinds return \"measure\". For io or cpu, keep \"serial\" unless parallel plus overhead is strictly faster. Then return \"async\" for io or \"process\" for cpu."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Classify",
+        "text": "Use the workload label."
+      },
+      {
+        "title": "Recommend",
+        "text": "Choose a candidate based on wait versus compute."
+      },
+      {
+        "title": "Boundary case",
+        "text": "Compare the full cost with the baseline, including ties."
+      },
+      {
+        "title": "Try a smaller case",
+        "text": "Include overhead even when the worker time looks faster."
+      },
+      {
+        "title": "Worked solution",
+        "text": "Explain each choice as a candidate, not a guarantee."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Add process startup cost",
+      "question": "For a tiny CPU task, why might a process pool be slower than a sequential call?",
+      "code": "work = \"tiny\"\nstartup_cost = \"nonzero\"\nprint(\"measure both approaches\")",
+      "output": "measure both approaches",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"measure both approaches\"], 'Check the output values and order.'"
+    }
+  ],
+  "debug": {
+    "code": "def plan(kind):\n    return \"processes\"\nprint(plan(\"unknown\"))",
+    "starter": "def plan(kind):\n    return \"processes\"\nprint(plan(\"unknown\"))",
+    "observedOutput": "processes",
+    "prompt": "Return \"profile first\" for unknown workloads. Keep \"processes\" for independent cpu tasks and \"async\" for io.",
+    "explanation": "When the workload is unknown, profile representative work before selecting concurrency.",
+    "tests": "assert plan(\"cpu\")==\"processes\" and plan(\"io\")==\"async\" and plan(\"other\")==plan(\"unknown\")==\"profile first\""
+  },
+  "reflection": "What evidence and runtime details would you gather before recommending concurrency for a production task?",
+  "reflectionChecks": [
+    "Can I explain the main rule without quoting the code?",
+    "Did I trace the relevant values and state changes?",
+    "Can I predict a changed example?",
+    "Return later and retrieve the idea without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "Serial costs 9 ms. Workers take 6 ms plus 5 ms of overhead. Which is faster?",
+    "correct": 1,
+    "options": [
+      "Workers",
+      "Serial"
+    ],
+    "explanation": "The combined worker cost is 11 ms."
+  },
+  "connections": [
+    "This lesson builds on the preceding Python foundations route.",
+    "Use the idea in a small program, then compare it with the next topic in this unit."
+  ],
+  "sources": [
+    {
+      "title": "threading — Thread-based parallelism",
+      "url": "https://docs.python.org/3.14/library/threading.html"
+    },
+    {
+      "title": "asyncio — Asynchronous I/O",
+      "url": "https://docs.python.org/3/library/asyncio.html"
+    },
+    {
+      "title": "multiprocessing — Process-based parallelism",
+      "url": "https://docs.python.org/3/library/multiprocessing.html"
+    }
+  ],
+  "attribution": "Original lesson authored for Usman AI/ML Learning OS.",
+  "review": {
+    "kind": "explain",
+    "prompt": "What evidence and runtime details would you gather before recommending concurrency for a production task?",
+    "reference": "Network waits suggest threads or async; CPU-heavy Python suggests processes or optimized native/vectorized code on common GIL-enabled CPython. Unknown workloads should be profiled first. The final choice depends on libraries, deployment and data transfer. Choose a concurrency model only after classifying and measuring the workload.",
+    "transfer": {
+      "goal": "Define savings(baseline, times) returning the baseline minus the sum of all stages. Raise ValueError if any duration is negative.",
+      "tests": "assert savings(8,[2,3])==3 and savings(1,[2])==-1 and savings(3,[])==3\ndef _reject_args():\n    def rejects(fn,*args):\n        try:fn(*args)\n        except ValueError:return True\n        return False\n    assert rejects(savings,-1,[]) and rejects(savings,2,[1,-1]), 'Invalid inputs must raise ValueError.'\n_reject_args()"
+    }
+  }
+}

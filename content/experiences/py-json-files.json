@@ -1,0 +1,2561 @@
+{
+  "schemaVersion": 2,
+  "lessonId": "py-json-files",
+  "contentVersion": 2,
+  "progression": "discover-build",
+  "foundation": {
+    "focus": {
+      "problem": "JSON preserves nested objects and arrays in a text representation.",
+      "explanation": [
+        "JSON preserves nested objects and arrays in a text representation."
+      ],
+      "bridge": "Before the example, trace a Python dictionary to JSON and back, then notice which values become dict, list and Boolean types.",
+      "worked": "Select a line in the worked example to follow what Python reads and displays.",
+      "practice": "After the example, try the guided task and then the changed case independently.",
+      "terms": [
+        [
+          "JSON object",
+          "A key-value structure read by Python as a dict."
+        ],
+        [
+          "JSON array",
+          "An ordered sequence read by Python as a list."
+        ],
+        [
+          "json.dump / json.load",
+          "Write a Python value to a file and rebuild it from a file."
+        ],
+        [
+          "Serialization",
+          "Converting a structured value into storable text."
+        ]
+      ]
+    }
+  },
+  "simple": [
+    "JSON stores structured values as objects, arrays, strings, numbers, booleans and null. Python’s json module converts these values to dictionaries, lists and scalar types.",
+    "Predict what each file operation returns, trace the data through the example, then run it in the local Python runtime to compare your reasoning."
+  ],
+  "why": "JSON is common for settings and data exchange. Understanding its type mapping preserves structure instead of treating every file as plain text.",
+  "takeaway": "JSON stores structured values as objects, arrays, strings, numbers, booleans and null. Python’s json module converts these values to dictionaries, lists and scalar types.",
+  "objectives": [
+    "JSON objects and arrays",
+    "dump and load",
+    "Python type mapping",
+    "serialization limits",
+    "Predict and explain a changed case",
+    "Build a safe file workflow independently"
+  ],
+  "mentalModel": "Serialization turns an in-memory structure into text; parsing reconstructs a structure from that text.",
+  "vocabulary": [
+    [
+      "JSON object",
+      "A mapping with string keys; Python reads it as a dict."
+    ],
+    [
+      "JSON array",
+      "An ordered sequence; Python reads it as a list."
+    ],
+    [
+      "Serialization",
+      "Converting data into a storable or shareable representation."
+    ],
+    [
+      "json.dump()",
+      "Writes a Python value as JSON text to a file object."
+    ],
+    [
+      "json.load()",
+      "Reads JSON text from a file object and returns Python values."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "JSON spells booleans like Python.",
+      "correction": "JSON uses true, false and null; Python uses True, False and None."
+    },
+    {
+      "belief": "json.load parses a string.",
+      "correction": "load reads a file-like object; loads parses a string."
+    },
+    {
+      "belief": "Every Python object can be saved directly.",
+      "correction": "JSON supports a limited set of types; custom values need an explicit representation."
+    }
+  ],
+  "depth": {
+    "detailed": "JSON stores structured values as objects, arrays, strings, numbers, booleans and null. Python’s json module converts these values to dictionaries, lists and scalar types. JSON is common for settings and data exchange. Understanding its type mapping preserves structure instead of treating every file as plain text.",
+    "technical": "Examples use Python standard-library tools, explicit UTF-8 text and isolated temporary folders. File paths and data remain in the local Python runtime. File contents are not trusted until the stated checks pass. Regular expressions cover only the format named in each example; CSV and JSON use dedicated parsers."
+  },
+  "worked": {
+    "filename": "py-json-files.py",
+    "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nprofile = {\"name\": \"Ari\", \"scores\": [88, 94], \"active\": True}\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"profile.json\"\n    with path.open(\"w\", encoding=\"utf-8\") as file:\n        json.dump(profile, file, indent=2)\n    with path.open(encoding=\"utf-8\") as file:\n        loaded = json.load(file)\n    average = sum(loaded[\"scores\"]) / len(loaded[\"scores\"])\n    print(loaded[\"name\"])\n    print(f\"Average: {average:.1f}\")\n    print(loaded[\"active\"])",
+    "output": "Ari\nAverage: 91.0\nTrue",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Ari\",\"Average: 91.0\",\"True\"], \"Check each displayed line and its order.\"",
+    "steps": [
+      {
+        "title": "Import JSON support",
+        "syntax": "json serializes supported values and parses their representation.",
+        "state": "Nested data can be preserved.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Import path support",
+        "syntax": "Path names the file location.",
+        "state": "The destination is explicit.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Import a safe workspace",
+        "syntax": "TemporaryDirectory keeps the example disposable.",
+        "state": "No ordinary file is overwritten.",
+        "returned": "Names from this module are now available; no file data changed.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Create an in-memory structure",
+        "syntax": "The dict contains text, a list and a Boolean.",
+        "state": "profile is a nested Python object.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Begin the temporary lifetime",
+        "syntax": "The temporary directory is active for this block.",
+        "state": "folder names the workspace.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Build a JSON path",
+        "syntax": "The .json path is inside that workspace.",
+        "state": "path names one file.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Open a managed text writer",
+        "syntax": "JSON is text and the file encoding is explicit.",
+        "state": "A writable file handle is active.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Serialize the dictionary",
+        "syntax": "dump writes structured JSON into the file.",
+        "state": "The nested list and Boolean are encoded.",
+        "returned": "The supported Python structure is serialized into the open text stream.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Reopen the file to read",
+        "syntax": "The writer has closed; a managed reader opens.",
+        "state": "The stored JSON text is ready to parse.",
+        "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Parse the stored structure",
+        "syntax": "load reconstructs dict, list and scalar values.",
+        "state": "loaded contains the original data shape.",
+        "returned": "JSON text is parsed back into Python dictionaries, lists and scalar values.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Calculate from parsed values",
+        "syntax": "The two scores are summed and divided by count.",
+        "state": "The average is 91.0.",
+        "returned": "The name on the left stores the value produced on the right.",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Display the stored name",
+        "syntax": "The name key retrieves a Python string.",
+        "state": "Ari is printed.",
+        "returned": "Displayed output includes: Ari",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Format the calculated average",
+        "syntax": "One decimal place is a display choice.",
+        "state": "Average: 91.0 is printed.",
+        "returned": "Displayed output includes: Average: 91.0",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      },
+      {
+        "title": "Check the Boolean mapping",
+        "syntax": "JSON true is restored as Python True.",
+        "state": "The logical value is printed.",
+        "returned": "Displayed output includes: True",
+        "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+      }
+    ],
+    "notice": [
+      "Follow the path and resource lifetime before trusting a result.",
+      "Keep text parsing, conversion, validation and reporting as separate steps."
+    ],
+    "visual": {
+      "type": "mechanism",
+      "title": "Python data travels through JSON text",
+      "caption": "A nested dictionary is serialized, parsed back and reused without losing its structure.",
+      "frames": [
+        {
+          "description": "Import JSON support",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 1",
+              "lines": [
+                "import json"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "json serializes supported values and",
+                "parses their representation."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Import JSON support"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "Nested data can be preserved."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "import json",
+            "syntax": "json serializes supported values and parses their representation.",
+            "state": "Nested data can be preserved.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Import path support",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 2",
+              "lines": [
+                "from pathlib import Path"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "Path names the file location."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Import path support"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "The destination is explicit."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from pathlib import Path",
+            "syntax": "Path names the file location.",
+            "state": "The destination is explicit.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Import a safe workspace",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 3",
+              "lines": [
+                "from tempfile import",
+                "TemporaryDirectory"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "TemporaryDirectory keeps the example",
+                "disposable."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Import a safe workspace"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "No ordinary file is overwritten."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "Names from this module are now",
+                "available; no file data changed."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": false
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "from tempfile import TemporaryDirectory",
+            "syntax": "TemporaryDirectory keeps the example disposable.",
+            "state": "No ordinary file is overwritten.",
+            "returned": "Names from this module are now available; no file data changed.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Create an in-memory structure",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 4",
+              "lines": [
+                "profile = {\"name\": \"Ari\", \"scores\":",
+                "[88, 94], \"active\": True}"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "The dict contains text, a list and a",
+                "Boolean."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Create an in-memory structure"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "profile is a nested Python object."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "profile = {\"name\": \"Ari\", \"scores\": [88, 94], \"active\": True}",
+            "syntax": "The dict contains text, a list and a Boolean.",
+            "state": "profile is a nested Python object.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Begin the temporary lifetime",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 5",
+              "lines": [
+                "with TemporaryDirectory() as folder:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "The temporary directory is active for",
+                "this block."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Begin the temporary lifetime"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "folder names the workspace."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "with TemporaryDirectory() as folder:",
+            "syntax": "The temporary directory is active for this block.",
+            "state": "folder names the workspace.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Build a JSON path",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 6",
+              "lines": [
+                "path = Path(folder) / \"profile.json\""
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "The .json path is inside that",
+                "workspace."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Build a JSON path"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "path names one file."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    path = Path(folder) / \"profile.json\"",
+            "syntax": "The .json path is inside that workspace.",
+            "state": "path names one file.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Open a managed text writer",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 7",
+              "lines": [
+                "with path.open(\"w\", encoding=\"utf-8\")",
+                "as file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "JSON is text and the file encoding is",
+                "explicit."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Open a managed text writer"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "A writable file handle is active."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with path.open(\"w\", encoding=\"utf-8\") as file:",
+            "syntax": "JSON is text and the file encoding is explicit.",
+            "state": "A writable file handle is active.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Serialize the dictionary",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 8",
+              "lines": [
+                "json.dump(profile, file, indent=2)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "dump writes structured JSON into the",
+                "file."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Serialize the dictionary"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "The nested list and Boolean are",
+                "encoded."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The supported Python structure is",
+                "serialized into the open text stream."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        json.dump(profile, file, indent=2)",
+            "syntax": "dump writes structured JSON into the file.",
+            "state": "The nested list and Boolean are encoded.",
+            "returned": "The supported Python structure is serialized into the open text stream.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Reopen the file to read",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 9",
+              "lines": [
+                "with path.open(encoding=\"utf-8\") as",
+                "file:"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "The writer has closed; a managed",
+                "reader opens."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Reopen the file to read"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "The stored JSON text is ready to",
+                "parse."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The managed block begins; its resource",
+                "is cleaned up when the block ends."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    with path.open(encoding=\"utf-8\") as file:",
+            "syntax": "The writer has closed; a managed reader opens.",
+            "state": "The stored JSON text is ready to parse.",
+            "returned": "The managed block begins; its resource is cleaned up when the block ends.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Parse the stored structure",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 10",
+              "lines": [
+                "loaded = json.load(file)"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "load reconstructs dict, list and",
+                "scalar values."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Parse the stored structure"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "loaded contains the original data",
+                "shape."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "JSON text is parsed back into Python",
+                "dictionaries, lists and scalar values."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "        loaded = json.load(file)",
+            "syntax": "load reconstructs dict, list and scalar values.",
+            "state": "loaded contains the original data shape.",
+            "returned": "JSON text is parsed back into Python dictionaries, lists and scalar values.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Calculate from parsed values",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 11",
+              "lines": [
+                "average = sum(loaded[\"scores\"]) /",
+                "len(loaded[\"scores\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "The two scores are summed and divided",
+                "by count."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Calculate from parsed values"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "The average is 91.0."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "The name on the left stores the value",
+                "produced on the right."
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": true
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": true
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    average = sum(loaded[\"scores\"]) / len(loaded[\"scores\"])",
+            "syntax": "The two scores are summed and divided by count.",
+            "state": "The average is 91.0.",
+            "returned": "The name on the left stores the value produced on the right.",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Display the stored name",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 12",
+              "lines": [
+                "print(loaded[\"name\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "The name key retrieves a Python",
+                "string."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Display the stored name"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "Ari is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "Displayed output includes: Ari"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(loaded[\"name\"])",
+            "syntax": "The name key retrieves a Python string.",
+            "state": "Ari is printed.",
+            "returned": "Displayed output includes: Ari",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Format the calculated average",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 13",
+              "lines": [
+                "print(f\"Average: {average:.1f}\")"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "One decimal place is a display choice."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Format the calculated average"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "Average: 91.0 is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "Displayed output includes: Average:",
+                "91.0"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(f\"Average: {average:.1f}\")",
+            "syntax": "One decimal place is a display choice.",
+            "state": "Average: 91.0 is printed.",
+            "returned": "Displayed output includes: Average: 91.0",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        },
+        {
+          "description": "Check the Boolean mapping",
+          "height": 430,
+          "nodes": [
+            {
+              "id": "code",
+              "kind": "file",
+              "label": "Source line 14",
+              "lines": [
+                "print(loaded[\"active\"])"
+              ],
+              "x": 20,
+              "y": 15,
+              "w": 600,
+              "h": 88,
+              "active": true
+            },
+            {
+              "id": "context",
+              "kind": "table",
+              "label": "Python data",
+              "lines": [
+                "JSON true is restored as Python True."
+              ],
+              "x": 20,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "operation",
+              "kind": "boundary",
+              "label": "JSON step",
+              "lines": [
+                "Check the Boolean mapping"
+              ],
+              "x": 370,
+              "y": 150,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "state",
+              "kind": "state",
+              "label": "Python / JSON state",
+              "lines": [
+                "The logical value is printed."
+              ],
+              "x": 370,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": false
+            },
+            {
+              "id": "effect",
+              "kind": "commit",
+              "label": "Stored / parsed result",
+              "lines": [
+                "Displayed output includes: True"
+              ],
+              "x": 20,
+              "y": 300,
+              "w": 250,
+              "h": 96,
+              "active": true
+            }
+          ],
+          "edges": [
+            {
+              "from": "context",
+              "to": "operation",
+              "label": "is serialized by",
+              "points": [
+                [
+                  270,
+                  198
+                ],
+                [
+                  370,
+                  198
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 190,
+              "active": false
+            },
+            {
+              "from": "operation",
+              "to": "state",
+              "label": "writes structured text to",
+              "points": [
+                [
+                  495,
+                  246
+                ],
+                [
+                  495,
+                  300
+                ]
+              ],
+              "labelX": 570,
+              "labelY": 273,
+              "active": false
+            },
+            {
+              "from": "state",
+              "to": "effect",
+              "label": "is read and parsed from",
+              "points": [
+                [
+                  370,
+                  348
+                ],
+                [
+                  270,
+                  348
+                ]
+              ],
+              "labelX": 320,
+              "labelY": 340,
+              "active": true
+            },
+            {
+              "from": "code",
+              "to": "operation",
+              "label": "current line advances the resource",
+              "points": [
+                [
+                  375.3956834532374,
+                  103
+                ],
+                [
+                  434.568345323741,
+                  150
+                ]
+              ],
+              "labelX": 404.98201438848923,
+              "labelY": 118.5,
+              "active": true
+            }
+          ],
+          "insight": {
+            "code": "    print(loaded[\"active\"])",
+            "syntax": "JSON true is restored as Python True.",
+            "state": "The logical value is printed.",
+            "returned": "Displayed output includes: True",
+            "misunderstanding": "JSON uses true, false and null; Python uses True, False and None."
+          }
+        }
+      ]
+    },
+    "question": "Which Python types come back after the JSON round trip?",
+    "predict": "Predict the output. Look for the step that confirms or changes your reasoning."
+  },
+  "prediction": {
+    "code": "import json\nprofile = {\"active\": True, \"scores\": [2, 3]}\ntext = json.dumps(profile)\nloaded = json.loads(text)\nprint(type(loaded[\"active\"]).__name__)\nprint(sum(loaded[\"scores\"]))",
+    "output": "bool\n5",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"bool\",\"5\"], \"Check each displayed line and its order.\"",
+    "prompt": "What type does the Boolean become after a JSON round trip, and what is the list total?",
+    "options": [
+      "bool and 5",
+      "str and 23",
+      "int and 5"
+    ],
+    "correct": 0,
+    "feedback": [
+      "Correct: JSON true becomes bool and 2 + 3 is 5.",
+      "The Boolean is not converted to the text \"True\".",
+      "The value remains a Boolean; the list totals 5."
+    ],
+    "format": "text"
+  },
+  "implementation": {
+    "goal": "Save a dictionary with a title and two chapter names as JSON, load it back, then print the title and chapter count.",
+    "filename": "py-json-files.py",
+    "known": [
+      "Names, collections, loops and functions can organize a small program.",
+      "A path describes a location; parsing and validation give file contents meaning."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "# Serialize a dictionary and parse it back",
+    "solution": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"book.json\"\n    book = {\"title\": \"Python Notes\", \"chapters\": [\"Files\", \"Errors\"]}\n    with path.open(\"w\", encoding=\"utf-8\") as file:\n        json.dump(book, file, indent=2)\n    with path.open(encoding=\"utf-8\") as file:\n        loaded = json.load(file)\n    print(loaded[\"title\"])\n    print(len(loaded[\"chapters\"]))",
+    "tests": "assert __learning_stdout__.strip().splitlines() == [\"Python Notes\",\"2\"], \"Check each displayed line and its order.\"",
+    "checks": [
+      {
+        "code": "assert __learning_stdout__.strip().splitlines() == [\"Python Notes\",\"2\"], \"Check each displayed line and its order.\"",
+        "meaning": "The checks verify the requested output and the file/data contract."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Create a dictionary with a list value."
+      },
+      {
+        "title": "Inputs",
+        "text": "Use json.dump with a writable file object."
+      },
+      {
+        "title": "Plan",
+        "text": "Reopen the file and use json.load."
+      },
+      {
+        "title": "Small example",
+        "text": "Read the recovered title and the list length.",
+        "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution shows a JSON file round trip."
+      }
+    ]
+  },
+  "advanced": {
+    "goal": "Save records to records.json in a TemporaryDirectory, then decode the file as loaded. Print Average: and the mean score to one decimal place, then Active: and the count of true flags.",
+    "filename": "py-json-files-advanced.py",
+    "known": [
+      "Reuse paths, collections, loops and functions from earlier units."
+    ],
+    "before": [
+      "Identify the path, source format and desired result.",
+      "Predict which steps can fail and which values need conversion.",
+      "Run the solution and check its stated contract."
+    ],
+    "plan": [
+      "Use a safe path and an explicit encoding.",
+      "Manage open resources with a context manager.",
+      "Validate before calculating or reporting."
+    ],
+    "starter": "records = [{\"name\": \"Ari\", \"score\": 80, \"active\": True}, {\"name\": \"Bea\", \"score\": 92, \"active\": False}, {\"name\": \"Cal\", \"score\": 88, \"active\": True}]\n# Serialize the records before computing the summary.",
+    "solution": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:\n    path = Path(folder) / \"records.json\"\n    records = [{\"name\": \"Ari\", \"score\": 80, \"active\": True}, {\"name\": \"Bea\", \"score\": 92, \"active\": False}, {\"name\": \"Cal\", \"score\": 88, \"active\": True}]\n    with path.open(\"w\", encoding=\"utf-8\") as file:\n        json.dump(records, file)\n    with path.open(encoding=\"utf-8\") as file:\n        loaded = json.load(file)\n    average = sum(row[\"score\"] for row in loaded) / len(loaded)\n    active = sum(row[\"active\"] for row in loaded)\n    print(f\"Average: {average:.1f}\")\n    print(f\"Active: {active}\")",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Average: 86.7', 'Active: 2'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    sample=[{\"name\":\"Jan\",\"score\":0,\"active\":False},{\"name\":\"Nia\",\"score\":91,\"active\":True}]\n    env,lines,files=observe({\"records\":sample})\n    for data in [json.loads(files[\"records.json\"]),env.get(\"loaded\")]:\n        assert data==sample and all(type(r[\"active\"]) is bool for r in data), \"Keep flags as JSON booleans.\"\n    assert lines==[\"Average: 45.5\",\"Active: 1\"], \"Calculate both statistics from the records.\"\n_verify_learning_task()",
+    "checks": [
+      {
+        "code": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['Average: 86.7', 'Active: 2'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    import tempfile,csv,json\n    from pathlib import Path\n    def observe(changes=None,literals=None):\n        original=tempfile.TemporaryDirectory\n        with original() as root:\n            try:\n                tempfile.TemporaryDirectory=lambda *a,**kw:contextlib.nullcontext(root)\n                env,lines=replay(changes,literals)\n            finally:\n                tempfile.TemporaryDirectory=original\n            return env,lines,{p.name:p.read_text(encoding='utf-8') for p in Path(root).iterdir() if p.is_file()}\n\n    sample=[{\"name\":\"Jan\",\"score\":0,\"active\":False},{\"name\":\"Nia\",\"score\":91,\"active\":True}]\n    env,lines,files=observe({\"records\":sample})\n    for data in [json.loads(files[\"records.json\"]),env.get(\"loaded\")]:\n        assert data==sample and all(type(r[\"active\"]) is bool for r in data), \"Keep flags as JSON booleans.\"\n    assert lines==[\"Average: 45.5\",\"Active: 1\"], \"Calculate both statistics from the records.\"\n_verify_learning_task()",
+        "meaning": "The saved array must preserve the original data and types. Changed names, scores and flags must change the computed summary."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Purpose",
+        "text": "Represent records as a list of dictionaries."
+      },
+      {
+        "title": "Inputs",
+        "text": "Serialize the list as one JSON value."
+      },
+      {
+        "title": "Plan",
+        "text": "Load it before calculating."
+      },
+      {
+        "title": "Small example",
+        "text": "Count the Boolean flags deliberately; True and False are Boolean values.",
+        "code": "import json\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nwith TemporaryDirectory() as folder:"
+      },
+      {
+        "title": "Worked solution",
+        "text": "The solution keeps the data shape and computes from recovered records."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Round-trip text JSON",
+      "question": "Use dumps and loads when the data is already in a string.",
+      "code": "import json\ntext = json.dumps({\"name\": \"Mina\", \"count\": 3})\nrecord = json.loads(text)\nprint(record[\"name\"])\nprint(record[\"count\"])",
+      "output": "Mina\n3",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"Mina\",\"3\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Check JSON types",
+      "question": "Inspect a Boolean and None after a JSON round trip.",
+      "code": "import json\ndata = json.loads(json.dumps({\"ok\": False, \"note\": None}))\nprint(type(data[\"ok\"]).__name__)\nprint(data[\"note\"] is None)",
+      "output": "bool\nTrue",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"bool\",\"True\"], \"Check each displayed line and its order.\""
+    },
+    {
+      "title": "Notice a limit",
+      "question": "Handle a non-JSON Python value explicitly.",
+      "code": "import json\ntry:\n    json.dumps({\"value\": {1, 2}})\nexcept TypeError:\n    print(\"Set is not a JSON type\")",
+      "output": "Set is not a JSON type",
+      "tests": "assert __learning_stdout__.strip().splitlines() == [\"Set is not a JSON type\"], \"Check each displayed line and its order.\""
+    }
+  ],
+  "debug": {
+    "code": "import json\nraw = \"{\\\"enabled\\\": true}\"\ndata = json.load(raw)\nprint(data[\"enabled\"])",
+    "starter": "import json\nraw = \"{\\\"enabled\\\": true}\"\ndata = json.load(raw)\nprint(data[\"enabled\"])",
+    "observedOutput": "AttributeError",
+    "prompt": "Parse the JSON text in raw as data. Print the enabled flag.",
+    "explanation": "json.loads parses a string; json.load expects an open file-like object with read().",
+    "tests": "def _verify_learning_task():\n    assert __learning_stdout__.strip().splitlines()==['True'], \"Check the displayed lines and their order.\"\n\n    import ast, contextlib, io\n    def replay(changes=None, literals=None, name=\"__main__\"):\n        tree=ast.parse(__learning_source__)\n        found=set()\n        for node in ast.walk(tree):\n            if isinstance(node,ast.Constant) and literals and isinstance(node.value,(int,str)) and node.value in literals:\n                node.value=literals[node.value]\n            if changes and isinstance(node,(ast.Assign,ast.AnnAssign)):\n                names=node.targets if isinstance(node,ast.Assign) else [node.target]\n                for target in names:\n                    if isinstance(target,ast.Name) and target.id in changes and target.id not in found:\n                        node.value=ast.parse(repr(changes[target.id]), mode=\"eval\").body\n                        found.add(target.id)\n        assert found==set(changes or {}), \"Keep the named input assignments so the checks can vary the data.\"\n        env={\"__name__\":name}\n        buf=io.StringIO()\n        with contextlib.redirect_stdout(buf):\n            exec(compile(ast.fix_missing_locations(tree),\"<changed case>\",\"exec\"),env)\n        return env,buf.getvalue().strip().splitlines()\n\n    env,lines=replay({\"raw\":'{\"enabled\": false}'})\n    assert env.get(\"data\")=={\"enabled\":False} and lines==[\"False\"], \"Decode the Boolean in the supplied text.\"\n_verify_learning_task()"
+  },
+  "reflection": "Explain the difference between dump/load and dumps/loads. Which Python types correspond to JSON objects, arrays and null?",
+  "reflectionChecks": [
+    "Can I explain the file path and resource lifetime?",
+    "Did I preserve the parsed row or object structure?",
+    "Did I validate values before using them?",
+    "Did I handle only the failures the program can recover from?",
+    "Return later and rebuild the workflow without opening the lesson."
+  ],
+  "checkpoint": {
+    "prompt": "A dictionary contains {\"tags\": (\"red\", \"blue\")}. After a JSON round trip what type is tags?",
+    "options": [
+      "Tuple",
+      "List",
+      "String"
+    ],
+    "correct": 1,
+    "explanation": "JSON arrays carry sequence order but no Python tuple marker. The default decoder returns a list."
+  },
+  "connections": [
+    "Unit 05 builds on functions and the earlier values, decisions, loops and collections.",
+    "Unit 06 will organize reusable code into modules and environments."
+  ],
+  "sources": [
+    {
+      "title": "Python Standard Library: json",
+      "url": "https://docs.python.org/3/library/json.html"
+    },
+    {
+      "title": "Python Standard Library: pathlib",
+      "url": "https://docs.python.org/3/library/pathlib.html"
+    },
+    {
+      "title": "Python Standard Library: tempfile",
+      "url": "https://docs.python.org/3/library/tempfile.html"
+    }
+  ],
+  "review": {
+    "kind": "explain",
+    "prompt": "Serialize a dictionary with nested data, parse it back and explain which value types were preserved.",
+    "reference": "Serialization turns an in-memory structure into text; parsing reconstructs a structure from that text. JSON stores structured values as objects, arrays, strings, numbers, booleans and null. Python’s json module converts these values to dictionaries, lists and scalar types.",
+    "transfer": {
+      "goal": "Write enrolled(raw) for a JSON string containing an object with a members array. Return a list of names in order, keeping only members whose active field is true. Treat null and false as inactive.",
+      "tests": "def _verify_learning_task():\n    f=globals().get('enrolled')\n    assert callable(f), \"Define the requested enrolled function.\"\n    import json\n    for members,want in [([],[]),([{\"name\":x,\"active\":y} for x,y in [(\"A\",None),(\"B\",True),(\"C\",False),(\"D\",True)]],[\"B\",\"D\"]),([{\"name\":\"Kai\",\"active\":True}],[\"Kai\"])]:\n        assert f(json.dumps({\"members\":members}))==want, \"Decode the nested array and check each flag.\"\n_verify_learning_task()"
+    }
+  }
+}

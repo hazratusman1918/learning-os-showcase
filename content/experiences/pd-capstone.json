@@ -1,0 +1,1065 @@
+{
+  "assessment": [
+    {
+      "skill": "A · Concepts",
+      "prompt": "df[\"score\"] and df[[\"score\"]] contain the same values. What differs?",
+      "options": [
+        "Only the spelling.",
+        "Series versus DataFrame, including dimensionality.",
+        "Both always mutate df."
+      ],
+      "correct": 1,
+      "explanation": "A string selects one Series; a list of names retains a DataFrame column axis."
+    },
+    {
+      "skill": "B · Prediction",
+      "prompt": "Scores are [80, 79, 90]. Which positions survive score >= 80?",
+      "options": [
+        "0 and 2",
+        "1 and 2",
+        "Only 2"
+      ],
+      "correct": 0,
+      "explanation": "The inclusive threshold retains the boundary value 80 and the value 90."
+    },
+    {
+      "skill": "C · Read unfamiliar code",
+      "prompt": "df.groupby(\"city\")[\"amount\"].count() reports what?",
+      "options": [
+        "All rows including missing amounts.",
+        "Distinct cities in each row.",
+        "Observed amount values per city, excluding missing amounts."
+      ],
+      "correct": 2,
+      "explanation": "The selected Series count excludes unavailable amounts; size would count group rows."
+    },
+    {
+      "skill": "D · Choose an operation",
+      "prompt": "You need the first three rows after sorting, regardless of their labels. Choose the selector.",
+      "options": [
+        "loc[0:2]",
+        "iloc[:3]",
+        "iloc[:2]"
+      ],
+      "correct": 1,
+      "explanation": "iloc is positional and excludes the stop position."
+    },
+    {
+      "skill": "E · Cleaning policy",
+      "prompt": "An amount contains \"unknown\". What is a defensible first action?",
+      "options": [
+        "Replace it with zero and forget the raw value.",
+        "Drop the whole column.",
+        "Parse separately, flag failure and investigate or quarantine under a stated policy."
+      ],
+      "correct": 2,
+      "explanation": "Unknown is not an observed zero; preserve the evidence and document treatment."
+    },
+    {
+      "skill": "F · Debugging",
+      "prompt": "A filter uses (score >= 70) and (score <= 90), where score is a Series. What repair expresses elementwise AND?",
+      "options": [
+        "Replace and with & while keeping parentheses.",
+        "Remove both parentheses.",
+        "Use a comma."
+      ],
+      "correct": 0,
+      "explanation": "Python and expects scalar truth; & combines Series decisions elementwise."
+    },
+    {
+      "skill": "G · GroupBy",
+      "prompt": "Group A has salaries [10, missing, 30]. What are size, count and mean?",
+      "options": [
+        "3, 3, 20",
+        "3, 2, 20",
+        "2, 2, 40"
+      ],
+      "correct": 1,
+      "explanation": "There are three rows, two observed values, and their mean is 20."
+    },
+    {
+      "skill": "H · Merge",
+      "prompt": "Two orders for key 1 meet two lookup records for key 1. How many matching rows can an unchecked merge produce?",
+      "options": [
+        "1",
+        "2",
+        "4"
+      ],
+      "correct": 2,
+      "explanation": "Each left match pairs with each right match: 2 × 2. Validate lookup uniqueness."
+    },
+    {
+      "skill": "I · EDA",
+      "prompt": "A group has the highest mean but only one observed record. What should you report?",
+      "options": [
+        "It is definitely the best group.",
+        "The mean, its limited support, missingness and a cautious interpretation.",
+        "Only the mean because count is irrelevant."
+      ],
+      "correct": 1,
+      "explanation": "Coverage and sample size affect how much confidence the comparison deserves."
+    },
+    {
+      "skill": "J · Interpretation",
+      "prompt": "You quarantine amounts above 10,000 in this synthetic task. Which conclusion is justified?",
+      "options": [
+        "Values above 10,000 are always false.",
+        "The policy proves causation.",
+        "The reported total covers accepted records under this policy; another policy could change it."
+      ],
+      "correct": 2,
+      "explanation": "A chosen threshold defines the report population; it is not a universal truth."
+    }
+  ],
+  "schemaVersion": 2,
+  "contentVersion": 1,
+  "lessonId": "pd-capstone",
+  "simple": [
+    "You now have the tools to investigate a dataset without a tutorial telling you every method to call. This checkpoint combines data handling, debugging, reasoning and interpretation.",
+    "The analysis objective is to report accepted order amounts by normalized city, preserve unmatched customer records for review, and explain how exclusions affect the result. Passing code is only one part of readiness."
+  ],
+  "why": "Real analytical work requires a reproducible chain from raw records to a defensible answer—not a collection of isolated commands.",
+  "takeaway": "Every reported total should be traceable to included records and documented exclusions.",
+  "objectives": [
+    "Independently produce a validated analysis and explain its limitations.",
+    "Implement solve(orders, customers) returning clean, rejected, summary and audit under the policy above. Preserve both inputs. Full requirements and the manual interpretation rubric are in the project laboratory."
+  ],
+  "mentalModel": "Every reported total should be traceable to included records and documented exclusions.",
+  "vocabulary": [
+    [
+      "Acceptance policy",
+      "The explicit rules that qualify a record for this report."
+    ],
+    [
+      "Audit output",
+      "Counts and records documenting exclusions and matching."
+    ],
+    [
+      "Readiness",
+      "Independent performance plus reasoning, debugging and later retrieval."
+    ]
+  ],
+  "mistakes": [
+    {
+      "belief": "Passing code proves the conclusions are sound.",
+      "correction": "A correct pipeline can implement a poor policy. Explain and challenge the choices."
+    },
+    {
+      "belief": "Unmatched customers should disappear.",
+      "correction": "This brief requires preserving valid orders and reporting missing lookup coverage."
+    }
+  ],
+  "depth": {
+    "detailed": "Use the bundled messy-orders and customers tables. For this checkpoint: remove exact repeated rows; parse amounts and YYYY-MM-DD dates; quarantine unavailable amounts/dates and amounts outside 0–10000; normalize city spaces/case; remove unused; reject conflicting surviving order IDs or invalid lookup keys. Left-join names by customer_id, preserving unmatched orders. Report totals by normalized order city, including missing city as its own group.",
+    "technical": "The threshold is a review policy for this synthetic task, not a universal validity rule. Return clean, rejected, summary and audit. Audit includes input, duplicates, rejected, accepted and unmatched counts. Correctness checks cannot assess the truth of a free-text explanation; the final rubric remains a human self-review until a tutor is enabled."
+  },
+  "worked": {
+    "filename": "pd-capstone.py",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\" Lahore \", \"LAHORE\", \"Karachi\"], \"amount\": [10, 20, 30]})\nclean = df.copy()\nclean[\"city\"] = clean[\"city\"].str.strip().str.lower()\nsummary = clean.groupby(\"city\")[\"amount\"].sum()\nprint(summary.to_dict())",
+    "output": "{'karachi': 30, 'lahore': 30}",
+    "tests": "assert True",
+    "steps": [
+      {
+        "title": "Load Pandas.",
+        "syntax": "Load Pandas.",
+        "state": "No dataset is modified by this line.",
+        "returned": "module",
+        "misunderstanding": "A correct pipeline can implement a poor policy. Explain and challenge the choices."
+      },
+      {
+        "title": "Use a tiny planning example before the independent larger workflow.",
+        "syntax": "Use a tiny planning example before the independent larger workflow.",
+        "state": "Inspect df. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "This brief requires preserving valid orders and reporting missing lookup coverage."
+      },
+      {
+        "title": "Preserve the raw table for comparison.",
+        "syntax": "Preserve the raw table for comparison.",
+        "state": "Inspect df and clean. This line does not mutate the source table.",
+        "returned": "DataFrame",
+        "misunderstanding": "This brief requires preserving valid orders and reporting missing lookup coverage."
+      },
+      {
+        "title": "Normalize the working city column; raw df remains unchanged.",
+        "syntax": "Normalize the working city column; raw df remains unchanged.",
+        "state": "Inspect df and clean. This line does not mutate the source table.",
+        "returned": "assignment (no returned object)",
+        "misunderstanding": "This brief requires preserving valid orders and reporting missing lookup coverage."
+      },
+      {
+        "title": "Answer a precisely stated question: total observed amount by normalized city.",
+        "syntax": "Answer a precisely stated question: total observed amount by normalized city.",
+        "state": "summary contains karachi 30 and lahore 30. The Lahore total is 10 + 20, not two separate city entries.",
+        "returned": "Series",
+        "misunderstanding": "A correct pipeline can implement a poor policy. Explain and challenge the choices.",
+        "before": "clean contains lahore 10, lahore 20 and karachi 30; raw df keeps its original spelling."
+      },
+      {
+        "title": "Report the result, then ask which data and policies it represents.",
+        "syntax": "Report the result, then ask which data and policies it represents.",
+        "state": "Inspect summary. This line does not mutate the source table.",
+        "returned": "None · print writes output",
+        "misunderstanding": "This brief requires preserving valid orders and reporting missing lookup coverage."
+      }
+    ],
+    "notice": [
+      "summary contains karachi 30 and lahore 30. The Lahore total is 10 + 20, not two separate city entries.",
+      "Every reported total should be traceable to included records and documented exclusions."
+    ],
+    "visual": {
+      "type": "dataframe",
+      "title": "Follow the labeled data",
+      "caption": "Every reported total should be traceable to included records and documented exclusions.",
+      "frames": [
+        {
+          "operation": "Load Pandas.",
+          "returned": "module",
+          "modified": null,
+          "tables": [],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Load Pandas."
+        },
+        {
+          "operation": "Use a tiny planning example before the independent larger workflow.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  " Lahore ",
+                  10
+                ],
+                [
+                  "LAHORE",
+                  20
+                ],
+                [
+                  "Karachi",
+                  30
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Use a tiny planning example before the independent larger workflow."
+        },
+        {
+          "operation": "Preserve the raw table for comparison.",
+          "returned": "DataFrame",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  " Lahore ",
+                  10
+                ],
+                [
+                  "LAHORE",
+                  20
+                ],
+                [
+                  "Karachi",
+                  30
+                ]
+              ]
+            },
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  " Lahore ",
+                  10
+                ],
+                [
+                  "LAHORE",
+                  20
+                ],
+                [
+                  "Karachi",
+                  30
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Preserve the raw table for comparison."
+        },
+        {
+          "operation": "Normalize the working city column; raw df remains unchanged.",
+          "returned": "assignment (no returned object)",
+          "modified": false,
+          "tables": [
+            {
+              "label": "df",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  " Lahore ",
+                  10
+                ],
+                [
+                  "LAHORE",
+                  20
+                ],
+                [
+                  "Karachi",
+                  30
+                ]
+              ]
+            },
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  "lahore",
+                  10
+                ],
+                [
+                  "lahore",
+                  20
+                ],
+                [
+                  "karachi",
+                  30
+                ]
+              ]
+            }
+          ],
+          "focus": [
+            "city"
+          ],
+          "keys": [],
+          "layout": "transform",
+          "change": "Normalize the working city column; raw df remains unchanged."
+        },
+        {
+          "operation": "Answer a precisely stated question: total observed amount by normalized city.",
+          "returned": "Series",
+          "modified": false,
+          "tables": [
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  "lahore",
+                  10
+                ],
+                [
+                  "lahore",
+                  20
+                ],
+                [
+                  "karachi",
+                  30
+                ]
+              ]
+            },
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                2
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "karachi",
+                "lahore"
+              ],
+              "rows": [
+                [
+                  30
+                ],
+                [
+                  30
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Answer a precisely stated question: total observed amount by normalized city."
+        },
+        {
+          "operation": "Report the result, then ask which data and policies it represents.",
+          "returned": "None · print writes output",
+          "modified": false,
+          "tables": [
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                2
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "karachi",
+                "lahore"
+              ],
+              "rows": [
+                [
+                  30
+                ],
+                [
+                  30
+                ]
+              ]
+            }
+          ],
+          "focus": [],
+          "keys": [],
+          "layout": "transform",
+          "change": "Report the result, then ask which data and policies it represents."
+        }
+      ]
+    }
+  },
+  "prediction": {
+    "format": "text",
+    "prompt": "Predict city totals after changing the Karachi amount to zero. Why should that city remain?",
+    "code": "import pandas as pd\ndf = pd.DataFrame({\"city\": [\" Lahore \", \"LAHORE\", \"Karachi\"], \"amount\": [10, 20, 0]})\nclean = df.copy()\nclean[\"city\"] = clean[\"city\"].str.strip().str.lower()\nsummary = clean.groupby(\"city\")[\"amount\"].sum()\nprint(summary.to_dict())",
+    "output": "{'karachi': 0, 'lahore': 30}",
+    "tests": "assert True",
+    "options": [
+      "Zero is an observed amount, not a missing city or missing record.",
+      "GroupBy always drops groups whose total is zero."
+    ],
+    "correct": 0,
+    "feedback": [
+      "Zero is an observed amount, not a missing city or missing record.",
+      "Zero is an observed amount, not a missing city or missing record."
+    ]
+  },
+  "implementation": {
+    "goal": "Implement solve(orders, customers) returning clean, rejected, summary and audit under the policy above. Preserve both inputs. Full requirements and the manual interpretation rubric are in the project laboratory.",
+    "known": [
+      "Inspection, cleaning, GroupBy and merge",
+      "Count reconciliation and non-mutating helpers"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Implement solve(orders, customers) returning clean, rejected, summary and audit under the policy above. Preserve both inputs. Full requirements and the manual interpretation rubric are in the project laboratory.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant.",
+      "Task policy: remove exact repeated rows; parse amounts and YYYY-MM-DD dates; quarantine missing amounts/dates and amounts outside 0–10000. Normalize city spaces/case; remove the unused column. Reject duplicate surviving order IDs or missing/duplicate customer lookup IDs. Left-join names by customer_id, preserving unmatched orders. Include missing city as its own summary group. The range is a policy for this synthetic task, not a universal rule."
+    ],
+    "plan": [
+      "Inspect the raw schema and write your policy before coding.",
+      "Deduplicate exact imports, then parse amounts/dates on a copy.",
+      "Normalize cities; partition valid and quarantined records using the stated policy.",
+      "Validate surviving order IDs and customer lookup uniqueness.",
+      "Left-merge customer names while preserving unmatched orders.",
+      "Group accepted amounts by normalized city and reconcile every count."
+    ],
+    "starter": "import pandas as pd\ndef solve(orders, customers):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}",
+    "tests": "import pandas as pd\norders = pd.read_csv(\"/datasets/messy-orders.csv\")\ncustomers = pd.read_csv(\"/datasets/customers.csv\")\nbefore = orders.copy(deep=True)\nlookup_before = customers.copy(deep=True)\nr = solve(orders, customers)\nassert r[\"audit\"] == {\"input\": 122, \"duplicates\": 2, \"rejected\": 5, \"accepted\": 115, \"unmatched\": 1}\nassert r[\"clean\"][\"order_id\"].is_unique\nassert \"unused\" not in r[\"clean\"]\nassert r[\"clean\"][\"city\"].str.strip().str.lower().equals(r[\"clean\"][\"city\"])\nassert r[\"clean\"][\"amount\"].between(0, 10000).all()\nassert r[\"clean\"][\"date\"].notna().all()\nassert r[\"summary\"].sum() == r[\"clean\"][\"amount\"].sum()\nassert r[\"clean\"][\"_merge\"].eq(\"left_only\").sum() == 1\nassert orders.equals(before)\nassert customers.equals(lookup_before)\nsmall = orders.iloc[:3].copy()\nsmall.loc[small.index[0], \"amount\"] = \"bad\"\nz = solve(small, customers)\nassert z[\"audit\"][\"accepted\"] == 2\nassert z[\"audit\"][\"rejected\"] == 1\ntry:\n    solve(orders, pd.concat([customers, customers]))\nexcept (ValueError, pd.errors.MergeError):\n    pass\nelse:\n    raise AssertionError(\"Duplicate customer lookup accepted\")",
+    "checks": [
+      {
+        "code": "assert r[\"audit\"] == {\"input\": 122, \"duplicates\": 2, \"rejected\": 5, \"accepted\": 115, \"unmatched\": 1}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"order_id\"].is_unique",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert \"unused\" not in r[\"clean\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"city\"].str.strip().str.lower().equals(r[\"clean\"][\"city\"])",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      },
+      {
+        "code": "assert r[\"clean\"][\"amount\"].between(0, 10000).all()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"date\"].notna().all()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"summary\"].sum() == r[\"clean\"][\"amount\"].sum()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"_merge\"].eq(\"left_only\").sum() == 1",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert orders.equals(before)",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      },
+      {
+        "code": "assert customers.equals(lookup_before)",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      },
+      {
+        "code": "assert z[\"audit\"][\"accepted\"] == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert z[\"audit\"][\"rejected\"] == 1",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Begin small: copy the table, standardize approved city spellings, then total amounts by city. Inspect the tables to see why the two Lahore rows combine."
+      },
+      {
+        "title": "Direction",
+        "text": "Inspect the raw schema and write your policy before coding."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Inspect the raw schema and write your policy before coding.\nDeduplicate exact imports, then parse amounts/dates on a copy.\nNormalize cities; partition valid and quarantined records using the stated policy.\nValidate surviving order IDs and customer lookup uniqueness.\nLeft-merge customer names while preserving unmatched orders.\nGroup accepted amounts by normalized city and reconcile every count."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Follow the existing staged plan. Quarantine means keep rejected records separately. Validate unique customer lookup IDs before merging, then check that accepted, quarantined and duplicate counts reconcile with the input."
+      }
+    ],
+    "workshop": {
+      "schemaVersion": 1,
+      "id": "pd-capstone-implementation",
+      "version": 1,
+      "kind": "project",
+      "title": "Auditable orders investigation",
+      "objective": "Implement solve(orders, customers) returning clean, rejected, summary and audit under the policy above. Preserve both inputs. Full requirements and the manual interpretation rubric are in the project laboratory.",
+      "steps": [
+        {
+          "id": "policy",
+          "title": "Apply and expose the acceptance policy",
+          "instruction": "Build solve(orders, customers) with clean and rejected tables in its return dictionary. Remove exact duplicates, parse dates/amounts, normalize city, and apply the existing 0–10000/date policy.",
+          "concept": "Explicit data-quality policy",
+          "why": "Exclusions must be reproducible and inspectable.",
+          "expected": "115 clean rows and 5 rejected rows; clean dates and amounts meet the stated policy.",
+          "checks": [
+            {
+              "label": "Policy partitions",
+              "code": "import pandas as pd\norders=pd.read_csv('/datasets/messy-orders.csv')\ncustomers=pd.read_csv('/datasets/customers.csv')\nr=solve(orders,customers)\nassert len(r['clean'])==115 and len(r['rejected'])==5\nassert r['clean']['amount'].between(0,10000).all()\nassert r['clean']['date'].notna().all()\nassert r['clean']['city'].str.strip().str.lower().equals(r['clean']['city'])",
+              "feedback": "Apply the authored capstone policy after parsing; preserve rejected rows separately."
+            }
+          ],
+          "hints": [
+            "Separate parsing failure from a known numeric value.",
+            "Use the conjunction of the amount-range and valid-date conditions.",
+            "Deduplicate; parse; normalize labels; partition by the policy.",
+            "Build the return dictionary incrementally so later milestones can add summary and audit.",
+            "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}"
+          ]
+        },
+        {
+          "id": "lookup",
+          "title": "Enrich without silently losing orders",
+          "instruction": "Validate customer lookup keys and left-join customer names. Keep unmatched valid orders and retain the merge indicator.",
+          "concept": "Join cardinality and coverage",
+          "why": "A missing lookup must not silently erase a valid order.",
+          "expected": "Exactly one valid order remains unmatched.",
+          "checks": [
+            {
+              "label": "Coverage and keys",
+              "code": "import pandas as pd\norders=pd.read_csv('/datasets/messy-orders.csv')\ncustomers=pd.read_csv('/datasets/customers.csv')\nr=solve(orders,customers)\nassert r['clean']['order_id'].is_unique\nassert r['clean']['_merge'].eq('left_only').sum()==1\ntry:\n    solve(orders,pd.concat([customers,customers]))\nexcept (ValueError,pd.errors.MergeError):\n    pass\nelse:\n    raise AssertionError('ambiguous lookup accepted')",
+              "feedback": "Reject ambiguous lookup keys and use a cardinality-validated left merge."
+            }
+          ],
+          "hints": [
+            "The orders table determines which rows must survive.",
+            "Validate uniqueness of lookup customer IDs before joining.",
+            "Check keys; select lookup fields; left join; retain coverage indicator.",
+            "Use many-to-one validation to catch accidental row multiplication.",
+            "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}"
+          ]
+        },
+        {
+          "id": "summary",
+          "title": "Build the summary and audit",
+          "instruction": "Return city amount totals and input/duplicate/rejected/accepted/unmatched counts.",
+          "concept": "Aggregation with reconciliation",
+          "why": "A report should account for exclusions and lookup gaps as well as accepted totals.",
+          "expected": "Summary totals reconcile with clean amounts; audit counts reconcile with input.",
+          "checks": [
+            {
+              "label": "Summary and audit",
+              "code": "import pandas as pd\norders=pd.read_csv('/datasets/messy-orders.csv')\ncustomers=pd.read_csv('/datasets/customers.csv')\nr=solve(orders,customers)\nassert r['summary'].sum()==r['clean']['amount'].sum()\nassert r['audit']=={'input':122,'duplicates':2,'rejected':5,'accepted':115,'unmatched':1}",
+              "feedback": "Compute summary and counts from the appropriate transformed tables."
+            }
+          ],
+          "hints": [
+            "Keep counts at each stage of the pipeline.",
+            "Aggregate only accepted amounts, grouped by normalized city.",
+            "Group accepted rows; sum amounts; collect stage counts in audit.",
+            "Count unmatched rows from the merge indicator, not missing numeric totals.",
+            "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}"
+          ]
+        },
+        {
+          "id": "verify",
+          "title": "Verify the complete contract",
+          "instruction": "Preserve both raw inputs, remove unused output columns and pass the complete tests, including altered input. Then write the analysis in the existing reflection area.",
+          "concept": "Reproducibility and interpretation",
+          "why": "Correct code is evidence for a pipeline; interpretation still needs a written justification.",
+          "expected": "All original capstone checks pass. Written conclusions remain self-reviewed.",
+          "checks": [
+            {
+              "label": "Full capstone contract",
+              "code": "import pandas as pd\norders = pd.read_csv(\"/datasets/messy-orders.csv\")\ncustomers = pd.read_csv(\"/datasets/customers.csv\")\nbefore = orders.copy(deep=True)\nlookup_before = customers.copy(deep=True)\nr = solve(orders, customers)\nassert r[\"audit\"] == {\"input\": 122, \"duplicates\": 2, \"rejected\": 5, \"accepted\": 115, \"unmatched\": 1}\nassert r[\"clean\"][\"order_id\"].is_unique\nassert \"unused\" not in r[\"clean\"]\nassert r[\"clean\"][\"city\"].str.strip().str.lower().equals(r[\"clean\"][\"city\"])\nassert r[\"clean\"][\"amount\"].between(0, 10000).all()\nassert r[\"clean\"][\"date\"].notna().all()\nassert r[\"summary\"].sum() == r[\"clean\"][\"amount\"].sum()\nassert r[\"clean\"][\"_merge\"].eq(\"left_only\").sum() == 1\nassert orders.equals(before)\nassert customers.equals(lookup_before)\nsmall = orders.iloc[:3].copy()\nsmall.loc[small.index[0], \"amount\"] = \"bad\"\nz = solve(small, customers)\nassert z[\"audit\"][\"accepted\"] == 2\nassert z[\"audit\"][\"rejected\"] == 1\ntry:\n    solve(orders, pd.concat([customers, customers]))\nexcept (ValueError, pd.errors.MergeError):\n    pass\nelse:\n    raise AssertionError(\"Duplicate customer lookup accepted\")",
+              "feedback": "Test changed data as well as the bundled file; preserve both input tables."
+            }
+          ],
+          "hints": [
+            "A result matching one file does not establish general behavior.",
+            "Derive counts from data rather than copying expected numbers.",
+            "Keep raw copies; transform; verify edge cases; explain limitations.",
+            "Use the existing test explanations to identify the precise remaining invariant.",
+            "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}"
+          ]
+        }
+      ]
+    }
+  },
+  "advanced": {
+    "goal": "Independently implement the same workflow, then additionally prove that duplicate lookup keys are rejected and that empty valid-schema orders produce zero accepted records. Use the tests as a contract, not a recipe.",
+    "known": [
+      "Inspection, cleaning, GroupBy and merge",
+      "Count reconciliation and non-mutating helpers"
+    ],
+    "before": [
+      "Identify the input columns and their labels.",
+      "Independently implement the same workflow, then additionally prove that duplicate lookup keys are rejected and that empty valid-schema orders produce zero accepted records. Use the tests as a contract, not a recipe.",
+      "The caller’s input must stay unchanged unless the contract explicitly says otherwise.",
+      "Consider empty input, missing values and repeated keys where relevant.",
+      "Task policy: remove exact repeated rows; parse amounts and YYYY-MM-DD dates; quarantine missing amounts/dates and amounts outside 0–10000. Normalize city spaces/case; remove the unused column. Reject duplicate surviving order IDs or missing/duplicate customer lookup IDs. Left-join names by customer_id, preserving unmatched orders. Include missing city as its own summary group. The range is a policy for this synthetic task, not a universal rule."
+    ],
+    "plan": [
+      "Reconstruct the workflow from requirements without opening hints.",
+      "Test failure modes and empty inputs as well as the full dataset."
+    ],
+    "starter": "import pandas as pd\ndef solve(orders, customers):\n    # Work through the contract one operation at a time.\n    pass",
+    "solution": "import pandas as pd\ndef solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    work[\"amount\"] = pd.to_numeric(work[\"amount\"], errors=\"coerce\")\n    work[\"date\"] = pd.to_datetime(work[\"date\"], format=\"%Y-%m-%d\", errors=\"coerce\")\n    work[\"city\"] = work[\"city\"].str.strip().str.lower()\n    valid = work[\"amount\"].between(0, 10000) & work[\"date\"].notna()\n    rejected = work[~valid].copy()\n    clean = work[valid].drop(columns=[\"unused\"]).copy()\n    if clean[\"order_id\"].duplicated().any():\n        raise ValueError(\"Conflicting order keys\")\n    if customers[\"customer_id\"].isna().any() or customers[\"customer_id\"].duplicated().any():\n        raise ValueError(\"Invalid customer lookup keys\")\n    lookup = customers[[\"customer_id\", \"name\"]]\n    clean = clean.merge(lookup, on=\"customer_id\", how=\"left\", validate=\"many_to_one\", indicator=True)\n    summary = clean.groupby(\"city\", dropna=False)[\"amount\"].sum()\n    audit = {\"input\": len(orders), \"duplicates\": len(orders) - len(work), \"rejected\": len(rejected), \"accepted\": len(clean), \"unmatched\": int((clean[\"_merge\"] == \"left_only\").sum())}\n    return {\"clean\": clean, \"rejected\": rejected, \"summary\": summary, \"audit\": audit}",
+    "tests": "import pandas as pd\norders = pd.read_csv(\"/datasets/messy-orders.csv\")\ncustomers = pd.read_csv(\"/datasets/customers.csv\")\nbefore = orders.copy(deep=True)\nlookup_before = customers.copy(deep=True)\nr = solve(orders, customers)\nassert r[\"audit\"] == {\"input\": 122, \"duplicates\": 2, \"rejected\": 5, \"accepted\": 115, \"unmatched\": 1}\nassert r[\"clean\"][\"order_id\"].is_unique\nassert \"unused\" not in r[\"clean\"]\nassert r[\"clean\"][\"city\"].str.strip().str.lower().equals(r[\"clean\"][\"city\"])\nassert r[\"clean\"][\"amount\"].between(0, 10000).all()\nassert r[\"clean\"][\"date\"].notna().all()\nassert r[\"summary\"].sum() == r[\"clean\"][\"amount\"].sum()\nassert r[\"clean\"][\"_merge\"].eq(\"left_only\").sum() == 1\nassert orders.equals(before)\nassert customers.equals(lookup_before)\nsmall = orders.iloc[:3].copy()\nsmall.loc[small.index[0], \"amount\"] = \"bad\"\nz = solve(small, customers)\nassert z[\"audit\"][\"accepted\"] == 2\nassert z[\"audit\"][\"rejected\"] == 1\ntry:\n    solve(orders, pd.concat([customers, customers]))\nexcept (ValueError, pd.errors.MergeError):\n    pass\nelse:\n    raise AssertionError(\"Duplicate customer lookup accepted\")\nempty = solve(orders.iloc[:0], customers)\nassert empty[\"audit\"][\"accepted\"] == 0\nassert empty[\"summary\"].empty",
+    "checks": [
+      {
+        "code": "assert r[\"audit\"] == {\"input\": 122, \"duplicates\": 2, \"rejected\": 5, \"accepted\": 115, \"unmatched\": 1}",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"order_id\"].is_unique",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert \"unused\" not in r[\"clean\"]",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"city\"].str.strip().str.lower().equals(r[\"clean\"][\"city\"])",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      },
+      {
+        "code": "assert r[\"clean\"][\"amount\"].between(0, 10000).all()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"date\"].notna().all()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"summary\"].sum() == r[\"clean\"][\"amount\"].sum()",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert r[\"clean\"][\"_merge\"].eq(\"left_only\").sum() == 1",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert orders.equals(before)",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      },
+      {
+        "code": "assert customers.equals(lookup_before)",
+        "meaning": "Compare the complete labeled result, including values, ordering and data types."
+      },
+      {
+        "code": "assert z[\"audit\"][\"accepted\"] == 2",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert z[\"audit\"][\"rejected\"] == 1",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert empty[\"audit\"][\"accepted\"] == 0",
+        "meaning": "Check this concrete contract case; inspect both actual and expected values if it fails."
+      },
+      {
+        "code": "assert empty[\"summary\"].empty",
+        "meaning": "An input with no rows must return an empty result without failing."
+      }
+    ],
+    "hints": [
+      {
+        "title": "Conceptual",
+        "text": "Every reported total should be traceable to included records and documented exclusions."
+      },
+      {
+        "title": "Direction",
+        "text": "Reconstruct the workflow from requirements without opening hints."
+      },
+      {
+        "title": "Pseudocode",
+        "code": "Reconstruct the workflow from requirements without opening hints.\nTest failure modes and empty inputs as well as the full dataset."
+      },
+      {
+        "title": "Partial code",
+        "code": "def solve(orders, customers):\n    work = orders.drop_duplicates().copy()\n    # Finish the remaining steps."
+      },
+      {
+        "title": "Full guided explanation",
+        "text": "Real analytical work requires a reproducible chain from raw records to a defensible answer—not a collection of isolated commands. Trace the returned object and compare its labels and shape with the contract."
+      }
+    ]
+  },
+  "experiments": [
+    {
+      "title": "Challenge the merge assumption",
+      "question": "Each matching left/right pair creates a merged row. Two orders matching two lookup rows produce four pairs, repeating the amounts. A many_to_one validation requires unique right-side keys and would reject this lookup. Why did revenue double? Which validation would have stopped it?",
+      "code": "import pandas as pd\norders = pd.DataFrame({\"id\": [1, 1], \"amount\": [10, 20]})\nlookup = pd.DataFrame({\"id\": [1, 1], \"name\": [\"A\", \"A\"]})\njoined = orders.merge(lookup, on=\"id\")\nprint(len(joined))\nprint(int(joined[\"amount\"].sum()))",
+      "tests": "assert len(joined) == 4\nassert joined[\"amount\"].sum() == 60"
+    }
+  ],
+  "debug": {
+    "code": "import pandas as pd\ndef solve(orders, customers):\n    clean = orders.drop_duplicates().copy()\n    clean[\"amount\"] = pd.to_numeric(clean[\"amount\"], errors=\"coerce\").fillna(0)\n    return {\"clean\": clean, \"rejected\": clean.iloc[:0], \"summary\": clean.groupby(\"city\")[\"amount\"].sum(), \"audit\": {\"accepted\": len(clean)}}\norders = pd.read_csv(\"/datasets/messy-orders.csv\")\ncustomers = pd.read_csv(\"/datasets/customers.csv\")\nprint(solve(orders, customers)[\"audit\"])",
+    "starter": "import pandas as pd\ndef solve(orders, customers):\n    clean = orders.drop_duplicates().copy()\n    clean[\"amount\"] = pd.to_numeric(clean[\"amount\"], errors=\"coerce\").fillna(0)\n    return {\"clean\": clean, \"rejected\": clean.iloc[:0], \"summary\": clean.groupby(\"city\")[\"amount\"].sum(), \"audit\": {\"accepted\": len(clean)}}",
+    "observedOutput": "{'accepted': 120}",
+    "prompt": "The faulty pipeline converts bad amounts to zero and omits the audit partitions. Explain which evidence is lost before repairing it.",
+    "explanation": "Unavailable amounts are not known zeros. Preserve rejected rows and reconcile exclusions; parse dates, validate keys, and audit left-join coverage before summarizing."
+  },
+  "reflection": "Write a short analytical report: objective, raw-data evidence, acceptance policy, final findings with counts, lookup coverage, and at least two limitations. Explain how a different threshold could change the answer.",
+  "reflectionChecks": [
+    "Do my input counts reconcile with duplicates, rejected and accepted rows?",
+    "Did I retain unmatched valid orders and quantify lookup coverage?",
+    "Can I explain why each policy is appropriate only for this brief?",
+    "Can I rebuild the pipeline without hints and defend the result after a delay?"
+  ],
+  "connections": [
+    "NumPy shape counts positions; Pandas adds labels to axes.",
+    "Vectorized operations act across values without a Python loop."
+  ],
+  "checkpoint": {
+    "prompt": "What should happen before beginning Machine Learning?",
+    "options": [
+      "Move on as soon as the code runs.",
+      "Complete independent checks, debug the workflow, explain decisions, and retrieve the ideas later.",
+      "Memorize the Pandas API."
+    ],
+    "correct": 1,
+    "explanation": "Complete independent checks, debug the workflow, explain decisions, and retrieve the ideas later."
+  },
+  "relatedLesson": "masks",
+  "sources": [
+    {
+      "title": "Pandas 2.2 documentation",
+      "url": "https://pandas.pydata.org/pandas-docs/version/2.2/user_guide/merging.html"
+    }
+  ],
+  "review": {
+    "kind": "explanation",
+    "prompt": "Without opening your code, outline the workflow and defend the missing-data, duplicate and join policies.",
+    "reference": "Audit raw data; copy and remove exact repeats; parse and record failures; normalize; quarantine under an explicit policy; validate keys; left-merge and report coverage; aggregate with count reconciliation. Discuss limitations and alternative policies."
+  },
+  "attribution": "Original authored educational examples and synthetic data. Pandas documentation is a technical reference; no tutorial text copied.",
+  "microExamples": [],
+  "track": "pandas",
+  "foundation": {
+    "revision": 2,
+    "focus": {
+      "problem": "“ Lahore ” and “LAHORE” describe the same city here. Reporting them separately would split one real total.",
+      "explanation": [
+        "Begin small: copy the table, standardize approved city spellings, then total amounts by city. Inspect the tables to see why the two Lahore rows combine.",
+        "The larger task adds decisions: inspect → remove exact reimports → parse and flag gaps → separate accepted and rejected records → match customers → summarize → reconcile counts. Missing lookup names are reported, not silently discarded."
+      ],
+      "bridge": "Reconnect text cleaning, masks, GroupBy and left joins. Each operation answers one question; final checks show that no order disappeared without a reason.",
+      "terms": [
+        [
+          "Acceptance policy",
+          "Rules deciding whether a record belongs in a report."
+        ],
+        [
+          "Audit",
+          "Counts and records explaining changes or exclusions."
+        ],
+        [
+          "Reconcile",
+          "Check that the parts add up to the original total."
+        ]
+      ],
+      "worked": "Combine equivalent city spellings before summarizing. .copy() preserves raw data; .str.strip() removes surrounding spaces and .str.lower() makes case consistent. .sum() combines amounts within each cleaned city.",
+      "practice": "Follow the existing staged plan. Quarantine means keep rejected records separately. Validate unique customer lookup IDs before merging, then check that accepted, quarantined and duplicate counts reconcile with the input.",
+      "tables": [
+        {
+          "title": "First fix the grouping labels",
+          "explanation": "These three records refer to two cities. Spaces and capitalization should not create extra groups.",
+          "operation": "Copy → strip surrounding spaces → lowercase city",
+          "result": "Amounts are unchanged. The two Lahore spellings now have the same group label.",
+          "tables": [
+            {
+              "label": "Before · raw table",
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "rows": [
+                [
+                  " Lahore ",
+                  10
+                ],
+                [
+                  "LAHORE",
+                  20
+                ],
+                [
+                  "Karachi",
+                  30
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ]
+            },
+            {
+              "label": "After · clean table",
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "rows": [
+                [
+                  "lahore",
+                  10
+                ],
+                [
+                  "lahore",
+                  20
+                ],
+                [
+                  "karachi",
+                  30
+                ]
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Then summarize the cleaned rows",
+          "explanation": "clean contains lahore 10, lahore 20 and karachi 30; raw df keeps its original spelling.",
+          "operation": "clean.groupby(\"city\")[\"amount\"].sum()",
+          "result": "summary contains karachi 30 and lahore 30. The Lahore total is 10 + 20, not two separate city entries.",
+          "tables": [
+            {
+              "label": "clean",
+              "type": "DataFrame",
+              "shape": [
+                3,
+                2
+              ],
+              "columns": [
+                "city",
+                "amount"
+              ],
+              "index": [
+                "0",
+                "1",
+                "2"
+              ],
+              "rows": [
+                [
+                  "lahore",
+                  10
+                ],
+                [
+                  "lahore",
+                  20
+                ],
+                [
+                  "karachi",
+                  30
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            },
+            {
+              "label": "summary",
+              "type": "Series",
+              "shape": [
+                2
+              ],
+              "columns": [
+                "amount"
+              ],
+              "index": [
+                "karachi",
+                "lahore"
+              ],
+              "rows": [
+                [
+                  30
+                ],
+                [
+                  30
+                ]
+              ],
+              "focus": [],
+              "keys": []
+            }
+          ]
+        }
+      ],
+      "policy": "remove exact repeated rows; parse amounts and YYYY-MM-DD dates; quarantine missing amounts/dates and amounts outside 0–10000. Normalize city spaces/case; remove the unused column. Reject duplicate surviving order IDs or missing/duplicate customer lookup IDs. Left-join names by customer_id, preserving unmatched orders. Include missing city as its own summary group. The range is a policy for this synthetic task, not a universal rule.",
+      "pipeline": [
+        [
+          "Raw orders",
+          "Preserve original orders and the customer lookup."
+        ],
+        [
+          "Inspect and remove exact repeats",
+          "Record duplicate count before parsing."
+        ],
+        [
+          "Parse and partition",
+          "Quarantine missing amounts/dates and amounts outside 0–10000."
+        ],
+        [
+          "Transform and match",
+          "Normalize cities; check keys; left-join customer names."
+        ],
+        [
+          "Summarize and validate",
+          "Total accepted amounts by city; reconcile counts and report unmatched orders."
+        ]
+      ]
+    }
+  }
+}
